@@ -31,6 +31,16 @@ class UpdateCheckTest {
         assertEquals("Fixes things.", info.notes)
     }
 
+    @Test fun eachBuildTakesItsOwnApk() {
+        val json = """{"tag_name":"CT3.7","assets":[
+            {"name":"ClashTrackers-CT3.7-PlayProtectSafe.apk","browser_download_url":"https://github.com/x/y/releases/download/CT3.7/ClashTrackers-CT3.7-PlayProtectSafe.apk","size":2},
+            {"name":"ClashTrackers-CT3.7.apk","browser_download_url":"https://github.com/x/y/releases/download/CT3.7/ClashTrackers-CT3.7.apk","size":1}]}"""
+        assertEquals("ClashTrackers-CT3.7.apk", UpdateCheck.parseLatest(json)!!.apkName)
+        assertEquals("ClashTrackers-CT3.7-PlayProtectSafe.apk", UpdateCheck.parseLatest(json, safeBuild = true)!!.apkName)
+        // An older release with only the normal APK has nothing for the safe build.
+        assertNull(UpdateCheck.parseLatest("""{"tag_name":"CT3.6","assets":[{"name":"ClashTrackers-CT3.6.apk","browser_download_url":"https://github.com/x/y/a.apk","size":1}]}""", safeBuild = true))
+    }
+
     @Test fun refusesDownloadsFromOtherHostsAndReleasesWithoutAnApk() {
         val elsewhere = """{"tag_name":"CT2.9","assets":[{"name":"a.apk","browser_download_url":"https://evil.example/a.apk","size":1}]}"""
         assertNull(UpdateCheck.parseLatest(elsewhere))

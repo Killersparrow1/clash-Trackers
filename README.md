@@ -162,7 +162,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 
 ## Quick setup
 
-1. **Get the APK** from the latest [release](https://github.com/Killersparrow1/clash-Trackers/releases/latest), through Obtainium, or build it with GitHub Actions.
+1. **Get the APK** from the latest [release](https://github.com/Killersparrow1/clash-Trackers/releases/latest), through Obtainium, or build it with GitHub Actions. Every release has two files: `ClashTrackers-CT<version>.apk` (everything, including the Clash Companion) and `ClashTrackers-CT<version>-PlayProtectSafe.apk` (the same app without the accessibility service). If Google Play Protect shows "App blocked to protect your device" for the first one, install the PlayProtectSafe one. They share the package name and signing key, so either installs over the other, and each updates itself to its own kind.
 2. **Open Clash of Clans**: **Settings > Data Export > Copy**.
 3. **Open Clash Trackers**: the village syncs automatically (or tap **Import village from clipboard**).
 4. **Add a widget**: long-press the home screen, choose **Widgets > Clash Trackers**, pick the account, style and theme.

@@ -141,6 +141,7 @@ The four bottom tabs are Timers, Plan (Road to max, Bedtime), Clash (events) and
 
 - **Needs:** Android SDK (Platform 37, Build-Tools 36) and JDK 21 or newer. CI uses a newer JDK; Node 22 is only for the scripts in `tools/`.
 - **Run the unit tests:** `./gradlew :app:testDebugUnitTest`. Run them before every upload; the CI build runs them first and stops if one fails.
+- **Play Protect safe build:** `./gradlew assembleSafeDebug -PdevBuild=true` (or `assembleSafe` for a release-style one) builds the same code with the accessibility service removed from the manifest (`app/src/safe*/AndroidManifest.xml`) and `BuildConfig.COMPANION = false`, which hides every Companion screen and prompt (`CompanionPrefs.AVAILABLE`). It is one codebase: work on `dev`, merge to `main`, and the release workflow builds both APKs from that commit. Any new code that needs the accessibility service must check `CompanionPrefs.AVAILABLE`.
 - **Build a phone app:** `./gradlew assembleDebug -PdevBuild=true` builds "Clash Trackers Dev", which installs next to the real app. Without `-PdevBuild=true` the package is the real one.
 - **Cloud build:** *Actions > Build APK > Run workflow* on the branch, then download `ClashTrackers-debug-apk` from the run.
 - **Look at your change on a phone.** The unit tests only check logic. Screens, widgets, notifications and permissions can only be checked by installing the app.

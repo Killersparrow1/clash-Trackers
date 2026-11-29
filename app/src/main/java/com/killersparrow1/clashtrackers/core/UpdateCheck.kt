@@ -22,6 +22,9 @@ data class ReleaseInfo(
 
 /** Reading GitHub's "latest release" answer and comparing versions. No Android or network code here, so it is unit tested. */
 object UpdateCheck {
+    /** Part of the file name of the Play Protect safe APK in a release. */
+    const val SAFE_MARK = "PlayProtectSafe"
+
     private val DIGITS = Regex("""\d+(\.\d+)*""")
 
     /** `CT2.9` -> `2.9`; anything without a number is returned unchanged. */
@@ -47,7 +50,7 @@ object UpdateCheck {
      * The release from `releases/latest`, or null when it has no APK. Only an `https://github.com/` asset link is accepted,
      * so the app never downloads from anywhere else.
      */
-    fun parseLatest(json: String): ReleaseInfo? {
+    fun parseLatest(json: String, safeBuild: Boolean = false): ReleaseInfo? {
         val root = runCatching { Json.parseToJsonElement(json).jsonObject }.getOrNull() ?: return null
         if ((root["draft"] as? JsonPrimitive)?.contentOrNull == "true") return null
         val tag = root["tag_name"]?.jsonPrimitive?.contentOrNull ?: return null
@@ -55,7 +58,10 @@ object UpdateCheck {
         val apk = assets.map { it as? JsonObject }.firstNotNullOfOrNull { a ->
             val name = a?.get("name")?.jsonPrimitive?.contentOrNull ?: return@firstNotNullOfOrNull null
             val url = a["browser_download_url"]?.jsonPrimitive?.contentOrNull ?: return@firstNotNullOfOrNull null
-            if (name.endsWith(".apk", ignoreCase = true) && url.startsWith("https://github.com/")) Triple(name, url, a["size"]?.jsonPrimitive?.longOrNull ?: 0L) else null
+            // A release carries two APKs: the normal one and the Play Protect safe one (its name ends in PlayProtectSafe).
+            // Each build only updates to its own kind, so the safe build never swaps itself for the one with the service.
+            val safeAsset = name.contains(SAFE_MARK, ignoreCase = true)
+            if (name.endsWith(".apk", ignoreCase = true) && safeAsset == safeBuild && url.startsWith("https://github.com/")) Triple(name, url, a["size"]?.jsonPrimitive?.longOrNull ?: 0L) else null
         } ?: return null
         return ReleaseInfo(
             tag = tag,

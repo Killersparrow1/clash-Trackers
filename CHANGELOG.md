@@ -14,6 +14,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 - Haptics on buttons, chips and rows (a tap tick), switches and tick boxes (on and off ticks) and sliders (a tick per stop), following the phone's touch feedback setting.
 - A light **haptic tick** when you change tab or sub-tab (firmer for a tab, lighter for a sub-tab; follows the phone's touch feedback setting).
 - Settings > Support: the update card is smaller; checking for new versions is always on (the switch is gone).
+- **Two APKs per release**: the normal one and a `PlayProtectSafe` one without the accessibility service (so Google Play Protect does not block it when sideloading). Same package and key; each build updates to its own kind. The Companion's automatic detection is the only thing the safe one lacks.
 - **Glass look** (Settings > Personalization, off by default, Android 12+): the floating tab bar blurs and tints the page behind it, with a light rim and three strengths.
 - Road to max lists show items you have not unlocked yet in **black and white**.
 - A free **Star Laboratory** now has a row like the Laboratory does (timer list, widget list), with the picture of its level.

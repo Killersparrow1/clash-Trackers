@@ -339,7 +339,7 @@ fun SettingsSection(
             }
             Text(stringResource(R.string.settings_clock_tower_alert_desc), style = MaterialTheme.typography.bodyMedium)
         }
-        SectionCard(stringResource(R.string.companion_section)) {
+        if (CompanionPrefs.AVAILABLE) SectionCard(stringResource(R.string.companion_section)) {
             var cOn by remember { mutableStateOf(CompanionPrefs.enabled(context)) }
             var cBar by remember { mutableStateOf(CompanionPrefs.bar(context)) }
             var cNotif by remember { mutableStateOf(CompanionPrefs.notification(context)) }
