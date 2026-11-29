@@ -108,17 +108,6 @@ class ClipboardWatcherService : IClipboardWatcher.Stub() {
         private val read: Method
         private val userId = Process.myUid() / 100000
 
-        /**
-         * The clipboard service checks that the calling package belongs to the calling uid. Shizuku started through ADB
-         * runs as the shell (uid 2000, package com.android.shell); Shizuku started through root runs as uid 0, whose
-         * package name is "root". Using the shell name under root is refused, so the name follows the uid.
-         */
-        private val callingPackage = when (Process.myUid()) {
-            0 -> "root"
-            1000 -> "android"
-            else -> SHELL_PACKAGE
-        }
-
         init {
             val binder = Class.forName("android.os.ServiceManager")
                 .getMethod("getService", String::class.java)
@@ -136,7 +125,7 @@ class ClipboardWatcherService : IClipboardWatcher.Stub() {
             var ints = 0
             return m.parameterTypes.map { type ->
                 when (type) {
-                    String::class.java -> if (strings++ == 0) callingPackage else null
+                    String::class.java -> if (strings++ == 0) SHELL_PACKAGE else null
                     Int::class.javaPrimitiveType -> if (ints++ == 0) userId else 0 // the user first, then the default device
                     else -> null
                 }
