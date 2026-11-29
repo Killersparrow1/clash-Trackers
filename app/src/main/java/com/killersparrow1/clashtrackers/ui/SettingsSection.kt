@@ -115,7 +115,7 @@ fun PersonalizationSection(settings: AppSettings, onChange: ((AppSettings) -> Ap
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (GlassSetting.enabled) {
-                    androidx.compose.material3.Slider(
+                    HapticSlider(
                         value = GlassSetting.strength.toFloat(),
                         onValueChange = { v -> GlassSetting.setStrength(glassContext, v.roundToInt()) },
                         valueRange = GlassSetting.LOW.toFloat()..GlassSetting.HIGH.toFloat(),
@@ -149,7 +149,7 @@ fun PersonalizationSection(settings: AppSettings, onChange: ((AppSettings) -> Ap
                     ScrollBlurSetting.LOW to R.string.scroll_blur_low,
                     ScrollBlurSetting.HIGH to R.string.scroll_blur_high,
                 )
-                androidx.compose.material3.Slider(
+                HapticSlider(
                     value = ScrollBlurSetting.level.toFloat(),
                     onValueChange = { v ->
                         val level = v.roundToInt().coerceIn(ScrollBlurSetting.OFF, ScrollBlurSetting.HIGH)
@@ -207,7 +207,7 @@ fun SettingsSection(
             Text(stringResource(R.string.settings_alerts_villages), style = MaterialTheme.typography.titleSmall)
             // One slider: Town Hall village on the left, both in the middle, Builder Base on the right.
             var villages by remember { mutableIntStateOf(if (homeOn && !bbOn) 0 else if (bbOn && !homeOn) 2 else 1) }
-            androidx.compose.material3.Slider(
+            HapticSlider(
                 value = villages.toFloat(),
                 onValueChange = { v ->
                     val next = v.roundToInt().coerceIn(0, 2)
@@ -558,6 +558,8 @@ private fun SettingRow(title: String, value: String, description: String? = null
 internal fun CheckRow(title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     val tile = if (checked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
     val spring = remember { androidx.compose.animation.core.Animatable(1f) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.CompositionLocalProvider(LocalTapHaptic provides false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -565,7 +567,7 @@ internal fun CheckRow(title: String, detail: String, checked: Boolean, onChange:
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
             .background(tile)
             .glassTouch(spring, 1.15f, tick = false)
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { Haptics.toggle(view, it); onChange(it) })
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         androidx.compose.material3.Checkbox(
@@ -578,17 +580,20 @@ internal fun CheckRow(title: String, detail: String, checked: Boolean, onChange:
             if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+    }
 }
 
 @Composable
 fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     val spring = remember { androidx.compose.animation.core.Animatable(1f) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.CompositionLocalProvider(LocalTapHaptic provides false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             .glassTouch(spring, 1.15f, tick = false)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange).padding(vertical = 8.dp),
+            .toggleable(value = checked, role = Role.Switch, onValueChange = { Haptics.toggle(view, it); onChange(it) }).padding(vertical = 8.dp),
     ) {
         Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
         Switch(
@@ -596,6 +601,7 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
             onCheckedChange = null,
             modifier = Modifier.graphicsLayer { scaleX = spring.value; scaleY = spring.value },
         )
+    }
     }
 }
 
