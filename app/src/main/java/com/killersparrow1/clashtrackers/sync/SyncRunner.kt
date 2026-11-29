@@ -29,6 +29,16 @@ object SyncRunner {
         null
     }
 
+    /** What Android says about the clipboard right now (for the sync log only; no content is written). */
+    private fun clipboardDetails(context: Context): String = runCatching {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = cm.primaryClip
+        val desc = cm.primaryClipDescription
+        "hasClip=${cm.hasPrimaryClip()}, items=${clip?.itemCount ?: "null"}, " +
+            "types=${desc?.let { d -> (0 until d.mimeTypeCount).joinToString("|") { d.getMimeType(it) } } ?: "null"}, " +
+            "android=${android.os.Build.VERSION.SDK_INT}"
+    }.getOrElse { "details unavailable (${it.javaClass.simpleName})" }
+
     /**
      * Parses [clipboard], saves the new state to the account matching export tag, logs the result and refreshes widgets.
      */
@@ -37,6 +47,8 @@ object SyncRunner {
         val repo = StateRepository(app)
         val result = try {
             if (clipboard.isNullOrBlank()) {
+                // The sync log gets what Android reports about the clipboard, to tell "nothing copied" from "blocked".
+                repo.log(source, false, "Clipboard read gave no text. " + clipboardDetails(app))
                 Result(false, "Sync failed: Clipboard is empty")
             } else {
                 val export = when (val r = ExportParser.parse(clipboard)) {
