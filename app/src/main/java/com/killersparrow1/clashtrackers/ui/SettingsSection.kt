@@ -205,15 +205,15 @@ fun SettingsSection(
             var homeOn by remember { mutableStateOf(Notifier.homeAlerts(context)) }
             var bbOn by remember { mutableStateOf(Notifier.builderBaseAlerts(context)) }
             Text(stringResource(R.string.settings_alerts_villages), style = MaterialTheme.typography.titleSmall)
-            // One slider: Town Hall village on the left, both in the middle, Builder Base on the right.
-            var villages by remember { mutableIntStateOf(if (homeOn && !bbOn) 0 else if (bbOn && !homeOn) 2 else 1) }
+            // One slider: Home Base on the left, Builder Base in the middle, both on the far right.
+            var villages by remember { mutableIntStateOf(if (homeOn && !bbOn) 0 else if (bbOn && !homeOn) 1 else 2) }
             HapticSlider(
                 value = villages.toFloat(),
                 onValueChange = { v ->
                     val next = v.roundToInt().coerceIn(0, 2)
                     if (next != villages) {
                         villages = next
-                        homeOn = next != 2
+                        homeOn = next != 1
                         bbOn = next != 0
                         Notifier.setHomeAlerts(context, homeOn)
                         Notifier.setBuilderBaseAlerts(context, bbOn)
@@ -224,7 +224,7 @@ fun SettingsSection(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf(R.string.settings_alerts_home, R.string.settings_alerts_both, R.string.settings_alerts_bb).forEachIndexed { i, label ->
+                listOf(R.string.settings_alerts_home, R.string.settings_alerts_bb, R.string.settings_alerts_both).forEachIndexed { i, label ->
                     Text(
                         stringResource(label),
                         style = MaterialTheme.typography.labelLarge,
@@ -236,7 +236,7 @@ fun SettingsSection(
                 stringResource(
                     when (villages) {
                         0 -> R.string.settings_alerts_home_desc
-                        2 -> R.string.settings_alerts_bb_desc
+                        1 -> R.string.settings_alerts_bb_desc
                         else -> R.string.settings_alerts_both_desc
                     },
                 ),
