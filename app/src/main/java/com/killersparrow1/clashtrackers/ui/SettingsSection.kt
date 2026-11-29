@@ -1,5 +1,6 @@
 package com.killersparrow1.clashtrackers.ui
 
+import kotlin.math.roundToInt
 import android.app.Activity
 import android.content.ContextWrapper
 import androidx.compose.material3.RadioButton
@@ -80,19 +81,16 @@ private const val H = 3600L
 @Composable
 fun PersonalizationSection(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SectionCard(stringResource(R.string.look_title)) { AppLookPicker() }
-        SectionCard(stringResource(R.string.tabbar_title)) {
-            SwitchRow(stringResource(R.string.tabbar_floating), settings.floatingTabBar) { on -> onChange { it.copy(floatingTabBar = on) } }
-            Text(
-                stringResource(R.string.tabbar_floating_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        SectionCard(stringResource(R.string.settings_language)) {
-            LanguageSetting()
-        }
-        SectionCard(stringResource(R.string.settings_section_widget)) {
+        // App look and Widget compatibility open one at a time: opening one closes the other.
+        var openCard by rememberSaveable { mutableIntStateOf(-1) }
+        CollapsibleCard(
+            stringResource(R.string.look_title), "look",
+            expanded = openCard == 0, onToggle = { openCard = if (openCard == 0) -1 else 0 },
+        ) { AppLookPicker() }
+        CollapsibleCard(
+            stringResource(R.string.settings_section_widget), "widget_compat",
+            expanded = openCard == 1, onToggle = { openCard = if (openCard == 1) -1 else 1 },
+        ) {
             WidgetThemeSetting(settings, onChange)
             SwitchRow(stringResource(R.string.settings_live_countdown), settings.liveCountdown) { on -> onChange { it.copy(liveCountdown = on) } }
             Text(
@@ -100,6 +98,80 @@ fun PersonalizationSection(settings: AppSettings, onChange: ((AppSettings) -> Ap
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        SectionCard(stringResource(R.string.tabbar_title)) {
+            SwitchRow(stringResource(R.string.tabbar_floating), settings.floatingTabBar) { on -> onChange { it.copy(floatingTabBar = on) } }
+            Text(
+                stringResource(R.string.tabbar_floating_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (GlassSetting.supported && settings.floatingTabBar) {
+                val glassContext = LocalContext.current
+                SwitchRow(stringResource(R.string.glass_switch), GlassSetting.enabled) { on -> GlassSetting.setEnabled(glassContext, on) }
+                Text(
+                    stringResource(R.string.glass_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (GlassSetting.enabled) {
+                    HapticSlider(
+                        value = GlassSetting.strength.toFloat(),
+                        onValueChange = { v -> GlassSetting.setStrength(glassContext, v.roundToInt()) },
+                        valueRange = GlassSetting.LOW.toFloat()..GlassSetting.HIGH.toFloat(),
+                        steps = 1,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    )
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        listOf(
+                            GlassSetting.LOW to R.string.glass_soft,
+                            GlassSetting.MEDIUM to R.string.glass_medium,
+                            GlassSetting.HIGH to R.string.glass_strong,
+                        ).forEach { (value, label) ->
+                            Text(
+                                stringResource(label),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (GlassSetting.strength == value) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        if (ScrollBlurSetting.supported) {
+            // On at High by default (needs Android 13).
+            SectionCard(stringResource(R.string.scroll_blur_title)) {
+                val context = LocalContext.current
+                Text(stringResource(R.string.scroll_blur_desc), style = MaterialTheme.typography.bodyMedium)
+                // Three stops: Off, Low, High. The stop labels sit under the track and the chosen one is highlighted.
+                val stops = listOf(
+                    ScrollBlurSetting.OFF to R.string.scroll_blur_off,
+                    ScrollBlurSetting.LOW to R.string.scroll_blur_low,
+                    ScrollBlurSetting.HIGH to R.string.scroll_blur_high,
+                )
+                HapticSlider(
+                    value = ScrollBlurSetting.level.toFloat(),
+                    onValueChange = { v ->
+                        val level = v.roundToInt().coerceIn(ScrollBlurSetting.OFF, ScrollBlurSetting.HIGH)
+                        if (level != ScrollBlurSetting.level) ScrollBlurSetting.set(context, level)
+                    },
+                    valueRange = ScrollBlurSetting.OFF.toFloat()..ScrollBlurSetting.HIGH.toFloat(),
+                    steps = 1,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                )
+                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    stops.forEach { (value, label) ->
+                        Text(
+                            stringResource(label),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (ScrollBlurSetting.level == value) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+        SectionCard(stringResource(R.string.settings_language)) {
+            LanguageSetting()
         }
     }
 }
@@ -133,22 +205,44 @@ fun SettingsSection(
             var homeOn by remember { mutableStateOf(Notifier.homeAlerts(context)) }
             var bbOn by remember { mutableStateOf(Notifier.builderBaseAlerts(context)) }
             Text(stringResource(R.string.settings_alerts_villages), style = MaterialTheme.typography.titleSmall)
-            CheckRow(
-                title = stringResource(R.string.settings_alerts_home),
-                detail = stringResource(R.string.settings_alerts_home_desc),
-                checked = homeOn,
-            ) { on ->
-                homeOn = on
-                Notifier.setHomeAlerts(context, on)
+            // One slider: Home Base on the left, Builder Base in the middle, both on the far right.
+            var villages by remember { mutableIntStateOf(if (homeOn && !bbOn) 0 else if (bbOn && !homeOn) 1 else 2) }
+            HapticSlider(
+                value = villages.toFloat(),
+                onValueChange = { v ->
+                    val next = v.roundToInt().coerceIn(0, 2)
+                    if (next != villages) {
+                        villages = next
+                        homeOn = next != 1
+                        bbOn = next != 0
+                        Notifier.setHomeAlerts(context, homeOn)
+                        Notifier.setBuilderBaseAlerts(context, bbOn)
+                    }
+                },
+                valueRange = 0f..2f,
+                steps = 1,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            )
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf(R.string.settings_alerts_home, R.string.settings_alerts_bb, R.string.settings_alerts_both).forEachIndexed { i, label ->
+                    Text(
+                        stringResource(label),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (villages == i) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            CheckRow(
-                title = stringResource(R.string.settings_alerts_bb),
-                detail = stringResource(R.string.settings_alerts_bb_desc),
-                checked = bbOn,
-            ) { on ->
-                bbOn = on
-                Notifier.setBuilderBaseAlerts(context, on)
-            }
+            Text(
+                stringResource(
+                    when (villages) {
+                        0 -> R.string.settings_alerts_home_desc
+                        1 -> R.string.settings_alerts_bb_desc
+                        else -> R.string.settings_alerts_both_desc
+                    },
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             var respectDnd by remember { mutableStateOf(Notifier.respectDnd(context)) }
             SwitchRow(stringResource(R.string.settings_follow_dnd), respectDnd) { on ->
                 respectDnd = on
@@ -245,7 +339,7 @@ fun SettingsSection(
             }
             Text(stringResource(R.string.settings_clock_tower_alert_desc), style = MaterialTheme.typography.bodyMedium)
         }
-        SectionCard(stringResource(R.string.companion_section)) {
+        if (CompanionPrefs.AVAILABLE) SectionCard(stringResource(R.string.companion_section)) {
             var cOn by remember { mutableStateOf(CompanionPrefs.enabled(context)) }
             var cBar by remember { mutableStateOf(CompanionPrefs.bar(context)) }
             var cNotif by remember { mutableStateOf(CompanionPrefs.notification(context)) }
@@ -464,6 +558,8 @@ private fun SettingRow(title: String, value: String, description: String? = null
 internal fun CheckRow(title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     val tile = if (checked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
     val spring = remember { androidx.compose.animation.core.Animatable(1f) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.CompositionLocalProvider(LocalTapHaptic provides false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -471,7 +567,7 @@ internal fun CheckRow(title: String, detail: String, checked: Boolean, onChange:
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
             .background(tile)
             .glassTouch(spring, 1.15f, tick = false)
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { Haptics.toggle(view, it); onChange(it) })
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         androidx.compose.material3.Checkbox(
@@ -484,17 +580,20 @@ internal fun CheckRow(title: String, detail: String, checked: Boolean, onChange:
             if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+    }
 }
 
 @Composable
 fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     val spring = remember { androidx.compose.animation.core.Animatable(1f) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.CompositionLocalProvider(LocalTapHaptic provides false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             .glassTouch(spring, 1.15f, tick = false)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange).padding(vertical = 8.dp),
+            .toggleable(value = checked, role = Role.Switch, onValueChange = { Haptics.toggle(view, it); onChange(it) }).padding(vertical = 8.dp),
     ) {
         Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
         Switch(
@@ -502,6 +601,7 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
             onCheckedChange = null,
             modifier = Modifier.graphicsLayer { scaleX = spring.value; scaleY = spring.value },
         )
+    }
     }
 }
 
@@ -570,49 +670,51 @@ private fun chooseLanguage(context: Context, tag: String) {
     }
 }
 
+/** Widget theme: a list like the app look, each with three colour dots. A theme picked here is for every widget. */
 @Composable
 private fun WidgetThemeSetting(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit) {
     val context = LocalContext.current
-    var open by rememberSaveable { mutableStateOf(false) }
+    val dynamic = if (android.os.Build.VERSION.SDK_INT >= 31) {
+        if (androidx.compose.foundation.isSystemInDarkTheme()) androidx.compose.material3.dynamicDarkColorScheme(context)
+        else androidx.compose.material3.dynamicLightColorScheme(context)
+    } else MaterialTheme.colorScheme
+    val you = listOf(dynamic.primary, dynamic.secondaryContainer, dynamic.tertiary)
     val themes = listOf(
-        "material_you" to stringResource(R.string.widget_theme_material_you),
-        "clash" to stringResource(R.string.widget_theme_clash),
-        "dark" to stringResource(R.string.widget_theme_dark),
-        "black" to stringResource(R.string.widget_theme_black),
-        "light" to stringResource(R.string.widget_theme_light),
+        Triple("material_you", R.string.widget_theme_material_you, you),
+        Triple("clash", R.string.widget_theme_clash, listOf(Color(0xFF3D2B1F), Color(0xFFFFD24A), Color(0xFF6FD36A))),
+        Triple("dark", R.string.widget_theme_dark, listOf(Color(0xFF101418), Color(0xFF2A2F37), Color(0xFFFFD24A))),
+        Triple("black", R.string.widget_theme_black, listOf(Color(0xFF000000), dynamic.primary, dynamic.tertiary)),
+        Triple("light", R.string.widget_theme_light, listOf(Color(0xFFF2F2F2), Color(0xFFD0D5DD), Color(0xFFFFB35C))),
     )
-    val currentLabel = themes.firstOrNull { it.first == settings.widgetTheme }?.second ?: stringResource(R.string.widget_theme_material_you)
-
-    SettingRow(stringResource(R.string.widget_theme), currentLabel, null) { open = true }
-    if (open) {
-        AlertDialog(
-            onDismissRequest = { open = false },
-            title = { Text(stringResource(R.string.widget_theme)) },
-            text = {
-                Column {
-                    themes.forEach { (key, name) ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .clickable(role = Role.RadioButton) {
-                                    open = false
-                                    onChange { it.copy(widgetTheme = key) }
-                                    CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
-                                        delay(300)
-                                        // A theme picked here is for every widget; each widget's own choice (from its settings) is dropped.
-                                        runCatching { com.killersparrow1.clashtrackers.data.StateRepository(context).clearWidgetThemes() }
-                                        runCatching { SyncRunner.refreshWidgets(context, "theme") }
-                                    }
-                                },
-                        ) {
-                            RadioButton(selected = settings.widgetTheme == key, onClick = null)
-                            Text(name, modifier = Modifier.padding(start = 12.dp))
+    Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+    Column(Modifier.selectableGroup()) {
+        for ((key, label, dots) in themes) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    .selectable(selected = settings.widgetTheme == key, role = Role.RadioButton) {
+                        onChange { it.copy(widgetTheme = key) }
+                        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+                            delay(300)
+                            // A theme picked here is for every widget; each widget's own choice (from its settings) is dropped.
+                            runCatching { com.killersparrow1.clashtrackers.data.StateRepository(context).clearWidgetThemes() }
+                            runCatching { SyncRunner.refreshWidgets(context, "theme") }
                         }
+                    },
+            ) {
+                RadioButton(selected = settings.widgetTheme == key, onClick = null)
+                Text(stringResource(label), modifier = Modifier.padding(start = 12.dp).weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
+                    for (c in dots) {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.size(22.dp)
+                                .background(c, androidx.compose.foundation.shape.CircleShape)
+                                .border(1.dp, MaterialTheme.colorScheme.outline, androidx.compose.foundation.shape.CircleShape),
+                        )
                     }
                 }
-            },
-            confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_cancel)) } },
-        )
+            }
+        }
     }
 }
 

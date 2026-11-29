@@ -34,7 +34,7 @@ object AppUpdater {
             c.setRequestProperty("Accept", "application/vnd.github+json")
             c.setRequestProperty("User-Agent", USER_AGENT)
             when (val code = c.responseCode) {
-                200 -> UpdateCheck.parseLatest(c.inputStream.bufferedReader().use { it.readText() })
+                200 -> UpdateCheck.parseLatest(c.inputStream.bufferedReader().use { it.readText() }, safeBuild = !com.killersparrow1.clashtrackers.BuildConfig.COMPANION)
                 404 -> null
                 else -> throw IOException("GitHub answered $code")
             }

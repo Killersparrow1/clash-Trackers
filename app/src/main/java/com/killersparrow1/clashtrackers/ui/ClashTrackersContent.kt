@@ -3,6 +3,7 @@
 package com.killersparrow1.clashtrackers.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +45,7 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.animation.core.Spring
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.animation.core.spring
@@ -131,10 +133,58 @@ fun ClashTrackersContent(
     EventsAutoRefresh()
     GameDataAutoRefresh()
     var developerOpen by rememberSaveable { mutableStateOf(false) }
+    var communityTest by remember { mutableStateOf(false) }
+    CommunityPrompt(
+        blocked = setupOpen || developerOpen || ScrollBlurAdvice.suggest,
+        test = communityTest,
+        onTestDone = { communityTest = false },
+    )
     val tapScope = androidx.compose.runtime.rememberCoroutineScope()
     // One pager holds every page, so swiping follows the finger and tabs and sub-tabs share the same motion.
     val pager = androidx.compose.foundation.pager.rememberPagerState { Page.entries.size }
     val pagerFade = remember { Animatable(1f) }
+    val pagerBlur = rememberScrollBlur(pager)
+    // A small tick when the page changes, by tap or swipe: a firmer one for another tab, a lighter one for a sub-tab.
+    // It follows the phone's own touch feedback setting.
+    val hapticView = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(pager) {
+        var last = pager.settledPage
+        snapshotFlow { pager.settledPage }.collect { page ->
+            if (page == last) return@collect
+            val otherTab = Page.entries[page].dest != Page.entries[last].dest
+            last = page
+            val modern = android.os.Build.VERSION.SDK_INT >= 34
+            hapticView.performHapticFeedback(
+                when {
+                    !modern -> android.view.HapticFeedbackConstants.CLOCK_TICK
+                    otherTab -> android.view.HapticFeedbackConstants.SEGMENT_TICK
+                    else -> android.view.HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
+                },
+            )
+        }
+    }
+    var adviceTest by remember { mutableStateOf(false) }
+    if (ScrollBlurAdvice.suggest || adviceTest) {
+        val adviceContext = LocalContext.current
+        // Developer test: look only, nothing is changed or saved.
+        val answer = { if (adviceTest) adviceTest = false else ScrollBlurAdvice.answered(adviceContext) }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { answer() },
+            title = { Text(stringResource(R.string.scroll_blur_advice_title)) },
+            text = { Text(stringResource(R.string.scroll_blur_advice_text)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    if (!adviceTest) ScrollBlurSetting.set(adviceContext, ScrollBlurSetting.OFF)
+                    answer()
+                }) { Text(stringResource(R.string.scroll_blur_advice_off)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { answer() }) {
+                    Text(stringResource(R.string.scroll_blur_advice_keep))
+                }
+            },
+        )
+    }
     // The clock ticks every second and rebuilds the model; each tick would recompose every page that is on screen or next to it.
     // While a swipe or a slide is running the pages keep the last model and time, and catch up the moment it stops.
     val tabsMoving = pager.isScrollInProgress
@@ -189,7 +239,12 @@ fun ClashTrackersContent(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 600.dp
         val floating = floatingOn && !wide
+        // The glass look: the page is also kept as a layer, so the floating bar can show a blurred copy of what is under it.
+        val glassOn = floating && GlassSetting.supported && GlassSetting.enabled
+        val glassLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        androidx.compose.runtime.CompositionLocalProvider(LocalGlassSource provides (if (glassOn) glassLayer else null)) {
         Scaffold(
+            modifier = Modifier.glassSource(glassLayer, glassOn),
             topBar = {
                 TopAppBar(title = {
                     // The title slides the way the tabs moved; it changes when the page passes the middle of a swipe.
@@ -220,6 +275,8 @@ fun ClashTrackersContent(
             },
             bottomBar = {
                 if (!wide && !floatingOn) {
+                    // The tab change has its own tick (see above), so the tap tick stays off for tabs.
+                    CompositionLocalProvider(LocalTapHaptic provides false) {
                     ShortNavigationBar(arrangement = ShortNavigationBarArrangement.EqualWeight) {
                         Destination.entries.forEach { entry ->
                             ShortNavigationBarItem(
@@ -230,6 +287,7 @@ fun ClashTrackersContent(
                             )
                         }
                     }
+                    }
                 }
             },
             snackbarHost = {
@@ -238,6 +296,7 @@ fun ClashTrackersContent(
         ) { padding ->
             Row(Modifier.fillMaxSize().padding(padding)) {
                 if (wide) {
+                    CompositionLocalProvider(LocalTapHaptic provides false) {
                     NavigationRail {
                         Destination.entries.forEach { entry ->
                             NavigationRailItem(
@@ -247,6 +306,7 @@ fun ClashTrackersContent(
                                 label = { Text(stringResource(entry.labelRes)) },
                             )
                         }
+                    }
                     }
                 }
                 Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -261,7 +321,7 @@ fun ClashTrackersContent(
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                         androidx.compose.foundation.pager.HorizontalPager(
                             state = pager,
-                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerFade.value },
+                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerFade.value }.scrollBlur(pagerBlur),
                             // The page you are on plus one each side stay composed, so a swipe or a skip never shows a blank page.
                             beyondViewportPageCount = 1,
                             flingBehavior = PagerDefaults.flingBehavior(
@@ -324,12 +384,14 @@ fun ClashTrackersContent(
                                     alpha = (1f - subHide.value) * rowAlpha
                                 },
                             ) {
+                                CompositionLocalProvider(LocalTapHaptic provides false) {
                                 tabs.forEachIndexed { i, p ->
                                     androidx.compose.material3.Tab(
                                         selected = pager.currentPage == first + i,
                                         onClick = { tapScope.launch { pager.goTo(first + i, pageSpring, pagerFade) } },
                                         text = { p.labelRes?.let { Text(stringResource(it)) } },
                                     )
+                                }
                                 }
                             }
                         }
@@ -340,6 +402,7 @@ fun ClashTrackersContent(
             }
         }
         if (floating) {
+            CompositionLocalProvider(LocalTapHaptic provides false) {
             FloatingTabBar(
                 items = barItems,
                 selectedIndex = destination.ordinal,
@@ -348,7 +411,9 @@ fun ClashTrackersContent(
                 reduced = reduced,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+            }
         }
-        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false })
+        }
+        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true })
     }
 }

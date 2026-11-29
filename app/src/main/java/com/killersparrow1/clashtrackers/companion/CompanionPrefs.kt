@@ -22,8 +22,12 @@ object CompanionPrefs {
     fun setPosition(c: Context, rightOffset: Float, y: Float) =
         p(c).edit().putFloat("pos_right", rightOffset.coerceIn(0f, 1.5f)).putFloat("pos_y", y.coerceIn(0f, 1f)).apply()
 
+    /** False in the Play Protect safe builds: no accessibility service is declared, so every Companion screen and prompt is hidden. */
+    val AVAILABLE: Boolean get() = com.killersparrow1.clashtrackers.BuildConfig.COMPANION
+
     /** True when the user has switched the accessibility service on in system settings. */
     fun serviceEnabled(c: Context): Boolean {
+        if (!AVAILABLE) return false
         val flat = Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
         val me = ComponentName(c, CompanionService::class.java)
         return flat.split(':').any { ComponentName.unflattenFromString(it) == me }

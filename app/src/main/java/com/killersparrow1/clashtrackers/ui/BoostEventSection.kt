@@ -22,7 +22,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -231,7 +230,7 @@ private fun ClockTowerDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.ct_dialog_desc))
                 Text(stringResource(R.string.ct_dialog_level, level, durationMin), style = MaterialTheme.typography.labelLarge)
-                Slider(
+                HapticSlider(
                     value = level.toFloat(),
                     onValueChange = { level = it.roundToInt() },
                     valueRange = ClockTowerData.MIN_LEVEL.toFloat()..ClockTowerData.MAX_LEVEL.toFloat(),
@@ -274,7 +273,7 @@ private fun EventConfigDialog(
                     Switch(checked = enabled, onCheckedChange = { enabled = it })
                 }
                 Text(stringResource(R.string.event_reduction, reductionPercent.toInt()), style = MaterialTheme.typography.labelMedium)
-                Slider(
+                HapticSlider(
                     value = reductionPercent.toFloat(),
                     onValueChange = { reductionPercent = it.toDouble() },
                     valueRange = 10f..80f,

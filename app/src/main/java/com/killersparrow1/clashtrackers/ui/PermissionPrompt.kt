@@ -66,7 +66,7 @@ internal fun missing(context: Context): List<Need> = buildList {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
         runCatching { !context.packageManager.isAutoRevokeWhitelisted }.getOrDefault(false)
     ) add(Need.UNUSED)
-    if (!CompanionPrefs.serviceEnabled(context)) add(Need.ACCESSIBILITY)
+    if (CompanionPrefs.AVAILABLE && !CompanionPrefs.serviceEnabled(context)) add(Need.ACCESSIBILITY)
     if (!runCatching { context.packageManager.canRequestPackageInstalls() }.getOrDefault(true)) add(Need.INSTALL_APPS)
 }
 

@@ -42,6 +42,8 @@ android {
         versionName = (findProperty("appVersionName") as String?) ?: "2.2"
         // Shown in crash reports (crash/CrashReporter.kt). R8 is off in every build (see release below).
         manifestPlaceholders["r8"] = "off"
+        // True when the Clash Companion accessibility service is part of the build. The Play Protect safe build types turn it off.
+        buildConfigField("boolean", "COMPANION", "true")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -83,6 +85,18 @@ android {
                 enable = false
             }
         }
+        // Play Protect safe builds: the same code, but the accessibility service is not declared (src/safe and src/safeDebug
+        // remove it from the manifest), because Play Protect blocks sideloaded apps that declare one. "safe" is the release
+        // twin (assembleSafe), "safeDebug" the debug twin (assembleSafeDebug). Same package and key as the normal build, so
+        // either one installs over the other.
+        create("safe") {
+            initWith(getByName("release"))
+            buildConfigField("boolean", "COMPANION", "false")
+        }
+        create("safeDebug") {
+            initWith(getByName("debug"))
+            buildConfigField("boolean", "COMPANION", "false")
+        }
     }
     lint {
         // Lint runs in its own checks; a lint finding must not stop the release APK from being built.
@@ -96,6 +110,8 @@ android {
         compose = true
         // The dev build's package name is written into a string (resValue "app_package") for the shortcuts.
         resValues = true
+        // BuildConfig.COMPANION (see defaultConfig).
+        buildConfig = true
         // The Shizuku clipboard watcher's interface (src/main/aidl).
         aidl = true
     }

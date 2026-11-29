@@ -8,6 +8,14 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Added
 
+- **Scroll motion blur** (Android 13+, on at High by default; Settings > Personalization turns it Off or lowers it) for the Timers, Plan and Clash lists and the swipe between pages.
+- A **monthly support popup** (star on GitHub, share, discuss on Reddit, join the Telegram group; it stops for good once all four buttons have been used): at most once a month, 14 days apart, after the app has been in use for a minute. Developer options can show it for testing.
+- If scrolling with the blur on looks choppy, the app **suggests turning the blur off** once; it never turns it off by itself.
+- Haptics on buttons, chips and rows (a tap tick), switches and tick boxes (on and off ticks) and sliders (a tick per stop), following the phone's touch feedback setting.
+- A light **haptic tick** when you change tab or sub-tab (firmer for a tab, lighter for a sub-tab; follows the phone's touch feedback setting).
+- Settings > Support: the update card is smaller; checking for new versions is always on (the switch is gone).
+- **Two APKs per release**: the normal one and a `PlayProtectSafe` one without the accessibility service (so Google Play Protect does not block it when sideloading). Same package and key; each build updates to its own kind. The Companion's automatic detection is the only thing the safe one lacks.
+- **Glass look** (Settings > Personalization, off by default, Android 12+): the floating tab bar blurs and tints the page behind it, with a light rim and three strengths.
 - Road to max lists show items you have not unlocked yet in **black and white**.
 - A free **Star Laboratory** now has a row like the Laboratory does (timer list, widget list), with the picture of its level.
 - Accessibility reminder: **Remind me later** (one week) and **Don't ask again**; Settings has a button to turn the reminder back on.
@@ -153,4 +161,4 @@ First release.
 - Notifications when a builder, the lab or the pet house is free.
 - Settings for boost strength, helper savings, helper interval and builder count.
 
-[1.0.2]: https://github.com/Kuswaa/clash-timers/releases/tag/v1.0.2
+[1.0.2]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/v1.0.2
