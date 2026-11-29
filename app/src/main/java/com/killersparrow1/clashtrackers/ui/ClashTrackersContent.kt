@@ -275,6 +275,8 @@ fun ClashTrackersContent(
             },
             bottomBar = {
                 if (!wide && !floatingOn) {
+                    // The tab change has its own tick (see above), so the tap tick stays off for tabs.
+                    CompositionLocalProvider(LocalTapHaptic provides false) {
                     ShortNavigationBar(arrangement = ShortNavigationBarArrangement.EqualWeight) {
                         Destination.entries.forEach { entry ->
                             ShortNavigationBarItem(
@@ -285,6 +287,7 @@ fun ClashTrackersContent(
                             )
                         }
                     }
+                    }
                 }
             },
             snackbarHost = {
@@ -293,6 +296,7 @@ fun ClashTrackersContent(
         ) { padding ->
             Row(Modifier.fillMaxSize().padding(padding)) {
                 if (wide) {
+                    CompositionLocalProvider(LocalTapHaptic provides false) {
                     NavigationRail {
                         Destination.entries.forEach { entry ->
                             NavigationRailItem(
@@ -302,6 +306,7 @@ fun ClashTrackersContent(
                                 label = { Text(stringResource(entry.labelRes)) },
                             )
                         }
+                    }
                     }
                 }
                 Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -379,12 +384,14 @@ fun ClashTrackersContent(
                                     alpha = (1f - subHide.value) * rowAlpha
                                 },
                             ) {
+                                CompositionLocalProvider(LocalTapHaptic provides false) {
                                 tabs.forEachIndexed { i, p ->
                                     androidx.compose.material3.Tab(
                                         selected = pager.currentPage == first + i,
                                         onClick = { tapScope.launch { pager.goTo(first + i, pageSpring, pagerFade) } },
                                         text = { p.labelRes?.let { Text(stringResource(it)) } },
                                     )
+                                }
                                 }
                             }
                         }
@@ -395,6 +402,7 @@ fun ClashTrackersContent(
             }
         }
         if (floating) {
+            CompositionLocalProvider(LocalTapHaptic provides false) {
             FloatingTabBar(
                 items = barItems,
                 selectedIndex = destination.ordinal,
@@ -403,6 +411,7 @@ fun ClashTrackersContent(
                 reduced = reduced,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+            }
         }
         }
         if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true })
