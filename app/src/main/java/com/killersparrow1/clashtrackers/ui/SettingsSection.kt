@@ -205,22 +205,44 @@ fun SettingsSection(
             var homeOn by remember { mutableStateOf(Notifier.homeAlerts(context)) }
             var bbOn by remember { mutableStateOf(Notifier.builderBaseAlerts(context)) }
             Text(stringResource(R.string.settings_alerts_villages), style = MaterialTheme.typography.titleSmall)
-            CheckRow(
-                title = stringResource(R.string.settings_alerts_home),
-                detail = stringResource(R.string.settings_alerts_home_desc),
-                checked = homeOn,
-            ) { on ->
-                homeOn = on
-                Notifier.setHomeAlerts(context, on)
+            // One slider: Town Hall village on the left, both in the middle, Builder Base on the right.
+            var villages by remember { mutableIntStateOf(if (homeOn && !bbOn) 0 else if (bbOn && !homeOn) 2 else 1) }
+            androidx.compose.material3.Slider(
+                value = villages.toFloat(),
+                onValueChange = { v ->
+                    val next = v.roundToInt().coerceIn(0, 2)
+                    if (next != villages) {
+                        villages = next
+                        homeOn = next != 2
+                        bbOn = next != 0
+                        Notifier.setHomeAlerts(context, homeOn)
+                        Notifier.setBuilderBaseAlerts(context, bbOn)
+                    }
+                },
+                valueRange = 0f..2f,
+                steps = 1,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            )
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf(R.string.settings_alerts_home, R.string.settings_alerts_both, R.string.settings_alerts_bb).forEachIndexed { i, label ->
+                    Text(
+                        stringResource(label),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (villages == i) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            CheckRow(
-                title = stringResource(R.string.settings_alerts_bb),
-                detail = stringResource(R.string.settings_alerts_bb_desc),
-                checked = bbOn,
-            ) { on ->
-                bbOn = on
-                Notifier.setBuilderBaseAlerts(context, on)
-            }
+            Text(
+                stringResource(
+                    when (villages) {
+                        0 -> R.string.settings_alerts_home_desc
+                        2 -> R.string.settings_alerts_bb_desc
+                        else -> R.string.settings_alerts_both_desc
+                    },
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             var respectDnd by remember { mutableStateOf(Notifier.respectDnd(context)) }
             SwitchRow(stringResource(R.string.settings_follow_dnd), respectDnd) { on ->
                 respectDnd = on

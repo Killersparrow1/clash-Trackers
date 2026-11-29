@@ -277,6 +277,8 @@
     <string name="notif_channel_quiet">Upgrade finished (follows Do Not Disturb)</string>
     <string name="notif_channel_quiet_desc">Tells you when an upgrade finishes. Stays quiet during Do Not Disturb and uses the notification volume.</string>
     <string name="settings_alerts_home">Town Hall village</string>
+    <string name="settings_alerts_both">Both</string>
+    <string name="settings_alerts_both_desc">Builders, laboratories, pet house, Star Laboratory, Clock Tower and idle reminders</string>
     <string name="settings_alerts_bb">Builder Base</string>
     <string name="settings_alerts_villages">Choose which villages to alert you about</string>
     <string name="settings_alerts_home_desc">Builders, laboratory, pet house and idle reminders</string>
