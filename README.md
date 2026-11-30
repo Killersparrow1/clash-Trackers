@@ -22,6 +22,7 @@
 <img src="docs/chip_m3.png" alt="Material 3 Expressive" height="36">
 <img src="docs/chip_privacy.png" alt="No tracking" height="36">
 <a href="LICENSE"><img src="docs/chip_mit.png" alt="MIT license" height="36"></a>
+<a href="https://github.com/Killersparrow1/clash-Trackers/releases"><img src="docs/chip_downloads.svg" alt="Total downloads" height="36"></a>
 
 [Screenshots](#screenshots) · [Highlights](#highlights) · [Quick setup](#quick-setup) · [Permissions](#permissions) · [Build](#building-from-source) · [Disclaimer](#disclaimer)
 
