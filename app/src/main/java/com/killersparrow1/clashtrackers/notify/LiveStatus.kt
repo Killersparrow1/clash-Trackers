@@ -62,20 +62,19 @@ object LiveStatus {
         val icon = runCatching { WidgetIcons.get(context).bitmapForLevel(next.iconIds.firstOrNull() ?: 0, next.iconLevel, 128) }.getOrNull()
         val finishTime = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(finishMs))
         // "Free at 6:47 pm" is only clear for today; tomorrow or later says which day.
-        val finishWhen = when (val days = daysAhead(System.currentTimeMillis(), finishMs, java.time.ZoneId.systemDefault())) {
-            0 -> finishTime
-            1 -> context.getString(R.string.live_status_tomorrow, finishTime)
-            else -> {
-                val pattern = android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "EEEdMMM")
-                context.getString(
-                    R.string.live_status_day,
-                    java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault()).format(java.util.Date(finishMs)),
-                    finishTime,
-                ).also { check(days >= 2) }
-            }
+        val days = daysAhead(System.currentTimeMillis(), finishMs, java.time.ZoneId.systemDefault())
+        fun dayText(skeleton: String): String = java.text.SimpleDateFormat(
+            android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), skeleton),
+            java.util.Locale.getDefault(),
+        ).format(java.util.Date(finishMs))
+        val finishWhen = when (days) {
+            0 -> context.getString(R.string.live_status_free_today, finishTime)
+            1 -> context.getString(R.string.live_status_free_tomorrow, finishTime)
+            else -> context.getString(R.string.live_status_free_day, dayText("EEEdMMM"), finishTime)
         }
         val chipText = when (chip(context)) {
-            CHIP_FINISH_TIME -> finishTime
+            // The chip is tiny, so a later day is just a short weekday in front of the time.
+            CHIP_FINISH_TIME -> if (days == 0) finishTime else "${dayText("EEE")} $finishTime"
             CHIP_FREE_BUILDERS -> "$free/$total"
             else -> null // the system counts down by itself
         }
