@@ -129,6 +129,8 @@ object ExportParser {
                 hasStarLab = starLab != null || root.array("units2").objects().isNotEmpty(),
                 starLabLevel = starLab?.int("lvl"),
                 labLevel = homeLab?.int("lvl"),
+                buildingVariants = (root["building_variants"] as? JsonArray)
+                    ?.mapNotNull { (it as? JsonPrimitive)?.intOrNull }.orEmpty(),
                 gearedUp = root.array("buildings").objects().filter { (it.int("gear_up") ?: 0) > 0 }.mapNotNull { it.int("data") }.toSet(),
             )
         )

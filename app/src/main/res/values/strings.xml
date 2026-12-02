@@ -560,4 +560,9 @@
     <string name="shizuku_allow">Allow</string>
     <string name="shizuku_retry">Retry</string>
     <string name="shizuku_running_hint">While this is running, the Clash Companion import button is hidden. It comes back if Shizuku stops.</string>
+    <string name="th_theme_title">Town Hall theme</string>
+    <string name="th_theme_hint">The game does not say which theme your Town Hall wears, so pick yours.</string>
+    <string name="th_theme_archer">Archer Hall</string>
+    <string name="th_theme_barbarian">Barbarian Hall</string>
+    <string name="th_theme_wizard">Wizard Hall</string>
 </resources>

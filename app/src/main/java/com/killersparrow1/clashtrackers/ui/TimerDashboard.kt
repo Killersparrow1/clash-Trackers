@@ -58,6 +58,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -107,6 +108,7 @@ fun TimerDashboard(
     onDeleteAccount: (String) -> Unit,
     modifier: Modifier = Modifier,
     wide: Boolean = false,
+    onPickTheme: (String) -> Unit = {},
 ) {
     var filter by rememberSaveable { mutableStateOf(TimerFilter.ALL) }
     var showHelp by rememberSaveable { mutableStateOf(false) }
@@ -159,7 +161,7 @@ fun TimerDashboard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (shown.hasData) {
-                item(key = "village", span = { GridItemSpan(maxLineSpan) }) { VillageOverviewCard(shown, lastSync, busy, onSync) }
+                item(key = "village", span = { GridItemSpan(maxLineSpan) }) { VillageOverviewCard(shown, lastSync, busy, onSync, onPickTheme) }
             } else {
                 item(key = "welcome", span = { GridItemSpan(maxLineSpan) }) {
                     SectionCard(stringResource(R.string.welcome_title)) {
@@ -384,15 +386,19 @@ private fun AccountSwitcherBar(
 
 /** One card for the village: name, Town Hall (with its picture), the next finish, the sync button and when it last ran. */
 @Composable
-private fun VillageOverviewCard(model: WidgetModel, last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit) {
+private fun VillageOverviewCard(
+    model: WidgetModel, last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit, onPickTheme: (String) -> Unit,
+) {
+    var pickTheme by rememberSaveable { mutableStateOf(false) }
     val failed = last?.ok == false
     var showDetails by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val autoSync = remember { com.killersparrow1.clashtrackers.sync.ClipboardAutoSync.enabled(context) }
     val density = LocalDensity.current
-    val picture = remember(model.townHall) {
-        WidgetIcons.get(context).townHall(model.townHall, with(density) { 96.dp.roundToPx() })?.asImageBitmap()
+    val picture = remember(model.townHall, model.townHallTheme) {
+        WidgetIcons.get(context).townHall(model.townHall, with(density) { 96.dp.roundToPx() }, model.townHallTheme)?.asImageBitmap()
     }
+    val canPick = model.townHallThemes.size > 1
     Card(
         modifier = Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(
@@ -416,8 +422,14 @@ private fun VillageOverviewCard(model: WidgetModel, last: SyncLogEntry?, busy: B
                 }
                 if (picture != null) {
                     Spacer(Modifier.size(12.dp))
-                    Image(bitmap = picture, contentDescription = null, modifier = Modifier.iconTile(96.dp))
+                    Image(
+                        bitmap = picture, contentDescription = null,
+                        modifier = Modifier.iconTile(96.dp).then(if (canPick) Modifier.clickable { pickTheme = true } else Modifier),
+                    )
                 }
+            }
+            if (pickTheme && canPick) {
+                ThemePickerDialog(model.townHall, model.townHallTheme, model.townHallThemes, onPickTheme) { pickTheme = false }
             }
             model.nextRunningTimer()?.let { next ->
                 next.row.finishAt?.let {
@@ -779,4 +791,41 @@ private fun GoldPassBanner(tag: String?, now: Long) {
             onLater = { open = false },
         )
     }
+}
+
+/** Pick which Town Hall 19 theme this account uses (the export lists owned themes but not the one shown). */
+@Composable
+private fun ThemePickerDialog(townHall: Int?, current: String?, themes: List<String>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.th_theme_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.th_theme_hint), style = MaterialTheme.typography.bodyMedium)
+                themes.forEach { theme ->
+                    val picture = remember(theme) {
+                        WidgetIcons.get(context).townHall(townHall, with(density) { 64.dp.roundToPx() }, theme)?.asImageBitmap()
+                    }
+                    val label = when (theme) {
+                        "archer" -> R.string.th_theme_archer
+                        "barbarian" -> R.string.th_theme_barbarian
+                        else -> R.string.th_theme_wizard
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+                            .clickable { onPick(theme); onDismiss() }.padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        if (picture != null) Image(bitmap = picture, contentDescription = null, modifier = Modifier.size(48.dp))
+                        Text(stringResource(label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        RadioButton(selected = theme == current, onClick = null)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
+    )
 }

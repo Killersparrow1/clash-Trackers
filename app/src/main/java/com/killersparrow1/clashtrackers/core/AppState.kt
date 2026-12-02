@@ -89,6 +89,8 @@ data class AccountSettings(
     val totalBuildersOverride: Int? = null,
     val boosts: BoostSettings = BoostSettings(),
     val playerName: String? = null,
+    /** Chosen Town Hall 19 theme ("archer", "barbarian", "wizard"); null = the first owned one. */
+    val townHallTheme: String? = null,
 ) {
     val displayName: String get() = playerName?.trim()?.takeIf { it.isNotEmpty() } ?: AppSettings.DEFAULT_PLAYER_NAME
     val needsPlayerName: Boolean get() = playerName == null
@@ -120,6 +122,8 @@ data class AppSettings(
     val widgetTheme: String = "material_you",
     /** The bottom tabs float as a pill that hides on scroll; off = the usual docked bar that always stays. */
     val floatingTabBar: Boolean = true,
+    /** Chosen Town Hall 19 theme of the selected account; see [AccountSettings.townHallTheme]. */
+    val townHallTheme: String? = null,
 ) {
     /** The name the widget shows: [playerName], or [DEFAULT_PLAYER_NAME] if it is missing or blank. */
     val displayName: String get() = playerName?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_PLAYER_NAME

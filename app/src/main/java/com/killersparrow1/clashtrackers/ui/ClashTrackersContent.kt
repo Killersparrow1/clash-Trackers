@@ -356,6 +356,7 @@ fun ClashTrackersContent(
                                     onRenameAccount = onRenameAccount,
                                     onDeleteAccount = onDeleteAccount,
                                     wide = wide,
+                                    onPickTheme = { theme -> onSettingsChange { it.copy(townHallTheme = theme) } },
                                 )
                                 Page.PLAN_ROAD -> PlanPage(state.export, pageModel, pageNow, 0)
                                 Page.PLAN_BEDTIME -> PlanPage(state.export, pageModel, pageNow, 1)
