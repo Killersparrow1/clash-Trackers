@@ -59,6 +59,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -399,6 +400,10 @@ private fun VillageOverviewCard(
         WidgetIcons.get(context).townHall(model.townHall, with(density) { 96.dp.roundToPx() }, model.townHallTheme)?.asImageBitmap()
     }
     val canPick = model.townHallThemes.size > 1
+    // A one-time bubble on the picture tells Town Hall 19 players they can change the theme.
+    var hint by remember { mutableStateOf(canPick && !ThemeHint.seen(context)) }
+    fun closeHint() { hint = false; ThemeHint.markSeen(context) }
+    LaunchedEffect(hint) { if (hint) { kotlinx.coroutines.delay(9_000); closeHint() } }
     Card(
         modifier = Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(
@@ -422,10 +427,34 @@ private fun VillageOverviewCard(
                 }
                 if (picture != null) {
                     Spacer(Modifier.size(12.dp))
-                    Image(
-                        bitmap = picture, contentDescription = null,
-                        modifier = Modifier.iconTile(96.dp).then(if (canPick) Modifier.clickable { pickTheme = true } else Modifier),
-                    )
+                    Box {
+                        Image(
+                            bitmap = picture, contentDescription = null,
+                            modifier = Modifier.iconTile(96.dp)
+                                .then(if (canPick) Modifier.clickable { closeHint(); pickTheme = true } else Modifier),
+                        )
+                        if (hint) {
+                            androidx.compose.ui.window.Popup(
+                                alignment = Alignment.TopEnd,
+                                offset = androidx.compose.ui.unit.IntOffset(0, with(density) { (-44).dp.roundToPx() }),
+                                onDismissRequest = { closeHint() },
+                            ) {
+                                Surface(
+                                    onClick = { closeHint() },
+                                    shape = MaterialTheme.shapes.extraLarge,
+                                    color = MaterialTheme.colorScheme.inverseSurface,
+                                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                                    shadowElevation = 6.dp,
+                                ) {
+                                    Text(
+                                        stringResource(R.string.th_theme_bubble),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
             if (pickTheme && canPick) {
@@ -828,4 +857,11 @@ private fun ThemePickerDialog(townHall: Int?, current: String?, themes: List<Str
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
+}
+
+/** Remembers that the "tap to change theme" bubble was shown, so it appears once. */
+private object ThemeHint {
+    private const val PREFS = "th_theme_hint"
+    fun seen(c: android.content.Context) = runCatching { c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean("seen", false) }.getOrDefault(true)
+    fun markSeen(c: android.content.Context) { runCatching { c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("seen", true).apply() } }
 }

@@ -565,4 +565,5 @@
     <string name="th_theme_archer">Archer Hall</string>
     <string name="th_theme_barbarian">Barbarian Hall</string>
     <string name="th_theme_wizard">Wizard Hall</string>
+    <string name="th_theme_bubble">Tap to change your Town Hall theme</string>
 </resources>
