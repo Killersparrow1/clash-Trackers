@@ -72,6 +72,7 @@ object LiveStatus {
             1 -> context.getString(R.string.live_status_free_tomorrow, finishTime)
             else -> context.getString(R.string.live_status_free_day, dayText("EEEdMMM"), finishTime)
         }
+        val builders = context.getString(R.string.live_status_builders, busy, total, free)
         val chipText = when (chip(context)) {
             // The chip is tiny, so a later day is just a short weekday in front of the time.
             CHIP_FINISH_TIME -> if (days == 0) finishTime else "${dayText("EEE")} $finishTime"
@@ -81,11 +82,9 @@ object LiveStatus {
         val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setContentTitle(next.label)
-            .setContentText(
-                // "5 of 5 busy" already says nothing is free, so "0 free" is left out.
-                if (free == 0) context.getString(R.string.live_status_text_all_busy, finishWhen, busy, total)
-                else context.getString(R.string.live_status_text, finishWhen, busy, total, free),
-            )
+            .setContentText("$finishWhen · $builders") // collapsed: one line
+            // Expanded: the finish day and time on one row, the builder count on the next.
+            .setStyle(NotificationCompat.BigTextStyle().bigText("$finishWhen\n$builders"))
             .setWhen(finishMs)
             .setShowWhen(true)
             .setUsesChronometer(true)

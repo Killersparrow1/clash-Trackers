@@ -8,7 +8,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Added
 
-- The live builder notification no longer cuts the item name short ("Next free:" is gone from the title) and drops "0 free" when every builder is busy.
+- The live builder notification no longer cuts the item name short ("Next free:" is gone from the title). Expanded, it has two rows: "Free today/tomorrow at ..." and "5 of 5 busy · 0 free".
 
 - **Scroll motion blur** (Android 13+, on at High by default; Settings > Personalization turns it Off or lowers it) for the Timers, Plan and Clash lists and the swipe between pages.
 - A **monthly support popup** (star on GitHub, share, discuss on Reddit, join the Telegram group; it stops for good once all four buttons have been used): at most once a month, 14 days apart, after the app has been in use for a minute. Developer options can show it for testing.
