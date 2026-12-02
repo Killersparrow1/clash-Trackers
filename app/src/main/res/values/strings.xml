@@ -533,8 +533,8 @@
     <string name="ev_settings_blocked">Notifications are off for this app, so no alert was shown.</string>
     <string name="live_status_channel">Live builder status</string>
     <string name="live_status_channel_desc">An ongoing notification counting down to the next free builder.</string>
-    <string name="live_status_title">Next free: %1$s</string>
     <string name="live_status_text">%1$s · %2$d of %3$d busy · %4$d free</string>
+    <string name="live_status_text_all_busy">%1$s · %2$d of %3$d busy</string>
     <string name="live_status_free_today">Free at %1$s</string>
     <string name="live_status_free_tomorrow">Free tomorrow at %1$s</string>
     <string name="live_status_free_day">Free %1$s at %2$s</string>

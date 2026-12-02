@@ -80,8 +80,12 @@ object LiveStatus {
         }
         val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_timer)
-            .setContentTitle(context.getString(R.string.live_status_title, next.label))
-            .setContentText(context.getString(R.string.live_status_text, finishWhen, busy, total, free))
+            .setContentTitle(next.label)
+            .setContentText(
+                // "5 of 5 busy" already says nothing is free, so "0 free" is left out.
+                if (free == 0) context.getString(R.string.live_status_text_all_busy, finishWhen, busy, total)
+                else context.getString(R.string.live_status_text, finishWhen, busy, total, free),
+            )
             .setWhen(finishMs)
             .setShowWhen(true)
             .setUsesChronometer(true)
