@@ -96,6 +96,8 @@ data class VillageExport(
     val hasStarLab: Boolean = false,
     /** Star Laboratory level when `buildings2` lists it. */
     val starLabLevel: Int? = null,
+    /** `building_variants`: Town Hall 19 themes the account owns (game ids 119000000-2). It is an owned list; the export does not say which one is shown. */
+    val buildingVariants: List<Int> = emptyList(),
     /** Home village Laboratory level when `buildings` lists it. */
     val labLevel: Int? = null,
 ) {

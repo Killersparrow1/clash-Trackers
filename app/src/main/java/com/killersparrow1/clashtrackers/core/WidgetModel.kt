@@ -60,6 +60,10 @@ data class WidgetModel(
     val soup: BoostPill = BoostPill(BoostType.STUDY_SOUP, null),
     /** Clock Tower cooldown chip on the Builder Base line; null when there is no valid cooldown to show. */
     val clockTower: ClockTowerPill? = null,
+    /** Town Hall 19 theme shown in the app ("archer", ...), or null for the plain picture. */
+    val townHallTheme: String? = null,
+    /** Themes the account owns and can pick from (only Town Hall 19); the picker needs two or more. */
+    val townHallThemes: List<String> = emptyList(),
 ) {
     /** Show the Builder Base section only when there is something running or just finished there. */
     val showBuilderBase: Boolean get() = bbRows.isNotEmpty() || (starLabRow != null && starLabRow.kind != RowKind.IDLE)
@@ -333,6 +337,8 @@ object WidgetModelBuilder {
             extraLabRows = labRowsSorted.drop(1),
             text = text,
             clockTower = clockTower,
+            townHallTheme = TownHallThemes.resolve(export.townHallLevel, export.buildingVariants, settings.townHallTheme),
+            townHallThemes = TownHallThemes.owned(export.townHallLevel, export.buildingVariants),
         )
     }
 

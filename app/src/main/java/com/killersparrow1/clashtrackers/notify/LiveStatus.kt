@@ -37,6 +37,13 @@ object LiveStatus {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_CHIP, chip).apply()
     }
 
+    /** Calendar days from now to [finishMs] in [zone]: 0 for today, 1 for tomorrow and so on (never below 0). */
+    internal fun daysAhead(nowMs: Long, finishMs: Long, zone: java.time.ZoneId): Int {
+        val today = java.time.Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+        val day = java.time.Instant.ofEpochMilli(finishMs).atZone(zone).toLocalDate()
+        return java.time.temporal.ChronoUnit.DAYS.between(today, day).toInt().coerceAtLeast(0)
+    }
+
     /** Posts, updates or removes the notification so it matches [model] (the selected village's builders). */
     fun update(context: Context, model: WidgetModel?) {
         val nm = NotificationManagerCompat.from(context)
@@ -54,15 +61,27 @@ object LiveStatus {
         val free = (total - busy).coerceAtLeast(0)
         val icon = runCatching { WidgetIcons.get(context).bitmapForLevel(next.iconIds.firstOrNull() ?: 0, next.iconLevel, 128) }.getOrNull()
         val finishTime = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(finishMs))
+        // "Free at 6:47 pm" is only clear for today; tomorrow or later says which day.
+        val days = daysAhead(System.currentTimeMillis(), finishMs, java.time.ZoneId.systemDefault())
+        fun dayText(skeleton: String): String = java.text.SimpleDateFormat(
+            android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), skeleton),
+            java.util.Locale.getDefault(),
+        ).format(java.util.Date(finishMs))
+        val finishWhen = when (days) {
+            0 -> context.getString(R.string.live_status_free_today, finishTime)
+            1 -> context.getString(R.string.live_status_free_tomorrow, finishTime)
+            else -> context.getString(R.string.live_status_free_day, dayText("EEEdMMM"), finishTime)
+        }
         val chipText = when (chip(context)) {
-            CHIP_FINISH_TIME -> finishTime
+            // The chip is tiny, so a later day is just a short weekday in front of the time.
+            CHIP_FINISH_TIME -> if (days == 0) finishTime else "${dayText("EEE")} $finishTime"
             CHIP_FREE_BUILDERS -> "$free/$total"
             else -> null // the system counts down by itself
         }
         val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setContentTitle(context.getString(R.string.live_status_title, next.label))
-            .setContentText(context.getString(R.string.live_status_text, finishTime, busy, total, free))
+            .setContentText(context.getString(R.string.live_status_text, finishWhen, busy, total, free))
             .setWhen(finishMs)
             .setShowWhen(true)
             .setUsesChronometer(true)

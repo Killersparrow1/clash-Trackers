@@ -121,6 +121,7 @@ class StateRepository(context: Context) {
             notificationsEnabled = global.notificationsEnabled,
             liveCountdown = global.liveCountdown,
             playerName = acctSettings.playerName,
+            townHallTheme = acctSettings.townHallTheme,
             widgetTheme = global.widgetTheme,
             floatingTabBar = global.floatingTabBar,
         )
@@ -150,6 +151,7 @@ class StateRepository(context: Context) {
             notificationsEnabled = global.notificationsEnabled,
             liveCountdown = global.liveCountdown,
             playerName = acct.playerName,
+            townHallTheme = acct.townHallTheme,
             widgetTheme = global.widgetTheme,
             floatingTabBar = global.floatingTabBar,
         )
@@ -403,6 +405,7 @@ class StateRepository(context: Context) {
                 notificationsEnabled = global.notificationsEnabled,
                 liveCountdown = global.liveCountdown,
                 playerName = acct.playerName,
+                townHallTheme = acct.townHallTheme,
                 widgetTheme = global.widgetTheme,
             floatingTabBar = global.floatingTabBar,
             )
@@ -419,6 +422,7 @@ class StateRepository(context: Context) {
                 totalBuildersOverride = next.totalBuildersOverride,
                 boosts = next.boosts,
                 playerName = next.playerName,
+                townHallTheme = next.townHallTheme,
             )
             prefs[acctKey] = updatedAcct.encode()
             if (tag != null) {

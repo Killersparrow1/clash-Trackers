@@ -840,13 +840,15 @@ class WidgetIcons private constructor(private val context: Context) {
         .also { levelIds = it }
 
     /** Big, sharp Town Hall art for the app (`assets/townhall/th_<level>.webp`, 384 px); the nearest lower level if one is missing. */
-    fun townHall(level: Int?, sizePx: Int): Bitmap? {
+    fun townHall(level: Int?, sizePx: Int, theme: String? = null): Bitmap? {
         val top = (level ?: return null).coerceIn(1, 40)
         for (l in top downTo 1) {
-            val key = "th_$l@$sizePx"
+            // TH19 has themed halls (archer, barbarian, wizard); no theme or a missing file uses the default art.
+            val file = if (l == 19 && theme in TH19_THEMES) "th_19_$theme" else "th_$l"
+            val key = "$file@$sizePx"
             cache.get(key)?.let { return it }
             val decoded = runCatching {
-                context.assets.open("townhall/th_$l.webp").use { BitmapFactory.decodeStream(it) }
+                context.assets.open("townhall/$file.webp").use { BitmapFactory.decodeStream(it) }
             }.getOrNull() ?: continue
             val scale = sizePx.toFloat() / maxOf(decoded.width, decoded.height)
             val out = if (scale >= 1f) decoded else Bitmap.createScaledBitmap(
@@ -870,6 +872,7 @@ class WidgetIcons private constructor(private val context: Context) {
 
     companion object {
         private val EXTENSIONS = listOf("webp", "png")
+        val TH19_THEMES = listOf("archer", "barbarian", "wizard")
         private val LEVEL_NAME = Regex("^(\\d+)_\\d+\\.(?:webp|png)$")
 
         @Volatile private var instance: WidgetIcons? = null
