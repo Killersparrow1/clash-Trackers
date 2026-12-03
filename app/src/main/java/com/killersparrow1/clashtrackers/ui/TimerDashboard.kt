@@ -78,6 +78,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.killersparrow1.clashtrackers.R
+import com.killersparrow1.clashtrackers.core.GameIds
+import com.killersparrow1.clashtrackers.core.HelperState
+import com.killersparrow1.clashtrackers.core.HelperStatus
+import com.killersparrow1.clashtrackers.core.HelperStatuses
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.killersparrow1.clashtrackers.core.AccountMeta
 import com.killersparrow1.clashtrackers.core.ActiveBoostState
 import com.killersparrow1.clashtrackers.core.Countdown
@@ -163,6 +170,8 @@ fun TimerDashboard(
         ) {
             if (shown.hasData) {
                 item(key = "village", span = { GridItemSpan(maxLineSpan) }) { VillageOverviewCard(shown, lastSync, busy, onSync, onPickTheme) }
+                val helpers = if (export == null) emptyList() else HelperStatuses.compute(export, shownNow)
+                if (helpers.isNotEmpty()) item(key = "helpers", span = { GridItemSpan(maxLineSpan) }) { HelpersRow(helpers, shownNow) }
             } else {
                 item(key = "welcome", span = { GridItemSpan(maxLineSpan) }) {
                     SectionCard(stringResource(R.string.welcome_title)) {
@@ -864,4 +873,60 @@ private object ThemeHint {
     private const val PREFS = "th_theme_hint"
     fun seen(c: android.content.Context) = runCatching { c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean("seen", false) }.getOrDefault(true)
     fun markSeen(c: android.content.Context) { runCatching { c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("seen", true).apply() } }
+}
+
+/** One chip per helper in the export (the Prospector only shows for accounts that have it): picture, state and level. */
+@Composable
+private fun HelpersRow(helpers: List<HelperStatus>, now: Long) {
+    val context = LocalContext.current
+    val text = remember { com.killersparrow1.clashtrackers.data.WidgetTexts.get(context) }
+    SectionCard(stringResource(R.string.helpers_title)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            helpers.forEach { h ->
+                val (file, name) = when (h.dataId) {
+                    GameIds.HELPER_BUILDERS_APPRENTICE -> "apprentice" to R.string.helper_apprentice
+                    GameIds.HELPER_LAB_ASSISTANT -> "lab_assistant" to R.string.helper_lab_assistant
+                    GameIds.HELPER_ALCHEMIST -> "alchemist" to R.string.helper_alchemist
+                    else -> "prospector" to R.string.helper_prospector
+                }
+                val picture = remember(file) {
+                    runCatching { context.assets.open("helpers/$file.webp").use { android.graphics.BitmapFactory.decodeStream(it) } }
+                        .getOrNull()?.asImageBitmap()
+                }
+                val ring = when (h.state) {
+                    HelperState.READY -> MaterialTheme.colorScheme.tertiary
+                    HelperState.WORKING -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.outlineVariant
+                }
+                val status = when (h.state) {
+                    HelperState.READY -> stringResource(R.string.helper_ready)
+                    HelperState.WORKING -> stringResource(R.string.helper_working)
+                    HelperState.COOLDOWN -> text.formatRemaining(((h.until ?: now) - now).coerceAtLeast(0))
+                    HelperState.LEVEL_ONLY -> stringResource(R.string.helper_level, h.level)
+                }
+                Column(
+                    Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Box(
+                        Modifier.size(56.dp).clip(CircleShape)
+                            .border(2.dp, ring, CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (picture != null) Image(bitmap = picture, contentDescription = null, modifier = Modifier.size(44.dp))
+                    }
+                    Text(
+                        stringResource(name), style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        status, style = MaterialTheme.typography.labelLarge,
+                        color = if (h.state == HelperState.READY) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
 }

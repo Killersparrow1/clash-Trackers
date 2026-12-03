@@ -8,6 +8,8 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Added
 
+- **Helpers card:** the Builder's Apprentice, Lab Assistant, Alchemist and (Gold Pass) Prospector with their pictures. The first two show ready, working or the time until ready; the Alchemist and Prospector show their level.
+
 - The live builder notification no longer cuts the item name short ("Next free:" is gone from the title). Expanded, it has two rows: "Free today/tomorrow at ..." and "5 of 5 busy · 0 free".
 
 - **Scroll motion blur** (Android 13+, on at High by default; Settings > Personalization turns it Off or lowers it) for the Timers, Plan and Clash lists and the swipe between pages.

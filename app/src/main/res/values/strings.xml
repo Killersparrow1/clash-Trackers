@@ -565,4 +565,10 @@
     <string name="th_theme_barbarian">Barbarian Hall</string>
     <string name="th_theme_wizard">Wizard Hall</string>
     <string name="th_theme_bubble">Tap to change your Town Hall theme</string>
+    <string name="helpers_title">Helpers</string>
+    <string name="helper_alchemist">Alchemist</string>
+    <string name="helper_prospector">Prospector</string>
+    <string name="helper_ready">Ready</string>
+    <string name="helper_working">Working</string>
+    <string name="helper_level">Lv %1$d</string>
 </resources>
