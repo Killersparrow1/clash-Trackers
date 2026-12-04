@@ -2,7 +2,6 @@ package com.killersparrow1.clashtrackers.widget
 
 import android.content.Context
 import com.killersparrow1.clashtrackers.core.WinterVillage
-import com.killersparrow1.clashtrackers.update.RemoteConfig
 import java.time.ZonedDateTime
 
 /** Android side of [WinterVillage]: reads the remote switch and remembers which theme a widget had before. */
@@ -10,13 +9,13 @@ object WinterVillageGate {
     private const val PREFS = "winter_village"
 
     fun active(c: Context, now: ZonedDateTime = ZonedDateTime.now()): Boolean =
-        forced(c) || WinterVillage.isActive(now, RemoteConfig.get(c).christmasWidgetEnabled)
+        forced(c) || WinterVillage.inWindow(now)
 
     /** Developer options only: pretend the window is open, to try the theme outside 20-26 December. */
     fun forced(c: Context): Boolean = p(c).getBoolean("debug_force", false)
     fun setForced(c: Context, on: Boolean) { p(c).edit().putBoolean("debug_force", on).apply() }
 
-    fun themeId(c: Context): String = WinterVillage.themeId(RemoteConfig.get(c).christmasWidgetThemeId)
+    fun themeId(c: Context): String = WinterVillage.DEFAULT_ID
 
     private fun p(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 

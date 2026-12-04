@@ -6,7 +6,6 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.killersparrow1.clashtrackers.core.festival.FestivalPlanner
-import com.killersparrow1.clashtrackers.update.RemoteConfig
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 
@@ -28,12 +27,11 @@ object FestivalScheduler {
         val c = context.applicationContext
         val wm = WorkManager.getInstance(c)
         val store = FestivalStore(c)
-        val cfg = RemoteConfig.get(c)
         store.prune(now.toLocalDate())
         com.killersparrow1.clashtrackers.widget.WinterVillageWorker.schedule(c, now) // widgets go back to their old theme when the window closes
         wm.cancelAllWorkByTag(TAG_ALL)
         val plan = FestivalPlanner.plan(
-            FestivalCatalogLoader.load(c), store.prefs(), now, store.notified(), store.lastOpenAt(), cfg.festivalWishesEnabled,
+            FestivalCatalogLoader.load(c), store.prefs(), now, store.notified(), store.lastOpenAt(),
         )
         for (p in plan) {
             val delay = FestivalPlanner.delay(now, p.sendAt).toMillis().coerceAtLeast(0)
@@ -50,16 +48,6 @@ object FestivalScheduler {
                 .setInputData(data)
                 .build()
             wm.enqueueUniqueWork(tag(p.winner.festival.id, p.winner.date.year), ExistingWorkPolicy.REPLACE, req)
-        }
-    }
-
-    /** Reschedules when the remote catalog version changed since it was last applied. */
-    suspend fun rescheduleIfCatalogChanged(context: Context) {
-        val store = FestivalStore(context)
-        val version = RemoteConfig.get(context).festivalCatalogVersion.toString()
-        if (store.appliedCatalogVersion() != version) {
-            store.setAppliedCatalogVersion(version)
-            reschedule(context)
         }
     }
 }

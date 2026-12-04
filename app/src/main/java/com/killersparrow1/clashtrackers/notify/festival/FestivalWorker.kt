@@ -8,7 +8,6 @@ import com.killersparrow1.clashtrackers.core.festival.FestivalPlanner
 import com.killersparrow1.clashtrackers.core.festival.Occurrence
 import com.killersparrow1.clashtrackers.core.festival.Planned
 import com.killersparrow1.clashtrackers.data.StateRepository
-import com.killersparrow1.clashtrackers.update.RemoteConfig
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -30,7 +29,7 @@ class FestivalWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val date = inputData.getString(FestivalScheduler.KEY_DATE)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return
         val sendAt = inputData.getLong(FestivalScheduler.KEY_SEND_AT, 0L)
         val prefs = store.prefs()
-        if (!prefs.master || !RemoteConfig.get(c).festivalWishesEnabled) return
+        if (!prefs.master) return
         // WorkManager can run late (Doze, battery saver); a wish that is half a day late is no longer a wish for today.
         if (sendAt > 0 && System.currentTimeMillis() - sendAt > TimeUnit.HOURS.toMillis(12)) return
         val catalog = FestivalCatalogLoader.load(c)

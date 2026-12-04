@@ -74,15 +74,6 @@ class MainActivity : ComponentActivity() {
         // The start-up animation plays on a fresh launch only (not after a rotation or a process restore).
         val playSplash = savedInstanceState == null
         com.killersparrow1.clashtrackers.update.UpdateCheckJob.sync(this) // background check for new releases (follows the same switch)
-        // Remote switches (Winter Village, festival wishes): download quietly, then re-plan and redraw if something changed.
-        lifecycleScope.launch {
-            runCatching {
-                if (com.killersparrow1.clashtrackers.update.RemoteConfig.refresh(applicationContext)) {
-                    com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(applicationContext, "remote")
-                }
-                com.killersparrow1.clashtrackers.notify.festival.FestivalScheduler.rescheduleIfCatalogChanged(applicationContext)
-            }
-        }
         // Game data and event dates come from the internet: say so when there is no connection (fresh launch only).
         if (savedInstanceState == null && !com.killersparrow1.clashtrackers.update.Connectivity.isOnline(this)) {
             android.widget.Toast.makeText(this, R.string.offline_toast, android.widget.Toast.LENGTH_LONG).show()
