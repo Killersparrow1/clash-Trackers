@@ -30,6 +30,7 @@ object FestivalScheduler {
         val store = FestivalStore(c)
         val cfg = RemoteConfig.get(c)
         store.prune(now.toLocalDate())
+        com.killersparrow1.clashtrackers.widget.WinterVillageWorker.schedule(c, now) // widgets go back to their old theme when the window closes
         wm.cancelAllWorkByTag(TAG_ALL)
         val plan = FestivalPlanner.plan(
             FestivalCatalogLoader.load(c), store.prefs(), now, store.notified(), store.lastOpenAt(), cfg.festivalWishesEnabled,

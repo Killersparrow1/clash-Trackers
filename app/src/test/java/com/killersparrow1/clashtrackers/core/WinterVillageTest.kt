@@ -49,4 +49,11 @@ class WinterVillageTest {
         assertTrue(WinterVillage.isWinter("winter_village_2027"))
         assertFalse(WinterVillage.isWinter("dark"))
     }
+
+    @Test fun closesAtMidnightAfterThe26th() {
+        val z = ZoneId.of("Asia/Kolkata")
+        assertEquals(ZonedDateTime.of(2026, 12, 27, 0, 0, 0, 0, z), WinterVillage.closesAt(ZonedDateTime.of(2026, 12, 22, 9, 0, 0, 0, z)))
+        assertEquals(null, WinterVillage.closesAt(ZonedDateTime.of(2026, 12, 27, 0, 0, 0, 0, z)))
+        assertEquals(null, WinterVillage.closesAt(ZonedDateTime.of(2026, 12, 4, 9, 0, 0, 0, z)))
+    }
 }

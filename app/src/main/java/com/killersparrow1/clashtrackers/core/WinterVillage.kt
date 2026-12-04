@@ -37,6 +37,10 @@ object WinterVillage {
     /** True for [DEFAULT_ID] and remote variants of it (`winter_village_2027`): they all use the Winter Village look. */
     fun isWinter(themeId: String): Boolean = themeId.startsWith(DEFAULT_ID)
 
+    /** The moment the window closes (27 Dec 00:00 local) when [now] is inside it, else null; used to redraw widgets right then. */
+    fun closesAt(now: ZonedDateTime): ZonedDateTime? =
+        if (inWindow(now)) LocalDate.of(now.year, MONTH, LAST_DAY + 1).atStartOfDay(now.zone) else null
+
     /** First day of the window in [year], handy for tests and the debug screen. */
     fun start(year: Int): LocalDate = LocalDate.of(year, MONTH, FIRST_DAY)
 }
