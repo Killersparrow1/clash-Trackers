@@ -8,6 +8,8 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Added
 
+- Sub-tab and bottom-bar labels shrink to fit instead of breaking a word across two lines (large system text, large display size, wide fonts).
+
 - **Fonts:** Settings > Personalization > Font lets you choose the Clash-style font (default), the phone's system font, or Clash, Supercell's own font from the Fan Kit (sized down to fit). The three Material app looks now carry Material icons. The widgets follow the chosen font too (the minimal widget keeps its dot-matrix font).
 - **Helper chips:** idle helpers are grey, active ones in colour; tapping one opens a sheet with what it does and where it stands.
 

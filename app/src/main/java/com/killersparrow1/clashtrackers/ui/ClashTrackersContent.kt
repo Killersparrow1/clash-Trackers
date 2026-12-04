@@ -390,7 +390,7 @@ fun ClashTrackersContent(
                                     androidx.compose.material3.Tab(
                                         selected = pager.currentPage == first + i,
                                         onClick = { tapScope.launch { pager.goTo(first + i, pageSpring, pagerFade) } },
-                                        text = { p.labelRes?.let { Text(stringResource(it)) } },
+                                        text = { p.labelRes?.let { FitText(stringResource(it)) } },
                                     )
                                 }
                                 }
