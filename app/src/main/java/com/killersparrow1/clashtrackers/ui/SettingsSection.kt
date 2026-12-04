@@ -781,7 +781,7 @@ private fun AppLookPicker() {
     }
 }
 
-/** The font of titles as an Android drop-down: Lilita One, the phone's own font, and Supercell Magic when the app has it. */
+/** The font of titles as an Android drop-down: Lilita One, the phone's own font, and the official Clash font. */
 @Composable
 private fun AppFontPicker() {
     val context = LocalContext.current

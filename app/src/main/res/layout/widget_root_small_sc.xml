@@ -21,9 +21,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/supercell_magic"
+            android:fontFamily="@font/clash_regular"
             android:textColor="@color/w_white"
-            android:textSize="9dp"
+            android:textSize="12dp"
             android:singleLine="true" />
 
         <Button

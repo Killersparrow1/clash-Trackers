@@ -13,22 +13,22 @@
         android:id="@+id/who"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/supercell_magic"
+        android:fontFamily="@font/clash_regular"
         android:paddingBottom="6dp"
         android:ellipsize="end"
         android:singleLine="true"
         android:textColor="@color/w_white"
-        android:textSize="9dp" />
+        android:textSize="12dp" />
 
     <TextView
         android:id="@+id/empty"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fontFamily="@font/supercell_magic"
+        android:fontFamily="@font/clash_regular"
         android:gravity="center"
         android:textColor="@color/w_white"
-        android:textSize="9dp"
+        android:textSize="12dp"
         android:visibility="gone" />
 
     <LinearLayout

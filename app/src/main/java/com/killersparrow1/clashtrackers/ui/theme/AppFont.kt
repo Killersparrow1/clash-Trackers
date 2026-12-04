@@ -19,7 +19,7 @@ enum class AppFont(val key: String) {
     CLASH("clash"),
     /** The phone's own font. */
     SYSTEM("system"),
-    /** Supercell-Magic (`res/font/supercell_magic.ttf`). */
+    /** The Clash font from the Supercell Fan Kit (`res/font/clash_regular.otf`, `clash_bold.otf`). */
     SUPERCELL("supercell");
 
     companion object {
@@ -30,12 +30,12 @@ enum class AppFont(val key: String) {
 object AppFontStore {
     private const val PREFS = "app_font"
     private val state = mutableStateOf<AppFont?>(null)
-    /** Supercell Magic is about 1.4x taller and 1.7x wider than Lilita One at the same size, so its sizes are scaled down. */
-    const val SUPERCELL_SCALE = 0.65f
+    /** The official Clash font is about 1.1x taller and 1.35x wider than Lilita One at the same size, so its sizes are scaled down. */
+    const val SUPERCELL_SCALE = 0.85f
 
     fun scale(font: AppFont): Float = if (font == AppFont.SUPERCELL) SUPERCELL_SCALE else 1f
 
-    private val supercell = FontFamily(Font(R.font.supercell_magic, FontWeight.Normal))
+    private val supercell = FontFamily(Font(R.font.clash_regular, FontWeight.Normal), Font(R.font.clash_bold, FontWeight.Bold))
 
     fun get(context: Context): AppFont {
         val current by state

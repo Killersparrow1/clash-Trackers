@@ -7,7 +7,7 @@ import com.killersparrow1.clashtrackers.ui.theme.AppFontStore
 
 /**
  * Picks the widget layout for the font chosen in Settings. RemoteViews cannot change a typeface at run time, so each
- * layout that uses Lilita One has a copy with the system font (`_sys`) and one with Supercell Magic (`_sc`).
+ * layout that uses Lilita One has a copy with the system font (`_sys`) and one with the Clash font (`_sc`).
  * The minimal widget keeps its own dot-matrix font. Lilita One layouts are the originals.
  */
 object WidgetFonts {
@@ -37,7 +37,7 @@ object WidgetFonts {
         }
     }
 
-    /** A text size for code that sets it at run time: Supercell Magic runs large, so it is scaled down like the layout copies. */
+    /** A text size for code that sets it at run time: the Clash font runs large, so it is scaled down like the layout copies. */
     fun size(dp: Float): Float {
         val ctx = app ?: return dp
         return if (AppFontStore.get(ctx) == AppFont.SUPERCELL) dp * AppFontStore.SUPERCELL_SCALE else dp

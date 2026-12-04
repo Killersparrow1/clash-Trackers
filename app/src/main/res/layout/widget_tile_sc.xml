@@ -93,41 +93,41 @@
     <TextView
         android:id="@+id/tile_name"
         style="@style/WidgetText"
-        android:fontFamily="@font/supercell_magic"
+        android:fontFamily="@font/clash_regular"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:ellipsize="end"
         android:gravity="center"
-        android:textSize="7dp" />
+        android:textSize="9.5dp" />
 
     <TextView
         android:id="@+id/tile_level"
         style="@style/WidgetText.Level"
-        android:fontFamily="@font/supercell_magic"
+        android:fontFamily="@font/clash_regular"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:gravity="center"
-        android:textSize="6.5dp" />
+        android:textSize="8.5dp" />
 
     <Chronometer
         android:id="@+id/tile_chrono"
         style="@style/WidgetText.Time"
-        android:fontFamily="@font/supercell_magic"
+        android:fontFamily="@font/clash_regular"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:countDown="true"
         android:textColor="@color/w_gold"
-        android:textSize="8dp" />
+        android:textSize="10dp" />
 
     <TextView
         android:id="@+id/tile_text"
         style="@style/WidgetText.Time"
-        android:fontFamily="@font/supercell_magic"
+        android:fontFamily="@font/clash_regular"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textColor="@color/w_gold"
-        android:textSize="8dp"
+        android:textSize="10dp"
         android:visibility="gone" />
 </LinearLayout>

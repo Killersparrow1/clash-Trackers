@@ -268,7 +268,7 @@ No code from it is used.
 FONTS
 Lilita One by Juan Montoreano and Doto by The Doto
 Project Authors (SIL Open Font License 1.1).
-Supercell-Magic by Active Images.
+Clash by Supercell, from the Supercell Fan Kit.
 
 LIBRARIES
 AndroidX, Jetpack Compose, Kotlin and

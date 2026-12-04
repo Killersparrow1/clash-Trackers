@@ -152,11 +152,11 @@
                 <TextView
                     android:id="@+id/row_name"
                     style="@style/WidgetText.Name"
-                    android:fontFamily="@font/supercell_magic"
+                    android:fontFamily="@font/clash_regular"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textSize="9dp" />
+                    android:textSize="11.5dp" />
 
                 <ImageView
                     android:id="@+id/row_arrow"
@@ -169,11 +169,11 @@
                 <TextView
                     android:id="@+id/row_level"
                     style="@style/WidgetText.Level"
-                    android:fontFamily="@font/supercell_magic"
+                    android:fontFamily="@font/clash_regular"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="2dp"
-                    android:textSize="7dp" />
+                    android:textSize="9.5dp" />
             </LinearLayout>
         </FrameLayout>
 
@@ -196,19 +196,19 @@
             <Chronometer
                 android:id="@+id/row_chrono"
                 style="@style/WidgetText.Time"
-                android:fontFamily="@font/supercell_magic"
+                android:fontFamily="@font/clash_regular"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:countDown="true"
-                android:textSize="8.5dp" />
+                android:textSize="11dp" />
 
             <TextView
                 android:id="@+id/row_text"
                 style="@style/WidgetText.Time"
-                android:fontFamily="@font/supercell_magic"
+                android:fontFamily="@font/clash_regular"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="8.5dp"
+                android:textSize="11dp"
                 android:visibility="gone" />
 
             <ImageView
