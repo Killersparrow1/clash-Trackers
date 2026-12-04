@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "festivals": [
+    {
+      "id": "new_year",
+      "name": "New Year",
+      "category": "cultural",
+      "recurrence": {
+        "type": "fixed",
+        "month": 1,
+        "day": 1
+      },
+      "notifyLocalTime": "09:00",
+      "titleTemplate": "Happy New Year, {username}!",
+      "bodyTemplate": "A fresh year of upgrades starts today. Queue something big.",
+      "priority": 80,
+      "enabled": true
+    },
+    {
+      "id": "lunar_new_year",
+      "name": "Lunar New Year",
+      "category": "cultural",
+      "recurrence": {
+        "type": "table",
+        "dates": [
+          "2025-01-29",
+          "2026-02-17",
+          "2027-02-06"
+        ]
+      },
+      "notifyLocalTime": "09:00",
+      "titleTemplate": "Happy Lunar New Year, {username}!",
+      "bodyTemplate": "Wishing you luck and a lot of free builders.",
+      "priority": 60,
+      "enabled": true
+    },
+    {
+      "id": "valentines",
+      "name": "Valentine's Day",
+      "category": "fun",
+      "recurrence": {
+        "type": "fixed",
+        "month": 2,
+        "day": 14
+      },
+      "notifyLocalTime": "10:00",
+      "titleTemplate": "Happy Valentine's Day, {username}!",
+      "bodyTemplate": "Your builders send their love. Time for one more upgrade?",
+      "priority": 30,
+      "enabled": true
+    },
+    {
+      "id": "holi",
+      "name": "Holi",
+      "category": "cultural",
+      "recurrence": {
+        "type": "table",
+        "dates": [
+          "2025-03-14",
+          "2026-03-04",
+          "2027-03-22"
+        ]
+      },
+      "notifyLocalTime": "09:00",
+      "titleTemplate": "Happy Holi, {username}!",
+      "bodyTemplate": "Colourful wishes from Clash Tracker. Enjoy the day!",
+      "priority": 60,
+      "enabled": true
+    },
+    {
+      "id": "eid_al_fitr",
+      "name": "Eid al-Fitr",
+      "category": "cultural",
+      "recurrence": {
+        "type": "table",
+        "dates": [
+          "2025-03-31",
+          "2026-03-20",
+          "2027-03-10"
+        ]
+      },
+      "notifyLocalTime": "09:00",
+      "titleTemplate": "Eid Mubarak, {username}!",
+      "bodyTemplate": "Warm wishes to you and your family.",
+      "priority": 70,
+      "enabled": true
+    },
+    {
+      "id": "easter",
+      "name": "Easter",
+      "category": "cultural",
+      "recurrence": {
+        "type": "table",
+        "dates": [
+          "2025-04-20",
+          "2026-04-05",
+          "2027-03-28"
+        ]
+      },
+      "notifyLocalTime": "10:00",
+      "titleTemplate": "Happy Easter, {username}!",
+      "bodyTemplate": "Wishing you a relaxing day. Your timers are being watched.",
+      "priority": 50,
+      "enabled": true
+    },
+    {
+      "id": "eid_al_adha",
+      "name": "Eid al-Adha",
+      "category": "cultural",
+      "recurrence": {
+        "type": "table",
+        "dates": [
+          "2025-06-07",
+          "2026-05-27",
+          "2027-05-17"
+        ]
+      },
+      "notifyLocalTime": "09:00",
+      "titleTemplate": "Eid Mubarak, {username}!",
+      "bodyTemplate": "Warm wishes to you and your family.",
+      "priority": 70,
+      "enabled": true
+    },
+    {
+      "id": "app_anniversary",
+      "name": "Clash Tracker anniversary",
+      "category": "app",
+      "recurrence": {
+        "type": "fixed",
+        "month": 11,
+        "day": 7
+      },
+      "notifyLocalTime": "10:00",
+      "titleTemplate": "Clash Tracker turns a year older",
+      "bodyTemplate": "Thank you for using it, {username}. Happy anniversary!",
+      "priority": 40,
+      "enabled": true
+    },
+    {
+      "id": "builder_appreciation",
+      "name": "Builder Appreciation Day",
+      "category": "app",
+      "recurrence": {
+        "type": "fixed",
+        "month": 8,
+        "day": 9
+      },
+      "notifyLocalTime": "10:00",
+      "titleTemplate": "Builder Appreciation Day",
+      "bodyTemplate": "Hard-working builders deserve a thank-you, {username}. Check who is free.",
+      "priority": 20,
+      "enabled": true
+    },
+    {
+      "id": "diwali",
+      "name": "Diwali",
+      "category": "cultural",
+      "recurrence": {
+        "type": "table",
+        "dates": [
+          "2025-10-20",
+          "2026-11-08",
+          "2027-10-29"
+        ]
+      },
+      "notifyLocalTime": "09:00",
+      "titleTemplate": "Happy Diwali, {username}!",
+      "bodyTemplate": "May your day be bright. Wishes from Clash Tracker.",
+      "priority": 70,
+      "enabled": true
+    },
+    {
+      "id": "halloween",
+      "name": "Halloween",
+      "category": "fun",
+      "recurrence": {
+        "type": "fixed",
+        "month": 10,
+        "day": 31
+      },
+      "notifyLocalTime": "17:00",
+      "titleTemplate": "Happy Halloween, {username}!",
+      "bodyTemplate": "Spooky season in the village. Trick or upgrade?",
+      "priority": 40,
+      "enabled": true
+    },
+    {
+      "id": "thanksgiving_us",
+      "name": "Thanksgiving (US)",
+      "category": "cultural",
+      "recurrence": {
+        "type": "nth_weekday",
+        "month": 11,
+        "weekday": "THU",
+        "nth": 4
+      },
+      "notifyLocalTime": "09:00",
+      "titleTemplate": "Happy Thanksgiving, {username}!",
+      "bodyTemplate": "Wishing you a full table and a full builder queue.",
+      "priority": 40,
+      "enabled": true
+    },
+    {
+      "id": "christmas",
+      "name": "Christmas",
+      "category": "cultural",
+      "recurrence": {
+        "type": "fixed",
+        "month": 12,
+        "day": 25
+      },
+      "notifyLocalTime": "09:00",
+      "titleTemplate": "Merry Christmas, {username}!",
+      "bodyTemplate": "Wishing you a cosy day from Clash Tracker.",
+      "priority": 90,
+      "enabled": true
+    },
+    {
+      "id": "new_years_eve",
+      "name": "New Year's Eve",
+      "category": "cultural",
+      "recurrence": {
+        "type": "fixed",
+        "month": 12,
+        "day": 31
+      },
+      "notifyLocalTime": "18:00",
+      "titleTemplate": "Happy New Year's Eve, {username}!",
+      "bodyTemplate": "One more day, one more timer. See you next year!",
+      "priority": 80,
+      "enabled": true
+    }
+  ]
+}

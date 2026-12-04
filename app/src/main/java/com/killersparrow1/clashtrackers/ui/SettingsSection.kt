@@ -309,6 +309,7 @@ fun SettingsSection(
             }
             Text(stringResource(R.string.helper_settings_desc), style = MaterialTheme.typography.bodyMedium)
         }
+        FestivalWishesCard()
         SectionCard(stringResource(R.string.ev_settings_title)) {
             var evOn by remember { mutableStateOf(EventAlerts.enabled(context)) }
             var lead by remember { mutableStateOf(EventAlerts.leadSec(context)) }
@@ -696,7 +697,9 @@ private fun WidgetThemeSetting(settings: AppSettings, onChange: ((AppSettings) -
         Triple("dark", R.string.widget_theme_dark, listOf(Color(0xFF101418), Color(0xFF2A2F37), Color(0xFFFFD24A))),
         Triple("black", R.string.widget_theme_black, listOf(Color(0xFF000000), dynamic.primary, dynamic.tertiary)),
         Triple("light", R.string.widget_theme_light, listOf(Color(0xFFF2F2F2), Color(0xFFD0D5DD), Color(0xFFFFB35C))),
-    )
+    ) + if (com.killersparrow1.clashtrackers.widget.WinterVillageGate.active(context)) {
+        listOf(Triple(com.killersparrow1.clashtrackers.widget.WinterVillageGate.themeId(context), R.string.widget_theme_winter, listOf(Color(0xFFF4FAFF), Color(0xFFC62828), Color(0xFF2E7D4F))))
+    } else emptyList()
     Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
     Column(Modifier.selectableGroup()) {
         for ((key, label, dots) in themes) {
@@ -704,6 +707,9 @@ private fun WidgetThemeSetting(settings: AppSettings, onChange: ((AppSettings) -
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                     .selectable(selected = settings.widgetTheme == key, role = Role.RadioButton) {
+                        if (com.killersparrow1.clashtrackers.core.WinterVillage.isWinter(key)) {
+                            com.killersparrow1.clashtrackers.widget.WinterVillageGate.rememberPrevious(context, 0, settings.widgetTheme)
+                        }
                         onChange { it.copy(widgetTheme = key) }
                         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
                             delay(300)

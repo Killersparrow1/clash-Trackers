@@ -72,7 +72,7 @@ class WidgetRenderer(private val context: Context) {
         val fillId: Int = R.id.row_fill,
     )
 
-    private val ROW_FILLS = intArrayOf(R.id.row_fill, R.id.row_fill_clash, R.id.row_fill_dark, R.id.row_fill_light)
+    private val ROW_FILLS = intArrayOf(R.id.row_fill, R.id.row_fill_clash, R.id.row_fill_dark, R.id.row_fill_light, R.id.row_fill_xmas)
 
     /** Shows only the progress bar that belongs to [theme] (Material You keeps the system accent) and returns its id. */
     private fun showFill(v: RemoteViews, id: Int): Int {
@@ -85,11 +85,22 @@ class WidgetRenderer(private val context: Context) {
             "clash" -> R.id.row_fill_clash
             "dark" -> R.id.row_fill_dark
             "light" -> R.id.row_fill_light
-            else -> R.id.row_fill
+            else -> if (com.killersparrow1.clashtrackers.core.WinterVillage.isWinter(theme)) R.id.row_fill_xmas else R.id.row_fill
         },
     )
 
-    private fun basePalette(theme: String): Palette = when (theme) {
+    private fun basePalette(theme: String): Palette = when {
+        com.killersparrow1.clashtrackers.core.WinterVillage.isWinter(theme) -> Palette(
+            R.drawable.widget_panel_xmas, R.drawable.row_slot_xmas, R.drawable.row_done_xmas,
+            R.drawable.pill_on_xmas, R.drawable.pill_off_xmas, R.drawable.icon_slot_xmas,
+            R.drawable.btn_sync_xmas, R.drawable.btn_plus_xmas, R.drawable.btn_helper_xmas,
+            0xFF16283D.toInt(), 0xFF4A5E75.toInt(), 0xFFB23A2E.toInt(), 0xFF1F7A45.toInt(),
+            0xFFA34E00.toInt(), 0xFFB3261E.toInt(), 0xFFFFFFFF.toInt(),
+        )
+        else -> basePaletteByName(theme)
+    }
+
+    private fun basePaletteByName(theme: String): Palette = when (theme) {
         "clash" -> Palette(
             R.drawable.widget_panel_clash, R.drawable.row_slot_clash, R.drawable.row_done_clash,
             R.drawable.pill_on_clash, R.drawable.pill_off_clash, R.drawable.icon_slot_clash,
@@ -202,6 +213,7 @@ class WidgetRenderer(private val context: Context) {
         )
         rv.setTextViewText(R.id.lbl_sync, lctx.getString(R.string.widget_sync))
         rv.setTextColor(R.id.lbl_sync, t.syncText)
+        xmasTree(rv, t)
 
         if (!model.hasData) {
             rv.setViewVisibility(R.id.content, View.GONE)
@@ -426,6 +438,20 @@ class WidgetRenderer(private val context: Context) {
         return v
     }
 
+    private fun isWinterPalette(t: Palette) = t.panel == R.drawable.widget_panel_xmas
+
+    /** The Winter Village tree in the header; its star sends ACTION_XMAS_STAR_TAPPED. */
+    private fun xmasTree(rv: RemoteViews, t: Palette) {
+        val winter = isWinterPalette(t)
+        rv.setViewVisibility(R.id.xmas_tree_box, if (winter) View.VISIBLE else View.GONE)
+        if (!winter) return
+        val tap = Intent(context, XmasStarReceiver::class.java).setAction(XmasStarReceiver.ACTION_XMAS_STAR_TAPPED).setPackage(pkg)
+        rv.setOnClickPendingIntent(
+            R.id.xmas_star,
+            PendingIntent.getBroadcast(context, 7120, tap, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+        )
+    }
+
     private fun row(model: WidgetRow, compact: Boolean, live: Boolean, nowMs: Long, elapsed: Long, accountTag: String, t: Palette, inList: Boolean = false): RemoteViews {
         // The model already marks a row done Finish.GRACE_SEC early. This also covers a model built a
         // moment before this render, so a chronometer is never started at or past its finish.
@@ -460,6 +486,7 @@ class WidgetRenderer(private val context: Context) {
         v.setInt(R.id.row_icon_slot, "setBackgroundResource", t.iconSlot)
 
         val icon = row.iconIds.firstNotNullOfOrNull { icons.bitmapForLevel(it, row.iconLevel, iconPx) }
+            ?.let { if (isWinterPalette(t)) XmasArt.withElfHat(it) else it }
         if (icon != null) {
             v.setImageViewBitmap(R.id.row_icon, icon)
             v.setViewVisibility(R.id.row_icon, View.VISIBLE)

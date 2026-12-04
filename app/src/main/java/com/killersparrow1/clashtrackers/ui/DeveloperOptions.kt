@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -197,6 +198,53 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                             .forEachIndexed { i, f -> OutlinedButton(onClick = { play(raw(f)) }) { Text("${i + 1}") } }
                     }
                     if (blocked) Text(stringResource(R.string.ev_settings_blocked), style = MaterialTheme.typography.bodySmall)
+                }
+
+                SectionCard("Winter Village and festival wishes") {
+                    var forced by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.WinterVillageGate.forced(context)) }
+                    var showList by remember { mutableStateOf(false) }
+                    var note by remember { mutableStateOf("") }
+                    SwitchRow("Pretend it is 20-26 December", forced) { on ->
+                        forced = on
+                        com.killersparrow1.clashtrackers.widget.WinterVillageGate.setForced(context, on)
+                        scope.launch { runCatching { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "winter") } }
+                    }
+                    Text("Offers Winter Village in the widget theme list. Turn it off to see the fall-back to the previous theme.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { com.killersparrow1.clashtrackers.ui.ConfettiBus.play() }, modifier = Modifier.fillMaxWidth()) { Text("Play confetti now") }
+                    OutlinedButton(
+                        onClick = {
+                            context.sendBroadcast(
+                                android.content.Intent(context, com.killersparrow1.clashtrackers.widget.XmasStarReceiver::class.java)
+                                    .setAction(com.killersparrow1.clashtrackers.widget.XmasStarReceiver.ACTION_XMAS_STAR_TAPPED),
+                            )
+                            note = "Star tap sent. Confetti plays the next time the app comes to the front (needs the window open or the switch above)."
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Simulate a star tap") }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                val prefs = com.killersparrow1.clashtrackers.notify.festival.FestivalStore(context).prefs()
+                                note = sendFestivalNow(context, "christmas", java.time.LocalDate.now(), prefs, bypassQuiet = true)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Send a test festival wish") }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                runCatching { com.killersparrow1.clashtrackers.notify.festival.FestivalScheduler.reschedule(context) }
+                                note = "Festival wishes re-planned."
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Re-plan festival wishes now") }
+                    OutlinedButton(onClick = { showList = true }, modifier = Modifier.fillMaxWidth()) { Text("Upcoming wishes and Send now") }
+                    if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodySmall)
+                    if (showList) {
+                        val prefs by com.killersparrow1.clashtrackers.notify.festival.FestivalStore(context).prefsFlow.collectAsState(initial = com.killersparrow1.clashtrackers.core.festival.FestivalPrefs())
+                        FestivalDebugDialog(prefs) { showList = false }
+                    }
                 }
 
                 Text("Community popup (monthly)", style = MaterialTheme.typography.titleSmall)

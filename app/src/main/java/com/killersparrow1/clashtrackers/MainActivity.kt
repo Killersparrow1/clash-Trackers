@@ -74,6 +74,15 @@ class MainActivity : ComponentActivity() {
         // The start-up animation plays on a fresh launch only (not after a rotation or a process restore).
         val playSplash = savedInstanceState == null
         com.killersparrow1.clashtrackers.update.UpdateCheckJob.sync(this) // background check for new releases (follows the same switch)
+        // Remote switches (Winter Village, festival wishes): download quietly, then re-plan and redraw if something changed.
+        lifecycleScope.launch {
+            runCatching {
+                if (com.killersparrow1.clashtrackers.update.RemoteConfig.refresh(applicationContext)) {
+                    com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(applicationContext, "remote")
+                }
+                com.killersparrow1.clashtrackers.notify.festival.FestivalScheduler.rescheduleIfCatalogChanged(applicationContext)
+            }
+        }
         // Game data and event dates come from the internet: say so when there is no connection (fresh launch only).
         if (savedInstanceState == null && !com.killersparrow1.clashtrackers.update.Connectivity.isOnline(this)) {
             android.widget.Toast.makeText(this, R.string.offline_toast, android.widget.Toast.LENGTH_LONG).show()
@@ -81,9 +90,31 @@ class MainActivity : ComponentActivity() {
         setContent {
             ClashTimerTheme {
                 var splash by rememberSaveable { mutableStateOf(playSplash) }
+                var confetti by remember { mutableStateOf(false) }
+                LaunchedEffect(com.killersparrow1.clashtrackers.ui.ConfettiBus.request) {
+                    if (com.killersparrow1.clashtrackers.ui.ConfettiBus.consume()) confetti = true
+                }
                 Box(Modifier.fillMaxSize()) {
                     ClashTimersApp()
+                    if (confetti) com.killersparrow1.clashtrackers.ui.ConfettiOverlay { confetti = false }
                     AnimatedVisibility(visible = splash, exit = fadeOut()) { SplashOverlay { splash = false } }
+                }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Winter Village star: the widget leaves a flag; read and clear it now, so the confetti plays once and never on a later resume.
+        // Also: remember the app was opened (festival wishes stop after 90 days away) and keep the festival jobs planned.
+        val app = applicationContext
+        lifecycleScope.launch {
+            runCatching {
+                val store = com.killersparrow1.clashtrackers.notify.festival.FestivalStore(app)
+                store.touchOpened()
+                val pending = store.takePendingConfetti()
+                if (pending && com.killersparrow1.clashtrackers.widget.WinterVillageGate.active(app)) {
+                    com.killersparrow1.clashtrackers.ui.ConfettiBus.play()
                 }
             }
         }
