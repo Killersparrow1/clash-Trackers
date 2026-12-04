@@ -74,6 +74,8 @@ import com.killersparrow1.clashtrackers.core.GameIds
 import com.killersparrow1.clashtrackers.core.VillageExport
 import com.killersparrow1.clashtrackers.notify.EventAlerts
 import com.killersparrow1.clashtrackers.notify.Notifier
+import com.killersparrow1.clashtrackers.ui.theme.AppFont
+import com.killersparrow1.clashtrackers.ui.theme.AppFontStore
 
 private const val H = 3600L
 
@@ -88,10 +90,6 @@ fun PersonalizationSection(settings: AppSettings, onChange: ((AppSettings) -> Ap
             expanded = openCard == 0, onToggle = { openCard = if (openCard == 0) -1 else 0 },
         ) { AppLookPicker() }
         CollapsibleCard(
-            stringResource(R.string.font_title), "font",
-            expanded = openCard == 2, onToggle = { openCard = if (openCard == 2) -1 else 2 },
-        ) { AppFontPicker() }
-        CollapsibleCard(
             stringResource(R.string.settings_section_widget), "widget_compat",
             expanded = openCard == 1, onToggle = { openCard = if (openCard == 1) -1 else 1 },
         ) {
@@ -103,6 +101,7 @@ fun PersonalizationSection(settings: AppSettings, onChange: ((AppSettings) -> Ap
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        SectionCard(stringResource(R.string.font_title)) { AppFontPicker() }
         SectionCard(stringResource(R.string.tabbar_title)) {
             SwitchRow(stringResource(R.string.tabbar_floating), settings.floatingTabBar) { on -> onChange { it.copy(floatingTabBar = on) } }
             Text(
@@ -781,39 +780,46 @@ private fun AppLookPicker() {
     }
 }
 
-/** The font of titles: the Clash-style font, the phone's own font, and Supercell-Magic when the app has it. */
+/** The font of titles as an Android drop-down: Lilita One, the phone's own font, and Supercell Magic when the app has it. */
 @Composable
 private fun AppFontPicker() {
     val context = LocalContext.current
-    val current = com.killersparrow1.clashtrackers.ui.theme.AppFontStore.get(context)
-    val choices = com.killersparrow1.clashtrackers.ui.theme.AppFont.entries.filter {
-        it != com.killersparrow1.clashtrackers.ui.theme.AppFont.SUPERCELL || com.killersparrow1.clashtrackers.ui.theme.AppFontStore.supercellAvailable(context)
+    val store = AppFontStore
+    val current = store.get(context)
+    val choices = AppFont.entries.filter { it != AppFont.SUPERCELL || store.supercellAvailable(context) }
+    fun label(f: AppFont) = when (f) {
+        AppFont.CLASH -> R.string.font_clash
+        AppFont.SYSTEM -> R.string.font_system
+        AppFont.SUPERCELL -> R.string.font_supercell
     }
+    var open by remember { mutableStateOf(false) }
     Text(stringResource(R.string.font_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Column(Modifier.selectableGroup()) {
-        for (font in choices) {
-            val label = when (font) {
-                com.killersparrow1.clashtrackers.ui.theme.AppFont.CLASH -> R.string.font_clash
-                com.killersparrow1.clashtrackers.ui.theme.AppFont.SYSTEM -> R.string.font_system
-                com.killersparrow1.clashtrackers.ui.theme.AppFont.SUPERCELL -> R.string.font_supercell
-            }
+    androidx.compose.foundation.layout.Box {
+        androidx.compose.material3.OutlinedCard(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
             Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    .selectable(selected = font == current, role = Role.RadioButton) {
-                        com.killersparrow1.clashtrackers.ui.theme.AppFontStore.set(context, font)
-                    },
             ) {
-                RadioButton(selected = font == current, onClick = null)
-                androidx.compose.material3.Icon(
-                    androidx.compose.ui.res.painterResource(R.drawable.ic_look_font), contentDescription = null,
-                    modifier = Modifier.padding(start = 12.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 Text(
-                    stringResource(label), modifier = Modifier.padding(start = 12.dp).weight(1f),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = com.killersparrow1.clashtrackers.ui.theme.AppFontStore.family(context, font),
-                    ),
+                    stringResource(label(current)), modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = store.family(context, current)),
+                )
+                androidx.compose.material3.Icon(
+                    androidx.compose.ui.res.painterResource(R.drawable.ic_dropdown), contentDescription = null,
+                    modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for (font in choices) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(label(font)),
+                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = store.family(context, font)),
+                        )
+                    },
+                    onClick = { store.set(context, font); open = false },
                 )
             }
         }
