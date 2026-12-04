@@ -192,6 +192,14 @@ class WidgetRenderer(private val context: Context) {
         rv.setOnClickPendingIntent(R.id.sync_button, sync)
         rv.setTextViewText(R.id.who, title(model, t))
         rv.setTextColor(R.id.who, t.text)
+        WidgetTextImage.apply(
+            context, rv, R.id.who, R.id.who_img,
+            listOfNotNull(
+                WidgetTextImage.Part(model.playerName, 17f, t.text),
+                model.townHall?.let { WidgetTextImage.Part(" TH$it", 12f, t.gold) },
+            ),
+            maxWidthDp = 190f,
+        )
         rv.setTextViewText(R.id.lbl_sync, lctx.getString(R.string.widget_sync))
         rv.setTextColor(R.id.lbl_sync, t.syncText)
 
@@ -470,6 +478,7 @@ class WidgetRenderer(private val context: Context) {
         }
         v.setTextViewText(R.id.row_name, row.name)
         v.setTextColor(R.id.row_name, t.text)
+        WidgetTextImage.apply(context, v, R.id.row_name, R.id.row_name_img, listOf(WidgetTextImage.Part(row.name, 13.5f, t.text)), maxWidthDp = 120f)
         // Finished rows show just the name (e.g. "Inferno Tower   Completed ✓").
         val level = row.levelText?.takeIf { row.kind == RowKind.RUNNING }
         v.setViewVisibility(R.id.row_arrow, if (level != null && row.showArrow) View.VISIBLE else View.GONE)
@@ -477,8 +486,10 @@ class WidgetRenderer(private val context: Context) {
         if (level != null) {
             v.setTextViewText(R.id.row_level, level)
             v.setTextColor(R.id.row_level, t.sub)
+            WidgetTextImage.apply(context, v, R.id.row_level, R.id.row_level_img, listOf(WidgetTextImage.Part(level, 11f, t.sub)), maxWidthDp = 40f)
         } else {
             v.setViewVisibility(R.id.row_level, View.GONE)
+            v.setViewVisibility(R.id.row_level_img, View.GONE)
         }
         v.setTextColor(R.id.row_chrono, t.text)
         v.setTextColor(R.id.row_text, t.text)
