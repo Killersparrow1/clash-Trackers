@@ -880,6 +880,8 @@ private object ThemeHint {
 private fun HelpersRow(helpers: List<HelperStatus>, now: Long) {
     val context = LocalContext.current
     val text = remember { com.killersparrow1.clashtrackers.data.WidgetTexts.get(context) }
+    var selected by rememberSaveable { mutableStateOf<Int?>(null) }
+    helpers.firstOrNull { it.dataId == selected }?.let { HelperSheet(it, now, text) { selected = null } }
     SectionCard(stringResource(R.string.helpers_title)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             helpers.forEach { h ->
@@ -904,8 +906,11 @@ private fun HelpersRow(helpers: List<HelperStatus>, now: Long) {
                     HelperState.COOLDOWN -> text.formatRemaining(((h.until ?: now) - now).coerceAtLeast(0))
                     HelperState.LEVEL_ONLY -> stringResource(R.string.helper_level, h.level)
                 }
+                // Active (ready or working): full colour. Idle (cooling down or level only): grey and faded.
+                val active = h.state == HelperState.READY || h.state == HelperState.WORKING
                 Column(
-                    Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                    Modifier.weight(1f).clip(MaterialTheme.shapes.large).clickable { selected = h.dataId }
+                        .semantics(mergeDescendants = true) {},
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -914,7 +919,14 @@ private fun HelpersRow(helpers: List<HelperStatus>, now: Long) {
                             .border(2.dp, ring, CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (picture != null) Image(bitmap = picture, contentDescription = null, modifier = Modifier.size(44.dp))
+                        if (picture != null) {
+                            Image(
+                                bitmap = picture, contentDescription = null, modifier = Modifier.size(44.dp).alpha(if (active) 1f else 0.55f),
+                                colorFilter = if (active) null else androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+                                    androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0f) },
+                                ),
+                            )
+                        }
                     }
                     Text(
                         stringResource(name), style = MaterialTheme.typography.labelMedium,
@@ -927,6 +939,39 @@ private fun HelpersRow(helpers: List<HelperStatus>, now: Long) {
                     )
                 }
             }
+        }
+    }
+}
+
+/** What a helper does and where it stands; opened by tapping its chip. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun HelperSheet(h: HelperStatus, now: Long, text: com.killersparrow1.clashtrackers.core.WidgetText, onDismiss: () -> Unit) {
+    val name = when (h.dataId) {
+        GameIds.HELPER_BUILDERS_APPRENTICE -> R.string.helper_apprentice
+        GameIds.HELPER_LAB_ASSISTANT -> R.string.helper_lab_assistant
+        GameIds.HELPER_ALCHEMIST -> R.string.helper_alchemist
+        else -> R.string.helper_prospector
+    }
+    val does = when (h.dataId) {
+        GameIds.HELPER_BUILDERS_APPRENTICE -> stringResource(R.string.helper_cap_apprentice, h.level)
+        GameIds.HELPER_LAB_ASSISTANT -> stringResource(R.string.helper_cap_lab, h.level)
+        GameIds.HELPER_ALCHEMIST -> stringResource(R.string.helper_cap_alchemist)
+        else -> stringResource(R.string.helper_cap_prospector)
+    }
+    val now = when (h.state) {
+        HelperState.READY -> stringResource(R.string.helper_now_ready)
+        HelperState.WORKING -> stringResource(R.string.helper_now_working, text.formatRemaining(((h.until ?: now) - now).coerceAtLeast(0)))
+        HelperState.COOLDOWN -> stringResource(R.string.helper_now_cooldown, text.formatRemaining(((h.until ?: now) - now).coerceAtLeast(0)), formatTimestamp(h.until ?: now))
+        HelperState.LEVEL_ONLY -> stringResource(R.string.helper_now_level_only)
+    }
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(name), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.helper_level, h.level), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(does, style = MaterialTheme.typography.bodyLarge)
+            androidx.compose.material3.HorizontalDivider()
+            Text(now, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }

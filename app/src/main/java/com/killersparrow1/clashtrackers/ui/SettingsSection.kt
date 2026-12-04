@@ -88,6 +88,10 @@ fun PersonalizationSection(settings: AppSettings, onChange: ((AppSettings) -> Ap
             expanded = openCard == 0, onToggle = { openCard = if (openCard == 0) -1 else 0 },
         ) { AppLookPicker() }
         CollapsibleCard(
+            stringResource(R.string.font_title), "font",
+            expanded = openCard == 2, onToggle = { openCard = if (openCard == 2) -1 else 2 },
+        ) { AppFontPicker() }
+        CollapsibleCard(
             stringResource(R.string.settings_section_widget), "widget_compat",
             expanded = openCard == 1, onToggle = { openCard = if (openCard == 1) -1 else 1 },
         ) {
@@ -749,6 +753,19 @@ private fun AppLookPicker() {
                     },
             ) {
                 RadioButton(selected = look == current, onClick = null)
+                // Material icons mark the three Material looks.
+                val icon = when (look) {
+                    com.killersparrow1.clashtrackers.ui.theme.AppLook.MATERIAL_YOU -> R.drawable.ic_look_palette
+                    com.killersparrow1.clashtrackers.ui.theme.AppLook.MATERIAL_LIGHT -> R.drawable.ic_look_light
+                    com.killersparrow1.clashtrackers.ui.theme.AppLook.MATERIAL_DARK -> R.drawable.ic_look_dark
+                    else -> null
+                }
+                if (icon != null) {
+                    androidx.compose.material3.Icon(
+                        androidx.compose.ui.res.painterResource(icon), contentDescription = null,
+                        modifier = Modifier.padding(start = 12.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Text(stringResource(label), modifier = Modifier.padding(start = 12.dp).weight(1f), style = MaterialTheme.typography.bodyLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
                     for (c in look.swatch) {
@@ -759,6 +776,45 @@ private fun AppLookPicker() {
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/** The font of titles: the Clash-style font, the phone's own font, and Supercell-Magic when the app has it. */
+@Composable
+private fun AppFontPicker() {
+    val context = LocalContext.current
+    val current = com.killersparrow1.clashtrackers.ui.theme.AppFontStore.get(context)
+    val choices = com.killersparrow1.clashtrackers.ui.theme.AppFont.entries.filter {
+        it != com.killersparrow1.clashtrackers.ui.theme.AppFont.SUPERCELL || com.killersparrow1.clashtrackers.ui.theme.AppFontStore.supercellAvailable(context)
+    }
+    Text(stringResource(R.string.font_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(Modifier.selectableGroup()) {
+        for (font in choices) {
+            val label = when (font) {
+                com.killersparrow1.clashtrackers.ui.theme.AppFont.CLASH -> R.string.font_clash
+                com.killersparrow1.clashtrackers.ui.theme.AppFont.SYSTEM -> R.string.font_system
+                com.killersparrow1.clashtrackers.ui.theme.AppFont.SUPERCELL -> R.string.font_supercell
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    .selectable(selected = font == current, role = Role.RadioButton) {
+                        com.killersparrow1.clashtrackers.ui.theme.AppFontStore.set(context, font)
+                    },
+            ) {
+                RadioButton(selected = font == current, onClick = null)
+                androidx.compose.material3.Icon(
+                    androidx.compose.ui.res.painterResource(R.drawable.ic_look_font), contentDescription = null,
+                    modifier = Modifier.padding(start = 12.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    stringResource(label), modifier = Modifier.padding(start = 12.dp).weight(1f),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = com.killersparrow1.clashtrackers.ui.theme.AppFontStore.family(context, font),
+                    ),
+                )
             }
         }
     }
