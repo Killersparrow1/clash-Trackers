@@ -83,9 +83,8 @@ import com.killersparrow1.clashtrackers.core.HelperState
 import com.killersparrow1.clashtrackers.core.HelperStatus
 import com.killersparrow1.clashtrackers.core.HelperStatuses
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import com.killersparrow1.clashtrackers.core.AccountMeta
 import com.killersparrow1.clashtrackers.core.ActiveBoostState
 import com.killersparrow1.clashtrackers.core.Countdown
@@ -883,8 +882,12 @@ private fun HelpersRow(helpers: List<HelperStatus>, now: Long) {
     val text = remember { com.killersparrow1.clashtrackers.data.WidgetTexts.get(context) }
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
     helpers.firstOrNull { it.dataId == selected }?.let { HelperSheet(it, now, text) { selected = null } }
-    SectionCard(stringResource(R.string.helpers_title)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Compact: one slim card, no title or names; the picture, ring and one status line say it, and the sheet has the rest.
+    androidx.compose.material3.Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             helpers.forEach { h ->
                 val (file, name) = when (h.dataId) {
                     GameIds.HELPER_BUILDERS_APPRENTICE -> "apprentice" to R.string.helper_apprentice
@@ -909,20 +912,21 @@ private fun HelpersRow(helpers: List<HelperStatus>, now: Long) {
                 }
                 // Active (ready or working): full colour. Idle (cooling down or level only): grey and faded.
                 val active = h.state == HelperState.READY || h.state == HelperState.WORKING
+                val spoken = stringResource(name)
                 Column(
                     Modifier.weight(1f).clip(MaterialTheme.shapes.large).clickable { selected = h.dataId }
-                        .semantics(mergeDescendants = true) {},
+                        .padding(vertical = 4.dp).semantics(mergeDescendants = true) { contentDescription = spoken },
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Box(
-                        Modifier.size(56.dp).clip(CircleShape)
+                        Modifier.size(40.dp).clip(CircleShape)
                             .border(2.dp, ring, CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (picture != null) {
                             Image(
-                                bitmap = picture, contentDescription = null, modifier = Modifier.size(44.dp).alpha(if (active) 1f else 0.55f),
+                                bitmap = picture, contentDescription = null, modifier = Modifier.size(32.dp).alpha(if (active) 1f else 0.55f),
                                 colorFilter = if (active) null else androidx.compose.ui.graphics.ColorFilter.colorMatrix(
                                     androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0f) },
                                 ),
@@ -930,11 +934,7 @@ private fun HelpersRow(helpers: List<HelperStatus>, now: Long) {
                         }
                     }
                     Text(
-                        stringResource(name), style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        status, style = MaterialTheme.typography.labelLarge,
+                        status, style = MaterialTheme.typography.labelMedium,
                         color = if (h.state == HelperState.READY) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
