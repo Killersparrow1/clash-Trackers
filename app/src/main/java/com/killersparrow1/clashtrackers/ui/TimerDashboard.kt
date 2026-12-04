@@ -82,6 +82,7 @@ import com.killersparrow1.clashtrackers.core.GameIds
 import com.killersparrow1.clashtrackers.core.HelperState
 import com.killersparrow1.clashtrackers.core.HelperStatus
 import com.killersparrow1.clashtrackers.core.HelperStatuses
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -959,7 +960,7 @@ private fun HelperSheet(h: HelperStatus, now: Long, text: com.killersparrow1.cla
         GameIds.HELPER_ALCHEMIST -> stringResource(R.string.helper_cap_alchemist)
         else -> stringResource(R.string.helper_cap_prospector)
     }
-    val now = when (h.state) {
+    val status = when (h.state) {
         HelperState.READY -> stringResource(R.string.helper_now_ready)
         HelperState.WORKING -> stringResource(R.string.helper_now_working, text.formatRemaining(((h.until ?: now) - now).coerceAtLeast(0)))
         HelperState.COOLDOWN -> stringResource(R.string.helper_now_cooldown, text.formatRemaining(((h.until ?: now) - now).coerceAtLeast(0)), formatTimestamp(h.until ?: now))
@@ -971,7 +972,7 @@ private fun HelperSheet(h: HelperStatus, now: Long, text: com.killersparrow1.cla
             Text(stringResource(R.string.helper_level, h.level), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             Text(does, style = MaterialTheme.typography.bodyLarge)
             androidx.compose.material3.HorizontalDivider()
-            Text(now, style = MaterialTheme.typography.bodyLarge)
+            Text(status, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
