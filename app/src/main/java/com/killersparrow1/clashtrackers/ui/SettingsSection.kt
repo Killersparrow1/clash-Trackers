@@ -298,6 +298,13 @@ fun SettingsSection(
             )
             OutlinedButton(onClick = { openAppSettings(context) }) { Text(stringResource(R.string.settings_battery_btn)) }
         }
+        SectionCard(stringResource(R.string.helper_settings_title)) {
+            var helperOn by remember { mutableStateOf(com.killersparrow1.clashtrackers.notify.HelperAlerts.enabled(context)) }
+            SwitchRow(stringResource(R.string.helper_settings_enable), helperOn) { on ->
+                helperOn = on; com.killersparrow1.clashtrackers.notify.HelperAlerts.setEnabled(context, on)
+            }
+            Text(stringResource(R.string.helper_settings_desc), style = MaterialTheme.typography.bodyMedium)
+        }
         SectionCard(stringResource(R.string.ev_settings_title)) {
             var evOn by remember { mutableStateOf(EventAlerts.enabled(context)) }
             var lead by remember { mutableStateOf(EventAlerts.leadSec(context)) }

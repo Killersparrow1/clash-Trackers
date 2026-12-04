@@ -571,4 +571,10 @@
     <string name="helper_ready">Ready</string>
     <string name="helper_working">Working</string>
     <string name="helper_level">Lv %1$d</string>
+    <string name="helper_channel_desc">Tells you when a helper can be used again</string>
+    <string name="helper_alert_ready">%1$s is ready</string>
+    <string name="helper_alert_tap">Tap to open Clash Trackers</string>
+    <string name="helper_settings_title">Helper alerts</string>
+    <string name="helper_settings_enable">Alert when a helper is ready</string>
+    <string name="helper_settings_desc">Builder\'s Apprentice and Lab Assistant, from the cooldown in your last export. Each has its own notification sound.</string>
 </resources>

@@ -161,6 +161,7 @@ object WidgetUpdater {
             val globalSettings = repo.currentSettings()
 
             val allFinishTimes = mutableListOf<Long>()
+            val helperReady = mutableListOf<com.killersparrow1.clashtrackers.notify.HelperAlerts.Entry>()
             val ctAlert = com.killersparrow1.clashtrackers.sync.ClockTowerTracking.alertEnabled(app)
             val idleAfter = com.killersparrow1.clashtrackers.sync.IdleAlert.afterSec(app)
             for (acct in accounts) {
@@ -196,7 +197,9 @@ object WidgetUpdater {
                 }
 
                 FinishNotices.alarmAt(state, settings, now, ctAlert, idleAfter)?.let { allFinishTimes.add(it) }
+                helperReady += com.killersparrow1.clashtrackers.notify.HelperAlerts.upcoming(state.export, acct.tag, acct.displayName, now)
             }
+            runCatching { com.killersparrow1.clashtrackers.notify.HelperAlerts.plan(app, helperReady) }
 
             WidgetAlarm.scheduleFinish(app, allFinishTimes.minOrNull()?.times(1000))
             runCatching {
