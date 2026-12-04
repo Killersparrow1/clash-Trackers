@@ -26,7 +26,7 @@ object AppFontStore {
     private val state = mutableStateOf<AppFont?>(null)
     private var supercell: FontFamily? = null
 
-    /** True when the Supercell-Magic file is bundled. It is not shipped by default; see CONTRIBUTING.md. */
+    /** True when the Supercell-Magic file is bundled. */
     fun supercellAvailable(context: Context): Boolean = supercellFamily(context) != null
 
     private fun supercellFamily(context: Context): FontFamily? {
