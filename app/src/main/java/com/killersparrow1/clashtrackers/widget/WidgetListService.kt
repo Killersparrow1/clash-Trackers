@@ -126,7 +126,7 @@ class WidgetListService : RemoteViewsService() {
         }
 
         override fun getLoadingView(): RemoteViews? = null
-        override fun getViewTypeCount(): Int = 8
+        override fun getViewTypeCount(): Int = 24 // 8 row layouts x 3 fonts: the launcher counts each layout id it has seen
         override fun getItemId(position: Int): Long = position.toLong()
         override fun hasStableIds(): Boolean = false
     }
