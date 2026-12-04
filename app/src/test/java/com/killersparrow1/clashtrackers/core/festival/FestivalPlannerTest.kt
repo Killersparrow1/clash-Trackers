@@ -56,10 +56,10 @@ class FestivalPlannerTest {
         assertTrue(FestivalExpander.dates(f, LocalDate.of(2028, 4, 1), LocalDate.of(2028, 4, 14)).isEmpty()) // 2028 not in the table
     }
 
-    @Test fun bundledTableCoversTwentyTwentyFiveToTwentyTwentySeven() {
+    @Test fun bundledTablesCoverEveryYearUpToTwentyThirtyFive() {
         for (id in listOf("lunar_new_year", "holi", "eid_al_fitr", "eid_al_adha", "diwali", "easter")) {
             val r = asset().festivals.first { it.id == id }.recurrence as Recurrence.Table
-            assertEquals(id, setOf(2025, 2026, 2027), r.dates.map { it.year }.toSet())
+            assertTrue(id, r.dates.map { it.year }.toSet().containsAll((2026..2035).toList()))
         }
     }
 
