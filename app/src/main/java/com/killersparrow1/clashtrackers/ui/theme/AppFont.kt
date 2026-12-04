@@ -30,6 +30,11 @@ enum class AppFont(val key: String) {
 object AppFontStore {
     private const val PREFS = "app_font"
     private val state = mutableStateOf<AppFont?>(null)
+    /** Supercell Magic is about 1.4x taller and 1.7x wider than Lilita One at the same size, so its sizes are scaled down. */
+    const val SUPERCELL_SCALE = 0.65f
+
+    fun scale(font: AppFont): Float = if (font == AppFont.SUPERCELL) SUPERCELL_SCALE else 1f
+
     private val supercell = FontFamily(Font(R.font.supercell_magic, FontWeight.Normal))
 
     fun get(context: Context): AppFont {

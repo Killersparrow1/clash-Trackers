@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.killersparrow1.clashtrackers.core.AppSettings
 import com.killersparrow1.clashtrackers.core.BoostSettings
 import com.killersparrow1.clashtrackers.core.GameIds
@@ -802,7 +803,7 @@ private fun AppFontPicker() {
             ) {
                 Text(
                     stringResource(label(current)), modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = store.family(context, current)),
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = store.family(context, current), fontSize = (16f * store.scale(current)).sp),
                 )
                 androidx.compose.material3.Icon(
                     androidx.compose.ui.res.painterResource(R.drawable.ic_dropdown), contentDescription = null,
@@ -816,7 +817,7 @@ private fun AppFontPicker() {
                     text = {
                         Text(
                             stringResource(label(font)),
-                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = store.family(context, font)),
+                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = store.family(context, font), fontSize = (16f * store.scale(font)).sp),
                         )
                     },
                     onClick = { store.set(context, font); open = false },

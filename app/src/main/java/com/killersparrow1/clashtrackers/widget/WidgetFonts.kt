@@ -36,4 +36,10 @@ object WidgetFonts {
             AppFont.SUPERCELL -> pair.second
         }
     }
+
+    /** A text size for code that sets it at run time: Supercell Magic runs large, so it is scaled down like the layout copies. */
+    fun size(dp: Float): Float {
+        val ctx = app ?: return dp
+        return if (AppFontStore.get(ctx) == AppFont.SUPERCELL) dp * AppFontStore.SUPERCELL_SCALE else dp
+    }
 }

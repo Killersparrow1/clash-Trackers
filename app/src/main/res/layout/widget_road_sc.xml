@@ -18,7 +18,7 @@
         android:ellipsize="end"
         android:singleLine="true"
         android:textColor="@color/w_white"
-        android:textSize="14sp" />
+        android:textSize="9dp" />
 
     <TextView
         android:id="@+id/empty"
@@ -28,7 +28,7 @@
         android:fontFamily="@font/supercell_magic"
         android:gravity="center"
         android:textColor="@color/w_white"
-        android:textSize="14sp"
+        android:textSize="9dp"
         android:visibility="gone" />
 
     <LinearLayout

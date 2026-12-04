@@ -384,7 +384,7 @@ class WidgetRenderer(private val context: Context) {
                     } else {
                         v.setTextViewText(R.id.tile_btn_text, "H")
                         v.setTextColor(R.id.tile_btn_text, t.syncText)
-                        v.setTextViewTextSize(R.id.tile_btn_text, android.util.TypedValue.COMPLEX_UNIT_DIP, 10f)
+                        v.setTextViewTextSize(R.id.tile_btn_text, android.util.TypedValue.COMPLEX_UNIT_DIP, WidgetFonts.size(10f))
                     }
                 }
             }
@@ -445,7 +445,7 @@ class WidgetRenderer(private val context: Context) {
             v.setViewVisibility(R.id.row_btn_text, View.VISIBLE)
             v.setTextViewText(R.id.row_btn_text, "+")
             v.setTextColor(R.id.row_btn_text, 0xFFFFFFFF.toInt())
-            v.setTextViewTextSize(R.id.row_btn_text, android.util.TypedValue.COMPLEX_UNIT_DIP, 15f)
+            v.setTextViewTextSize(R.id.row_btn_text, android.util.TypedValue.COMPLEX_UNIT_DIP, WidgetFonts.size(15f))
             v.setInt(R.id.row_btn, "setBackgroundResource", t.plusButton)
         }
         v.setInt(R.id.row, "setBackgroundResource", if (row.kind == RowKind.RUNNING) t.rowSlot else t.rowDone)
@@ -525,7 +525,7 @@ class WidgetRenderer(private val context: Context) {
                 } else {
                     v.setTextViewText(R.id.row_btn_text, "H")
                     v.setTextColor(R.id.row_btn_text, t.syncText)
-                    v.setTextViewTextSize(R.id.row_btn_text, android.util.TypedValue.COMPLEX_UNIT_DIP, 10f)
+                    v.setTextViewTextSize(R.id.row_btn_text, android.util.TypedValue.COMPLEX_UNIT_DIP, WidgetFonts.size(10f))
                 }
             }
         }

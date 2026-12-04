@@ -99,7 +99,7 @@
         android:layout_marginTop="4dp"
         android:ellipsize="end"
         android:gravity="center"
-        android:textSize="11dp" />
+        android:textSize="7dp" />
 
     <TextView
         android:id="@+id/tile_level"
@@ -109,7 +109,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:gravity="center"
-        android:textSize="10dp" />
+        android:textSize="6.5dp" />
 
     <Chronometer
         android:id="@+id/tile_chrono"
@@ -119,7 +119,7 @@
         android:layout_height="wrap_content"
         android:countDown="true"
         android:textColor="@color/w_gold"
-        android:textSize="12dp" />
+        android:textSize="8dp" />
 
     <TextView
         android:id="@+id/tile_text"
@@ -128,6 +128,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textColor="@color/w_gold"
-        android:textSize="12dp"
+        android:textSize="8dp"
         android:visibility="gone" />
 </LinearLayout>

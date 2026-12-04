@@ -40,6 +40,6 @@
             android:fontFamily="@font/supercell_magic"
             android:singleLine="true"
             android:textColor="@color/w_white"
-            android:textSize="15sp" />
+            android:textSize="10dp" />
     </LinearLayout>
 </LinearLayout>

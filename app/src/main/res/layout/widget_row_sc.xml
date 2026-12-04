@@ -156,7 +156,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textSize="13.5dp" />
+                    android:textSize="9dp" />
 
                 <ImageView
                     android:id="@+id/row_arrow"
@@ -173,7 +173,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="2dp"
-                    android:textSize="11dp" />
+                    android:textSize="7dp" />
             </LinearLayout>
         </FrameLayout>
 
@@ -200,7 +200,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:countDown="true"
-                android:textSize="13dp" />
+                android:textSize="8.5dp" />
 
             <TextView
                 android:id="@+id/row_text"
@@ -208,7 +208,7 @@
                 android:fontFamily="@font/supercell_magic"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="13dp"
+                android:textSize="8.5dp"
                 android:visibility="gone" />
 
             <ImageView

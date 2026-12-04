@@ -23,7 +23,7 @@
             android:layout_weight="1"
             android:fontFamily="@font/supercell_magic"
             android:textColor="@color/w_white"
-            android:textSize="14sp"
+            android:textSize="9dp"
             android:singleLine="true" />
 
         <Button
