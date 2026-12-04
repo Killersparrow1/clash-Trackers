@@ -152,7 +152,7 @@
                 <TextView
                     android:id="@+id/row_name"
                     style="@style/WidgetText.Name"
-                    android:fontFamily="@font/clash_regular"
+                    android:fontFamily="@font/clash_family"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -169,7 +169,7 @@
                 <TextView
                     android:id="@+id/row_level"
                     style="@style/WidgetText.Level"
-                    android:fontFamily="@font/clash_regular"
+                    android:fontFamily="@font/clash_family"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="2dp"
@@ -196,7 +196,7 @@
             <Chronometer
                 android:id="@+id/row_chrono"
                 style="@style/WidgetText.Time"
-                android:fontFamily="@font/clash_regular"
+                android:fontFamily="@font/clash_family"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:countDown="true"
@@ -205,7 +205,7 @@
             <TextView
                 android:id="@+id/row_text"
                 style="@style/WidgetText.Time"
-                android:fontFamily="@font/clash_regular"
+                android:fontFamily="@font/clash_family"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="10dp"
