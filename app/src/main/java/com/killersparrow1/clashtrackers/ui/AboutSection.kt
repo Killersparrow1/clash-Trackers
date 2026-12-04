@@ -268,8 +268,7 @@ No code from it is used.
 FONTS
 Lilita One by Juan Montoreano and Doto by The Doto
 Project Authors (SIL Open Font License 1.1).
-Supercell-Magic by Active Images (c) 2009, an
-optional font under its own licence, not OFL.
+Supercell-Magic by Active Images.
 
 LIBRARIES
 AndroidX, Jetpack Compose, Kotlin and
