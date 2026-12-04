@@ -15,15 +15,15 @@ import kotlinx.coroutines.launch
 
 /** The font of titles and headings, chosen in Settings > Personalization. */
 enum class AppFont(val key: String) {
-    /** Lilita One, the bundled Clash-style font (Open Font License). */
+    /** Clash, Supercell's own font from the Fan Kit (`res/font/clash_regular.otf`, `clash_bold.otf`). The default. */
+    SUPERCELL("supercell"),
+    /** Lilita One, the bundled Clash-like font (Open Font License). */
     CLASH("clash"),
     /** The phone's own font. */
-    SYSTEM("system"),
-    /** The Clash font from the Supercell Fan Kit (`res/font/clash_regular.otf`, `clash_bold.otf`). */
-    SUPERCELL("supercell");
+    SYSTEM("system");
 
     companion object {
-        fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: CLASH
+        fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: SUPERCELL
     }
 }
 
