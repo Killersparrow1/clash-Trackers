@@ -578,7 +578,6 @@
     <string name="helper_settings_enable">Alert when a helper is ready</string>
     <string name="helper_settings_desc">Builder\'s Apprentice and Lab Assistant, from the cooldown in your last export. Each has its own notification sound.</string>
     <string name="font_title">Font</string>
-    <string name="font_desc">The font of titles and headings. The phone\'s own font follows your system settings.</string>
     <string name="font_clash">Lilita One</string>
     <string name="font_system">System font</string>
     <string name="font_supercell">Clash</string>

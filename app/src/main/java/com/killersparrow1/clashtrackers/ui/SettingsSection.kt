@@ -794,7 +794,6 @@ private fun AppFontPicker() {
         AppFont.SUPERCELL -> R.string.font_supercell
     }
     var open by remember { mutableStateOf(false) }
-    Text(stringResource(R.string.font_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     androidx.compose.foundation.layout.Box {
         androidx.compose.material3.OutlinedCard(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
             Row(
