@@ -8,7 +8,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Added
 
-- **Fonts:** Supercell Magic is bundled as an optional font choice (it keeps its own licence). Settings > Personalization > Font: Settings > Personalization > Font lets you choose the Clash-style font (default), the phone's system font, or Supercell Magic where the app has it. The three Material app looks now carry Material icons.
+- **Fonts:** Settings > Personalization > Font lets you choose the Clash-style font (default), the phone's system font, or Supercell Magic (bundled; it keeps its own licence). The three Material app looks now carry Material icons.
 - **Helper chips:** idle helpers are grey, active ones in colour; tapping one opens a sheet with what it does and where it stands.
 
 - **Helper alerts:** a notification when the Builder's Apprentice or Lab Assistant is ready again (from the cooldown in the last export), with its own notification channel so each can have its own sound. Switch in Settings.
