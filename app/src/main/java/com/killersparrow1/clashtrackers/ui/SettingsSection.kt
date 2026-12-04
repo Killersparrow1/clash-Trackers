@@ -786,7 +786,7 @@ private fun AppFontPicker() {
     val context = LocalContext.current
     val store = AppFontStore
     val current = store.get(context)
-    val choices = AppFont.entries.filter { it != AppFont.SUPERCELL || store.supercellAvailable(context) }
+    val choices = AppFont.entries
     fun label(f: AppFont) = when (f) {
         AppFont.CLASH -> R.string.font_clash
         AppFont.SYSTEM -> R.string.font_system

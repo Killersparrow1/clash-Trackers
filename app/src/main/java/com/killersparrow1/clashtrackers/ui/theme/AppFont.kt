@@ -1,10 +1,17 @@
 package com.killersparrow1.clashtrackers.ui.theme
 
 import android.content.Context
-import android.graphics.Typeface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import com.killersparrow1.clashtrackers.R
+import com.killersparrow1.clashtrackers.widget.RoadWidgetUpdater
+import com.killersparrow1.clashtrackers.widget.WidgetUpdater
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /** The font of titles and headings, chosen in Settings > Personalization. */
 enum class AppFont(val key: String) {
@@ -12,7 +19,7 @@ enum class AppFont(val key: String) {
     CLASH("clash"),
     /** The phone's own font. */
     SYSTEM("system"),
-    /** Supercell-Magic, used only when `assets/fonts/supercell_magic.ttf` is in the app (see [AppFontStore.supercellAvailable]). */
+    /** Supercell-Magic (`res/font/supercell_magic.ttf`). */
     SUPERCELL("supercell");
 
     companion object {
@@ -22,18 +29,8 @@ enum class AppFont(val key: String) {
 
 object AppFontStore {
     private const val PREFS = "app_font"
-    const val SUPERCELL_ASSET = "fonts/supercell_magic.ttf"
     private val state = mutableStateOf<AppFont?>(null)
-    private var supercell: FontFamily? = null
-
-    /** True when the Supercell-Magic file is bundled. */
-    fun supercellAvailable(context: Context): Boolean = supercellFamily(context) != null
-
-    private fun supercellFamily(context: Context): FontFamily? {
-        supercell?.let { return it }
-        val face = runCatching { Typeface.createFromAsset(context.applicationContext.assets, SUPERCELL_ASSET) }.getOrNull() ?: return null
-        return FontFamily(face).also { supercell = it }
-    }
+    private val supercell = FontFamily(Font(R.font.supercell_magic, FontWeight.Normal))
 
     fun get(context: Context): AppFont {
         val current by state
@@ -43,17 +40,22 @@ object AppFontStore {
         return loaded
     }
 
+    /** Saves the choice and redraws the widgets, which use a layout copy per font (see WidgetFonts). */
     fun set(context: Context, font: AppFont) {
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("font", font.key).apply()
+        val app = context.applicationContext
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("font", font.key).apply()
         state.value = font
+        CoroutineScope(Dispatchers.Default).launch {
+            runCatching { WidgetUpdater.updateAll(app, "font") }
+            runCatching { RoadWidgetUpdater.updateAll(app, force = true) }
+        }
     }
 
-    /** The family to use now; a missing Supercell file falls back to the Clash font. */
     fun family(context: Context): FontFamily = family(context, get(context))
 
     fun family(context: Context, font: AppFont): FontFamily = when (font) {
         AppFont.CLASH -> LilitaOne
         AppFont.SYSTEM -> FontFamily.Default
-        AppFont.SUPERCELL -> supercellFamily(context) ?: LilitaOne
+        AppFont.SUPERCELL -> supercell
     }
 }

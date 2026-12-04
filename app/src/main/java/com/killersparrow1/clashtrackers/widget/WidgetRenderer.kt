@@ -184,7 +184,7 @@ class WidgetRenderer(private val context: Context) {
     }
 
     private fun renderLarge(model: WidgetModel, liveCountdown: Boolean, options: Bundle?, appWidgetId: Int): RemoteViews {
-        val rv = RemoteViews(pkg, R.layout.widget_root_scroll)
+        val rv = RemoteViews(pkg, WidgetFonts.layout(R.layout.widget_root_scroll))
         val sync = syncIntent()
         val t = palette(model.widgetTheme)
         rv.setInt(R.id.panel, "setBackgroundResource", t.panel)
@@ -320,7 +320,7 @@ class WidgetRenderer(private val context: Context) {
     }
 
     private fun renderSmall(model: WidgetModel, liveCountdown: Boolean, options: Bundle?, appWidgetId: Int): RemoteViews {
-        val rv = RemoteViews(pkg, R.layout.widget_root_small)
+        val rv = RemoteViews(pkg, WidgetFonts.layout(R.layout.widget_root_small))
         val sync = syncIntent()
         val t = palette(model.widgetTheme)
         rv.setInt(R.id.panel, "setBackgroundResource", t.panel)
@@ -351,7 +351,7 @@ class WidgetRenderer(private val context: Context) {
         } else {
             model
         }
-        val v = RemoteViews(pkg, R.layout.widget_tile)
+        val v = RemoteViews(pkg, WidgetFonts.layout(R.layout.widget_tile))
         v.setInt(R.id.tile, "setBackgroundResource", t.rowSlot)
         val icon = row.iconIds.firstNotNullOfOrNull { icons.bitmapForLevel(it, row.iconLevel, (34 * density).roundToInt()) }
         if (icon != null) {
@@ -426,7 +426,7 @@ class WidgetRenderer(private val context: Context) {
         } else {
             model
         }
-        val v = RemoteViews(pkg, if (compact) R.layout.widget_row_compact else R.layout.widget_row)
+        val v = RemoteViews(pkg, if (compact) WidgetFonts.layout(R.layout.widget_row_compact) else WidgetFonts.layout(R.layout.widget_row))
         val fillId = showFill(v, t.fillId)
         val iconPx = ((if (compact) 20 else 24) * density).roundToInt()
         if (inList) {
@@ -626,13 +626,13 @@ class WidgetRenderer(private val context: Context) {
         val elapsed = SystemClock.elapsedRealtime()
         rows.forEach { line.addView(R.id.tile_row, tile(it, live, nowMs, elapsed, model.accountTag, t)) }
         repeat(cols - rows.size) {
-            line.addView(R.id.tile_row, RemoteViews(pkg, R.layout.widget_tile).also { f -> f.setViewVisibility(R.id.tile, View.INVISIBLE) })
+            line.addView(R.id.tile_row, RemoteViews(pkg, WidgetFonts.layout(R.layout.widget_tile)).also { f -> f.setViewVisibility(R.id.tile, View.INVISIBLE) })
         }
         return line
     }
 
     fun headerView(h: ListItem.Header, model: WidgetModel, t: Palette): RemoteViews {
-        val v = RemoteViews(pkg, R.layout.widget_list_header)
+        val v = RemoteViews(pkg, WidgetFonts.layout(R.layout.widget_list_header))
         v.setTextViewText(R.id.hdr_label, h.title)
         v.setTextColor(R.id.hdr_label, t.gold)
         for (slot in h.pills) when (slot) {

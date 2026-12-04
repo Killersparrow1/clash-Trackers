@@ -248,7 +248,7 @@ cd clash-Trackers
 - **Design ideas**: Material 3 UI ideas from [Hy4ri/clash-timers](https://github.com/Hy4ri/clash-timers/tree/feat/material-app-ui).
 - **Built-in icons** (shown until the current pictures download) and the Study Soup and Clock Tower level images: [clash-of-clans-data](https://github.com/chiefpansancolt/clash-of-clans-data) by Christopher Pezza (MIT). This is the only thing still taken from that package.
 - **Scroll motion blur**: modelled on the blur in [Essentials](https://github.com/sameerasw/essentials) by Sameera Sandakelum (MIT); a separate implementation.
-- **Fonts**: [Lilita One](app/src/main/res/font/lilita_one.ttf) by Juan Montoreano and [Doto](https://github.com/oliverlalan/Doto) by The Doto Project Authors, both SIL Open Font License 1.1 (licences in `app/src/main/assets/licenses/`). The optional Supercell-Magic font by Active Images (`app/src/main/assets/fonts/`) is not under the OFL or the MIT licence; it keeps its own licence.
+- **Fonts**: [Lilita One](app/src/main/res/font/lilita_one.ttf) by Juan Montoreano and [Doto](https://github.com/oliverlalan/Doto) by The Doto Project Authors, both SIL Open Font License 1.1 (licences in `app/src/main/assets/licenses/`). The optional Supercell-Magic font by Active Images (`app/src/main/res/font/`) is not under the OFL or the MIT licence; it keeps its own licence.
 
 Thank you to everyone on [r/ClashOfClans](https://www.reddit.com/r/ClashOfClans/) who tried the app, reported bugs, shared test exports and suggested features. Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 

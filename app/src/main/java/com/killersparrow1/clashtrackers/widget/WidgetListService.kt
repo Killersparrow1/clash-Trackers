@@ -109,7 +109,7 @@ class WidgetListService : RemoteViewsService() {
         private fun buildView(position: Int): RemoteViews {
             val m = model
             val item = items.getOrNull(position)
-            if (m == null || item == null) return RemoteViews(context.packageName, com.killersparrow1.clashtrackers.R.layout.widget_list_header)
+            if (m == null || item == null) return RemoteViews(context.packageName, WidgetFonts.layout(com.killersparrow1.clashtrackers.R.layout.widget_list_header))
             val t = renderer.themePalette(m.widgetTheme)
             if (minimal) {
                 return when (item) {
