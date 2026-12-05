@@ -531,7 +531,20 @@ private fun NumberSetting(
         automatic != null -> stringResource(R.string.automatic_value, automatic, unit.lowercase())
         else -> stringResource(R.string.automatic_missing)
     }
-    SettingRow(title, valueLabel, description) { editing = true }
+    val current = value ?: automatic ?: range.first
+    SettingRow(
+        title, valueLabel, description,
+        trailing = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.FilledTonalIconButton(onClick = { onSet((current - 1).coerceAtLeast(range.first)) }, enabled = current > range.first) {
+                    Text("\u2212", style = MaterialTheme.typography.titleLarge)
+                }
+                androidx.compose.material3.FilledTonalIconButton(onClick = { onSet((current + 1).coerceAtMost(range.last)) }, enabled = current < range.last) {
+                    Text("+", style = MaterialTheme.typography.titleLarge)
+                }
+            }
+        },
+    ) { editing = true }
     if (editing) {
         SettingValueDialog(
             title = title,
@@ -546,8 +559,9 @@ private fun NumberSetting(
 }
 
 @Composable
-private fun SettingRow(title: String, value: String, description: String? = null, onClick: () -> Unit) {
+private fun SettingRow(title: String, value: String, description: String? = null, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     ListItem(
+        trailingContent = trailing,
         headlineContent = { Text(title, style = MaterialTheme.typography.titleSmall) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
