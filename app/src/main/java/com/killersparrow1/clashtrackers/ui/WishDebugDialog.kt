@@ -85,10 +85,13 @@ fun WishDebugDialog(onClose: () -> Unit) {
                 OutlinedButton(
                     onClick = {
                         scope.launch {
-                            out = festivals.filter { f -> f.personalization?.rules?.any { WishStyle.RAGEBAIT in it.messages } == true }.joinToString("\n") { f ->
+                            val lines = ArrayList<String>()
+                            for (f in festivals) {
+                                if (f.personalization?.rules?.any { WishStyle.RAGEBAIT in it.messages } != true) continue
                                 val r = FestivalWishes.gate(context, store, f)
-                                "${f.id}: " + if (r.passed) "PASS" else "FAIL (" + r.failed.joinToString("; ") + ")"
-                            }.ifEmpty { "No festival has a ragebait template" }
+                                lines += "${f.id}: " + if (r.passed) "PASS" else "FAIL (" + r.failed.joinToString("; ") + ")"
+                            }
+                            out = lines.joinToString("\n").ifEmpty { "No festival has a ragebait template" }
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
