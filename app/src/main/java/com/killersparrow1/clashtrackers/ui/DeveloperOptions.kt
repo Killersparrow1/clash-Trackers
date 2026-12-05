@@ -209,18 +209,7 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                         com.killersparrow1.clashtrackers.widget.WinterVillageGate.setForced(context, on)
                         scope.launch { runCatching { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "winter") } }
                     }
-                    Text("Offers Winter Village in the widget theme list. Turn it off to see the fall-back to the previous theme.", style = MaterialTheme.typography.bodySmall)
-                    OutlinedButton(onClick = { com.killersparrow1.clashtrackers.ui.ConfettiBus.play() }, modifier = Modifier.fillMaxWidth()) { Text("Play confetti now") }
-                    OutlinedButton(
-                        onClick = {
-                            context.sendBroadcast(
-                                android.content.Intent(context, com.killersparrow1.clashtrackers.widget.XmasStarReceiver::class.java)
-                                    .setAction(com.killersparrow1.clashtrackers.widget.XmasStarReceiver.ACTION_XMAS_STAR_TAPPED),
-                            )
-                            note = "Star tap sent. Confetti plays the next time the app comes to the front (needs the window open or the switch above)."
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Simulate a star tap") }
+                    Text("Offers Winter Village in the widget theme list and turns on snowfall and the snow on the tab bar. Turn it off to see the fall-back to the previous theme.", style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(
                         onClick = {
                             scope.launch {

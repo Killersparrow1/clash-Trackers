@@ -173,7 +173,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:textSize="12dp" />
-                <ImageView android:id="@+id/row_name_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="matrix" android:visibility="gone" android:layout_marginStart="0dp" />
+                <ImageView android:id="@+id/row_name_img" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="matrix" android:visibility="gone" android:layout_marginStart="0dp" />
 
                 <ImageView
                     android:id="@+id/row_arrow"
@@ -191,7 +191,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="2dp"
                     android:textSize="10dp" />
-                <ImageView android:id="@+id/row_level_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="matrix" android:visibility="gone" android:layout_marginStart="2dp" />
+                <ImageView android:id="@+id/row_level_img" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="matrix" android:visibility="gone" android:layout_marginStart="2dp" />
             </LinearLayout>
         </FrameLayout>
 

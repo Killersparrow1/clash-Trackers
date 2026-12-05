@@ -57,3 +57,22 @@ class WinterVillageTest {
         assertEquals(null, WinterVillage.closesAt(ZonedDateTime.of(2026, 12, 4, 9, 0, 0, 0, z)))
     }
 }
+
+class ClashmasTreeYearTest {
+    private val bundled = (2012..2025).toList()
+
+    @org.junit.Test fun usesTheCurrentYearWhenItExists() {
+        org.junit.Assert.assertEquals(2025, com.killersparrow1.clashtrackers.widget.ClashmasTree.pickYear(bundled, 2025))
+        org.junit.Assert.assertEquals(2026, com.killersparrow1.clashtrackers.widget.ClashmasTree.pickYear(bundled + 2026, 2026))
+    }
+
+    @org.junit.Test fun fallsBackToTheNewestEarlierYear() {
+        org.junit.Assert.assertEquals(2025, com.killersparrow1.clashtrackers.widget.ClashmasTree.pickYear(bundled, 2026))
+        org.junit.Assert.assertEquals(2025, com.killersparrow1.clashtrackers.widget.ClashmasTree.pickYear(bundled, 2040))
+    }
+
+    @org.junit.Test fun nothingAvailableMeansNoTree() {
+        org.junit.Assert.assertNull(com.killersparrow1.clashtrackers.widget.ClashmasTree.pickYear(emptyList(), 2026))
+        org.junit.Assert.assertNull(com.killersparrow1.clashtrackers.widget.ClashmasTree.pickYear(bundled, 2011))
+    }
+}

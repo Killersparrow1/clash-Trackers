@@ -181,11 +181,6 @@
             </intent-filter>
         </receiver>
 
-        <!-- The Winter Village widget's star (widget/XmasStarReceiver.kt). -->
-        <receiver
-            android:name=".widget.XmasStarReceiver"
-            android:exported="false" />
-
         <!-- Alerts for the Clash tab's events (notify/EventAlerts.kt). -->
         <receiver
             android:name=".notify.EventAlertReceiver"

@@ -94,7 +94,7 @@ class WidgetRenderer(private val context: Context) {
             R.drawable.widget_panel_xmas, R.drawable.row_slot_xmas, R.drawable.row_done_xmas,
             R.drawable.pill_on_xmas, R.drawable.pill_off_xmas, R.drawable.icon_slot_xmas,
             R.drawable.btn_sync_xmas, R.drawable.btn_plus_xmas, R.drawable.btn_helper_xmas,
-            0xFF16283D.toInt(), 0xFF4A5E75.toInt(), 0xFFB23A2E.toInt(), 0xFF1F7A45.toInt(),
+            0xFF0F1F33.toInt(), 0xFF2F4560.toInt(), 0xFF9E2B21.toInt(), 0xFF1F7A45.toInt(),
             0xFFA34E00.toInt(), 0xFFB3261E.toInt(), 0xFFFFFFFF.toInt(),
         )
         else -> basePaletteByName(theme)
@@ -214,6 +214,12 @@ class WidgetRenderer(private val context: Context) {
         rv.setTextViewText(R.id.lbl_sync, lctx.getString(R.string.widget_sync))
         rv.setTextColor(R.id.lbl_sync, t.syncText)
         xmasTree(rv, t)
+        if (isWinterPalette(t)) {
+            // Keep the footer clear of the panel's rounded bottom corners.
+            val dp = context.resources.displayMetrics.density
+            rv.setViewPadding(R.id.foot_left, (8 * dp).toInt(), 0, (4 * dp).toInt(), (5 * dp).toInt())
+            rv.setViewPadding(R.id.foot_right, 0, 0, (10 * dp).toInt(), (5 * dp).toInt())
+        }
 
         if (!model.hasData) {
             rv.setViewVisibility(R.id.content, View.GONE)
@@ -440,16 +446,16 @@ class WidgetRenderer(private val context: Context) {
 
     private fun isWinterPalette(t: Palette) = t.panel == R.drawable.widget_panel_xmas
 
-    /** The Winter Village tree in the header; its star sends ACTION_XMAS_STAR_TAPPED. */
+    /** The Clashmas Tree of the current year in the header (Winter Village only; hidden when no picture is available). */
     private fun xmasTree(rv: RemoteViews, t: Palette) {
-        val winter = isWinterPalette(t)
-        rv.setViewVisibility(R.id.xmas_tree_box, if (winter) View.VISIBLE else View.GONE)
-        if (!winter) return
-        val tap = Intent(context, XmasStarReceiver::class.java).setAction(XmasStarReceiver.ACTION_XMAS_STAR_TAPPED).setPackage(pkg)
-        rv.setOnClickPendingIntent(
-            R.id.xmas_star,
-            PendingIntent.getBroadcast(context, 7120, tap, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
-        )
+        val tree = if (isWinterPalette(t)) ClashmasTree.bitmap(context, heightPx = (38 * context.resources.displayMetrics.density).toInt()) else null
+        if (tree != null) {
+            rv.setImageViewBitmap(R.id.xmas_tree, tree)
+            rv.setViewVisibility(R.id.xmas_tree, View.VISIBLE)
+        } else {
+            rv.setViewVisibility(R.id.xmas_tree, View.GONE)
+        }
+        if (isWinterPalette(t)) ClashmasTree.ensureCurrent(context) // fetch a newer year in the background if there is one
     }
 
     private fun row(model: WidgetRow, compact: Boolean, live: Boolean, nowMs: Long, elapsed: Long, accountTag: String, t: Palette, inList: Boolean = false): RemoteViews {
@@ -486,7 +492,6 @@ class WidgetRenderer(private val context: Context) {
         v.setInt(R.id.row_icon_slot, "setBackgroundResource", t.iconSlot)
 
         val icon = row.iconIds.firstNotNullOfOrNull { icons.bitmapForLevel(it, row.iconLevel, iconPx) }
-            ?.let { if (isWinterPalette(t)) XmasArt.withElfHat(it) else it }
         if (icon != null) {
             v.setImageViewBitmap(R.id.row_icon, icon)
             v.setViewVisibility(R.id.row_icon, View.VISIBLE)

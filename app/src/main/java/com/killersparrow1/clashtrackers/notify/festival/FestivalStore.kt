@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.map
 
 private val Context.festivalStore: DataStore<Preferences> by preferencesDataStore(name = "festival")
 
-/** Festival wishes settings and bookkeeping, and the one-shot confetti flag, in their own DataStore. */
+/** Festival wishes settings and bookkeeping, in their own DataStore. */
 class FestivalStore(context: Context) {
     private val store = context.applicationContext.festivalStore
 
@@ -31,7 +31,6 @@ class FestivalStore(context: Context) {
         val NOTIFIED = stringSetPreferencesKey("lastNotifiedFestivalIds")
         val LAST_OPEN = longPreferencesKey("lastOpenAt")
         val CATALOG_VERSION = stringPreferencesKey("applied_catalog_version")
-        val PENDING_CONFETTI = booleanPreferencesKey("pending_confetti")
     }
 
     val prefsFlow = store.data.map { it.toPrefs() }
@@ -75,13 +74,4 @@ class FestivalStore(context: Context) {
 
     suspend fun appliedCatalogVersion(): String? = store.data.first()[K.CATALOG_VERSION]
     suspend fun setAppliedCatalogVersion(v: String) { store.edit { it[K.CATALOG_VERSION] = v } }
-
-    suspend fun setPendingConfetti(on: Boolean) { store.edit { if (on) it[K.PENDING_CONFETTI] = true else it.remove(K.PENDING_CONFETTI) } }
-
-    /** Returns the flag and clears it in one step, so the confetti plays once. */
-    suspend fun takePendingConfetti(): Boolean {
-        var was = false
-        store.edit { p -> was = p[K.PENDING_CONFETTI] == true; p.remove(K.PENDING_CONFETTI) }
-        return was
-    }
 }
