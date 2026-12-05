@@ -80,8 +80,6 @@ import androidx.compose.ui.unit.sp
 import com.killersparrow1.clashtrackers.R
 import com.killersparrow1.clashtrackers.core.GameIds
 import com.killersparrow1.clashtrackers.core.HelperState
-import com.killersparrow1.clashtrackers.core.HelperStatus
-import com.killersparrow1.clashtrackers.core.HelperStatuses
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -170,8 +168,6 @@ fun TimerDashboard(
         ) {
             if (shown.hasData) {
                 item(key = "village", span = { GridItemSpan(maxLineSpan) }) { VillageOverviewCard(shown, lastSync, busy, onSync, onPickTheme) }
-                val helpers = if (export == null) emptyList() else HelperStatuses.compute(export, shownNow)
-                if (helpers.isNotEmpty()) item(key = "helpers", span = { GridItemSpan(maxLineSpan) }) { HelpersRow(helpers, shownNow) }
             } else {
                 item(key = "welcome", span = { GridItemSpan(maxLineSpan) }) {
                     SectionCard(stringResource(R.string.welcome_title)) {
@@ -873,106 +869,4 @@ private object ThemeHint {
     private const val PREFS = "th_theme_hint"
     fun seen(c: android.content.Context) = runCatching { c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean("seen", false) }.getOrDefault(true)
     fun markSeen(c: android.content.Context) { runCatching { c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("seen", true).apply() } }
-}
-
-/** One chip per helper in the export (the Prospector only shows for accounts that have it): picture, state and level. */
-@Composable
-private fun HelpersRow(helpers: List<HelperStatus>, now: Long) {
-    val context = LocalContext.current
-    val text = remember { com.killersparrow1.clashtrackers.data.WidgetTexts.get(context) }
-    var selected by rememberSaveable { mutableStateOf<Int?>(null) }
-    helpers.firstOrNull { it.dataId == selected }?.let { HelperSheet(it, now, text) { selected = null } }
-    // Compact: one slim card, no title or names; the picture, ring and one status line say it, and the sheet has the rest.
-    androidx.compose.material3.Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            helpers.forEach { h ->
-                val (file, name) = when (h.dataId) {
-                    GameIds.HELPER_BUILDERS_APPRENTICE -> "apprentice" to R.string.helper_apprentice
-                    GameIds.HELPER_LAB_ASSISTANT -> "lab_assistant" to R.string.helper_lab_assistant
-                    GameIds.HELPER_ALCHEMIST -> "alchemist" to R.string.helper_alchemist
-                    else -> "prospector" to R.string.helper_prospector
-                }
-                val picture = remember(file) {
-                    runCatching { context.assets.open("helpers/$file.webp").use { android.graphics.BitmapFactory.decodeStream(it) } }
-                        .getOrNull()?.asImageBitmap()
-                }
-                val ring = when (h.state) {
-                    HelperState.READY -> MaterialTheme.colorScheme.tertiary
-                    HelperState.WORKING -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.outlineVariant
-                }
-                val status = when (h.state) {
-                    HelperState.READY -> stringResource(R.string.helper_ready)
-                    HelperState.WORKING -> stringResource(R.string.helper_working)
-                    HelperState.COOLDOWN -> text.formatRemaining(((h.until ?: now) - now).coerceAtLeast(0))
-                    HelperState.LEVEL_ONLY -> stringResource(R.string.helper_level, h.level)
-                }
-                // Active (ready or working): full colour. Idle (cooling down or level only): grey and faded.
-                val active = h.state == HelperState.READY || h.state == HelperState.WORKING
-                val spoken = stringResource(name)
-                Column(
-                    Modifier.weight(1f).clip(MaterialTheme.shapes.large).clickable { selected = h.dataId }
-                        .padding(vertical = 4.dp).semantics(mergeDescendants = true) { contentDescription = spoken },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Box(
-                        Modifier.size(40.dp).clip(CircleShape)
-                            .border(2.dp, ring, CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (picture != null) {
-                            Image(
-                                bitmap = picture, contentDescription = null, modifier = Modifier.size(32.dp).alpha(if (active) 1f else 0.55f),
-                                colorFilter = if (active) null else androidx.compose.ui.graphics.ColorFilter.colorMatrix(
-                                    androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0f) },
-                                ),
-                            )
-                        }
-                    }
-                    Text(
-                        status, style = MaterialTheme.typography.labelMedium,
-                        color = if (h.state == HelperState.READY) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** What a helper does and where it stands; opened by tapping its chip. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-@Composable
-private fun HelperSheet(h: HelperStatus, now: Long, text: com.killersparrow1.clashtrackers.core.WidgetText, onDismiss: () -> Unit) {
-    val name = when (h.dataId) {
-        GameIds.HELPER_BUILDERS_APPRENTICE -> R.string.helper_apprentice
-        GameIds.HELPER_LAB_ASSISTANT -> R.string.helper_lab_assistant
-        GameIds.HELPER_ALCHEMIST -> R.string.helper_alchemist
-        else -> R.string.helper_prospector
-    }
-    val does = when (h.dataId) {
-        GameIds.HELPER_BUILDERS_APPRENTICE -> stringResource(R.string.helper_cap_apprentice, h.level)
-        GameIds.HELPER_LAB_ASSISTANT -> stringResource(R.string.helper_cap_lab, h.level)
-        GameIds.HELPER_ALCHEMIST -> stringResource(R.string.helper_cap_alchemist)
-        else -> stringResource(R.string.helper_cap_prospector)
-    }
-    val status = when (h.state) {
-        HelperState.READY -> stringResource(R.string.helper_now_ready)
-        HelperState.WORKING -> stringResource(R.string.helper_now_working, text.formatRemaining(((h.until ?: now) - now).coerceAtLeast(0)))
-        HelperState.COOLDOWN -> stringResource(R.string.helper_now_cooldown, text.formatRemaining(((h.until ?: now) - now).coerceAtLeast(0)), formatTimestamp(h.until ?: now))
-        HelperState.LEVEL_ONLY -> stringResource(R.string.helper_now_level_only)
-    }
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(name), style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.helper_level, h.level), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Text(does, style = MaterialTheme.typography.bodyLarge)
-            androidx.compose.material3.HorizontalDivider()
-            Text(status, style = MaterialTheme.typography.bodyLarge)
-        }
-    }
 }
