@@ -47,7 +47,7 @@ import com.killersparrow1.clashtrackers.sync.GoldPassStore
 
 /** Hidden developer options. Opened by tapping the Support tab 11 times in 4 seconds; leaving the page hides it again. */
 @Composable
-fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Unit, onTestCommunity: () -> Unit = {}, onTestBlurAdvice: () -> Unit = {}) {
+fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Unit, onTestCommunity: () -> Unit = {}, onTestBlurAdvice: () -> Unit = {}, onTestVillageMaxed: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     BackHandler(onBack = onClose)
@@ -243,6 +243,17 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                 Text("Scroll blur suggestion", style = MaterialTheme.typography.titleSmall)
                 Text("Shows the popup a weak phone would get. Look only: the blur setting is not changed.", style = MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick = onTestBlurAdvice, modifier = Modifier.fillMaxWidth()) { Text("Show blur suggestion popup") }
+
+                Text("Village Maxed celebration", style = MaterialTheme.typography.titleSmall)
+                Text("Shows the sheet now with a sample name. Look only: nothing is marked as seen.", style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick = onTestVillageMaxed, modifier = Modifier.fillMaxWidth()) { Text("Show Village Maxed sheet") }
+
+                Text("Builder free notification", style = MaterialTheme.typography.titleSmall)
+                Text("Posts a sample notification with the builder sticker.", style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(
+                    onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Builder free: Inferno Tower", 7290) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Send builder free notification") }
 
                 Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Hide developer options") }
             }

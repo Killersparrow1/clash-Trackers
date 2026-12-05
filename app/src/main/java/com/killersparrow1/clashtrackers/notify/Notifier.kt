@@ -139,6 +139,7 @@ object Notifier {
                 // Several upgrades finishing together: only the first one makes a sound.
                 .setSilent(index > 0)
                 .setContentIntent(openIntent(context))
+                .apply { if (n.title.startsWith("Builder free")) builderSticker(context)?.let { setLargeIcon(it) } }
                 .build()
             try {
                 val id = n.jobKey.hashCode() xor (accountTag?.hashCode() ?: 0)
@@ -157,12 +158,30 @@ object Notifier {
         val n = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setContentTitle(title)
-            .setContentText("Sound check")
+            .setContentText(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(openIntent(context))
+            .apply { if (title.startsWith("Builder free")) builderSticker(context)?.let { setLargeIcon(it) } }
             .build()
         return try { NotificationManagerCompat.from(context).notify(id, n); true } catch (e: SecurityException) { false }
+    }
+
+    private var sticker: android.graphics.Bitmap? = null
+
+    /**
+     * The builder waving, shown on the right of the "Builder free" notification. Android draws a notification's picture as a
+     * still image, so this is the first frame of the animated sticker. Null (no picture) if it can't be read.
+     */
+    private fun builderSticker(context: Context): android.graphics.Bitmap? {
+        sticker?.let { return it }
+        val size = (64 * context.resources.displayMetrics.density).toInt().coerceAtLeast(64)
+        val bmp = runCatching {
+            context.assets.open("celebration/builder_wave.webp").use { android.graphics.BitmapFactory.decodeStream(it) }
+        }.getOrNull() ?: return null
+        val scaled = android.graphics.Bitmap.createScaledBitmap(bmp, size, size * bmp.height / bmp.width.coerceAtLeast(1), true)
+        sticker = scaled
+        return scaled
     }
 
     /** Tapping a notification opens Clash of Clans if it's installed, otherwise this app. */

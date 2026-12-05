@@ -134,8 +134,10 @@ fun ClashTrackersContent(
     GameDataAutoRefresh()
     var developerOpen by rememberSaveable { mutableStateOf(false) }
     var communityTest by remember { mutableStateOf(false) }
+    var maxedTest by remember { mutableStateOf(false) }
+    var passwordAsk by rememberSaveable { mutableStateOf(false) }
     CommunityPrompt(
-        blocked = setupOpen || developerOpen || ScrollBlurAdvice.suggest,
+        blocked = setupOpen || developerOpen || passwordAsk || ScrollBlurAdvice.suggest,
         test = communityTest,
         onTestDone = { communityTest = false },
     )
@@ -217,7 +219,7 @@ fun ClashTrackersContent(
     fun navigate(entry: Destination) {
         barState.show()
         if (entry != destination) tapScope.launch { pager.goTo(entry.firstPage(), pageSpring, pagerFade) }
-        if (entry != Destination.SETTINGS || developerOpen) return
+        if (entry != Destination.SETTINGS || developerOpen || passwordAsk) return
         val t = System.currentTimeMillis()
         supportTaps.add(t)
         supportTaps.removeAll { t - it > 4_000L }
@@ -225,8 +227,7 @@ fun ClashTrackersContent(
         when {
             left <= 0 -> {
                 supportTaps.clear()
-                developerOpen = true
-                tapScope.launch { snackbarHost.currentSnackbarData?.dismiss(); snackbarHost.showSnackbar("Developer options enabled") }
+                passwordAsk = true
             }
             left <= 4 -> tapScope.launch {
                 snackbarHost.currentSnackbarData?.dismiss()
@@ -415,6 +416,15 @@ fun ClashTrackersContent(
             }
         }
         }
-        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true })
+        if (passwordAsk) DeveloperPasswordDialog(
+            onUnlocked = {
+                passwordAsk = false
+                developerOpen = true
+                tapScope.launch { snackbarHost.currentSnackbarData?.dismiss(); snackbarHost.showSnackbar("Developer options enabled") }
+            },
+            onCancel = { passwordAsk = false },
+        )
+        if (maxedTest) VillageMaxedSheet("Chief", 18) { maxedTest = false }
+        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true })
     }
 }

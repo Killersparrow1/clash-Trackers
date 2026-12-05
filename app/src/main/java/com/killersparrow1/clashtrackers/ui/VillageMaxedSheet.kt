@@ -35,6 +35,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
@@ -106,7 +107,7 @@ fun VillageMaxedSheet(name: String, townHall: Int, onDismiss: () -> Unit) {
         ) {
             Box(Modifier.fillMaxWidth().height(190.dp), contentAlignment = Alignment.Center) {
                 if (!motionReduced(context)) ConfettiPop(Modifier.fillMaxSize())
-                if (sticker != null) Image(sticker, stringResource(R.string.maxed_sticker), Modifier.size(150.dp))
+                AnimatedSticker("celebration/villager_clapping.webp", stringResource(R.string.maxed_sticker), sticker, Modifier.size(150.dp))
             }
             Text(stringResource(R.string.maxed_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Text(stringResource(R.string.maxed_congrats, name), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -150,4 +151,29 @@ private fun ConfettiPop(modifier: Modifier) {
             }
         }
     }
+}
+
+/** An animated WebP from the assets, looping (Android 9+); older phones and "remove animations" show the first frame. */
+@Composable
+private fun AnimatedSticker(path: String, description: String, fallback: ImageBitmap?, modifier: Modifier) {
+    val context = LocalContext.current
+    val animate = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P && !motionReduced(context)
+    if (!animate) {
+        if (fallback != null) Image(fallback, description, modifier)
+        return
+    }
+    androidx.compose.ui.viewinterop.AndroidView(
+        modifier = modifier,
+        factory = { ctx ->
+            android.widget.ImageView(ctx).apply {
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                contentDescription = description
+                runCatching {
+                    val d = android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(ctx.assets, path))
+                    setImageDrawable(d)
+                    if (d is android.graphics.drawable.AnimatedImageDrawable) { d.repeatCount = android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE; d.start() }
+                }.onFailure { fallback?.let { setImageBitmap(it.asAndroidBitmap()) } }
+            }
+        },
+    )
 }
