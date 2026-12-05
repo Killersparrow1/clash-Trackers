@@ -65,7 +65,7 @@ fun FestivalDebugDialog(prefs: FestivalPrefs, onClose: () -> Unit) {
     val now = remember { ZonedDateTime.now() }
     val rows = remember {
         val cat = FestivalCatalogLoader.load(context)
-        FestivalExpander.occurrences(cat, now.toLocalDate(), now.toLocalDate().plusDays(120), com.killersparrow1.clashtrackers.core.festival.CalendarRules)
+        FestivalExpander.occurrences(cat, now.toLocalDate(), now.toLocalDate().plusDays(365), com.killersparrow1.clashtrackers.core.festival.CalendarRules)
             .map { it to FestivalPlanner.sendTime(it.date, it.festival.notifyLocalTime, prefs.dayBefore, now.zone) }
             .sortedBy { it.second }
     }
@@ -76,7 +76,7 @@ fun FestivalDebugDialog(prefs: FestivalPrefs, onClose: () -> Unit) {
                     Text("Festival wishes (debug)", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
                 }
-                Text("Next 120 days. Send now skips the sent list but not quiet hours (08:00-21:00).", style = MaterialTheme.typography.bodySmall)
+                Text("Next 365 days. Send now skips the sent list but not quiet hours (08:00-21:00).", style = MaterialTheme.typography.bodySmall)
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(rows) { (occ, at) ->
                         Column(Modifier.fillMaxWidth()) {

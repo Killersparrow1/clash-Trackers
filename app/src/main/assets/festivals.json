@@ -1,13 +1,17 @@
 {
   "version": 6,
-  "entryCount": 26,
+  "entryCount": 21,
   "festivals": [
     {
       "id": "new_year",
       "name": "New Year",
       "category": "celebrate",
       "recurrence": "annual",
-      "dates": { "month": 1, "day": 1, "durationDays": 3 },
+      "dates": {
+        "month": 1,
+        "day": 1,
+        "durationDays": 3
+      },
       "priority": 90,
       "titleTemplate": "Happy New Year, {username}!",
       "bodyTemplates": [
@@ -15,10 +19,18 @@
         "A brand-new year in the village begins today, Chief {username}."
       ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "new_year_idle_builders", "priority": 105,
-            "when": { "field": "builders.free", "operator": "greater_than", "value": 0 },
+          {
+            "id": "new_year_idle_builders",
+            "priority": 105,
+            "when": {
+              "field": "builders.free",
+              "operator": "greater_than",
+              "value": 0
+            },
             "messages": {
               "meme": "Happy New Year, {username}! {idleBuilders} builders on {th} are celebrating by doing absolutely nothing. Tradition, honestly.",
               "roast": "{idleBuilders} idle builders on {th} at New Year. 'Resolution: start upgrading' — you first, Chief.",
@@ -28,8 +40,14 @@
               "cozy": "Quiet New Year morning on {th}. Take your time, Chief — those builders aren't going anywhere."
             }
           },
-          { "id": "new_year_lab_idle", "priority": 100,
-            "when": { "field": "lab.isBusy", "operator": "equals", "value": false },
+          {
+            "id": "new_year_lab_idle",
+            "priority": 100,
+            "when": {
+              "field": "lab.isBusy",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "New Year, same idle Laboratory Goblin on {th}. He hasn't researched anything since last year's resolution.",
               "roast": "Your lab on {th} has been on a New Year break since January 1st of last year.",
@@ -39,8 +57,14 @@
               "cozy": "Even the Laboratory Goblin deserves a New Year break, Chief."
             }
           },
-          { "id": "new_year_progressing", "priority": 60,
-            "when": { "field": "progressionState", "operator": "equals", "value": "PROGRESSING" },
+          {
+            "id": "new_year_progressing",
+            "priority": 60,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "PROGRESSING"
+            },
             "messages": {
               "meme": "New year, same {th} like 'is it my turn yet?' Half the base still owes you levels, {username}.",
               "roast": "{th} stepped into a brand-new year while half the base still owes {username} upgrades.",
@@ -50,8 +74,14 @@
               "cozy": "Quiet New Year morning on {th}—line up the next batch, Chief."
             }
           },
-          { "id": "new_year_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "new_year_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "New year on a maxed {th}: every single bar is already full, so we're just celebrating.",
               "roast": "New year arrived and your {th} still had zero unfinished upgrades to blame.",
@@ -69,17 +99,28 @@
       "name": "Lunar New Year",
       "category": "celebrate",
       "recurrence": "lunar",
-      "dates": { "lunarEvent": "spring_festival", "durationDays": 4 },
+      "dates": {
+        "lunarEvent": "spring_festival",
+        "durationDays": 4
+      },
       "priority": 85,
       "titleTemplate": "Lunar New Year Wishes, {username}!",
       "bodyTemplates": [
         "Lanterns are up and clan loyalty shines bright this Lunar New Year, {username}."
       ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "lunar_pets_maxed", "priority": 105,
-            "when": { "field": "pets.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "lunar_pets_maxed",
+            "priority": 105,
+            "when": {
+              "field": "pets.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Lunar New Year on {th} with every pet maxed — L.A.S.S.I. is wearing a tiny red envelope and refusing to take it off.",
               "roast": "Your pets are maxed on {th}. Even they have a better Lunar New Year plan than your clan chat.",
@@ -89,8 +130,14 @@
               "cozy": "L.A.S.S.I. and friends curled up under the lanterns on {th}."
             }
           },
-          { "id": "lunar_capital_neglected", "priority": 100,
-            "when": { "field": "capitalHall.level", "operator": "less_than", "value": 8 },
+          {
+            "id": "lunar_capital_neglected",
+            "priority": 100,
+            "when": {
+              "field": "capitalHall.level",
+              "operator": "less_than",
+              "value": 8
+            },
             "messages": {
               "meme": "Lunar New Year on {th}: your Clan Capital still hasn't put up lanterns while your trophy count has.",
               "roast": "Lunar New Year greetings to your Clan Capital, still on CH{capitalHall} while the rest of the clan raids.",
@@ -100,8 +147,14 @@
               "cozy": "Warm lanterns over your clan capital on {th} — plenty of room to grow."
             }
           },
-          { "id": "lunar_walls_unfinished", "priority": 95,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "lunar_walls_unfinished",
+            "priority": 95,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Lunar New Year on {th}: lanterns lit, walls still waiting. Even the decorations are more put-together.",
               "roast": "Lunar New Year and {username}'s walls still have segments left. The lanterns are doing more upgrading than you.",
@@ -111,8 +164,14 @@
               "cozy": "Steady Lunar New Year pace on {th} with walls progressing."
             }
           },
-          { "id": "lunar_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "lunar_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} celebrating Lunar New Year with zero upgrade excuses left. Lanterns included.",
               "roast": "Your {th} is already maxed for Lunar New Year—even the lanterns look impressed.",
@@ -130,15 +189,28 @@
       "name": "Holi",
       "category": "fun",
       "recurrence": "lunar",
-      "dates": { "lunarEvent": "holi", "durationDays": 2 },
+      "dates": {
+        "lunarEvent": "holi",
+        "durationDays": 2
+      },
       "priority": 75,
       "titleTemplate": "Happy Holi, {username}!",
-      "bodyTemplates": ["Splash of colour across the village for Holi, {username}!"],
+      "bodyTemplates": [
+        "Splash of colour across the village for Holi, {username}!"
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "holi_walls_unfinished", "priority": 100,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "holi_walls_unfinished",
+            "priority": 100,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Holi on {th}: gulal everywhere while your walls are still grey. Even the powder has levelled up faster.",
               "roast": "Holi colour on {th} while your walls are that one dull shade of unfinished. Brightest thing on the base is the complaint thread.",
@@ -148,8 +220,14 @@
               "cozy": "Bright Holi palette over {th} with walls progressing at their own pace."
             }
           },
-          { "id": "holi_traps_ready", "priority": 95,
-            "when": { "field": "traps.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "holi_traps_ready",
+            "priority": 95,
+            "when": {
+              "field": "traps.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Holi on {th}: traps maxed and painted in every colour. Attackers will be surprised *and* festive.",
               "roast": "Traps maxed on {th} for Holi. Pity the attacker who walks into a Spring Trap dyed bright pink.",
@@ -159,8 +237,14 @@
               "cozy": "Quiet, colourful trap set on {th}. Holi-ready."
             }
           },
-          { "id": "holi_storages_full", "priority": 90,
-            "when": { "field": "storages.full", "operator": "equals", "value": true },
+          {
+            "id": "holi_storages_full",
+            "priority": 90,
+            "when": {
+              "field": "storages.full",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Holi on {th}: storages full to the brim. Loot everywhere, walls still waiting. Priorities, Chief.",
               "roast": "Storages full on {th} during Holi. The gold is festive. The wall situation is not.",
@@ -170,8 +254,14 @@
               "cozy": "Full storages, bright colours, {th} glowing for Holi."
             }
           },
-          { "id": "holi_fully_maxed", "priority": 85,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "holi_fully_maxed",
+            "priority": 85,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} during Holi: every tier already finished, so we're just throwing colour.",
               "roast": "Even at maxed {th}, Holi reminds everyone how colourful your war log looks.",
@@ -189,15 +279,28 @@
       "name": "Diwali",
       "category": "celebrate",
       "recurrence": "lunar",
-      "dates": { "lunarEvent": "diwali", "durationDays": 3 },
+      "dates": {
+        "lunarEvent": "diwali",
+        "durationDays": 3
+      },
       "priority": 90,
       "titleTemplate": "Happy Diwali, {username}!",
-      "bodyTemplates": ["Lights and celebration across the home base this Diwali, {username}."],
+      "bodyTemplates": [
+        "Lights and celebration across the home base this Diwali, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "diwali_builders_idle", "priority": 105,
-            "when": { "field": "builders.free", "operator": "greater_than", "value": 0 },
+          {
+            "id": "diwali_builders_idle",
+            "priority": 105,
+            "when": {
+              "field": "builders.free",
+              "operator": "greater_than",
+              "value": 0
+            },
             "messages": {
               "meme": "Diwali on {th}: {idleBuilders} builders lighting diyas instead of levelling buildings. Beautiful and useless.",
               "roast": "Diwali greetings to {username}, whose {idleBuilders} builders are at the fireworks stall while upgrades wait.",
@@ -207,8 +310,14 @@
               "cozy": "Warm Diwali glow on {th} with {idleBuilders} builders enjoying the evening."
             }
           },
-          { "id": "diwali_achievements_near", "priority": 100,
-            "when": { "field": "achievements.nearComplete", "operator": "equals", "value": true },
+          {
+            "id": "diwali_achievements_near",
+            "priority": 100,
+            "when": {
+              "field": "achievements.nearComplete",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Diwali on {th}: one achievement away from the next tier. Finish it before the lamps go out.",
               "roast": "Diwali on {th} and that one unfinished achievement is still sitting there. So festive.",
@@ -218,8 +327,14 @@
               "cozy": "One small achievement left on {th} — a lovely Diwali task."
             }
           },
-          { "id": "diwali_capital_neglected", "priority": 95,
-            "when": { "field": "capitalHall.level", "operator": "less_than", "value": 8 },
+          {
+            "id": "diwali_capital_neglected",
+            "priority": 95,
+            "when": {
+              "field": "capitalHall.level",
+              "operator": "less_than",
+              "value": 8
+            },
             "messages": {
               "meme": "Diwali on {th}: lights in the home village, darkness in the Clan Capital. Literally.",
               "roast": "Diwali is lighting up {th} while your Capital Hall is still on CH{capitalHall}. Somebody call an electrician.",
@@ -229,8 +344,14 @@
               "cozy": "Soft Diwali glow over the home village; the capital could use some too."
             }
           },
-          { "id": "diwali_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "diwali_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Diwali: every upgrade done, pure festival glow.",
               "roast": "Diwali ceremony on a maxed {th}—nothing left to finish except the celebration.",
@@ -248,15 +369,29 @@
       "name": "Clan Anniversary",
       "category": "celebrate",
       "recurrence": "annual",
-      "dates": { "month": 8, "day": 2, "durationDays": 3 },
+      "dates": {
+        "month": 8,
+        "day": 2,
+        "durationDays": 3
+      },
       "priority": 85,
       "titleTemplate": "Clan Anniversary Cheers, {username}!",
-      "bodyTemplates": ["Another milestone marked together—cheers to the clan, {username}."],
+      "bodyTemplates": [
+        "Another milestone marked together—cheers to the clan, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "clan_anniversary_donations_high", "priority": 105,
-            "when": { "field": "donations.sent", "operator": "greater_than", "value": 1000 },
+          {
+            "id": "clan_anniversary_donations_high",
+            "priority": 105,
+            "when": {
+              "field": "donations.sent",
+              "operator": "greater_than",
+              "value": 1000
+            },
             "messages": {
               "meme": "Clan anniversary on {th}: {username} has sent more troops than a recruitment ad. Legend.",
               "roast": "Clan anniversary on {th} — {username} donated everything except the base layout. Somebody stop them.",
@@ -266,8 +401,14 @@
               "cozy": "Clan anniversary on {th} — thank you for every donation, {username}."
             }
           },
-          { "id": "clan_anniversary_war_stars_high", "priority": 100,
-            "when": { "field": "warStars", "operator": "greater_than", "value": 500 },
+          {
+            "id": "clan_anniversary_war_stars_high",
+            "priority": 100,
+            "when": {
+              "field": "warStars",
+              "operator": "greater_than",
+              "value": 500
+            },
             "messages": {
               "meme": "Clan anniversary on {th}: {warStars} war stars. At this point the clan should frame them.",
               "roast": "Happy clan anniversary to {username}, whose {warStars} war stars are doing all the talking.",
@@ -277,8 +418,14 @@
               "cozy": "So many war stars, so many years on {th} — a lovely anniversary."
             }
           },
-          { "id": "clan_anniversary_capital_low", "priority": 95,
-            "when": { "field": "capitalHall.level", "operator": "less_than", "value": 8 },
+          {
+            "id": "clan_anniversary_capital_low",
+            "priority": 95,
+            "when": {
+              "field": "capitalHall.level",
+              "operator": "less_than",
+              "value": 8
+            },
             "messages": {
               "meme": "Clan anniversary on {th}: your Capital Hall is still the baby of the clan. Cute.",
               "roast": "Clan anniversary on {th} — the Capital Hall is still catching up while everybody else is on CH10.",
@@ -288,8 +435,14 @@
               "cozy": "Steady clan anniversary on {th}, capital growing at its own pace."
             }
           },
-          { "id": "clan_anniversary_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "clan_anniversary_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} celebrating clan anniversary: veteran status officially unlocked.",
               "roast": "Clan anniversary on a maxed {th} — every milestone already done before the cake's cut.",
@@ -307,15 +460,29 @@
       "name": "Builder Holiday",
       "category": "fun",
       "recurrence": "annual",
-      "dates": { "month": 5, "day": 15, "durationDays": 2 },
+      "dates": {
+        "month": 5,
+        "day": 15,
+        "durationDays": 2
+      },
       "priority": 75,
       "titleTemplate": "Builder Holiday, {username}!",
-      "bodyTemplates": ["Hammers down for Builder Holiday—enjoy the break, {username}."],
+      "bodyTemplates": [
+        "Hammers down for Builder Holiday—enjoy the break, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "bh_all_busy", "priority": 105,
-            "when": { "field": "builders.busy", "operator": "equals", "value": 5 },
+          {
+            "id": "bh_all_busy",
+            "priority": 105,
+            "when": {
+              "field": "builders.busy",
+              "operator": "equals",
+              "value": 5
+            },
             "messages": {
               "meme": "Builder Holiday on {th}: all 5 builders are somehow 'on holiday' *and* hammering. Union rules unclear.",
               "roast": "Builder Holiday on {th} — every builder is busy. So the holiday is just you, alone, watching timers.",
@@ -325,8 +492,14 @@
               "cozy": "Full build queue on {th} — the holiday is for the village, not the builders."
             }
           },
-          { "id": "bh_builder_base_rushed", "priority": 100,
-            "when": { "field": "builderBase.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "bh_builder_base_rushed",
+            "priority": 100,
+            "when": {
+              "field": "builderBase.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Builder Holiday on {th}: the other village is on BH{builderHall}. It's technically a holiday from being upgraded.",
               "roast": "Happy Builder Holiday — your Builder Base on BH{builderHall} has been on holiday all year.",
@@ -336,8 +509,14 @@
               "cozy": "Quiet Builder Holiday on {th}. The other village takes its time."
             }
           },
-          { "id": "bh_lab_idle", "priority": 95,
-            "when": { "field": "lab.isBusy", "operator": "equals", "value": false },
+          {
+            "id": "bh_lab_idle",
+            "priority": 95,
+            "when": {
+              "field": "lab.isBusy",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Builder Holiday on {th}: the Laboratory Goblin is on a hammock. He's been there since the last holiday.",
               "roast": "Builder Holiday on {th} — the lab is idle. So is your progress. Two things on vacation.",
@@ -347,8 +526,14 @@
               "cozy": "Even the Lab Goblin gets a Builder Holiday. Peaceful."
             }
           },
-          { "id": "bh_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "bh_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Builder Holiday: hammers were already put away. So are the builders' uniforms.",
               "roast": "Builder Holiday on a maxed {th}—nothing left for them to hammer anyway.",
@@ -362,78 +547,33 @@
       }
     },
     {
-      "id": "gold_rush",
-      "name": "Gold Rush",
-      "category": "celebrate",
-      "recurrence": "periodic",
-      "dates": { "month": 3, "day": 10, "durationDays": 3 },
-      "priority": 80,
-      "titleTemplate": "Gold Rush on {th}, {username}!",
-      "bodyTemplates": ["Gold is shining across the village today, {username}."],
-      "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
-        "rules": [
-          { "id": "gold_rush_storages_full", "priority": 105,
-            "when": { "field": "storages.full", "operator": "equals", "value": true },
-            "messages": {
-              "meme": "Gold Rush on {th}: storages full. The gold is literally rushing past your collectors into nothing.",
-              "roast": "Gold Rush on {th} with full storages — the only thing rushing today is loot out the door.",
-              "funny": "Happy Gold Rush! Your storages on {th} are so full the gold is filing a complaint.",
-              "hype": "Gold Rush on {th} — full storages, time to spend!",
-              "nerd": "{th} Gold Rush: storage capacity at ceiling; upgrade spending available.",
-              "cozy": "Full gold storages on {th} — shiny, warm, calm."
-            }
-          },
-          { "id": "gold_rush_walls_unfinished", "priority": 100,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
-            "messages": {
-              "meme": "Gold Rush on {th}: the one event your walls actually look forward to. Gold in, bricks out.",
-              "roast": "Gold Rush on {th} — time to spend that loot on walls you've been avoiding since TH{th}.",
-              "funny": "Happy Gold Rush! Your walls on {th} are the only thing standing between loot and more loot.",
-              "hype": "Gold Rush on {th} — wall grind time!",
-              "nerd": "{th} Gold Rush: wall tier below current max; upgrade capacity available.",
-              "cozy": "Gold Rush over {th} with walls progressing at their own pace."
-            }
-          },
-          { "id": "gold_rush_builders_idle", "priority": 95,
-            "when": { "field": "builders.free", "operator": "greater_than", "value": 0 },
-            "messages": {
-              "meme": "Gold Rush on {th}: {idleBuilders} builders free. Gold is flowing. Somebody's asleep at the hammer.",
-              "roast": "Gold Rush on {th} and {idleBuilders} builders are idle. Loot into nothing.",
-              "funny": "Happy Gold Rush! {idleBuilders} builders on {th} are just watching the gold pile up. Riveting.",
-              "hype": "Gold Rush on {th} — get those {idleBuilders} builders moving!",
-              "nerd": "{th} Gold Rush: {idleBuilders} builder slots available.",
-              "cozy": "Quiet Gold Rush on {th} with builders taking their time."
-            }
-          },
-          { "id": "gold_rush_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
-            "messages": {
-              "meme": "Maxed {th} in Gold Rush: everything shines already, zero upgrades left. Enjoy the shiny void.",
-              "roast": "Gold Rush on a maxed {th}—all that glitter and nothing left to buy.",
-              "funny": "Gold Rush on {th}—so shiny it needs sunglasses.",
-              "hype": "Maxed {th} shining bright through Gold Rush!",
-              "nerd": "{th} at completion ceiling during Gold Rush.",
-              "cozy": "Shining calm across a maxed {th} for Gold Rush."
-            }
-          }
-        ]
-      }
-    },
-    {
       "id": "halloween",
       "name": "Halloween",
       "category": "fun",
       "recurrence": "annual",
-      "dates": { "month": 10, "day": 31, "durationDays": 4 },
+      "dates": {
+        "month": 10,
+        "day": 31,
+        "durationDays": 4
+      },
       "priority": 92,
       "titleTemplate": "Spooky Halloween, {username}!",
-      "bodyTemplates": ["Spooky defences are armed and night vibes are rolling in, {username}."],
+      "bodyTemplates": [
+        "Spooky defences are armed and night vibes are rolling in, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "halloween_pets_spooky", "priority": 110,
-            "when": { "field": "pets.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "halloween_pets_spooky",
+            "priority": 110,
+            "when": {
+              "field": "pets.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Halloween on {th}: every pet maxed. L.A.S.S.I. is wearing a tiny pumpkin costume and refusing to remove it.",
               "roast": "Your maxed pets on {th} are scarier than the base. Especially the Unicorn. She knows what she did.",
@@ -444,8 +584,14 @@
               "ragebait": "Halloween on {th} with maxed pets—attackers are already scared before they drop a troop."
             }
           },
-          { "id": "halloween_equipment_maxed", "priority": 105,
-            "when": { "field": "equipment.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "halloween_equipment_maxed",
+            "priority": 105,
+            "when": {
+              "field": "equipment.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Halloween on {th}: every hero equipment maxed. Your heroes are ready to haunt the war map.",
               "roast": "Maxed equipment on {th} for Halloween. Your heroes look terrifying. In a good way. Mostly.",
@@ -455,8 +601,14 @@
               "cozy": "Spooky-armed heroes resting under the {th} moonlight."
             }
           },
-          { "id": "halloween_traps_ready", "priority": 100,
-            "when": { "field": "traps.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "halloween_traps_ready",
+            "priority": 100,
+            "when": {
+              "field": "traps.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Halloween on {th}: traps maxed. Your base is basically a haunted house with a mortgage.",
               "roast": "Maxed traps on {th} for Halloween — attackers are in for the scariest 3 minutes of their week.",
@@ -467,8 +619,14 @@
               "ragebait": "Halloween on {th} with maxed traps—the only scary thing left is your attack planning."
             }
           },
-          { "id": "halloween_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "halloween_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} with spooky defences—no upgrades left, just pure Halloween chaos.",
               "roast": "Halloween on a maxed {th}: the only thing spooky is how finished this base is.",
@@ -487,15 +645,29 @@
       "name": "Thanksgiving",
       "category": "celebrate",
       "recurrence": "annual",
-      "dates": { "month": 11, "day": 26, "durationDays": 2 },
+      "dates": {
+        "month": 11,
+        "day": 26,
+        "durationDays": 2
+      },
       "priority": 75,
       "titleTemplate": "Happy Thanksgiving, {username}!",
-      "bodyTemplates": ["Cozy feast vibes across the village this Thanksgiving, {username}."],
+      "bodyTemplates": [
+        "Cozy feast vibes across the village this Thanksgiving, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "thanksgiving_storages_full", "priority": 105,
-            "when": { "field": "storages.full", "operator": "equals", "value": true },
+          {
+            "id": "thanksgiving_storages_full",
+            "priority": 105,
+            "when": {
+              "field": "storages.full",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Thanksgiving on {th}: storages so full they're the actual feast. Attackers are RSVPing.",
               "roast": "Thanksgiving on {th} with full storages — the loot's the turkey and every raider's invited.",
@@ -505,8 +677,14 @@
               "cozy": "Full, cozy storages on {th} for Thanksgiving."
             }
           },
-          { "id": "thanksgiving_donations_high", "priority": 100,
-            "when": { "field": "donations.sent", "operator": "greater_than", "value": 1000 },
+          {
+            "id": "thanksgiving_donations_high",
+            "priority": 100,
+            "when": {
+              "field": "donations.sent",
+              "operator": "greater_than",
+              "value": 1000
+            },
             "messages": {
               "meme": "Thanksgiving on {th}: {username} has donated so many troops the clan should cook them dinner.",
               "roast": "Thanksgiving on {th} — {username}'s donations are the actual Thanksgiving dinner this year.",
@@ -516,8 +694,14 @@
               "cozy": "Thanksgiving thanks to {username} for feeding the clan all year."
             }
           },
-          { "id": "thanksgiving_walls_unfinished", "priority": 95,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "thanksgiving_walls_unfinished",
+            "priority": 95,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Thanksgiving on {th}: the only thing on the menu is unfinished walls. Again.",
               "roast": "Happy Thanksgiving to your walls on {th}. May they one day be finished.",
@@ -527,8 +711,14 @@
               "cozy": "Warm Thanksgiving pace on {th} with walls progressing."
             }
           },
-          { "id": "thanksgiving_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "thanksgiving_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Thanksgiving: cozy vibes and a completely finished base.",
               "roast": "Cozy Thanksgiving on a maxed {th}—nothing left to grind, just enjoy the feast.",
@@ -546,15 +736,29 @@
       "name": "Clashmas",
       "category": "celebrate",
       "recurrence": "annual",
-      "dates": { "month": 12, "day": 25, "durationDays": 5 },
+      "dates": {
+        "month": 12,
+        "day": 25,
+        "durationDays": 5
+      },
       "priority": 95,
       "titleTemplate": "Merry Clashmas, {username}!",
-      "bodyTemplates": ["Year-complete cheer and festive snow across the village for Clashmas, {username}."],
+      "bodyTemplates": [
+        "Year-complete cheer and festive snow across the village for Clashmas, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "clashmas_pets_maxed", "priority": 110,
-            "when": { "field": "pets.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "clashmas_pets_maxed",
+            "priority": 110,
+            "when": {
+              "field": "pets.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Clashmas on {th} with every pet maxed — L.A.S.S.I. is wearing a Santa hat and demanding treats.",
               "roast": "Your pets are maxed on {th}. The only thing getting walked this Clashmas is you, to the war map.",
@@ -564,8 +768,14 @@
               "cozy": "L.A.S.S.I., Falcon and friends curled up by the fire on {th} for Clashmas."
             }
           },
-          { "id": "clashmas_lab_idle", "priority": 105,
-            "when": { "field": "lab.isBusy", "operator": "equals", "value": false },
+          {
+            "id": "clashmas_lab_idle",
+            "priority": 105,
+            "when": {
+              "field": "lab.isBusy",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Clashmas on {th}: the Laboratory Goblin clocked out and is sipping hot cocoa. Empty research slot, festive spirit.",
               "roast": "Your lab has been idle since last Clashmas. The Goblin sent you a card asking if you still play.",
@@ -575,8 +785,14 @@
               "cozy": "Quiet lab on {th} — even the Goblin gets a holiday."
             }
           },
-          { "id": "clashmas_capital_neglected", "priority": 100,
-            "when": { "field": "capitalHall.level", "operator": "less_than", "value": 8 },
+          {
+            "id": "clashmas_capital_neglected",
+            "priority": 100,
+            "when": {
+              "field": "capitalHall.level",
+              "operator": "less_than",
+              "value": 8
+            },
             "messages": {
               "meme": "Clashmas on {th}: your Clan Capital is lower than your trophy count. Santa is confused.",
               "roast": "Your clan capital on {th} is still decorated with last year's lights while everyone else is on CH10.",
@@ -586,8 +802,14 @@
               "cozy": "Warm snow over your clan capital on {th} — plenty of room to grow."
             }
           },
-          { "id": "clashmas_edrag_maxed", "priority": 92,
-            "when": { "field": "troops.electroDragon.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "clashmas_edrag_maxed",
+            "priority": 92,
+            "when": {
+              "field": "troops.electroDragon.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Clashmas on {th}: your maxed E-Drags are roasting chestnuts over their own lightning bolts.",
               "roast": "Maxed E-Drags on {th}. Your war attacks just became a two-star guarantee.",
@@ -597,8 +819,14 @@
               "cozy": "Your maxed E-Drags humming quietly by the fire on {th}."
             }
           },
-          { "id": "clashmas_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "clashmas_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Clashmas: no presents to open because you already maxed everything. Rude.",
               "roast": "Clashmas on a maxed {th} — Santa brought you nothing because what do you even need?",
@@ -616,15 +844,29 @@
       "name": "Goblin Festival",
       "category": "celebrate",
       "recurrence": "periodic",
-      "dates": { "month": 4, "day": 18, "durationDays": 2 },
+      "dates": {
+        "month": 4,
+        "day": 18,
+        "durationDays": 2
+      },
       "priority": 75,
       "titleTemplate": "Goblin Festival, {username}!",
-      "bodyTemplates": ["The Goblins are out in force—watch the loot and enjoy the festival, {username}."],
+      "bodyTemplates": [
+        "The Goblins are out in force—watch the loot and enjoy the festival, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "goblin_storages_full", "priority": 105,
-            "when": { "field": "storages.full", "operator": "equals", "value": true },
+          {
+            "id": "goblin_storages_full",
+            "priority": 105,
+            "when": {
+              "field": "storages.full",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Goblin Festival on {th}: full storages. The goblins are running marketing campaigns.",
               "roast": "Goblin Festival on {th} with full storages — every goblin in the game has screenshotted your base.",
@@ -634,8 +876,14 @@
               "cozy": "Golden Goblin Festival glow over {th}."
             }
           },
-          { "id": "goblin_sneaky_maxed", "priority": 100,
-            "when": { "field": "troops.sneakyGoblin.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "goblin_sneaky_maxed",
+            "priority": 100,
+            "when": {
+              "field": "troops.sneakyGoblin.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Goblin Festival on {th}: maxed Sneaky Goblins ready to commit financial crimes. Very goblin.",
               "roast": "Maxed Sneaky Goblins on {th} for the Goblin Festival. Your loot game is now a cautionary tale.",
@@ -645,8 +893,14 @@
               "cozy": "Maxed Sneaky Goblins on {th} enjoying the festival. Quaint."
             }
           },
-          { "id": "goblin_walls_unfinished", "priority": 95,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "goblin_walls_unfinished",
+            "priority": 95,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Goblin Festival on {th}: the goblins are eyeing your walls. Even goblins think they're underlevelled.",
               "roast": "Goblin Festival on {th} — the sneaky goblins don't even need Sneaky to bypass your walls.",
@@ -656,8 +910,14 @@
               "cozy": "Steady Goblin Festival pace on {th} with walls progressing."
             }
           },
-          { "id": "goblin_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "goblin_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} during Goblin Festival: goblins idle because every tier is already finished.",
               "roast": "Goblin Festival on a maxed {th}—even the sneaky goblins are taking a breather.",
@@ -675,15 +935,29 @@
       "name": "Artisan Day",
       "category": "celebrate",
       "recurrence": "periodic",
-      "dates": { "month": 6, "day": 12, "durationDays": 2 },
+      "dates": {
+        "month": 6,
+        "day": 12,
+        "durationDays": 2
+      },
       "priority": 75,
       "titleTemplate": "Artisan Day, {username}!",
-      "bodyTemplates": ["Craftsmanship takes center stage for Artisan Day, {username}."],
+      "bodyTemplates": [
+        "Craftsmanship takes center stage for Artisan Day, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "artisan_builder_base_maxed", "priority": 105,
-            "when": { "field": "builderBase.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "artisan_builder_base_maxed",
+            "priority": 105,
+            "when": {
+              "field": "builderBase.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Artisan Day on {th}: Builder Base maxed. The other village has a better craftsman than yours.",
               "roast": "Artisan Day on {th} — your Builder Base is maxed and the main village is still taking notes.",
@@ -693,8 +967,14 @@
               "cozy": "Quiet craftsman pride across a finished Builder Base on {th}."
             }
           },
-          { "id": "artisan_equipment_maxed", "priority": 100,
-            "when": { "field": "equipment.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "artisan_equipment_maxed",
+            "priority": 100,
+            "when": {
+              "field": "equipment.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Artisan Day on {th}: every hero equipment maxed. Peak craftsmanship in the workshop.",
               "roast": "Maxed equipment on {th} for Artisan Day — your heroes are officially over-qualified.",
@@ -704,8 +984,14 @@
               "cozy": "Fine craftsmanship across every piece of equipment on {th}."
             }
           },
-          { "id": "artisan_builders_idle", "priority": 95,
-            "when": { "field": "builders.free", "operator": "greater_than", "value": 0 },
+          {
+            "id": "artisan_builders_idle",
+            "priority": 95,
+            "when": {
+              "field": "builders.free",
+              "operator": "greater_than",
+              "value": 0
+            },
             "messages": {
               "meme": "Artisan Day on {th}: {idleBuilders} builders polishing their hammers while the base sits half-built.",
               "roast": "Artisan Day on {th} — {idleBuilders} builders free. Master craftsmen with nothing to craft.",
@@ -715,8 +1001,14 @@
               "cozy": "Quiet craftsmanship across {th} with builders taking their time."
             }
           },
-          { "id": "artisan_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "artisan_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Artisan Day: no unfinished upgrades left on the board.",
               "roast": "Artisan Day on a maxed {th}—masterpiece already completed.",
@@ -730,78 +1022,33 @@
       }
     },
     {
-      "id": "war_league_fest",
-      "name": "War League Fest",
-      "category": "celebrate",
-      "recurrence": "monthly",
-      "dates": { "dayOfMonth": 1, "durationDays": 7 },
-      "priority": 88,
-      "titleTemplate": "War League Fest, {username}!",
-      "bodyTemplates": ["War League action is on—bring your best focus, {username}."],
-      "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
-        "rules": [
-          { "id": "war_league_heroes_maxed", "priority": 105,
-            "when": { "field": "heroes.isMaxed", "operator": "equals", "value": true },
-            "messages": {
-              "meme": "War League Fest on {th}: heroes maxed. You've run out of excuses for losing attacks.",
-              "roast": "War League Fest on {th} — maxed heroes and a war log that still hasn't forgiven you.",
-              "funny": "Happy War League Fest! Your maxed heroes on {th} are ready to disappoint you in a new season.",
-              "hype": "MAXED HEROES on {th} for War League Fest — go get those stars!",
-              "nerd": "{th} War League Fest: hero tier complete; war readiness confirmed.",
-              "cozy": "Composed war focus across maxed heroes on {th}."
-            }
-          },
-          { "id": "war_league_equipment_maxed", "priority": 100,
-            "when": { "field": "equipment.isMaxed", "operator": "equals", "value": true },
-            "messages": {
-              "meme": "War League Fest on {th}: all equipment maxed. Your heroes could win with a smile and a toothpick.",
-              "roast": "War League Fest on {th} — maxed equipment, zero wins to show for it yet.",
-              "funny": "Happy War League Fest! Your gear on {th} is elite. Your planning, however, is TBD.",
-              "hype": "MAXED EQUIPMENT on {th} for War League Fest — full firepower!",
-              "nerd": "{th} War League Fest: equipment tier complete.",
-              "cozy": "Fully equipped heroes ready for war on {th}."
-            }
-          },
-          { "id": "war_league_walls_unfinished", "priority": 95,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
-            "messages": {
-              "meme": "War League Fest on {th}: attacks come in, walls go down, all is normal.",
-              "roast": "War League Fest on {th} — attackers are picking your base on purpose because of those walls.",
-              "funny": "Happy War League Fest! Your walls on {th} are doing a great impression of a welcome mat.",
-              "hype": "War League Fest push on {th} — push those walls before war hits!",
-              "nerd": "{th} War League Fest: wall tier below current max; war exposure high.",
-              "cozy": "Steady War League Fest on {th} with walls progressing."
-            }
-          },
-          { "id": "war_league_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
-            "messages": {
-              "meme": "Maxed {th} in War League Fest: pure raid focus with zero upgrade excuses.",
-              "roast": "War League Fest on a maxed {th}—no unfinished tiers to blame for a bad hit.",
-              "funny": "War League Fest on {th}! Time to put that maxed roster to work.",
-              "hype": "Maxed {th} dominating War League Fest!",
-              "nerd": "{th} at full tier completion entering War League Fest.",
-              "cozy": "Composed raid focus across a maxed {th} for War League Fest."
-            }
-          }
-        ]
-      }
-    },
-    {
       "id": "wall_upgrade_day",
       "name": "Wall Upgrade Day",
       "category": "fun",
       "recurrence": "periodic",
-      "dates": { "month": 7, "day": 14, "durationDays": 2 },
+      "dates": {
+        "month": 7,
+        "day": 14,
+        "durationDays": 2
+      },
       "priority": 82,
       "titleTemplate": "Wall Upgrade Day, {username}!",
-      "bodyTemplates": ["Walls are in the spotlight today, {username}."],
+      "bodyTemplates": [
+        "Walls are in the spotlight today, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "wall_day_walls_unfinished", "priority": 110,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "wall_day_walls_unfinished",
+            "priority": 110,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Wall Upgrade Day on {th}: the one day a year your walls get attention. They've been waiting.",
               "roast": "Wall Upgrade Day on {th} — the only holiday your walls actually earned and you still won't upgrade them.",
@@ -812,8 +1059,14 @@
               "ragebait": "Wall Upgrade Day on {th} with unfinished walls—nothing exposes a wall grind like an empty loot bar."
             }
           },
-          { "id": "wall_day_builder_base_walls", "priority": 105,
-            "when": { "field": "builderBase.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "wall_day_builder_base_walls",
+            "priority": 105,
+            "when": {
+              "field": "builderBase.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Wall Upgrade Day on {th}: main village walls, Builder Base walls. Both need work. Both are patiently waiting.",
               "roast": "Wall Upgrade Day on {th} — even the Builder Base walls are looking at you with disappointment.",
@@ -824,8 +1077,14 @@
               "ragebait": "Wall Upgrade Day on {th}—two villages' worth of unfinished walls and you still haven't queued one."
             }
           },
-          { "id": "wall_day_walls_maxed", "priority": 100,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "wall_day_walls_maxed",
+            "priority": 100,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Wall Upgrade Day on {th} with walls maxed—zero bricks left to finish, pure flex.",
               "roast": "Wall Upgrade Day arrived and your {th} walls are already finished—all that grind just to watch everyone else dump loot.",
@@ -836,8 +1095,14 @@
               "ragebait": "Wall Upgrade Day on {th} with maxed walls—watching everyone else burn gold is peak entertainment."
             }
           },
-          { "id": "wall_day_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "wall_day_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Wall Upgrade Day: even the walls have no notes.",
               "roast": "Wall Upgrade Day on a maxed {th}—nothing left to grind, just vibes.",
@@ -856,15 +1121,29 @@
       "name": "Grand Warden Day",
       "category": "celebrate",
       "recurrence": "periodic",
-      "dates": { "month": 9, "day": 5, "durationDays": 2 },
+      "dates": {
+        "month": 9,
+        "day": 5,
+        "durationDays": 2
+      },
       "priority": 78,
       "titleTemplate": "Grand Warden Day, {username}!",
-      "bodyTemplates": ["A journey of strategy and timing for Grand Warden Day, {username}."],
+      "bodyTemplates": [
+        "A journey of strategy and timing for Grand Warden Day, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "warden_equipment_maxed", "priority": 105,
-            "when": { "field": "equipment.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "warden_equipment_maxed",
+            "priority": 105,
+            "when": {
+              "field": "equipment.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Grand Warden Day on {th}: his equipment maxed. He could carry the whole clan in his sleep.",
               "roast": "Grand Warden Day on {th} with maxed gear — and you still time his ability a second too late.",
@@ -874,8 +1153,14 @@
               "cozy": "Grand Warden on {th}, fully kitted and at peace."
             }
           },
-          { "id": "warden_pets_maxed", "priority": 100,
-            "when": { "field": "pets.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "warden_pets_maxed",
+            "priority": 100,
+            "when": {
+              "field": "pets.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Grand Warden Day on {th}: his Unicorn pet maxed. Even the pet is stronger than some clans' heroes.",
               "roast": "Grand Warden Day on {th} — Unicorn maxed, timing still questionable.",
@@ -885,8 +1170,14 @@
               "cozy": "Grand Warden and his maxed Unicorn on {th}, quiet and complete."
             }
           },
-          { "id": "warden_hero_levels_low", "priority": 95,
-            "when": { "field": "heroes.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "warden_hero_levels_low",
+            "priority": 95,
+            "when": {
+              "field": "heroes.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Grand Warden Day on {th}: heroes aren't maxed yet. Even the Warden is doing side-eye.",
               "roast": "Grand Warden Day on {th} — heroes still not maxed. The Warden has notes.",
@@ -896,8 +1187,14 @@
               "cozy": "Steady hero progress on {th} for Grand Warden Day."
             }
           },
-          { "id": "warden_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "warden_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Grand Warden Day: full journey completed, zero upgrades left.",
               "roast": "Grand Warden Day on a maxed {th}—the journey is already done.",
@@ -915,15 +1212,29 @@
       "name": "Free Loot Day",
       "category": "fun",
       "recurrence": "periodic",
-      "dates": { "month": 2, "day": 14, "durationDays": 2 },
+      "dates": {
+        "month": 2,
+        "day": 14,
+        "durationDays": 2
+      },
       "priority": 80,
       "titleTemplate": "Free Loot Day, {username}!",
-      "bodyTemplates": ["Extra loot vibes are in the air for Free Loot Day, {username}."],
+      "bodyTemplates": [
+        "Extra loot vibes are in the air for Free Loot Day, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "free_loot_collectors_full", "priority": 105,
-            "when": { "field": "collectors.uncollected", "operator": "greater_than", "value": 0 },
+          {
+            "id": "free_loot_collectors_full",
+            "priority": 105,
+            "when": {
+              "field": "collectors.uncollected",
+              "operator": "greater_than",
+              "value": 0
+            },
             "messages": {
               "meme": "Free Loot Day on {th}: uncollected loot on the map. The goblins send their thanks.",
               "roast": "Free Loot Day on {th} and your collectors are full of uncollected loot. Free Loot Day indeed — for everyone else.",
@@ -934,8 +1245,14 @@
               "ragebait": "Free Loot Day on {th} with loot sitting in collectors—the game isn't going to collect it for you."
             }
           },
-          { "id": "free_loot_storages_full", "priority": 100,
-            "when": { "field": "storages.full", "operator": "equals", "value": true },
+          {
+            "id": "free_loot_storages_full",
+            "priority": 100,
+            "when": {
+              "field": "storages.full",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Free Loot Day on {th}: storages full. The loot is on the menu, and you're hosting.",
               "roast": "Free Loot Day on {th} — full storages, zero shields. Bold strategy.",
@@ -946,8 +1263,14 @@
               "ragebait": "Free Loot Day on {th} with full storages and no shield—nothing disappears faster than that."
             }
           },
-          { "id": "free_loot_walls_unfinished", "priority": 95,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "free_loot_walls_unfinished",
+            "priority": 95,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Free Loot Day on {th}: loot everywhere, walls still unfinished. The universe is testing you.",
               "roast": "Free Loot Day on {th} — loot is free, your walls are still paid-for-and-missing.",
@@ -958,8 +1281,14 @@
               "ragebait": "Free Loot Day on {th}—free loot, unfinished walls, zero excuse."
             }
           },
-          { "id": "free_loot_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "free_loot_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Free Loot Day: loot everywhere and zero upgrades left to spend it on.",
               "roast": "Free Loot Day on a maxed {th}—pure loot humour with nothing left to upgrade.",
@@ -978,15 +1307,29 @@
       "name": "Archer Queen Day",
       "category": "fun",
       "recurrence": "periodic",
-      "dates": { "month": 11, "day": 8, "durationDays": 2 },
+      "dates": {
+        "month": 11,
+        "day": 8,
+        "durationDays": 2
+      },
       "priority": 82,
       "titleTemplate": "Archer Queen Day, {username}!",
-      "bodyTemplates": ["Royal precision in the spotlight for Archer Queen Day, {username}."],
+      "bodyTemplates": [
+        "Royal precision in the spotlight for Archer Queen Day, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "aq_heroes_maxed", "priority": 110,
-            "when": { "field": "heroes.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "aq_heroes_maxed",
+            "priority": 110,
+            "when": {
+              "field": "heroes.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Archer Queen Day on {th}: heroes maxed. Queen walks in, targets a wall, walks out. Queen behavior.",
               "roast": "Archer Queen Day on {th} — maxed heroes, maxed Queen, still walking into singles. Classique.",
@@ -997,8 +1340,14 @@
               "ragebait": "Archer Queen Day on {th} with maxed heroes—the only thing missing from her kit is target priority."
             }
           },
-          { "id": "aq_equipment_maxed", "priority": 100,
-            "when": { "field": "equipment.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "aq_equipment_maxed",
+            "priority": 100,
+            "when": {
+              "field": "equipment.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Archer Queen Day on {th}: all equipment maxed. Queen is 200% ready, 0% targeting.",
               "roast": "Archer Queen Day on {th} — maxed gear, maxed stats, maxed confusion.",
@@ -1008,8 +1357,14 @@
               "cozy": "Fine Queen craftsmanship across every piece of equipment on {th}."
             }
           },
-          { "id": "aq_heroes_unfinished", "priority": 95,
-            "when": { "field": "heroes.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "aq_heroes_unfinished",
+            "priority": 95,
+            "when": {
+              "field": "heroes.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Archer Queen Day on {th}: heroes still not maxed. The Queen has notes for whoever's been 'too busy' to upgrade her.",
               "roast": "Archer Queen Day on {th} — heroes still not maxed. The Queen has a list.",
@@ -1020,8 +1375,14 @@
               "ragebait": "Archer Queen Day on {th} with unmaxed heroes—she'd be furious, if she could target her own village."
             }
           },
-          { "id": "aq_walls_unfinished", "priority": 90,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "aq_walls_unfinished",
+            "priority": 90,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Archer Queen Day on {th}: walls unfinished. She doesn't need them anyway — she walks past them.",
               "roast": "Archer Queen Day on {th} — the Queen doesn't care about walls. Nobody cares about your walls.",
@@ -1040,15 +1401,29 @@
       "name": "Spring Festival",
       "category": "celebrate",
       "recurrence": "annual",
-      "dates": { "month": 3, "day": 21, "durationDays": 3 },
+      "dates": {
+        "month": 3,
+        "day": 21,
+        "durationDays": 3
+      },
       "priority": 76,
       "titleTemplate": "Spring Festival, {username}!",
-      "bodyTemplates": ["Fresh spring air and lively trap play across the village, {username}."],
+      "bodyTemplates": [
+        "Fresh spring air and lively trap play across the village, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "spring_traps_maxed", "priority": 105,
-            "when": { "field": "traps.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "spring_traps_maxed",
+            "priority": 105,
+            "when": {
+              "field": "traps.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Spring Festival on {th}: every trap maxed. Spring-loaded, spring-themed, spring-spooky.",
               "roast": "Spring Festival on {th} — maxed traps, and you still lost to a Hog Rider last war.",
@@ -1058,8 +1433,14 @@
               "cozy": "Bright spring traps, quiet village, {th}."
             }
           },
-          { "id": "spring_walls_unfinished", "priority": 100,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "spring_walls_unfinished",
+            "priority": 100,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Spring Festival on {th}: spring has sprung, walls have not.",
               "roast": "Spring Festival on {th} — walls still 'in bloom'. Very slow bloomers.",
@@ -1069,8 +1450,14 @@
               "cozy": "Fresh spring pace on {th} with walls progressing."
             }
           },
-          { "id": "spring_seasonal_deco", "priority": 95,
-            "when": { "field": "village.decorationCount", "operator": "greater_than", "value": 10 },
+          {
+            "id": "spring_seasonal_deco",
+            "priority": 95,
+            "when": {
+              "field": "village.decorationCount",
+              "operator": "greater_than",
+              "value": 10
+            },
             "messages": {
               "meme": "Spring Festival on {th}: your village looks great. The upgrade situation, however, is not in the seasonal spirit.",
               "roast": "Spring Festival on {th} — beautiful decorations, unfinished walls. Classic Base Design vs Upgrade Design mismatch.",
@@ -1080,8 +1467,14 @@
               "cozy": "Lovely spring village on {th}."
             }
           },
-          { "id": "spring_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "spring_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Spring Festival: all tiers done, pure trap-play fun.",
               "roast": "Spring Festival on a maxed {th}—everything is already in full bloom.",
@@ -1099,15 +1492,29 @@
       "name": "Builder Potion Day",
       "category": "fun",
       "recurrence": "periodic",
-      "dates": { "month": 6, "day": 25, "durationDays": 2 },
+      "dates": {
+        "month": 6,
+        "day": 25,
+        "durationDays": 2
+      },
       "priority": 80,
       "titleTemplate": "Builder Potion Day, {username}!",
-      "bodyTemplates": ["Fast-forward energy for Builder Potion Day, {username}."],
+      "bodyTemplates": [
+        "Fast-forward energy for Builder Potion Day, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "builder_potion_lab_busy", "priority": 105,
-            "when": { "field": "lab.isBusy", "operator": "equals", "value": true },
+          {
+            "id": "builder_potion_lab_busy",
+            "priority": 105,
+            "when": {
+              "field": "lab.isBusy",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Builder Potion Day on {th}: lab busy, builders busy. A rare day of actual efficiency. Frame it.",
               "roast": "Builder Potion Day on {th} — everything busy for once. Who is this player and what have you done with the real one.",
@@ -1118,8 +1525,14 @@
               "ragebait": "Builder Potion Day on {th} with everything busy—rare. Enjoy it while it lasts."
             }
           },
-          { "id": "builder_potion_lab_idle", "priority": 100,
-            "when": { "field": "lab.isBusy", "operator": "equals", "value": false },
+          {
+            "id": "builder_potion_lab_idle",
+            "priority": 100,
+            "when": {
+              "field": "lab.isBusy",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Builder Potion Day on {th}: potion active, lab idle. The Goblin is napping through his own event.",
               "roast": "Builder Potion Day on {th} — lab idle. The Goblin has decided the holiday applies to him specifically.",
@@ -1130,8 +1543,14 @@
               "ragebait": "Builder Potion Day on {th} with idle lab—the potion can't fix that."
             }
           },
-          { "id": "builder_potion_builder_base_rushed", "priority": 95,
-            "when": { "field": "builderBase.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "builder_potion_builder_base_rushed",
+            "priority": 95,
+            "when": {
+              "field": "builderBase.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Builder Potion Day on {th}: Builder Base still on BH{builderHall}. The other village is on its own timetable.",
               "roast": "Builder Potion Day on {th} — Builder Base still rushed while the main village keeps upgrading.",
@@ -1142,8 +1561,14 @@
               "ragebait": "Builder Potion Day on {th} with a rushed Builder Base—two villages, two excuses."
             }
           },
-          { "id": "builder_potion_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "builder_potion_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Builder Potion Day: potion idle because every tier is already maxed.",
               "roast": "Builder Potion Day on a maxed {th}—your timers don't even need a boost.",
@@ -1158,145 +1583,33 @@
       }
     },
     {
-      "id": "clan_games",
-      "name": "Clan Games",
-      "category": "fun",
-      "recurrence": "monthly",
-      "dates": { "dayOfMonth": 22, "durationDays": 6 },
-      "priority": 86,
-      "titleTemplate": "Clan Games Are On, {username}!",
-      "bodyTemplates": ["Team participation is on for Clan Games, {username}."],
-      "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
-        "rules": [
-          { "id": "clan_games_troops_maxed", "priority": 105,
-            "when": { "field": "troops.isMaxed", "operator": "equals", "value": true },
-            "messages": {
-              "meme": "Clan Games on {th}: all troops maxed. Challenges will not be the problem. Motivation might.",
-              "roast": "Clan Games on {th} — troops maxed, but your points aren't. The clan has notes.",
-              "funny": "Happy Clan Games! Your maxed troops on {th} are ready to overkill every challenge.",
-              "hype": "Clan Games on {th} — maxed troops, go get those points!",
-              "nerd": "{th} Clan Games: troop tier complete; challenge capacity high.",
-              "cozy": "Friendly Clan Games on {th} with maxed troops.",
-              "ragebait": "Clan Games on {th} with maxed troops—no excuse for a zero-point week."
-            }
-          },
-          { "id": "clan_games_achievements_near", "priority": 100,
-            "when": { "field": "achievements.nearComplete", "operator": "equals", "value": true },
-            "messages": {
-              "meme": "Clan Games on {th}: an achievement is one step away. Perfect timing, honestly.",
-              "roast": "Clan Games on {th} — the easiest achievement run of your life and you still haven't finished it.",
-              "funny": "Happy Clan Games! Your achievements on {th} are one tap from a very satisfying screenshot.",
-              "hype": "Clan Games on {th} — knock out that achievement!",
-              "nerd": "{th} Clan Games: achievement track near next tier completion.",
-              "cozy": "One small achievement left on {th} for Clan Games.",
-              "ragebait": "Clan Games on {th} with an achievement one tap away—yet somehow still not finished."
-            }
-          },
-          { "id": "clan_games_walls_unfinished", "priority": 95,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
-            "messages": {
-              "meme": "Clan Games on {th}: challenges complete, walls not. Priorities unclear.",
-              "roast": "Clan Games on {th} — happy to grind points, allergic to grinding walls.",
-              "funny": "Happy Clan Games! Your walls on {th} are the challenge nobody's doing.",
-              "hype": "Clan Games push on {th} — points and walls, both!",
-              "nerd": "{th} Clan Games: wall tier below current max.",
-              "cozy": "Steady Clan Games pace on {th} with walls progressing.",
-              "ragebait": "Clan Games on {th} with unfinished walls—clan points are fun, walls are forever."
-            }
-          },
-          { "id": "clan_games_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
-            "messages": {
-              "meme": "Maxed {th} in Clan Games: pure clan participation without worrying about upgrade bars.",
-              "roast": "Clan Games on a maxed {th}—no upgrade excuses to skip your points.",
-              "funny": "Clan Games on {th}! Time to help the clan clear tiers.",
-              "hype": "Maxed {th} bringing full participation to Clan Games!",
-              "nerd": "{th} at tier completion during Clan Games.",
-              "cozy": "Easygoing clan participation on a maxed {th}.",
-              "ragebait": "Clan Games on a maxed {th}—zero upgrades left, so there is no excuse not to max points."
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "raid_weekend",
-      "name": "Raid Weekend",
-      "category": "fun",
-      "recurrence": "weekly",
-      "dates": { "dayOfWeek": 6, "durationDays": 3 },
-      "priority": 87,
-      "titleTemplate": "Raid Weekend Is Live, {username}!",
-      "bodyTemplates": ["Capital raids are open for Raid Weekend, {username}."],
-      "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
-        "rules": [
-          { "id": "raid_capital_maxed", "priority": 105,
-            "when": { "field": "capitalHall.isMaxed", "operator": "equals", "value": true },
-            "messages": {
-              "meme": "Raid Weekend on {th}: Capital Hall maxed. Districts are pristine. Your clan is unstoppable.",
-              "roast": "Raid Weekend on {th} — capital maxed. Now if only the rest of your clan could raid.",
-              "funny": "Happy Raid Weekend! Your maxed capital on {th} is ready to be shown off and defended.",
-              "hype": "MAXED CAPITAL on {th} for Raid Weekend — go win some medals!",
-              "nerd": "{th} Raid Weekend: Capital Hall tier complete.",
-              "cozy": "Beautifully built capital on {th}, ready for Raid Weekend.",
-              "ragebait": "Raid Weekend on {th} with maxed capital—the only thing missing is your attacks."
-            }
-          },
-          { "id": "raid_capital_low", "priority": 100,
-            "when": { "field": "capitalHall.level", "operator": "less_than", "value": 8 },
-            "messages": {
-              "meme": "Raid Weekend on {th}: Capital Hall on CH{capitalHall}. Clan's got a long way to go.",
-              "roast": "Raid Weekend on {th} — capital on CH{capitalHall}. The clan needs more from you than feelings.",
-              "funny": "Happy Raid Weekend! Your capital on {th} is growing up. Slowly.",
-              "hype": "Raid Weekend on {th} — build that capital!",
-              "nerd": "{th} Raid Weekend: Capital Hall below recommended tier.",
-              "cozy": "Steady capital growth on {th} for Raid Weekend.",
-              "ragebait": "Raid Weekend on {th} with a low capital—raids give medals whether you contribute or not."
-            }
-          },
-          { "id": "raid_walls_unfinished", "priority": 95,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
-            "messages": {
-              "meme": "Raid Weekend on {th}: capital fights, home walls untouched. A tale of two villages.",
-              "roast": "Raid Weekend on {th} — raiding the capital while home walls wait patiently.",
-              "funny": "Happy Raid Weekend! Your home walls on {th} are watching you raid someone else's.",
-              "hype": "Raid Weekend on {th} — medals and walls, both!",
-              "nerd": "{th} Raid Weekend: home wall tier below current max.",
-              "cozy": "Steady home wall progress on {th} between raids.",
-              "ragebait": "Raid Weekend on {th} with unfinished home walls—capital medals don't fix home."
-            }
-          },
-          { "id": "raid_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
-            "messages": {
-              "meme": "Maxed {th} on Raid Weekend: capital districts have no idea what is coming.",
-              "roast": "Raid Weekend on a maxed {th}—full firepower on tap.",
-              "funny": "Raid Weekend on {th}! Time to run clean capital hits.",
-              "hype": "Maxed {th} tearing through Raid Weekend!",
-              "nerd": "{th} at completion ceiling during Raid Weekend.",
-              "cozy": "Relaxed Raid Weekend session on a maxed {th}.",
-              "ragebait": "Raid Weekend on a maxed {th}—full roster power and zero upgrade distractions."
-            }
-          }
-        ]
-      }
-    },
-    {
       "id": "golem_fest",
       "name": "Golem Fest",
       "category": "celebrate",
       "recurrence": "periodic",
-      "dates": { "month": 5, "day": 28, "durationDays": 2 },
+      "dates": {
+        "month": 5,
+        "day": 28,
+        "durationDays": 2
+      },
       "priority": 74,
       "titleTemplate": "Golem Fest, {username}!",
-      "bodyTemplates": ["Heavy stone and golem-army energy across the village today, {username}."],
+      "bodyTemplates": [
+        "Heavy stone and golem-army energy across the village today, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "golem_troops_maxed", "priority": 105,
-            "when": { "field": "troops.golem.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "golem_troops_maxed",
+            "priority": 105,
+            "when": {
+              "field": "troops.golem.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Golem Fest on {th}: Golems maxed. Slow, steady, and unbothered — just like your builder queue.",
               "roast": "Golem Fest on {th} — maxed Golems, still slower than your wall grind.",
@@ -1306,8 +1619,14 @@
               "cozy": "Heavy stone, calm village, {th} — a good Golem Fest."
             }
           },
-          { "id": "golem_pets_maxed", "priority": 100,
-            "when": { "field": "pets.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "golem_pets_maxed",
+            "priority": 100,
+            "when": {
+              "field": "pets.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Golem Fest on {th}: all pets maxed. The whole crew is stone-solid and ready.",
               "roast": "Golem Fest on {th} — maxed pets, and somehow your attacks still get 2-starred.",
@@ -1317,8 +1636,14 @@
               "cozy": "Maxed pets, quiet village, {th} for Golem Fest."
             }
           },
-          { "id": "golem_walls_unfinished", "priority": 95,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "golem_walls_unfinished",
+            "priority": 95,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Golem Fest on {th}: the Golems don't care about your walls. Neither do attackers.",
               "roast": "Golem Fest on {th} — Golems walk past your walls with a nod. Attackers do the same.",
@@ -1328,8 +1653,14 @@
               "cozy": "Steady stone pace on {th} for Golem Fest."
             }
           },
-          { "id": "golem_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "golem_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Golem Fest: heavy golem-army vibes on a finished base.",
               "roast": "Golem Fest on a maxed {th}—as solid as stone and already complete.",
@@ -1347,15 +1678,29 @@
       "name": "Hog Rider Day",
       "category": "celebrate",
       "recurrence": "periodic",
-      "dates": { "month": 8, "day": 19, "durationDays": 2 },
+      "dates": {
+        "month": 8,
+        "day": 19,
+        "durationDays": 2
+      },
       "priority": 77,
       "titleTemplate": "Hog Rider Day, {username}!",
-      "bodyTemplates": ["Wall-jumping speed and hog-rider spirit on the village today, {username}."],
+      "bodyTemplates": [
+        "Wall-jumping speed and hog-rider spirit on the village today, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "hog_troops_maxed", "priority": 105,
-            "when": { "field": "troops.hog.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "hog_troops_maxed",
+            "priority": 105,
+            "when": {
+              "field": "troops.hog.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Hog Rider Day on {th}: Hogs maxed. Walls are just suggestions at this point.",
               "roast": "Hog Rider Day on {th} — Hogs maxed, walls irrelevant. As always.",
@@ -1365,8 +1710,14 @@
               "cozy": "Quiet, wall-jumping pride on {th} for Hog Rider Day."
             }
           },
-          { "id": "hog_walls_unfinished", "priority": 100,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "hog_walls_unfinished",
+            "priority": 100,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Hog Rider Day on {th}: Hogs jump past your walls and land in your feelings.",
               "roast": "Hog Rider Day on {th} — nobody jumps walls like Hogs. Except, apparently, your willingness to upgrade them.",
@@ -1376,8 +1727,14 @@
               "cozy": "Steady wall progress on {th} for Hog Rider Day."
             }
           },
-          { "id": "hog_army_maxed", "priority": 95,
-            "when": { "field": "troops.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "hog_army_maxed",
+            "priority": 95,
+            "when": {
+              "field": "troops.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Hog Rider Day on {th}: every troop maxed. Your attacks have no excuse anymore.",
               "roast": "Hog Rider Day on {th} — all troops maxed. The problem was never the troops.",
@@ -1387,8 +1744,14 @@
               "cozy": "Complete army, calm village, {th} for Hog Rider Day."
             }
           },
-          { "id": "hog_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "hog_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Hog Rider Day: full hog-rider energy on a completed base.",
               "roast": "Hog Rider Day on a maxed {th}—already cleared every tier.",
@@ -1406,15 +1769,29 @@
       "name": "Winter Solstice",
       "category": "celebrate",
       "recurrence": "annual",
-      "dates": { "month": 12, "day": 21, "durationDays": 2 },
+      "dates": {
+        "month": 12,
+        "day": 21,
+        "durationDays": 2
+      },
       "priority": 74,
       "titleTemplate": "Winter Solstice Wishes, {username}!",
-      "bodyTemplates": ["Longest night, winter-cozy village vibes for the Winter Solstice, {username}."],
+      "bodyTemplates": [
+        "Longest night, winter-cozy village vibes for the Winter Solstice, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "solstice_pets_maxed", "priority": 105,
-            "when": { "field": "pets.isMaxed", "operator": "equals", "value": true },
+          {
+            "id": "solstice_pets_maxed",
+            "priority": 105,
+            "when": {
+              "field": "pets.isMaxed",
+              "operator": "equals",
+              "value": true
+            },
             "messages": {
               "meme": "Winter Solstice on {th}: every pet maxed. L.A.S.S.I. curled up by the fire, refusing to move.",
               "roast": "Winter Solstice on {th} — maxed pets, cozy fire, and you still checking the war map. Relax, Chief.",
@@ -1424,8 +1801,14 @@
               "cozy": "Longest night, warmest pets, {th}."
             }
           },
-          { "id": "solstice_lab_idle", "priority": 100,
-            "when": { "field": "lab.isBusy", "operator": "equals", "value": false },
+          {
+            "id": "solstice_lab_idle",
+            "priority": 100,
+            "when": {
+              "field": "lab.isBusy",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "Winter Solstice on {th}: Lab idle. Even the Goblin knows tonight's for hot cocoa.",
               "roast": "Winter Solstice on {th} — the longest night and your lab's been idle for weeks. Longest idle, too.",
@@ -1435,8 +1818,14 @@
               "cozy": "Quiet lab on {th} for the longest night."
             }
           },
-          { "id": "solstice_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "solstice_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on Winter Solstice: winter-cozy calm with every tier done.",
               "roast": "Winter Solstice on a maxed {th}—nothing left to finish.",
@@ -1454,15 +1843,29 @@
       "name": "April Fools",
       "category": "fun",
       "recurrence": "annual",
-      "dates": { "month": 4, "day": 1, "durationDays": 1 },
+      "dates": {
+        "month": 4,
+        "day": 1,
+        "durationDays": 1
+      },
       "priority": 84,
       "titleTemplate": "April Fools, {username}!",
-      "bodyTemplates": ["Playful tricks and lighthearted chaos across the village today, {username}."],
+      "bodyTemplates": [
+        "Playful tricks and lighthearted chaos across the village today, {username}."
+      ],
       "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
+        "enabled": true,
+        "dataSource": "imported_village_json",
+        "fallback": "bodyTemplates",
         "rules": [
-          { "id": "fools_builders_idle", "priority": 110,
-            "when": { "field": "builders.free", "operator": "greater_than", "value": 0 },
+          {
+            "id": "fools_builders_idle",
+            "priority": 110,
+            "when": {
+              "field": "builders.free",
+              "operator": "greater_than",
+              "value": 0
+            },
             "messages": {
               "meme": "April Fools on {th}: {idleBuilders} builders idle. Joke's on you — they're not coming back today.",
               "roast": "April Fools on {th} — {idleBuilders} builders idle. The prank is your loot, chief.",
@@ -1473,8 +1876,14 @@
               "ragebait": "April Fools on {th} with {idleBuilders} idle builders—pretending that's a strategy is the prank."
             }
           },
-          { "id": "fools_walls_unfinished", "priority": 105,
-            "when": { "field": "walls.isMaxed", "operator": "equals", "value": false },
+          {
+            "id": "fools_walls_unfinished",
+            "priority": 105,
+            "when": {
+              "field": "walls.isMaxed",
+              "operator": "equals",
+              "value": false
+            },
             "messages": {
               "meme": "April Fools on {th}: walls unfinished, but the prank is that you thought they'd be done by now.",
               "roast": "April Fools on {th} — walls still unfinished. Wish it were a joke.",
@@ -1485,8 +1894,14 @@
               "ragebait": "April Fools on {th} with unfinished walls—that wall list isn't a prank, it's a promise."
             }
           },
-          { "id": "fools_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
+          {
+            "id": "fools_fully_maxed",
+            "priority": 90,
+            "when": {
+              "field": "progressionState",
+              "operator": "equals",
+              "value": "FULLY_MAXED"
+            },
             "messages": {
               "meme": "Maxed {th} on April Fools: no fake-out needed, the base is actually done.",
               "roast": "April Fools on a maxed {th}—the joke is there are no upgrades left.",
@@ -1495,65 +1910,6 @@
               "nerd": "{th} at tier completion on April Fools.",
               "cozy": "Playful, easygoing April Fools on a maxed {th}.",
               "ragebait": "April Fools on a maxed {th}—pretending you still have upgrades left is the only trick."
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "capital_raids_fest",
-      "name": "Capital Raids Fest",
-      "category": "celebrate",
-      "recurrence": "periodic",
-      "dates": { "month": 7, "day": 28, "durationDays": 3 },
-      "priority": 80,
-      "titleTemplate": "Capital Raids Fest, {username}!",
-      "bodyTemplates": ["Clan Capital raids are rolling strong—join the action, {username}."],
-      "personalization": {
-        "enabled": true, "dataSource": "imported_village_json", "fallback": "bodyTemplates",
-        "rules": [
-          { "id": "capital_fest_capital_maxed", "priority": 105,
-            "when": { "field": "capitalHall.isMaxed", "operator": "equals", "value": true },
-            "messages": {
-              "meme": "Capital Raids Fest on {th}: Capital Hall maxed. Your clan is in 'we've done everything' mode.",
-              "roast": "Capital Raids Fest on {th} — capital maxed, medals still in the red. Suspicious.",
-              "funny": "Happy Capital Raids Fest! Your maxed capital on {th} has no notes for you today.",
-              "hype": "MAXED CAPITAL on {th} for Capital Raids Fest — go win!",
-              "nerd": "{th} Capital Raids Fest: Capital Hall tier complete.",
-              "cozy": "Beautifully built capital on {th}, ready for the raid."
-            }
-          },
-          { "id": "capital_fest_capital_low", "priority": 100,
-            "when": { "field": "capitalHall.level", "operator": "less_than", "value": 8 },
-            "messages": {
-              "meme": "Capital Raids Fest on {th}: capital still on CH{capitalHall}. Clan's raid base is barely a raid base.",
-              "roast": "Capital Raids Fest on {th} — capital on CH{capitalHall}. Your clan's contribution is a suggestion.",
-              "funny": "Happy Capital Raids Fest! Your capital on {th} is doing its best. Its best is small.",
-              "hype": "Capital Raids Fest push on {th} — level that capital!",
-              "nerd": "{th} Capital Raids Fest: Capital Hall below recommended tier.",
-              "cozy": "Steady capital growth on {th} for Capital Raids Fest."
-            }
-          },
-          { "id": "capital_fest_builder_base_rushed", "priority": 95,
-            "when": { "field": "builderBase.isMaxed", "operator": "equals", "value": false },
-            "messages": {
-              "meme": "Capital Raids Fest on {th}: capital gearing up while the Builder Base still figures itself out.",
-              "roast": "Capital Raids Fest on {th} — capital progress while the Builder Base lags. Classic split attention.",
-              "funny": "Happy Capital Raids Fest! Your Builder Base on {th} is cheering from the sidelines.",
-              "hype": "Capital Raids Fest on {th} — capital and Builder Base, both!",
-              "nerd": "{th} Capital Raids Fest: Builder Base below main-village progression.",
-              "cozy": "Steady two-village pace on {th} for Capital Raids Fest."
-            }
-          },
-          { "id": "capital_fest_fully_maxed", "priority": 90,
-            "when": { "field": "progressionState", "operator": "equals", "value": "FULLY_MAXED" },
-            "messages": {
-              "meme": "Maxed {th} on Capital Raids Fest: all districts pristine and your clan is unstoppable.",
-              "roast": "Capital Raids Fest on a maxed {th}—nothing left to upgrade, just medals to earn.",
-              "funny": "Happy Capital Raids Fest on {th}! Show off that finished capital.",
-              "hype": "Maxed {th} dominating Capital Raids Fest!",
-              "nerd": "{th} at completion ceiling during Capital Raids Fest.",
-              "cozy": "Relaxed Capital Raids Fest on a maxed {th}."
             }
           }
         ]

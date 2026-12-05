@@ -17,10 +17,10 @@ class FestivalCatalogTest {
         {"id":"$id","name":"$name","category":"fun","recurrence":{"type":"fixed","month":3,"day":4},
          "notifyLocalTime":"09:00","titleTemplate":"T {username}","bodyTemplate":"B","priority":5,"enabled":true$extra}"""
 
-    @Test fun bundledCatalogParsesWithAllTwentySixEntries() {
+    @Test fun bundledCatalogParsesWithAllTwentyOneEntries() {
         val c = asset()
-        assertEquals(26, c.festivals.size)
-        assertTrue(c.festivals.map { it.id }.containsAll(listOf("new_year", "lunar_new_year", "holi", "diwali", "halloween", "clashmas", "raid_weekend", "april_fools")))
+        assertEquals(21, c.festivals.size)
+        assertTrue(c.festivals.map { it.id }.containsAll(listOf("new_year", "lunar_new_year", "holi", "diwali", "halloween", "clashmas", "april_fools")))
     }
 
     @Test fun newCatalogueRecurrenceKindsAreRead() {
@@ -29,8 +29,6 @@ class FestivalCatalogTest {
         assertEquals(Recurrence.Rule("lunar_new_year"), c.getValue("lunar_new_year").recurrence)
         assertEquals(Recurrence.Rule("holi"), c.getValue("holi").recurrence)
         assertEquals(Recurrence.Rule("diwali"), c.getValue("diwali").recurrence)
-        assertEquals(Recurrence.Monthly(22), c.getValue("clan_games").recurrence)
-        assertTrue(c.getValue("raid_weekend").recurrence is Recurrence.Weekly)
         assertEquals(3, c.getValue("new_year").durationDays)
     }
 
@@ -39,7 +37,7 @@ class FestivalCatalogTest {
         val remote = FestivalCatalogParser.parse("""{"version":7,"festivals":[${entry("clashmas", "Remote Xmas")},${entry("extra_day")}]}""")!!
         val m = FestivalCatalogParser.merge(a, remote)
         assertEquals("Remote Xmas", m.festivals.first { it.id == "clashmas" }.name)
-        assertEquals(27, m.festivals.size)
+        assertEquals(22, m.festivals.size)
         assertEquals(7, m.version)
     }
 

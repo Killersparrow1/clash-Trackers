@@ -15,9 +15,11 @@ class BundledCatalogTest {
 
     private val approvedRagebait = setOf("halloween", "free_loot_day", "wall_upgrade_day", "builder_potion_day", "clan_games", "raid_weekend", "archer_queen_day", "april_fools")
 
-    @Test fun twentySixFestivalsWithPersonalization() {
+    @Test fun twentyOneFestivalsWithPersonalization() {
         val c = load()
-        assertEquals(26, c.festivals.size)
+        assertEquals(21, c.festivals.size)
+        val dynamic = setOf("raid_weekend", "clan_games", "war_league_fest", "gold_rush", "capital_raids_fest")
+        assertTrue("game mechanics belong to the Clash tab, not here", c.festivals.none { it.id in dynamic })
         for (f in c.festivals) {
             val p = f.personalization ?: error("${f.id} has no personalization")
             assertTrue(f.id, p.rules.isNotEmpty())

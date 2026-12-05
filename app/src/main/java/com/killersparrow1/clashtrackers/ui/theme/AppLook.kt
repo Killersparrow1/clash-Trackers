@@ -20,7 +20,7 @@ enum class AppLook(val key: String, val dark: Boolean?, val dynamic: Boolean, va
     MATERIAL_DARK("material_dark", true, true, listOf(0xFF141218, 0xFFD0BCFF, 0xFFEFB8C8)),
     CLEAN("clean", true, false, listOf(0xFF121417, 0xFF1C1F24, 0xFFFFC93C)),
     CLASSIC("classic", true, false, listOf(0xFF2A1D14, 0xFF3D2B1F, 0xFFFFC93C)),
-    GAME("game", true, false, listOf(0xFF60422F, 0xFF8C6047, 0xFF97D45A));
+    GAME("game", true, false, listOf(0xFF3D2B1F, 0xFF5C4232, 0xFF4E9A26));
 
     /** The fixed palette for the looks that have one; null for the Material looks. */
     fun colorScheme(): ColorScheme? = when (this) {
@@ -69,21 +69,20 @@ enum class AppLook(val key: String, val dark: Boolean?, val dynamic: Boolean, va
         )
 
         private val game = darkColorScheme(
-            // Colours taken from the game's own Buildings & Heroes screen: dark wood, tan cards and the green progress bar.
-            primary = Color(0xFF97D45A), onPrimary = Color(0xFF305D0A),
-            primaryContainer = Color(0xFF4D8E1E), onPrimaryContainer = Color(0xFFFFFFFF),
-            secondary = Color(0xFFFFC93C), onSecondary = Color(0xFF442E21),
+            primary = Color(0xFF4E9A26), onPrimary = Color(0xFFFFFFFF),
+            primaryContainer = Color(0xFF33461F), onPrimaryContainer = Color(0xFFC8F0A0),
+            secondary = Color(0xFFFFC93C), onSecondary = Color(0xFF3D2B1F),
             secondaryContainer = Color(0xFF7A5A12), onSecondaryContainer = Color(0xFFFFE08A),
             tertiary = Color(0xFF6CCBFF), onTertiary = Color(0xFF00344D),
             tertiaryContainer = Color(0xFF004B6E), onTertiaryContainer = Color(0xFFC3E8FF),
-            background = Color(0xFF60422F), onBackground = Color(0xFFFFFFFF),
-            surface = Color(0xFF60422F), onSurface = Color(0xFFFFFFFF),
-            surfaceVariant = Color(0xFF513A2C), onSurfaceVariant = Color(0xFFF1E7DB),
-            surfaceDim = Color(0xFF442E21), surfaceBright = Color(0xFFA2785B),
-            surfaceContainerLowest = Color(0xFF442E21), surfaceContainerLow = Color(0xFF513A2C),
-            surfaceContainer = Color(0xFF8C6047), surfaceContainerHigh = Color(0xFFA2785B),
-            surfaceContainerHighest = Color(0xFFB28766),
-            outline = Color(0xFFB28766), outlineVariant = Color(0xFF442E21),
+            background = Color(0xFF3D2B1F), onBackground = Color(0xFFFFFFFF),
+            surface = Color(0xFF3D2B1F), onSurface = Color(0xFFFFFFFF),
+            surfaceVariant = Color(0xFF4F3929), onSurfaceVariant = Color(0xFFE6D6C3),
+            surfaceDim = Color(0xFF33241A), surfaceBright = Color(0xFF785842),
+            surfaceContainerLowest = Color(0xFF33241A), surfaceContainerLow = Color(0xFF45311F),
+            surfaceContainer = Color(0xFF5C4232), surfaceContainerHigh = Color(0xFF6A4D3A),
+            surfaceContainerHighest = Color(0xFF785842),
+            outline = Color(0xFFB59A82), outlineVariant = Color(0xFF24170F),
         )
     }
 }
