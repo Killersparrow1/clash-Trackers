@@ -13,10 +13,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.StrokeCap
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.Lifecycle
@@ -24,7 +28,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.killersparrow1.clashtrackers.widget.WinterVillageGate
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlinx.coroutines.delay
 
 /** True during the Winter Village period (re-checked every minute, so the effects switch off by themselves). */
@@ -47,12 +53,20 @@ internal fun motionReduced(c: Context): Boolean {
     return scale == 0f || saver
 }
 
+/** Where a finger last touched the screen, noted by the activity without taking the touch away from anything. */
+object SnowTouch {
+    @Volatile var x = 0f
+    @Volatile var y = 0f
+    @Volatile var down = false
+}
+
 private const val FLAKES = 34
 
 /**
- * Gentle falling snow over the whole app during Winter Village. It only draws: it takes no touches, so scrolling and
- * taps go straight through. About 30 frames a second, 34 small circles, running only while the app is on screen, and
- * not at all when animations are off or battery saver is on.
+ * Gentle falling snowflakes over the whole app during Winter Village, like the snow in Telegram. Flakes drift sideways when
+ * the phone is tilted and are pushed aside by a finger moving over them. It only draws: touches are read from the activity
+ * and never taken, so scrolling and taps go straight through. About 30 frames a second, 34 flakes, running only while the
+ * app is on screen, and not at all when animations are off or battery saver is on.
  */
 @Composable
 fun SnowfallOverlay() {
@@ -67,68 +81,82 @@ fun SnowfallOverlay() {
     val fall = remember { FloatArray(FLAKES) { 0.05f + (it % 7) * 0.012f } }
     val size = remember { FloatArray(FLAKES) { 1.6f + (it % 5) * 0.7f } }
     var tick by remember { mutableLongStateOf(0L) }
+    var width by remember { mutableStateOf(1f) }
+    var height by remember { mutableStateOf(1f) }
+    val density = c.resources.displayMetrics.density
 
     LaunchedEffect(owner) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            var last = 0L
-            while (true) {
-                val now = withFrameNanos { it }
-                if (last == 0L) { last = now; continue }
-                val dt = (now - last) / 1_000_000_000f
-                if (dt < 0.032f) continue // about 30 fps is plenty for snow
-                last = now
-                val step = dt.coerceAtMost(0.1f)
-                for (i in 0 until FLAKES) {
-                    y[i] += fall[i] * step
-                    phase[i] = (phase[i] + step * 0.12f) % 1f
-                    if (y[i] > 1.04f) { y[i] = -0.04f; x[i] = (x[i] + 0.37f) % 1f }
+            // Tilt: the sideways part of gravity, smoothed. Without the sensor the snow just falls straight.
+            var tilt = 0f
+            val sm = c.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+            val sensor = sm?.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+            val listener = object : SensorEventListener {
+                override fun onSensorChanged(e: SensorEvent) { tilt += ((-e.values[0] / 9.81f).coerceIn(-1f, 1f) - tilt) * 0.15f }
+                override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+            }
+            if (sensor != null) runCatching { sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI) }
+            try {
+                var last = 0L
+                while (true) {
+                    val now = withFrameNanos { it }
+                    if (last == 0L) { last = now; continue }
+                    val dt = (now - last) / 1_000_000_000f
+                    if (dt < 0.032f) continue // about 30 fps is plenty for snow
+                    last = now
+                    val step = dt.coerceAtMost(0.1f)
+                    val touching = SnowTouch.down
+                    val tx = SnowTouch.x
+                    val ty = SnowTouch.y
+                    val reach = 64f * density
+                    for (i in 0 until FLAKES) {
+                        y[i] += fall[i] * step
+                        phase[i] = (phase[i] + step * 0.12f) % 1f
+                        // Tilting the phone blows the snow that way; larger flakes move a little more.
+                        x[i] += tilt * (0.10f + size[i] * 0.02f) * step
+                        if (touching) {
+                            val dx = x[i] * width - tx
+                            val dy = y[i] * height - ty
+                            val dist = sqrt(dx * dx + dy * dy)
+                            if (dist < reach && dist > 0.5f) {
+                                val push = (1f - dist / reach) * 260f * density * step
+                                x[i] += dx / dist * push / width
+                                y[i] += dy / dist * push / height
+                            }
+                        }
+                        if (x[i] < 0f) x[i] += 1f else if (x[i] > 1f) x[i] -= 1f
+                        if (y[i] > 1.04f) { y[i] = -0.04f; x[i] = (x[i] + 0.37f) % 1f }
+                        if (y[i] < -0.1f) y[i] = -0.04f
+                    }
+                    tick = now
                 }
-                tick = now
+            } finally {
+                if (sensor != null) runCatching { sm.unregisterListener(listener) }
             }
         }
     }
 
-    Canvas(Modifier.fillMaxSize()) {
+    Canvas(Modifier.fillMaxSize().onSizeChanged { width = it.width.toFloat().coerceAtLeast(1f); height = it.height.toFloat().coerceAtLeast(1f) }) {
         tick // reading it redraws the canvas every step
         val w = this.size.width
         val h = this.size.height
         val d = density
         for (i in 0 until FLAKES) {
             val sway = sin(phase[i] * 2f * PI.toFloat()) * 14f * d
-            val r = size[i] * d
-            val a = 0.35f + (i % 4) * 0.12f
-            drawCircle(Color.White.copy(alpha = a), r, Offset(x[i] * w + sway, y[i] * h))
+            val r = size[i] * 1.5f * d
+            val a = 0.55f + (i % 4) * 0.12f
+            val cx = x[i] * w + sway
+            val cy = y[i] * h
+            val spin = phase[i] * 2f * PI.toFloat() * (if (i % 2 == 0) 1f else -1f)
+            val stroke = (0.9f + size[i] * 0.12f) * d
+            // Three crossing lines make the six arms; a faint blue under-stroke keeps the flake visible on light screens.
+            for (k in 0 until 3) {
+                val ang = spin + k * (PI.toFloat() / 3f)
+                val ox = cos(ang) * r
+                val oy = sin(ang) * r
+                drawLine(Color(0x338CB4DC), Offset(cx - ox, cy - oy), Offset(cx + ox, cy + oy), stroke * 2f, StrokeCap.Round)
+                drawLine(Color.White.copy(alpha = a), Offset(cx - ox, cy - oy), Offset(cx + ox, cy + oy), stroke, StrokeCap.Round)
+            }
         }
-    }
-}
-
-/**
- * A little snow along the top edge of a rounded bar (the tab bar): a white drift with a few soft mounds, drawn over the
- * bar and slightly above it. Only while Winter Village is on.
- */
-fun Modifier.snowCap(active: Boolean): Modifier = if (!active) this else drawWithContent {
-    drawContent()
-    drawSnowCap()
-}
-
-private fun DrawScope.drawSnowCap() {
-    val d = density
-    val w = size.width
-    val inset = size.height / 2f // the bar's ends are half circles: keep the snow on the flat top
-    val left = inset * 0.55f
-    val right = w - inset * 0.55f
-    if (right <= left) return
-    val shade = Color(0x33708CA8)
-    val snow = Color(0xF2FFFFFF)
-    // A soft shadow line under the drift, then the drift itself.
-    drawRoundRect(shade, Offset(left, 1.5f * d), androidx.compose.ui.geometry.Size(right - left, 3.5f * d), androidx.compose.ui.geometry.CornerRadius(2f * d))
-    drawRoundRect(snow, Offset(left, -1.5f * d), androidx.compose.ui.geometry.Size(right - left, 4f * d), androidx.compose.ui.geometry.CornerRadius(2f * d))
-    // Mounds at fixed, uneven spots so the pile looks natural and does not change between frames.
-    val spots = floatArrayOf(0.06f, 0.17f, 0.31f, 0.44f, 0.58f, 0.69f, 0.83f, 0.94f)
-    val radii = floatArrayOf(4.5f, 6.5f, 4f, 7f, 5f, 6f, 4.5f, 5.5f)
-    for (i in spots.indices) {
-        val cx = left + (right - left) * spots[i]
-        val r = radii[i] * d
-        drawCircle(snow, r, Offset(cx, -0.5f * d))
     }
 }

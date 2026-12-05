@@ -90,6 +90,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Notes where a finger is, for the snowfall to move around, and passes the touch on untouched. */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_MOVE -> {
+                com.killersparrow1.clashtrackers.ui.SnowTouch.x = ev.rawX
+                com.killersparrow1.clashtrackers.ui.SnowTouch.y = ev.rawY
+                com.killersparrow1.clashtrackers.ui.SnowTouch.down = true
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> com.killersparrow1.clashtrackers.ui.SnowTouch.down = false
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
     /** Set when the widget's Sync button opened the app: the user asked for a sync, whatever the auto-sync switch says. */
     private var syncRequested = false
 

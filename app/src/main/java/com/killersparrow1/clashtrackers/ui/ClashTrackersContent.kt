@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -251,11 +252,25 @@ fun ClashTrackersContent(
                     // The title slides the way the tabs moved; it changes when the page passes the middle of a swipe.
                     SlideSwitcher(index = destination.ordinal, reduced = reduced) { i ->
                         val shown = Destination.entries[i]
-                        Text(
-                            if (shown == Destination.TIMERS) stringResource(R.string.app_name) else stringResource(shown.labelRes),
-                            style = MaterialTheme.typography.titleLargeEmphasized,
-                            modifier = Modifier.titleEasterEgg(),
-                        )
+                        Box {
+                            Text(
+                                if (shown == Destination.TIMERS) stringResource(R.string.app_name) else stringResource(shown.labelRes),
+                                style = MaterialTheme.typography.titleLargeEmphasized,
+                                modifier = Modifier.titleEasterEgg(),
+                            )
+                            // A Santa hat on the first letter of the Home title during Winter Village.
+                            if (shown == Destination.TIMERS && rememberWinterActive()) {
+                                androidx.compose.foundation.Image(
+                                    androidx.compose.ui.res.painterResource(R.drawable.santa_hat),
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
+                                        .offset(x = (-5).dp, y = (-9).dp)
+                                        .size(width = 22.dp, height = 18.dp)
+                                        .graphicsLayer { rotationZ = -8f },
+                                )
+                            }
+                        }
                     }
                 }, actions = {
                     // A fixed-size slot, so the bar never re-lays out when the button comes and goes.

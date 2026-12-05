@@ -174,8 +174,7 @@ internal fun FloatingTabBar(
             .padding(start = FloatingBar.SideMargin, end = FloatingBar.SideMargin, bottom = FloatingBar.BottomMargin)
             .widthIn(max = FloatingBar.MaxWidth)
             .fillMaxWidth()
-            .height(FloatingBar.Height)
-            .snowCap(rememberWinterActive()),
+            .height(FloatingBar.Height),
         shape = RoundedCornerShape(percent = 50),
         color = if (glass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = if (glass) 0.dp else 8.dp,
