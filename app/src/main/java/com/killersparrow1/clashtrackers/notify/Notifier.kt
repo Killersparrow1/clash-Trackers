@@ -139,7 +139,7 @@ object Notifier {
                 // Several upgrades finishing together: only the first one makes a sound.
                 .setSilent(index > 0)
                 .setContentIntent(openIntent(context))
-                .apply { if (n.title.startsWith("Builder free")) builderSticker(context)?.let { setLargeIcon(it) } }
+                .apply { if (hasBuilderSticker(n.title)) builderSticker(context)?.let { setLargeIcon(it) } }
                 .build()
             try {
                 val id = n.jobKey.hashCode() xor (accountTag?.hashCode() ?: 0)
@@ -162,12 +162,15 @@ object Notifier {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(openIntent(context))
-            .apply { if (title.startsWith("Builder free")) builderSticker(context)?.let { setLargeIcon(it) } }
+            .apply { if (hasBuilderSticker(title)) builderSticker(context)?.let { setLargeIcon(it) } }
             .build()
         return try { NotificationManagerCompat.from(context).notify(id, n); true } catch (e: SecurityException) { false }
     }
 
     private var sticker: android.graphics.Bitmap? = null
+
+    /** The builder sticker goes on the home-village builder alerts: "Builder free: ..." and the "Builder is still free" reminder. */
+    internal fun hasBuilderSticker(title: String) = title.startsWith("Builder free") || title.startsWith("Builder is still free")
 
     /**
      * The builder waving, shown on the right of the "Builder free" notification. Android draws a notification's picture as a
