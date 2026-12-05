@@ -124,7 +124,7 @@ object VillageFacts {
 
     /** "Electro Dragon" -> electroDragon; "Hog Rider" also answers to hog (the key the catalogue uses). */
     fun itemKey(name: String): String {
-        val words = name.split(Regex("[^A-Za-z0-9]+")).filter { it.isNotEmpty() }
+        val words = name.replace(".", "").split(Regex("[^A-Za-z0-9]+")).filter { it.isNotEmpty() }
         if (words.isEmpty()) return ""
         return words.first().lowercase() + words.drop(1).joinToString("") { it.lowercase().replaceFirstChar { c -> c.uppercase() } }
     }

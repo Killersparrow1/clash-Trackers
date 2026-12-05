@@ -125,7 +125,7 @@ class FestivalPlannerTest {
         assertEquals(1, plan.size)
         assertEquals("high", plan[0].winner.festival.id)
         assertEquals(listOf("low"), plan[0].also.map { it.festival.id })
-        assertTrue(FestivalPlanner.body(plan[0], "Sam").endsWith("Also: LOW 🎉"))
+        assertTrue(FestivalPlanner.body(plan[0], "Sam").endsWith("Also: LOW"))
         assertEquals(listOf("high_2026", "low_2026"), plan[0].keys)
     }
 
