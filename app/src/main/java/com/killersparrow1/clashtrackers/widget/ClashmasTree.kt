@@ -17,10 +17,11 @@ import kotlinx.coroutines.launch
  * The yearly Clashmas Tree obstacle from ClashKing's assets, for the Winter Village widget. Years 2012-2025 are built
  * into the app (assets/clashmas/<year>.webp). For the current year the newest tree up to that year is used, so 2026
  * shows the 2025 tree until a 2026 picture exists; the app then tries to download it once (and again after a few
- * hours if it is not there yet), keeps it in its own storage and redraws the widgets. Nothing is hard-coded to a year.
+ * hours if it is not there yet; ClashKing first, then the Clash of Clans wiki), keeps it in its own storage and redraws the widgets. Nothing is hard-coded to a year.
  */
 object ClashmasTree {
     private const val HOST = "https://assets.clashk.ing/obstacles/home-village/"
+    private const val WIKI = "https://static.wikia.nocookie.net/clashofclans/images/"
     private const val MAX_BYTES = 100_000
     private const val RETRY_AFTER_MS = 6 * 3_600_000L
 
@@ -47,6 +48,16 @@ object ClashmasTree {
         Bitmap.createScaledBitmap(src, w, heightPx, true)
     }.getOrNull()
 
+    /**
+     * The Clash of Clans wiki's picture of that year's tree, a second source for when ClashKing does not have it yet
+     * (a wiki file lives at /<first md5 letter>/<first two md5 letters>/<file name>); scaled down to keep it small.
+     */
+    internal fun wikiUrl(year: Int): String {
+        val name = "Clashmas_Tree_$year.png"
+        val md5 = java.security.MessageDigest.getInstance("MD5").digest(name.toByteArray()).joinToString("") { "%02x".format(it) }
+        return "$WIKI${md5[0]}/${md5.substring(0, 2)}/$name/revision/latest/scale-to-width-down/160"
+    }
+
     private val tried = ConcurrentHashMap<Int, Long>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -59,8 +70,9 @@ object ClashmasTree {
         if (last != null && now - last < RETRY_AFTER_MS) return
         tried[year] = now
         scope.launch {
-            val bytes = runCatching { download("$HOST${year}_clashmas_tree.webp") }.getOrNull() ?: return@launch
-            if (BitmapFactory.decodeByteArray(bytes, 0, bytes.size) == null) return@launch
+            val bytes = listOf("$HOST${year}_clashmas_tree.webp", wikiUrl(year)).firstNotNullOfOrNull { url ->
+                runCatching { download(url) }.getOrNull()?.takeIf { BitmapFactory.decodeByteArray(it, 0, it.size) != null }
+            } ?: return@launch
             val dir = cacheDir(app).also { it.mkdirs() }
             val tmp = File(dir, "$year.tmp")
             tmp.writeBytes(bytes)
@@ -73,6 +85,7 @@ object ClashmasTree {
         return try {
             conn.connectTimeout = 10_000
             conn.readTimeout = 15_000
+            conn.setRequestProperty("User-Agent", "ClashTrackers")
             if (conn.responseCode != 200 || conn.contentLengthLong > MAX_BYTES) null
             else conn.inputStream.use { it.readBytes() }.takeIf { it.size <= MAX_BYTES }
         } finally {

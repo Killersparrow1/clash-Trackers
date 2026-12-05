@@ -76,3 +76,12 @@ class ClashmasTreeYearTest {
         org.junit.Assert.assertNull(com.killersparrow1.clashtrackers.widget.ClashmasTree.pickYear(bundled, 2011))
     }
 }
+
+class ClashmasTreeWikiUrlTest {
+    @org.junit.Test fun wikiUrlMatchesTheKnownTwentyTwentySixFile() {
+        org.junit.Assert.assertEquals(
+            "https://static.wikia.nocookie.net/clashofclans/images/4/4d/Clashmas_Tree_2026.png/revision/latest/scale-to-width-down/160",
+            com.killersparrow1.clashtrackers.widget.ClashmasTree.wikiUrl(2026),
+        )
+    }
+}
