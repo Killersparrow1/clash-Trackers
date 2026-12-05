@@ -593,4 +593,14 @@
     <!-- Festival wishes -->
     <string name="festival_channel">Festival wishes</string>
     <string name="festival_channel_silent">Festival wishes (silent)</string>
+    <!-- Village maxed sheet -->
+    <string name="maxed_title">VILLAGE MAXED!</string>
+    <string name="maxed_congrats">Congratulations, %1$s!</string>
+    <string name="maxed_upgrades">Every upgrade.</string>
+    <string name="maxed_troops">Every troop.</string>
+    <string name="maxed_walls">Every wall.</string>
+    <string name="maxed_body">Your TH %1$d village is officially MAXED!</string>
+    <string name="maxed_glory">You\'ve conquered this Town Hall. Enjoy the glory!</string>
+    <string name="maxed_button">Awesome!</string>
+    <string name="maxed_sticker">A villager clapping</string>
 </resources>

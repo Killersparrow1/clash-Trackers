@@ -41,7 +41,7 @@ fun rememberWinterActive(): Boolean {
     return active
 }
 
-private fun motionReduced(c: Context): Boolean {
+internal fun motionReduced(c: Context): Boolean {
     val scale = runCatching { Settings.Global.getFloat(c.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }.getOrDefault(1f)
     val saver = runCatching { (c.getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode }.getOrDefault(false)
     return scale == 0f || saver
