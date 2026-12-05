@@ -26,16 +26,26 @@ class FestivalActionReceiver : BroadcastReceiver() {
                 val store = FestivalStore(c)
                 when (action) {
                     ACTION_MORE -> {
+                        val profile = WishProfileStore(c)
                         if (style != null) store.adjustAffinity(style, StyleBandit.MORE_LIKE_THIS)
+                        when (style) {
+                            WishStyle.ROAST -> profile.roastMoreLikeThis(System.currentTimeMillis())
+                            WishStyle.RAGEBAIT -> { profile.setOptedIn(true); profile.endRoastStreak() }
+                            else -> profile.endRoastStreak()
+                        }
                         NotificationManagerCompat.from(c).cancel(nid)
                     }
                     ACTION_STOP -> {
                         store.setStopped(true)
+                        WishProfileStore(c).setOptedIn(false)
                         WorkManager.getInstance(c).cancelAllWorkByTag(FestivalScheduler.TAG_ALL)
                         NotificationManagerCompat.from(c).cancel(nid)
                     }
                     ACTION_DISMISSED -> if (style != null && posted > 0 && System.currentTimeMillis() - posted < RAPID_MS) {
                         store.adjustAffinity(style, -(if (style == WishStyle.RAGEBAIT) StyleBandit.DISMISS_PENALTY_RAGEBAIT else StyleBandit.DISMISS_PENALTY))
+                        val profile = WishProfileStore(c)
+                        if (style == WishStyle.ROAST) profile.endRoastStreak()
+                        if (style == WishStyle.RAGEBAIT) profile.block(System.currentTimeMillis() + 30 * 86_400_000L)
                     }
                 }
             } finally {

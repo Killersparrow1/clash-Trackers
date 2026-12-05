@@ -47,6 +47,7 @@ class FestivalWorker(context: Context, params: WorkerParameters) : CoroutineWork
         if (FestivalNotifier.post(c, planned, name, prefs.silent, wish.text, wish.style)) {
             store.markNotified(planned.keys)
             if (wish.ruleId != null && wish.style != null) store.recordWish(wish.ruleId, wish.style)
+            if (wish.style == com.killersparrow1.clashtrackers.core.festival.WishStyle.RAGEBAIT) WishProfileStore(c).ragebaitSent(System.currentTimeMillis())
         }
     }
 }

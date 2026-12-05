@@ -76,6 +76,8 @@ data class VillageSnapshot(
     val capitalHallLevel: Int? = null,
     val builderHallLevel: Int? = null,
     val warStars: Int? = null,
+    /** Running upgrades per category (builders, lab, pets): where the player keeps their builders busy. */
+    val activeByCategory: Map<String, Int> = emptyMap(),
 )
 
 /** Levels owned against the levels possible at this Town Hall; [items] says per item (by camelCase name) whether it is maxed. */
@@ -180,6 +182,13 @@ object FestivalPersonalizer {
         return out.takeIf { ok }
     }
 
+    /** A rusher hears about the gap between buildings and heroes; a maxer about milestones. Small enough not to jump bands. */
+    fun playstyleBonus(r: WishRule, b: UserBehaviorProfile?): Int = when (b?.playstyle) {
+        Playstyle.RUSHER -> if (r.condition.field.startsWith("heroes.")) 15 else 0
+        Playstyle.MAXER -> if (maxedSafe(r)) 15 else 0
+        else -> 0
+    }
+
     /** The plain template for [date], rotating through the festival's bodyTemplates. */
     fun plain(f: Festival, date: LocalDate, username: String?): String {
         val list = f.bodyTemplates.ifEmpty { listOf(f.bodyTemplate) }
@@ -198,6 +207,8 @@ object FestivalPersonalizer {
         random: Random = Random(date.toEpochDay() * 31 + f.id.hashCode()),
         /** Chooses among the usable styles; when null a random one that is not [lastStyle] is taken. */
         choose: ((List<WishStyle>) -> WishStyle)? = null,
+        /** What the app has learned about the player; it only reorders rules, it is never put in the text. */
+        behavior: UserBehaviorProfile? = null,
     ): Composed {
         val p = f.personalization
         if (p == null || !p.enabled || snapshot == null) return Composed(plain(f, date, username), null, null)
@@ -206,7 +217,8 @@ object FestivalPersonalizer {
         val vals = values(username, f, date, facts)
         val candidates = p.rules
             .filter { matches(it.condition, facts) && (!maxed || maxedSafe(it)) }
-            .sortedByDescending { it.priority }
+            .sortedWith(compareByDescending<WishRule> { it.priority + playstyleBonus(it, behavior) }
+                .thenByDescending { behavior?.categoryBias?.get(BehaviorModel.categoryOf(it.condition.field)) ?: 0f })
         for (pass in 0..1) {
             for (r in candidates) {
                 if (pass == 0 && r.id in recentRules) continue

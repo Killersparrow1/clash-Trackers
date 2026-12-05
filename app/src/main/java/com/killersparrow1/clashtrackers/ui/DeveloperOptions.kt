@@ -241,6 +241,9 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Reset style learning, undo Stop these") }
+                    var wishDebug by remember { mutableStateOf(false) }
+                    OutlinedButton(onClick = { wishDebug = true }, modifier = Modifier.fillMaxWidth()) { Text("Personality, behaviour and wish preview") }
+                    if (wishDebug) WishDebugDialog { wishDebug = false }
                     if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodySmall)
                     if (showList) {
                         val prefs by com.killersparrow1.clashtrackers.notify.festival.FestivalStore(context).prefsFlow.collectAsState(initial = com.killersparrow1.clashtrackers.core.festival.FestivalPrefs())

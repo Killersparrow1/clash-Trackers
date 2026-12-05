@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize()) {
                     ClashTimersApp()
                     com.killersparrow1.clashtrackers.ui.SnowfallOverlay()
+                    com.killersparrow1.clashtrackers.ui.CheckInGate()
                     AnimatedVisibility(visible = splash, exit = fadeOut()) { SplashOverlay { splash = false } }
                 }
             }

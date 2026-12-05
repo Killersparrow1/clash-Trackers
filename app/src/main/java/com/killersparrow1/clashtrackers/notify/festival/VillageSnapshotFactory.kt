@@ -50,6 +50,9 @@ object VillageSnapshotFactory {
             builderBusy = if (total != null) busy else null,
             labBusy = if (export.labLevel != null || lab != null) (lab != null && lab.remainingAtT0 > elapsed) else null,
             groups = groups,
+            activeByCategory = export.jobs.filter { it.remainingAtT0 > elapsed && !it.isGoblin }
+                .groupingBy { when (it.category) { com.killersparrow1.clashtrackers.core.JobCategory.BUILDER -> "builders"; com.killersparrow1.clashtrackers.core.JobCategory.LAB -> "lab"; com.killersparrow1.clashtrackers.core.JobCategory.PET -> "pets"; else -> "other" } }
+                .eachCount().filterKeys { it != "other" },
         )
     }
 }
