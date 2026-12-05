@@ -234,7 +234,7 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:layout_marginStart="4dp"
-                android:src="@drawable/ic_check"
+                android:src="@drawable/widget_tick"
                 android:visibility="gone" />
         </LinearLayout>
 
