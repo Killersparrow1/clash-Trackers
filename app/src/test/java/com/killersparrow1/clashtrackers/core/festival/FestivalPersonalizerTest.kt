@@ -3,11 +3,11 @@ package com.killersparrow1.clashtrackers.core.festival
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.random.Random
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import org.junit.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 
 class FestivalPersonalizerTest {
     private fun rule(id: String, prio: Int, field: String, op: Operator, value: Any, text: String) =
@@ -38,7 +38,7 @@ class FestivalPersonalizerTest {
     @Test fun highestPriorityRuleThatHoldsWinsAndFillsPlaceholders() {
         val c = FestivalPersonalizer.compose(festival, date, village(walls = false, free = 2), "Ann")
         assertEquals("idle", c.ruleId)
-        assertTrue(c.text.startsWith("2 idle on TH17"), c.text)
+        assertTrue(c.text, c.text.startsWith("2 idle on TH17"))
     }
 
     @Test fun maxedVillageNeverGetsAnUpgradeRule() {

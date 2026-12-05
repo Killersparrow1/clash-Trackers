@@ -2,16 +2,15 @@ package com.killersparrow1.clashtrackers.core.festival
 
 import java.io.File
 import java.time.LocalDate
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
+import org.junit.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 
 /** Reads the real assets/festivals.json that ships in the app. */
 class BundledCatalogTest {
     private fun load(): FestivalCatalog {
         val f = listOf("src/main/assets/festivals.json", "app/src/main/assets/festivals.json").map(::File).first { it.exists() }
-        return assertNotNull(FestivalCatalogParser.parse(f.readText()), "festivals.json must parse")
+        return FestivalCatalogParser.parse(f.readText()) ?: error("festivals.json must parse")
     }
 
     private val approvedRagebait = setOf("halloween", "free_loot_day", "wall_upgrade_day", "builder_potion_day", "clan_games", "raid_weekend", "archer_queen_day", "april_fools")
@@ -20,23 +19,23 @@ class BundledCatalogTest {
         val c = load()
         assertEquals(26, c.festivals.size)
         for (f in c.festivals) {
-            val p = assertNotNull(f.personalization, f.id)
-            assertTrue(p.rules.isNotEmpty(), f.id)
-            assertTrue(f.bodyTemplates.isNotEmpty(), f.id)
+            val p = f.personalization ?: error("${f.id} has no personalization")
+            assertTrue(f.id, p.rules.isNotEmpty())
+            assertTrue(f.id, f.bodyTemplates.isNotEmpty())
         }
     }
 
     @Test fun everyRuleHasTheSixEverydayStylesAndRagebaitOnlyOnTheApprovedEight() {
         for (f in load().festivals) for (r in f.personalization!!.rules) {
-            for (s in WishStyle.EVERYDAY) assertTrue(s in r.messages, "${f.id}/${r.id} lacks ${s.key}")
-            if (WishStyle.RAGEBAIT in r.messages) assertTrue(f.id in approvedRagebait, "${f.id} must not have ragebait")
+            for (s in WishStyle.EVERYDAY) assertTrue("${f.id}/${r.id} lacks ${s.key}", s in r.messages)
+            if (WishStyle.RAGEBAIT in r.messages) assertTrue("${f.id} must not have ragebait", f.id in approvedRagebait)
         }
     }
 
     @Test fun styleTextsDifferWithinARule() {
         for (f in load().festivals) for (r in f.personalization!!.rules) {
             val texts = WishStyle.entries.mapNotNull { r.messages[it] }
-            assertEquals(texts.size, texts.toSet().size, "${f.id}/${r.id} repeats a text across styles")
+            assertEquals("${f.id}/${r.id} repeats a text across styles", texts.size, texts.toSet().size)
         }
     }
 
@@ -44,7 +43,7 @@ class BundledCatalogTest {
         val from = LocalDate.of(2026, 12, 5)
         for (f in load().festivals) {
             val d = FestivalExpander.dates(f, from, from.plusYears(2), CalendarRules)
-            assertTrue(d.isNotEmpty(), "${f.id} never happens")
+            assertTrue("${f.id} never happens", d.isNotEmpty())
         }
     }
 }

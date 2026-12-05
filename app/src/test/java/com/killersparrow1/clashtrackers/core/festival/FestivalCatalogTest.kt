@@ -17,22 +17,29 @@ class FestivalCatalogTest {
         {"id":"$id","name":"$name","category":"fun","recurrence":{"type":"fixed","month":3,"day":4},
          "notifyLocalTime":"09:00","titleTemplate":"T {username}","bodyTemplate":"B","priority":5,"enabled":true$extra}"""
 
-    @Test fun bundledCatalogParsesWithAllFourteenEntries() {
+    @Test fun bundledCatalogParsesWithAllTwentySixEntries() {
         val c = asset()
-        assertEquals(14, c.festivals.size)
-        assertEquals(
-            setOf("new_year", "lunar_new_year", "valentines", "holi", "eid_al_fitr", "easter", "eid_al_adha", "app_anniversary",
-                "builder_appreciation", "diwali", "halloween", "thanksgiving_us", "christmas", "new_years_eve"),
-            c.festivals.map { it.id }.toSet(),
-        )
+        assertEquals(26, c.festivals.size)
+        assertTrue(c.festivals.map { it.id }.containsAll(listOf("new_year", "lunar_new_year", "holi", "diwali", "halloween", "clashmas", "raid_weekend", "april_fools")))
+    }
+
+    @Test fun newCatalogueRecurrenceKindsAreRead() {
+        val c = asset().festivals.associateBy { it.id }
+        assertEquals(Recurrence.Fixed(1, 1), c.getValue("new_year").recurrence)
+        assertEquals(Recurrence.Rule("lunar_new_year"), c.getValue("lunar_new_year").recurrence)
+        assertEquals(Recurrence.Rule("holi"), c.getValue("holi").recurrence)
+        assertEquals(Recurrence.Rule("diwali"), c.getValue("diwali").recurrence)
+        assertEquals(Recurrence.Monthly(22), c.getValue("clan_games").recurrence)
+        assertTrue(c.getValue("raid_weekend").recurrence is Recurrence.Weekly)
+        assertEquals(3, c.getValue("new_year").durationDays)
     }
 
     @Test fun remoteWinsByIdAndAddsNewEntries() {
         val a = asset()
-        val remote = FestivalCatalogParser.parse("""{"version":7,"festivals":[${entry("christmas", "Remote Xmas")},${entry("extra_day")}]}""")!!
+        val remote = FestivalCatalogParser.parse("""{"version":7,"festivals":[${entry("clashmas", "Remote Xmas")},${entry("extra_day")}]}""")!!
         val m = FestivalCatalogParser.merge(a, remote)
-        assertEquals("Remote Xmas", m.festivals.first { it.id == "christmas" }.name)
-        assertEquals(15, m.festivals.size)
+        assertEquals("Remote Xmas", m.festivals.first { it.id == "clashmas" }.name)
+        assertEquals(27, m.festivals.size)
         assertEquals(7, m.version)
     }
 
@@ -52,9 +59,9 @@ class FestivalCatalogTest {
     }
 
     @Test fun remoteCanDisableAnEntry() {
-        val remote = FestivalCatalogParser.parse("""{"festivals":[${entry("christmas", extra = "").replace("\"enabled\":true", "\"enabled\":false")}]}""")!!
+        val remote = FestivalCatalogParser.parse("""{"festivals":[${entry("clashmas", extra = "").replace("\"enabled\":true", "\"enabled\":false")}]}""")!!
         val m = FestivalCatalogParser.merge(asset(), remote)
-        assertTrue(!m.festivals.first { it.id == "christmas" }.enabled)
+        assertTrue(!m.festivals.first { it.id == "clashmas" }.enabled)
     }
 
     @Test fun weekdayAcceptsNamesAndNumbers() {
