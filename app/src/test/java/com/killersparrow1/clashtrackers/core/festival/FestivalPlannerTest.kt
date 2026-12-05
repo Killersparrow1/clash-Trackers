@@ -20,26 +20,27 @@ class FestivalPlannerTest {
         Festival(id, id.uppercase(), cat, rec, LocalTime.parse(time), "Hi {username}", "Body {name}", prio, enabled)
 
     private val on = FestivalPrefs(master = true)
+    private val rules = CalendarRules { y -> IcuLunar.newYear(y) }
     private fun asset() = FestivalCatalogParser.parse(File("src/main/assets/festivals.json").readText())!!
 
     // Expansion -----------------------------------------------------------------------------------------------
 
     @Test fun fixedRollsAcrossTheYearBoundary() {
         val f = fest("ny", Recurrence.Fixed(1, 1))
-        assertEquals(listOf(LocalDate.of(2027, 1, 1)), FestivalExpander.dates(f, LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 8)))
+        assertEquals(listOf(LocalDate.of(2027, 1, 1)), FestivalExpander.dates(f, LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 8), rules))
         val occ = Occurrence(f, LocalDate.of(2027, 1, 1))
         assertEquals("ny_2027", occ.key)
     }
 
     @Test fun leapDayIsSkippedInCommonYears() {
         val f = fest("leap", Recurrence.Fixed(2, 29))
-        assertTrue(FestivalExpander.dates(f, LocalDate.of(2027, 2, 1), LocalDate.of(2027, 3, 31)).isEmpty())
-        assertEquals(1, FestivalExpander.dates(f, LocalDate.of(2028, 2, 1), LocalDate.of(2028, 3, 31)).size)
+        assertTrue(FestivalExpander.dates(f, LocalDate.of(2027, 2, 1), LocalDate.of(2027, 3, 31), rules).isEmpty())
+        assertEquals(1, FestivalExpander.dates(f, LocalDate.of(2028, 2, 1), LocalDate.of(2028, 3, 31), rules).size)
     }
 
     @Test fun thanksgivingIsTheFourthThursdayOfNovember() {
         val f = fest("tg", Recurrence.NthWeekday(11, DayOfWeek.THURSDAY, 4))
-        fun on(y: Int) = FestivalExpander.dates(f, LocalDate.of(y, 11, 1), LocalDate.of(y, 11, 30))
+        fun on(y: Int) = FestivalExpander.dates(f, LocalDate.of(y, 11, 1), LocalDate.of(y, 11, 30), rules)
         assertEquals(listOf(LocalDate.of(2025, 11, 27)), on(2025))
         assertEquals(listOf(LocalDate.of(2026, 11, 26)), on(2026))
         assertEquals(listOf(LocalDate.of(2027, 11, 25)), on(2027))
@@ -47,19 +48,19 @@ class FestivalPlannerTest {
 
     @Test fun aFifthWeekdayThatDoesNotExistIsSkipped() {
         val f = fest("x", Recurrence.NthWeekday(2, DayOfWeek.MONDAY, 5)) // Feb 2026 has four Mondays
-        assertTrue(FestivalExpander.dates(f, LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)).isEmpty())
+        assertTrue(FestivalExpander.dates(f, LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28), rules).isEmpty())
     }
 
     @Test fun tableHitsAndMisses() {
         val f = fest("easter", Recurrence.Table(listOf(LocalDate.of(2026, 4, 5), LocalDate.of(2027, 3, 28))))
-        assertEquals(listOf(LocalDate.of(2026, 4, 5)), FestivalExpander.dates(f, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 14)))
-        assertTrue(FestivalExpander.dates(f, LocalDate.of(2028, 4, 1), LocalDate.of(2028, 4, 14)).isEmpty()) // 2028 not in the table
+        assertEquals(listOf(LocalDate.of(2026, 4, 5)), FestivalExpander.dates(f, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 14), rules))
+        assertTrue(FestivalExpander.dates(f, LocalDate.of(2028, 4, 1), LocalDate.of(2028, 4, 14), rules).isEmpty()) // 2028 not in the table
     }
 
-    @Test fun bundledTablesCoverEveryYearUpToTwentyThirtyFive() {
+    @Test fun everyCalendarRuleGivesADateForEveryYearUpToTwentySixty() {
         for (id in listOf("lunar_new_year", "holi", "eid_al_fitr", "eid_al_adha", "diwali", "easter")) {
-            val r = asset().festivals.first { it.id == id }.recurrence as Recurrence.Table
-            assertTrue(id, r.dates.map { it.year }.toSet().containsAll((2026..2035).toList()))
+            val f = asset().festivals.first { it.id == id }
+            for (y in 2026..2060) assertTrue("$id $y", FestivalExpander.dates(f, LocalDate.of(y, 1, 1), LocalDate.of(y, 12, 31), rules).isNotEmpty())
         }
     }
 
@@ -68,11 +69,11 @@ class FestivalPlannerTest {
     @Test fun dedupKeyStopsTheSameYearFiringTwice() {
         val cat = FestivalCatalog(1, listOf(fest("xmas", Recurrence.Fixed(12, 25))))
         val now = ZonedDateTime.of(2026, 12, 20, 12, 0, 0, 0, kolkata)
-        assertEquals(1, FestivalPlanner.plan(cat, on, now, emptySet(), 0).size)
-        assertTrue(FestivalPlanner.plan(cat, on, now, setOf("xmas_2026"), 0).isEmpty())
+        assertEquals(1, FestivalPlanner.plan(cat, on, now, emptySet(), 0, rules).size)
+        assertTrue(FestivalPlanner.plan(cat, on, now, setOf("xmas_2026"), 0, rules).isEmpty())
         // next year's key is different
         val next = ZonedDateTime.of(2027, 12, 20, 12, 0, 0, 0, kolkata)
-        assertEquals(1, FestivalPlanner.plan(cat, on, next, setOf("xmas_2026"), 0).size)
+        assertEquals(1, FestivalPlanner.plan(cat, on, next, setOf("xmas_2026"), 0, rules).size)
     }
 
     @Test fun pruneForgetsOldKeys() {
@@ -120,7 +121,7 @@ class FestivalPlannerTest {
 
     @Test fun oneNotificationPerDayHighestPriorityWinsOthersFoldIn() {
         val cat = FestivalCatalog(1, listOf(fest("low", Recurrence.Fixed(12, 25), prio = 1), fest("high", Recurrence.Fixed(12, 25), prio = 9)))
-        val plan = FestivalPlanner.plan(cat, on, ZonedDateTime.of(2026, 12, 20, 12, 0, 0, 0, kolkata), emptySet(), 0)
+        val plan = FestivalPlanner.plan(cat, on, ZonedDateTime.of(2026, 12, 20, 12, 0, 0, 0, kolkata), emptySet(), 0, rules)
         assertEquals(1, plan.size)
         assertEquals("high", plan[0].winner.festival.id)
         assertEquals(listOf("low"), plan[0].also.map { it.festival.id })
@@ -130,25 +131,22 @@ class FestivalPlannerTest {
 
     @Test fun capsAtTenKeepingHigherPriorityThenNearest() {
         val list = (1..14).map { fest("f$it", Recurrence.Fixed(12, 10 + (it % 14)), prio = it) }
-        val plan = FestivalPlanner.plan(FestivalCatalog(1, list), on, ZonedDateTime.of(2026, 12, 9, 12, 0, 0, 0, kolkata), emptySet(), 0)
+        val plan = FestivalPlanner.plan(FestivalCatalog(1, list), on, ZonedDateTime.of(2026, 12, 9, 12, 0, 0, 0, kolkata), emptySet(), 0, rules)
         assertEquals(10, plan.size)
         assertFalse(plan.any { it.winner.festival.priority <= 4 }) // the four lowest are dropped
     }
 
     @Test fun horizonIsFourteenDays() {
         val cat = FestivalCatalog(1, listOf(fest("near", Recurrence.Fixed(12, 18)), fest("far", Recurrence.Fixed(12, 25))))
-        val plan = FestivalPlanner.plan(cat, on, ZonedDateTime.of(2026, 12, 4, 12, 0, 0, 0, kolkata), emptySet(), 0)
+        val plan = FestivalPlanner.plan(cat, on, ZonedDateTime.of(2026, 12, 4, 12, 0, 0, 0, kolkata), emptySet(), 0, rules)
         assertEquals(listOf("near"), plan.map { it.winner.festival.id }) // 25 Dec is 21 days away
     }
 
-    @Test fun switchesAndKillSwitchStopEverything() {
+    @Test fun masterSwitchStopsEverything() {
         val cat = FestivalCatalog(1, listOf(fest("a", Recurrence.Fixed(12, 8))))
         val now = ZonedDateTime.of(2026, 12, 4, 12, 0, 0, 0, kolkata)
-        assertEquals(1, FestivalPlanner.plan(cat, on, now, emptySet(), 0).size)
-        assertTrue(FestivalPlanner.plan(cat, FestivalPrefs(master = false), now, emptySet(), 0).isEmpty())
-        assertTrue(FestivalPlanner.plan(cat, on, now, emptySet(), 0, remoteEnabled = false).isEmpty())
-        // The user's opt-in is untouched by the kill switch: the same prefs plan again when it is lifted.
-        assertEquals(1, FestivalPlanner.plan(cat, on, now, emptySet(), 0, remoteEnabled = true).size)
+        assertEquals(1, FestivalPlanner.plan(cat, on, now, emptySet(), 0, rules).size)
+        assertTrue(FestivalPlanner.plan(cat, FestivalPrefs(master = false), now, emptySet(), 0, rules).isEmpty())
     }
 
     @Test fun categoryTogglesAndDisabledEntriesAreSkipped() {
@@ -158,15 +156,15 @@ class FestivalPlannerTest {
             fest("off", Recurrence.Fixed(12, 10), enabled = false),
         ))
         val now = ZonedDateTime.of(2026, 12, 4, 12, 0, 0, 0, kolkata)
-        assertEquals(listOf("f"), FestivalPlanner.plan(cat, on.copy(cultural = false), now, emptySet(), 0).map { it.winner.festival.id })
+        assertEquals(listOf("f"), FestivalPlanner.plan(cat, on.copy(cultural = false), now, emptySet(), 0, rules).map { it.winner.festival.id })
     }
 
     @Test fun staleInstallsAreSkippedAfterNinetyDays() {
         val cat = FestivalCatalog(1, listOf(fest("a", Recurrence.Fixed(12, 8))))
         val now = ZonedDateTime.of(2026, 12, 4, 12, 0, 0, 0, kolkata)
         val ms = now.toInstant().toEpochMilli()
-        assertEquals(1, FestivalPlanner.plan(cat, on, now, emptySet(), ms - Duration.ofDays(89).toMillis()).size)
-        assertTrue(FestivalPlanner.plan(cat, on, now, emptySet(), ms - Duration.ofDays(91).toMillis()).isEmpty())
+        assertEquals(1, FestivalPlanner.plan(cat, on, now, emptySet(), ms - Duration.ofDays(89).toMillis(), rules).size)
+        assertTrue(FestivalPlanner.plan(cat, on, now, emptySet(), ms - Duration.ofDays(91).toMillis(), rules).isEmpty())
     }
 
     @Test fun blankNameBecomesChief() {

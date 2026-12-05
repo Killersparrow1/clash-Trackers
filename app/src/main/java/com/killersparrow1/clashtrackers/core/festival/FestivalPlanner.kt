@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 
 /** The user's choices from Settings > Notifications > Festival wishes. */
 data class FestivalPrefs(
-    val master: Boolean = false,
+    val master: Boolean = true,
     val cultural: Boolean = true,
     val fun_: Boolean = true,
     val app: Boolean = true,
@@ -70,7 +70,7 @@ object FestivalPlanner {
         render(p.winner.festival.titleTemplate, username, p.winner.festival.name, p.winner.date.year)
 
     /**
-     * The notifications to keep pending. Rules: master switch and remote kill switch on; the app opened in the last 90
+     * The notifications to keep pending. Rules: the wishes switched on (always, in the app); the app opened in the last 90
      * days; only enabled festivals of enabled categories; send time still ahead and inside 14 days; dedup keys
      * already sent are skipped; one notification per calendar day (highest priority wins, the others are folded into
      * it); at most 10, higher priority first then nearest date.
@@ -81,14 +81,14 @@ object FestivalPlanner {
         now: ZonedDateTime,
         notified: Set<String>,
         lastOpenAtMillis: Long,
-        remoteEnabled: Boolean = true,
+        rules: CalendarRules,
     ): List<Planned> {
-        if (!prefs.master || !remoteEnabled) return emptyList()
+        if (!prefs.master) return emptyList()
         if (lastOpenAtMillis > 0 && now.toInstant().toEpochMilli() - lastOpenAtMillis > TimeUnit.DAYS.toMillis(STALE_DAYS)) return emptyList()
         val zone = now.zone
         val today = now.toLocalDate()
         val limit = today.plusDays(HORIZON_DAYS)
-        val candidates = FestivalExpander.occurrences(catalog.copy(festivals = catalog.festivals.filter { it.enabled && prefs.allows(it.category) }), today, limit.plusDays(1))
+        val candidates = FestivalExpander.occurrences(catalog.copy(festivals = catalog.festivals.filter { it.enabled && prefs.allows(it.category) }), today, limit.plusDays(1), rules)
             .filter { it.key !in notified }
             .map { it to sendTime(it.date, it.festival.notifyLocalTime, prefs.dayBefore, zone) }
             .filter { (_, at) -> at.isAfter(now) && !at.toLocalDate().isAfter(limit) }

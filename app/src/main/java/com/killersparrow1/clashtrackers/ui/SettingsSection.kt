@@ -309,7 +309,6 @@ fun SettingsSection(
             }
             Text(stringResource(R.string.helper_settings_desc), style = MaterialTheme.typography.bodyMedium)
         }
-        FestivalWishesCard()
         SectionCard(stringResource(R.string.ev_settings_title)) {
             var evOn by remember { mutableStateOf(EventAlerts.enabled(context)) }
             var lead by remember { mutableStateOf(EventAlerts.leadSec(context)) }

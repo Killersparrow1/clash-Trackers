@@ -10,7 +10,7 @@ data class Occurrence(val festival: Festival, val date: LocalDate) {
 
 object FestivalExpander {
     /** Every date of [f] from [from] to [to], both included. */
-    fun dates(f: Festival, from: LocalDate, to: LocalDate): List<LocalDate> {
+    fun dates(f: Festival, from: LocalDate, to: LocalDate, rules: CalendarRules): List<LocalDate> {
         if (to.isBefore(from)) return emptyList()
         val r = f.recurrence
         val out = ArrayList<LocalDate>()
@@ -24,10 +24,11 @@ object FestivalExpander {
                 if (d.monthValue == r.month) out += d // a 5th weekday that does not exist spills into the next month: skipped
             }
             is Recurrence.Table -> out += r.dates
+            is Recurrence.Rule -> for (y in from.year..to.year) out += rules.datesIn(r.name, y, r.month, r.day)
         }
         return out.filter { !it.isBefore(from) && !it.isAfter(to) }.sorted()
     }
 
-    fun occurrences(catalog: FestivalCatalog, from: LocalDate, to: LocalDate): List<Occurrence> =
-        catalog.festivals.flatMap { f -> dates(f, from, to).map { Occurrence(f, it) } }
+    fun occurrences(catalog: FestivalCatalog, from: LocalDate, to: LocalDate, rules: CalendarRules): List<Occurrence> =
+        catalog.festivals.flatMap { f -> dates(f, from, to, rules).map { Occurrence(f, it) } }
 }

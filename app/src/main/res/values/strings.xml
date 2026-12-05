@@ -591,14 +591,6 @@
     <string name="helper_now_cooldown">Ready again in %1$s, at %2$s.</string>
     <string name="helper_now_level_only">No ready or working state in the export.</string>
     <!-- Festival wishes -->
-    <string name="festival_title">Festival wishes</string>
-    <string name="festival_desc">A short wish on special days, using your name. Nothing is sent to anyone: it is made on your phone.</string>
-    <string name="festival_master">Festival wishes</string>
-    <string name="festival_cat_cultural">Cultural</string>
-    <string name="festival_cat_fun">Fun</string>
-    <string name="festival_cat_app">App</string>
-    <string name="festival_day_before">Send the day before</string>
-    <string name="festival_silent">Silent</string>
     <string name="festival_channel">Festival wishes</string>
     <string name="festival_channel_silent">Festival wishes (silent)</string>
 </resources>

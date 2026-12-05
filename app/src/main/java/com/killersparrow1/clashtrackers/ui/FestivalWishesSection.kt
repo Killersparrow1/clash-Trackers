@@ -56,68 +56,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
 
-/** Settings > Notifications > Festival wishes. Tapping the header five times opens a hidden list of upcoming wishes. */
-@Composable
-fun FestivalWishesCard() {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val store = remember { FestivalStore(context) }
-    val prefs by store.prefsFlow.collectAsState(initial = FestivalPrefs())
-    var showDebug by remember { mutableStateOf(false) }
-    var taps by remember { mutableIntStateOf(0) }
-    var lastTap by remember { mutableStateOf(0L) }
-
-    fun change(transform: (FestivalPrefs) -> FestivalPrefs) {
-        scope.launch {
-            store.update(transform)
-            runCatching { FestivalScheduler.reschedule(context) }
-        }
-    }
-
-    // Only asked when the master switch is turned on, never during onboarding. Denied: stays off and points at system settings.
-    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted && Notifier.allowed(context)) change { it.copy(master = true) }
-        else {
-            change { it.copy(master = false) }
-            openNotificationSettings(context)
-        }
-    }
-
-    SectionCard(stringResource(R.string.festival_title)) {
-        Text(
-            stringResource(R.string.festival_desc),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clickable {
-                val now = System.currentTimeMillis()
-                taps = if (now - lastTap < 1500) taps + 1 else 1
-                lastTap = now
-                if (taps >= 5) { taps = 0; showDebug = true }
-            },
-        )
-        SwitchRow(stringResource(R.string.festival_master), prefs.master) { on ->
-            if (!on) change { it.copy(master = false) }
-            else if (Notifier.allowed(context)) change { it.copy(master = true) }
-            else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            else { change { it.copy(master = false) }; openNotificationSettings(context) }
-        }
-        if (prefs.master) {
-            SwitchRow(stringResource(R.string.festival_cat_cultural), prefs.cultural) { v -> change { it.copy(cultural = v) } }
-            SwitchRow(stringResource(R.string.festival_cat_fun), prefs.fun_) { v -> change { it.copy(fun_ = v) } }
-            SwitchRow(stringResource(R.string.festival_cat_app), prefs.app) { v -> change { it.copy(app = v) } }
-            SwitchRow(stringResource(R.string.festival_day_before), prefs.dayBefore) { v -> change { it.copy(dayBefore = v) } }
-            SwitchRow(stringResource(R.string.festival_silent), prefs.silent) { v -> change { it.copy(silent = v) } }
-        }
-    }
-    if (showDebug) FestivalDebugDialog(prefs) { showDebug = false }
-}
-
-private fun openNotificationSettings(context: Context) {
-    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    runCatching { context.startActivity(intent) }
-}
-
 /** Upcoming occurrences with their computed send times, and a per-item "Send now" (skips dedup, respects quiet hours). */
 @Composable
 fun FestivalDebugDialog(prefs: FestivalPrefs, onClose: () -> Unit) {
@@ -127,7 +65,7 @@ fun FestivalDebugDialog(prefs: FestivalPrefs, onClose: () -> Unit) {
     val now = remember { ZonedDateTime.now() }
     val rows = remember {
         val cat = FestivalCatalogLoader.load(context)
-        FestivalExpander.occurrences(cat, now.toLocalDate(), now.toLocalDate().plusDays(120))
+        FestivalExpander.occurrences(cat, now.toLocalDate(), now.toLocalDate().plusDays(120), com.killersparrow1.clashtrackers.notify.festival.AndroidCalendarRules.rules)
             .map { it to FestivalPlanner.sendTime(it.date, it.festival.notifyLocalTime, prefs.dayBefore, now.zone) }
             .sortedBy { it.second }
     }

@@ -21,20 +21,8 @@
       "name": "Lunar New Year",
       "category": "cultural",
       "recurrence": {
-        "type": "table",
-        "dates": [
-          "2025-01-29",
-          "2026-02-17",
-          "2027-02-06",
-          "2028-01-26",
-          "2029-02-13",
-          "2030-02-03",
-          "2031-01-23",
-          "2032-02-11",
-          "2033-01-31",
-          "2034-02-19",
-          "2035-02-08"
-        ]
+        "type": "rule",
+        "name": "lunar_new_year"
       },
       "notifyLocalTime": "09:00",
       "titleTemplate": "Happy Lunar New Year, {username}! 🧧",
@@ -62,20 +50,8 @@
       "name": "Holi",
       "category": "cultural",
       "recurrence": {
-        "type": "table",
-        "dates": [
-          "2025-03-14",
-          "2026-03-04",
-          "2027-03-22",
-          "2028-03-11",
-          "2029-03-01",
-          "2030-03-20",
-          "2031-03-09",
-          "2032-03-27",
-          "2033-03-16",
-          "2034-03-05",
-          "2035-03-24"
-        ]
+        "type": "rule",
+        "name": "holi"
       },
       "notifyLocalTime": "09:00",
       "titleTemplate": "Happy Holi, {username}! 🎨",
@@ -88,21 +64,10 @@
       "name": "Eid al-Fitr",
       "category": "cultural",
       "recurrence": {
-        "type": "table",
-        "dates": [
-          "2025-03-30",
-          "2026-03-20",
-          "2027-03-09",
-          "2028-02-27",
-          "2029-02-15",
-          "2030-02-05",
-          "2031-01-25",
-          "2032-01-15",
-          "2033-01-03",
-          "2033-12-24",
-          "2034-12-13",
-          "2035-12-02"
-        ]
+        "type": "rule",
+        "name": "hijri",
+        "month": 10,
+        "day": 1
       },
       "notifyLocalTime": "09:00",
       "titleTemplate": "Eid Mubarak, {username}! 🌙",
@@ -115,20 +80,8 @@
       "name": "Easter",
       "category": "cultural",
       "recurrence": {
-        "type": "table",
-        "dates": [
-          "2025-04-20",
-          "2026-04-05",
-          "2027-03-28",
-          "2028-04-16",
-          "2029-04-01",
-          "2030-04-21",
-          "2031-04-13",
-          "2032-03-28",
-          "2033-04-17",
-          "2034-04-09",
-          "2035-03-25"
-        ]
+        "type": "rule",
+        "name": "easter"
       },
       "notifyLocalTime": "09:00",
       "titleTemplate": "Happy Easter, {username}! 🐣",
@@ -141,20 +94,10 @@
       "name": "Eid al-Adha",
       "category": "cultural",
       "recurrence": {
-        "type": "table",
-        "dates": [
-          "2025-06-06",
-          "2026-05-27",
-          "2027-05-16",
-          "2028-05-06",
-          "2029-04-25",
-          "2030-04-14",
-          "2031-04-03",
-          "2032-03-23",
-          "2033-03-12",
-          "2034-03-02",
-          "2035-02-19"
-        ]
+        "type": "rule",
+        "name": "hijri",
+        "month": 12,
+        "day": 10
       },
       "notifyLocalTime": "09:00",
       "titleTemplate": "Eid Mubarak, {username}! 🕌",
@@ -197,20 +140,8 @@
       "name": "Diwali",
       "category": "cultural",
       "recurrence": {
-        "type": "table",
-        "dates": [
-          "2025-10-20",
-          "2026-11-08",
-          "2027-10-29",
-          "2028-10-17",
-          "2029-11-05",
-          "2030-10-26",
-          "2031-11-14",
-          "2032-11-02",
-          "2033-10-22",
-          "2034-11-10",
-          "2035-10-30"
-        ]
+        "type": "rule",
+        "name": "diwali"
       },
       "notifyLocalTime": "09:00",
       "titleTemplate": "Happy Diwali, {username}! 🪔",

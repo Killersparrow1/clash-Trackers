@@ -31,7 +31,7 @@ object FestivalScheduler {
         com.killersparrow1.clashtrackers.widget.WinterVillageWorker.schedule(c, now) // widgets go back to their old theme when the window closes
         wm.cancelAllWorkByTag(TAG_ALL)
         val plan = FestivalPlanner.plan(
-            FestivalCatalogLoader.load(c), store.prefs(), now, store.notified(), store.lastOpenAt(),
+            FestivalCatalogLoader.load(c), store.prefs(), now, store.notified(), store.lastOpenAt(), AndroidCalendarRules.rules,
         )
         for (p in plan) {
             val delay = FestivalPlanner.delay(now, p.sendAt).toMillis().coerceAtLeast(0)

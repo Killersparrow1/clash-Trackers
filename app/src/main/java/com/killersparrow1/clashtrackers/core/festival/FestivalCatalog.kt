@@ -28,8 +28,10 @@ sealed interface Recurrence {
     data class Fixed(val month: Int, val day: Int) : Recurrence
     /** The [nth] (1..5) [weekday] of [month], e.g. the 4th Thursday of November. */
     data class NthWeekday(val month: Int, val weekday: DayOfWeek, val nth: Int) : Recurrence
-    /** Dates that cannot be computed safely on the phone (lunar and religious calendars). */
+    /** Fixed dates listed in the catalog (not used by the bundled festivals any more). */
     data class Table(val dates: List<LocalDate>) : Recurrence
+    /** A date worked out on the phone for any year: see [CalendarRules]. For `hijri`, [month] and [day] are Islamic. */
+    data class Rule(val name: String, val month: Int = 0, val day: Int = 0) : Recurrence
 }
 
 data class Festival(
@@ -102,6 +104,15 @@ object FestivalCatalogParser {
             }
             require(dates.isNotEmpty()) { "empty table" }
             Recurrence.Table(dates.sorted())
+        }
+        "rule" -> {
+            val name = str(o, "name")
+            require(name in CalendarRules.KNOWN) { "unknown rule" }
+            if (name == "hijri") {
+                val m = int(o, "month"); val d = int(o, "day")
+                require(m in 1..12 && d in 1..30) { "bad hijri date" }
+                Recurrence.Rule(name, m, d)
+            } else Recurrence.Rule(name)
         }
         else -> error("unknown recurrence")
     }
