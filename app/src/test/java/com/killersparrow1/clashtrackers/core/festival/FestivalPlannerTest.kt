@@ -20,7 +20,7 @@ class FestivalPlannerTest {
         Festival(id, id.uppercase(), cat, rec, LocalTime.parse(time), "Hi {username}", "Body {name}", prio, enabled)
 
     private val on = FestivalPrefs(master = true)
-    private val rules = CalendarRules { y -> IcuLunar.newYear(y) }
+    private val rules = CalendarRules
     private fun asset() = FestivalCatalogParser.parse(File("src/main/assets/festivals.json").readText())!!
 
     // Expansion -----------------------------------------------------------------------------------------------

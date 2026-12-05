@@ -5,6 +5,7 @@ import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import com.killersparrow1.clashtrackers.core.festival.CalendarRules
 import com.killersparrow1.clashtrackers.core.festival.FestivalPlanner
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
@@ -31,7 +32,7 @@ object FestivalScheduler {
         com.killersparrow1.clashtrackers.widget.WinterVillageWorker.schedule(c, now) // widgets go back to their old theme when the window closes
         wm.cancelAllWorkByTag(TAG_ALL)
         val plan = FestivalPlanner.plan(
-            FestivalCatalogLoader.load(c), store.prefs(), now, store.notified(), store.lastOpenAt(), AndroidCalendarRules.rules,
+            FestivalCatalogLoader.load(c), store.prefs(), now, store.notified(), store.lastOpenAt(), CalendarRules,
         )
         for (p in plan) {
             val delay = FestivalPlanner.delay(now, p.sendAt).toMillis().coerceAtLeast(0)

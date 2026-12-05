@@ -65,7 +65,7 @@ fun FestivalDebugDialog(prefs: FestivalPrefs, onClose: () -> Unit) {
     val now = remember { ZonedDateTime.now() }
     val rows = remember {
         val cat = FestivalCatalogLoader.load(context)
-        FestivalExpander.occurrences(cat, now.toLocalDate(), now.toLocalDate().plusDays(120), com.killersparrow1.clashtrackers.notify.festival.AndroidCalendarRules.rules)
+        FestivalExpander.occurrences(cat, now.toLocalDate(), now.toLocalDate().plusDays(120), com.killersparrow1.clashtrackers.core.festival.CalendarRules)
             .map { it to FestivalPlanner.sendTime(it.date, it.festival.notifyLocalTime, prefs.dayBefore, now.zone) }
             .sortedBy { it.second }
     }

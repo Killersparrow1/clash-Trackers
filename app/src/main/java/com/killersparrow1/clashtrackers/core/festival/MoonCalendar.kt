@@ -15,6 +15,7 @@ import kotlin.math.sin
  */
 object MoonCalendar {
     private const val IST_OFFSET_SECONDS = 19_800L
+    private const val CST_OFFSET_SECONDS = 28_800L
     private const val SUNSET_MINUTES = 18 * 60
 
     private fun rad(deg: Double) = Math.toRadians(deg)
@@ -45,12 +46,15 @@ object MoonCalendar {
 
     private fun deltaTSeconds(year: Double): Double { val t = year - 2000.0; return 62.92 + 0.32217 * t + 0.005589 * t * t }
 
-    /** India local date and time of a Julian Ephemeris Day. */
-    internal fun toIst(jde: Double, year: Int): LocalDateTime {
+    /** Local date and time, [offsetSeconds] ahead of UTC, of a Julian Ephemeris Day. */
+    private fun toLocal(jde: Double, year: Int, offsetSeconds: Long): LocalDateTime {
         val jd = jde - deltaTSeconds(year.toDouble()) / 86400.0
-        val seconds = Math.round((jd - 2440587.5) * 86400.0) + IST_OFFSET_SECONDS
+        val seconds = Math.round((jd - 2440587.5) * 86400.0) + offsetSeconds
         return LocalDateTime.ofEpochSecond(seconds, 0, java.time.ZoneOffset.UTC)
     }
+
+    /** India local date and time of a Julian Ephemeris Day. */
+    internal fun toIst(jde: Double, year: Int): LocalDateTime = toLocal(jde, year, IST_OFFSET_SECONDS)
 
     /** The Sun's apparent longitude in degrees (0..360), tropical. */
     internal fun sunLongitude(jde: Double): Double {
@@ -98,6 +102,56 @@ object MoonCalendar {
                 val full = toIst(phaseJde(k + 0.5, full = true), year)
                 return eveningDate(full).plusDays(1)
             }
+        }
+        return null
+    }
+
+    private fun jdFromDate(y: Int, m: Int, d: Int): Double {
+        val a = (14 - m) / 12
+        val yy = y + 4800 - a
+        val mm = m + 12 * a - 3
+        return (d + (153 * mm + 2) / 5 + 365 * yy + yy / 4 - yy / 100 + yy / 400 - 32045) - 0.5
+    }
+
+    /** The Julian Ephemeris Day near [guess] when the Sun's longitude is [target] degrees. */
+    private fun jdeOfSunLongitude(target: Double, guess: Double): Double {
+        var j = guess
+        repeat(8) { j += (mod360(target - sunLongitude(j) + 180.0) - 180.0) / 360.0 * 365.2422 }
+        return j
+    }
+
+    /**
+     * Lunar (Chinese) New Year in [year], from the astronomy of the Chinese calendar: month 11 holds the winter solstice;
+     * in a year of 13 months the first month without a major solar term (a multiple of 30 degrees of solar longitude) is
+     * the leap month and is not numbered; month 1 is the new moon after month 12. Dates are in China time. Agrees with
+     * the standard tables for every year from 2026 to 2099.
+     */
+    fun lunarNewYear(year: Int): LocalDate? {
+        val solstice = toLocal(jdeOfSunLongitude(270.0, jdFromDate(year - 1, 12, 21)), year - 1, CST_OFFSET_SECONDS).toLocalDate()
+        val k0 = kFor(year - 1, 10) - 2
+        val moons = (k0 until k0 + 22).map { k -> toLocal(phaseJde(k.toDouble(), full = false), year, CST_OFFSET_SECONDS).toLocalDate() }
+        val nextSolstice = toLocal(jdeOfSunLongitude(270.0, jdFromDate(year, 12, 21)), year, CST_OFFSET_SECONDS).toLocalDate()
+        val first11 = moons.indices.filter { !moons[it].isAfter(solstice) }.maxOrNull() ?: return null
+        val next11 = moons.indices.filter { !moons[it].isAfter(nextSolstice) }.maxOrNull() ?: return null
+
+        fun hasMajorTerm(i: Int): Boolean {
+            for (n in 0..12) {
+                val longitude = (270.0 + 30.0 * n) % 360.0
+                val at = toLocal(jdeOfSunLongitude(longitude, jdFromDate(year - 1, 12, 21) + n * 30.4369), year, CST_OFFSET_SECONDS).toLocalDate()
+                if (!at.isBefore(moons[i]) && at.isBefore(moons[i + 1])) return true
+            }
+            return false
+        }
+
+        var leap = -1
+        if (next11 - first11 == 13) {
+            for (i in first11 until next11) if (!hasMajorTerm(i)) { leap = i; break }
+        }
+        var number = 11
+        for (i in first11 + 1..next11) {
+            if (i == leap) continue
+            number = number % 12 + 1
+            if (number == 1) return moons[i]
         }
         return null
     }

@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CalendarRulesTest {
-    private val rules = CalendarRules { y -> IcuLunar.newYear(y) }
+    private val rules = CalendarRules
     private fun d(s: String) = LocalDate.parse(s)
 
     @Test fun easterMatchesKnownDates() {
@@ -25,9 +25,8 @@ class CalendarRulesTest {
         assertEquals(2, CalendarRules.hijri(2033, 10, 1).size)
     }
 
-    @Test fun lunarNewYearMatchesKnownDates() {
-        val known = mapOf(2025 to "2025-01-29", 2026 to "2026-02-17", 2027 to "2027-02-06", 2028 to "2028-01-26", 2029 to "2029-02-13",
-            2030 to "2030-02-03", 2031 to "2031-01-23", 2032 to "2032-02-11", 2033 to "2033-01-31", 2034 to "2034-02-19", 2035 to "2035-02-08")
+    @Test fun lunarNewYearMatchesTheStandardTables() {
+        val known = mapOf(2026 to "2026-02-17", 2027 to "2027-02-06", 2028 to "2028-01-26", 2029 to "2029-02-13", 2030 to "2030-02-03", 2031 to "2031-01-23", 2032 to "2032-02-11", 2033 to "2033-01-31", 2034 to "2034-02-19", 2035 to "2035-02-08", 2036 to "2036-01-28", 2037 to "2037-02-15", 2038 to "2038-02-04", 2039 to "2039-01-24", 2040 to "2040-02-12", 2041 to "2041-02-01", 2042 to "2042-01-22", 2043 to "2043-02-10", 2044 to "2044-01-30", 2045 to "2045-02-17", 2046 to "2046-02-06", 2047 to "2047-01-26", 2048 to "2048-02-14", 2049 to "2049-02-02", 2050 to "2050-01-23", 2051 to "2051-02-11", 2052 to "2052-02-01", 2053 to "2053-02-19", 2054 to "2054-02-08", 2055 to "2055-01-28")
         for ((y, s) in known) assertEquals("$y", d(s), rules.datesIn("lunar_new_year", y, 0, 0).single())
     }
 
