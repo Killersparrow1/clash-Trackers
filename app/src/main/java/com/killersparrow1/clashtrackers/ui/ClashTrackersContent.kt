@@ -439,7 +439,11 @@ fun ClashTrackersContent(
             },
             onCancel = { passwordAsk = false },
         )
-        if (maxedTest) VillageMaxedSheet("Chief", 18) { maxedTest = false }
+        if (maxedTest) {
+            // Test with the selected account's own name and Town Hall (a sample name only if none is set up yet).
+            val who = accounts.firstOrNull { it.tag == selectedTag }?.displayName?.takeIf { it.isNotBlank() } ?: "Chief"
+            VillageMaxedSheet(who, state.export?.townHallLevel ?: 1) { maxedTest = false }
+        }
         if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true })
     }
 }
