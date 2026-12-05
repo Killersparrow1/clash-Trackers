@@ -315,10 +315,6 @@ fun SettingsSection(
             SwitchRow(stringResource(R.string.ev_settings_enable), evOn) { on -> evOn = on; EventAlerts.setEnabled(context, on) }
             Text(stringResource(R.string.ev_settings_desc), style = MaterialTheme.typography.bodyMedium)
             if (evOn) {
-                EventAlerts.EVENT_IDS.forEach { id ->
-                    var on by remember(id) { mutableStateOf(EventAlerts.eventOn(context, id)) }
-                    CheckRow(stringResource(eventName(id)), "", on) { v -> on = v; EventAlerts.setEventOn(context, id, v) }
-                }
                 Text(stringResource(R.string.ev_settings_lead), style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(
