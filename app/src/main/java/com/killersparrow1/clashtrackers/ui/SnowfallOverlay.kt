@@ -95,7 +95,7 @@ fun SnowfallOverlay() {
                 override fun onSensorChanged(e: SensorEvent) { tilt += ((-e.values[0] / 9.81f).coerceIn(-1f, 1f) - tilt) * 0.15f }
                 override fun onAccuracyChanged(s: Sensor?, a: Int) {}
             }
-            if (sensor != null) runCatching { sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI) }
+            if (sensor != null) runCatching { sm?.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI) }
             try {
                 var last = 0L
                 while (true) {
@@ -131,7 +131,7 @@ fun SnowfallOverlay() {
                     tick = now
                 }
             } finally {
-                if (sensor != null) runCatching { sm.unregisterListener(listener) }
+                if (sensor != null) runCatching { sm?.unregisterListener(listener) }
             }
         }
     }
