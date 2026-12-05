@@ -118,7 +118,7 @@
     <string name="settings_tab_personalization">Personalization</string>
     <string name="look_title">App look</string>
     <string name="look_desc">How the app itself looks. Widgets have their own theme below.</string>
-    <string name="look_material_you">Material You (follows your phone)</string>
+    <string name="look_material_you">Material You - System</string>
     <string name="look_material_light">Material light</string>
     <string name="look_material_dark">Material dark</string>
     <string name="look_clean">Clean</string>

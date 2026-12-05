@@ -758,12 +758,14 @@ private fun AppLookPicker() {
                     },
             ) {
                 RadioButton(selected = look == current, onClick = null)
-                // Material icons mark the three Material looks.
+                // Every look has a small icon.
                 val icon = when (look) {
                     com.killersparrow1.clashtrackers.ui.theme.AppLook.MATERIAL_YOU -> R.drawable.ic_look_palette
                     com.killersparrow1.clashtrackers.ui.theme.AppLook.MATERIAL_LIGHT -> R.drawable.ic_look_light
                     com.killersparrow1.clashtrackers.ui.theme.AppLook.MATERIAL_DARK -> R.drawable.ic_look_dark
-                    else -> null
+                    com.killersparrow1.clashtrackers.ui.theme.AppLook.CLEAN -> R.drawable.ic_look_clean
+                    com.killersparrow1.clashtrackers.ui.theme.AppLook.CLASSIC -> R.drawable.ic_look_classic
+                    com.killersparrow1.clashtrackers.ui.theme.AppLook.GAME -> R.drawable.ic_look_game
                 }
                 if (icon != null) {
                     androidx.compose.material3.Icon(
