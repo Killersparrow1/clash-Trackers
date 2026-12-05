@@ -105,6 +105,6 @@ private suspend fun sendNow(context: Context, id: String, date: LocalDate, prefs
     val name = StateRepository(c).currentSettings().displayName
     val store = com.killersparrow1.clashtrackers.notify.festival.FestivalStore(c)
     val wish = com.killersparrow1.clashtrackers.notify.festival.FestivalWishes.compose(c, store, occ.festival, date, name)
-    val ok = FestivalNotifier.post(c, Planned(occ, emptyList(), ZonedDateTime.now()), name, prefs.silent, wish.text)
+    val ok = FestivalNotifier.post(c, Planned(occ, emptyList(), ZonedDateTime.now()), name, prefs.silent, wish.text, wish.style)
     return if (ok) "Sent" else "Not sent: notifications are off"
 }

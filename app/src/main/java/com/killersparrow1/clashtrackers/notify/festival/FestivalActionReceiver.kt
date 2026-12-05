@@ -35,6 +35,13 @@ class FestivalActionReceiver : BroadcastReceiver() {
                         }
                         NotificationManagerCompat.from(c).cancel(nid)
                     }
+                    ACTION_LESS -> {
+                        if (style != null) store.adjustAffinity(style, -StyleBandit.MORE_LIKE_THIS)
+                        val profile = WishProfileStore(c)
+                        if (style == WishStyle.ROAST) profile.endRoastStreak()
+                        if (style == WishStyle.RAGEBAIT) profile.block(System.currentTimeMillis() + 30 * 86_400_000L)
+                        NotificationManagerCompat.from(c).cancel(nid)
+                    }
                     ACTION_STOP -> {
                         store.setStopped(true)
                         WishProfileStore(c).setOptedIn(false)
@@ -56,6 +63,7 @@ class FestivalActionReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_MORE = "com.killersparrow1.clashtrackers.festival.MORE"
+        const val ACTION_LESS = "com.killersparrow1.clashtrackers.festival.LESS"
         const val ACTION_STOP = "com.killersparrow1.clashtrackers.festival.STOP"
         const val ACTION_DISMISSED = "com.killersparrow1.clashtrackers.festival.DISMISSED"
         private const val EXTRA_ID = "nid"

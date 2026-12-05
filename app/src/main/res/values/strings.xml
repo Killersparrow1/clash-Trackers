@@ -592,7 +592,7 @@
     <string name="helper_now_level_only">No ready or working state in the export.</string>
     <!-- Festival wishes -->
     <string name="festival_more_like_this">More like this</string>
-    <string name="festival_stop_these">Stop these</string>
+    <string name="festival_less_like_this">Less like this</string>
     <string name="festival_channel">Festival wishes</string>
     <string name="festival_channel_silent">Festival wishes (silent)</string>
     <!-- Village maxed sheet -->

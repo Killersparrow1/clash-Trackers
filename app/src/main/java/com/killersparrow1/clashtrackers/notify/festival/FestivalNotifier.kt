@@ -50,7 +50,7 @@ object FestivalNotifier {
             .setContentIntent(open)
             .setDeleteIntent(FestivalActionReceiver.intent(c, FestivalActionReceiver.ACTION_DISMISSED, nid, style, posted))
         if (style != null) builder.addAction(0, c.getString(R.string.festival_more_like_this), FestivalActionReceiver.intent(c, FestivalActionReceiver.ACTION_MORE, nid, style, posted))
-        builder.addAction(0, c.getString(R.string.festival_stop_these), FestivalActionReceiver.intent(c, FestivalActionReceiver.ACTION_STOP, nid, style, posted))
+        if (style != null) builder.addAction(0, c.getString(R.string.festival_less_like_this), FestivalActionReceiver.intent(c, FestivalActionReceiver.ACTION_LESS, nid, style, posted))
         val n = builder.build()
         return try {
             NotificationManagerCompat.from(c).notify(nid, n); true
