@@ -196,6 +196,8 @@ object FestivalPersonalizer {
         f: Festival, date: LocalDate, snapshot: VillageSnapshot?, username: String?,
         allowed: List<WishStyle> = WishStyle.EVERYDAY, recentRules: List<String> = emptyList(), lastStyle: WishStyle? = null,
         random: Random = Random(date.toEpochDay() * 31 + f.id.hashCode()),
+        /** Chooses among the usable styles; when null a random one that is not [lastStyle] is taken. */
+        choose: ((List<WishStyle>) -> WishStyle)? = null,
     ): Composed {
         val p = f.personalization
         if (p == null || !p.enabled || snapshot == null) return Composed(plain(f, date, username), null, null)
@@ -211,7 +213,7 @@ object FestivalPersonalizer {
                 val usable = allowed.filter { s -> r.messages[s]?.let { fill(it, vals) } != null }
                 if (usable.isEmpty()) continue
                 val pool = usable.filter { it != lastStyle }.ifEmpty { usable }
-                val style = pool[random.nextInt(pool.size)]
+                val style = choose?.invoke(pool) ?: pool[random.nextInt(pool.size)]
                 return Composed(fill(r.messages.getValue(style), vals)!!, r.id, style)
             }
         }

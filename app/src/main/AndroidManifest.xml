@@ -181,6 +181,8 @@
             </intent-filter>
         </receiver>
 
+        <receiver android:name=".notify.festival.FestivalActionReceiver" android:exported="false" />
+
         <!-- Alerts for the Clash tab's events (notify/EventAlerts.kt). -->
         <receiver
             android:name=".notify.EventAlertReceiver"

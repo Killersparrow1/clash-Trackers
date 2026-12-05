@@ -229,6 +229,18 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Re-plan festival wishes now") }
                     OutlinedButton(onClick = { showList = true }, modifier = Modifier.fillMaxWidth()) { Text("Upcoming wishes and Send now") }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                val st = com.killersparrow1.clashtrackers.notify.festival.FestivalStore(context)
+                                st.resetStyleAffinity()
+                                st.setStopped(false)
+                                com.killersparrow1.clashtrackers.notify.festival.FestivalScheduler.reschedule(context)
+                                note = "Style learning reset and wishes switched back on."
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Reset style learning, undo Stop these") }
                     if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodySmall)
                     if (showList) {
                         val prefs by com.killersparrow1.clashtrackers.notify.festival.FestivalStore(context).prefsFlow.collectAsState(initial = com.killersparrow1.clashtrackers.core.festival.FestivalPrefs())

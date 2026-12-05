@@ -31,6 +31,7 @@ object FestivalScheduler {
         store.prune(now.toLocalDate())
         com.killersparrow1.clashtrackers.widget.WinterVillageWorker.schedule(c, now) // widgets go back to their old theme when the window closes
         wm.cancelAllWorkByTag(TAG_ALL)
+        if (store.stopped()) return // "Stop these" was pressed on a wish
         val plan = FestivalPlanner.plan(
             FestivalCatalogLoader.load(c), store.prefs(), now, store.notified(), store.lastOpenAt(), CalendarRules,
         )

@@ -29,7 +29,7 @@ class FestivalWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val date = inputData.getString(FestivalScheduler.KEY_DATE)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return
         val sendAt = inputData.getLong(FestivalScheduler.KEY_SEND_AT, 0L)
         val prefs = store.prefs()
-        if (!prefs.master) return
+        if (!prefs.master || store.stopped()) return
         // WorkManager can run late (Doze, battery saver); a wish that is half a day late is no longer a wish for today.
         if (sendAt > 0 && System.currentTimeMillis() - sendAt > TimeUnit.HOURS.toMillis(12)) return
         val catalog = FestivalCatalogLoader.load(c)
@@ -44,7 +44,7 @@ class FestivalWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val planned = Planned(winner, also, Instant.ofEpochMilli(if (sendAt > 0) sendAt else System.currentTimeMillis()).atZone(ZoneId.systemDefault()))
         val name = StateRepository(c).currentSettings().displayName // read now, not when the job was scheduled
         val wish = FestivalWishes.compose(c, store, winner.festival, winner.date, name)
-        if (FestivalNotifier.post(c, planned, name, prefs.silent, wish.text)) {
+        if (FestivalNotifier.post(c, planned, name, prefs.silent, wish.text, wish.style)) {
             store.markNotified(planned.keys)
             if (wish.ruleId != null && wish.style != null) store.recordWish(wish.ruleId, wish.style)
         }

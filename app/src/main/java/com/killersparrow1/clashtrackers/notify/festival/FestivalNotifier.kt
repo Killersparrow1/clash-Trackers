@@ -30,7 +30,7 @@ object FestivalNotifier {
     }
 
     /** Posts the notification (the name is read now, not when the job was scheduled). Returns false when it could not be shown. */
-    fun post(c: Context, p: Planned, username: String?, silent: Boolean, text: String? = null): Boolean {
+    fun post(c: Context, p: Planned, username: String?, silent: Boolean, text: String? = null, style: com.killersparrow1.clashtrackers.core.festival.WishStyle? = null): Boolean {
         if (!Notifier.allowed(c)) return false
         ensureChannels(c)
         val open = PendingIntent.getActivity(
@@ -38,7 +38,9 @@ object FestivalNotifier {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val body = com.killersparrow1.clashtrackers.core.festival.FestivalPlanner.body(p, username, text)
-        val n = NotificationCompat.Builder(c, if (silent) CHANNEL_SILENT else CHANNEL)
+        val nid = "festival_${p.winner.key}".hashCode()
+        val posted = System.currentTimeMillis()
+        val builder = NotificationCompat.Builder(c, if (silent) CHANNEL_SILENT else CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setContentTitle(com.killersparrow1.clashtrackers.core.festival.FestivalPlanner.title(p, username))
             .setContentText(body)
@@ -46,9 +48,12 @@ object FestivalNotifier {
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .setAutoCancel(true)
             .setContentIntent(open)
-            .build()
+            .setDeleteIntent(FestivalActionReceiver.intent(c, FestivalActionReceiver.ACTION_DISMISSED, nid, style, posted))
+        if (style != null) builder.addAction(0, c.getString(R.string.festival_more_like_this), FestivalActionReceiver.intent(c, FestivalActionReceiver.ACTION_MORE, nid, style, posted))
+        builder.addAction(0, c.getString(R.string.festival_stop_these), FestivalActionReceiver.intent(c, FestivalActionReceiver.ACTION_STOP, nid, style, posted))
+        val n = builder.build()
         return try {
-            NotificationManagerCompat.from(c).notify("festival_${p.winner.key}".hashCode(), n); true
+            NotificationManagerCompat.from(c).notify(nid, n); true
         } catch (_: SecurityException) { false }
     }
 }

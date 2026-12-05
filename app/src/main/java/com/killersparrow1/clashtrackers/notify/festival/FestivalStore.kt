@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -28,6 +29,8 @@ class FestivalStore(context: Context) {
         val LAST_OPEN = longPreferencesKey("lastOpenAt")
         val RECENT_RULES = stringPreferencesKey("recentWishRules")
         val LAST_STYLE = stringPreferencesKey("lastWishStyle")
+        val STYLE_STATS = stringPreferencesKey("wishStyleStats")
+        val STOPPED = booleanPreferencesKey("festival_wishes_stopped")
     }
 
     /** There are no festival settings: wishes are always on (they only show while notifications are allowed). */
@@ -61,8 +64,30 @@ class FestivalStore(context: Context) {
             val old = (p[K.RECENT_RULES] ?: "").split(',').filter { it.isNotEmpty() && it != ruleId }
             p[K.RECENT_RULES] = (listOf(ruleId) + old).take(KEEP_RULES).joinToString(",")
             p[K.LAST_STYLE] = style.key
+            val stats = com.killersparrow1.clashtrackers.core.festival.StyleBandit.decode(p[K.STYLE_STATS]).toMutableMap()
+            val cur = stats[style] ?: com.killersparrow1.clashtrackers.core.festival.StyleStat()
+            stats[style] = cur.copy(pulls = cur.pulls + 1)
+            p[K.STYLE_STATS] = com.killersparrow1.clashtrackers.core.festival.StyleBandit.encode(stats)
         }
     }
+
+    suspend fun styleStats(): Map<com.killersparrow1.clashtrackers.core.festival.WishStyle, com.killersparrow1.clashtrackers.core.festival.StyleStat> =
+        com.killersparrow1.clashtrackers.core.festival.StyleBandit.decode(store.data.first()[K.STYLE_STATS])
+
+    /** Moves the liking for [style] by [delta] (clamped to 0..1). */
+    suspend fun adjustAffinity(style: com.killersparrow1.clashtrackers.core.festival.WishStyle, delta: Double) {
+        store.edit { p ->
+            val stats = com.killersparrow1.clashtrackers.core.festival.StyleBandit.decode(p[K.STYLE_STATS]).toMutableMap()
+            stats[style] = com.killersparrow1.clashtrackers.core.festival.StyleBandit.adjusted(stats[style] ?: com.killersparrow1.clashtrackers.core.festival.StyleStat(), delta)
+            p[K.STYLE_STATS] = com.killersparrow1.clashtrackers.core.festival.StyleBandit.encode(stats)
+        }
+    }
+
+    suspend fun resetStyleAffinity() { store.edit { it.remove(K.STYLE_STATS); it.remove(K.LAST_STYLE); it.remove(K.RECENT_RULES) } }
+
+    /** "Stop these" on a wish: festival wishes stay off for good (until the app's data is cleared). */
+    suspend fun stopped(): Boolean = store.data.first()[K.STOPPED] ?: false
+    suspend fun setStopped(on: Boolean) { store.edit { if (on) it[K.STOPPED] = true else it.remove(K.STOPPED) } }
 
     suspend fun lastOpenAt(): Long = store.data.first()[K.LAST_OPEN] ?: 0L
     suspend fun touchOpened(now: Long = System.currentTimeMillis()) { store.edit { it[K.LAST_OPEN] = now } }
