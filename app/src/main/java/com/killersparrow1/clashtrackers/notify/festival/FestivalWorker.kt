@@ -43,6 +43,10 @@ class FestivalWorker(context: Context, params: WorkerParameters) : CoroutineWork
         }
         val planned = Planned(winner, also, Instant.ofEpochMilli(if (sendAt > 0) sendAt else System.currentTimeMillis()).atZone(ZoneId.systemDefault()))
         val name = StateRepository(c).currentSettings().displayName // read now, not when the job was scheduled
-        if (FestivalNotifier.post(c, planned, name, prefs.silent)) store.markNotified(planned.keys)
+        val wish = FestivalWishes.compose(c, store, winner.festival, winner.date, name)
+        if (FestivalNotifier.post(c, planned, name, prefs.silent, wish.text)) {
+            store.markNotified(planned.keys)
+            if (wish.ruleId != null && wish.style != null) store.recordWish(wish.ruleId, wish.style)
+        }
     }
 }

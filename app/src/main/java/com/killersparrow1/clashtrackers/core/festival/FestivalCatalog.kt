@@ -19,7 +19,10 @@ import kotlinx.serialization.json.jsonObject
 enum class FestivalCategory(val key: String) {
     CULTURAL("cultural"), FUN("fun"), APP("app");
 
-    companion object { fun of(key: String?) = entries.firstOrNull { it.key == key } }
+    companion object {
+        /** "celebrate" is the new catalogue's name for the cultural group. */
+        fun of(key: String?) = if (key == "celebrate") CULTURAL else entries.firstOrNull { it.key == key }
+    }
 }
 
 /** How a festival's date is found. The year is generated when expanding, never stored. */
@@ -32,6 +35,10 @@ sealed interface Recurrence {
     data class Table(val dates: List<LocalDate>) : Recurrence
     /** A date worked out on the phone for any year: see [CalendarRules]. For `hijri`, [month] and [day] are Islamic. */
     data class Rule(val name: String, val month: Int = 0, val day: Int = 0) : Recurrence
+    /** Every month on [day] (1..28 so it exists in every month). */
+    data class Monthly(val day: Int) : Recurrence
+    /** Every week on [weekday]. */
+    data class Weekly(val weekday: DayOfWeek) : Recurrence
 }
 
 data class Festival(
@@ -45,6 +52,10 @@ data class Festival(
     /** Higher wins when two festivals share a day or when the pending list is capped. */
     val priority: Int,
     val enabled: Boolean,
+    /** Every body text of the catalogue entry ([bodyTemplate] is the first); the plain wish rotates through them. */
+    val bodyTemplates: List<String> = emptyList(),
+    val durationDays: Int = 1,
+    val personalization: Personalization? = null,
 )
 
 data class FestivalCatalog(val version: Long, val festivals: List<Festival>)
@@ -75,15 +86,47 @@ object FestivalCatalogParser {
 
     private fun int(o: JsonObject, k: String): Int = (o[k] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull ?: error("missing $k")
 
+    private val DEFAULT_TIME = LocalTime.of(10, 0)
+
     private fun festival(o: JsonObject): Festival {
         val id = str(o, "id").also { require(ids.matches(it)) { "bad id" } }
         val category = FestivalCategory.of(str(o, "category")) ?: error("bad category")
-        val time = LocalTime.parse(str(o, "notifyLocalTime", 5))
-        val enabled = (o["enabled"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: error("missing enabled")
+        val time = (o["notifyLocalTime"] as? JsonPrimitive)?.takeIf { it.isString }?.let { LocalTime.parse(it.content) } ?: DEFAULT_TIME
+        val enabled = (o["enabled"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: true
+        val bodies = (o["bodyTemplates"] as? JsonArray)?.map { e ->
+            (e as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotBlank() && it.content.length <= 300 }?.content ?: error("bad bodyTemplates")
+        } ?: listOf(str(o, "bodyTemplate", 300))
+        require(bodies.isNotEmpty()) { "no body" }
+        val rec = o["recurrence"]
+        val recurrence = if (rec is JsonObject) recurrence(rec) else shortRecurrence(str(o, "recurrence", 20), o["dates"]?.jsonObject ?: error("no dates"))
+        val duration = ((o["dates"] as? JsonObject)?.get("durationDays") as? JsonPrimitive)?.intOrNull?.coerceIn(1, 14) ?: 1
         return Festival(
-            id, str(o, "name", 60), category, recurrence(o["recurrence"]?.jsonObject ?: error("no recurrence")), time,
-            str(o, "titleTemplate", 120), str(o, "bodyTemplate", 300), int(o, "priority"), enabled,
+            id, str(o, "name", 60), category, recurrence, time,
+            str(o, "titleTemplate", 120), bodies.first(), int(o, "priority"), enabled,
+            bodies, duration, PersonalizationParser.parse(o["personalization"] as? JsonObject),
         )
+    }
+
+    /** The newer catalogue: `"recurrence": "annual"` plus a `dates` object. Annual and periodic both mean once a year. */
+    private fun shortRecurrence(kind: String, d: JsonObject): Recurrence = when (kind) {
+        "annual", "periodic" -> {
+            val m = int(d, "month"); val day = int(d, "day")
+            require(m in 1..12 && day in 1..YearMonth.of(2024, m).lengthOfMonth()) { "bad date" }
+            Recurrence.Fixed(m, day)
+        }
+        "monthly" -> int(d, "dayOfMonth").also { require(it in 1..28) { "bad dayOfMonth" } }.let { Recurrence.Monthly(it) }
+        "weekly" -> {
+            val n = int(d, "dayOfWeek")
+            require(n in 0..7) { "bad dayOfWeek" }
+            Recurrence.Weekly(DayOfWeek.of(if (n == 0) 7 else n)) // 0 and 7 are Sunday, 1 Monday ... 6 Saturday
+        }
+        "lunar" -> when (str(d, "lunarEvent")) {
+            "spring_festival", "lunar_new_year" -> Recurrence.Rule("lunar_new_year")
+            "holi" -> Recurrence.Rule("holi")
+            "diwali" -> Recurrence.Rule("diwali")
+            else -> error("unknown lunarEvent")
+        }
+        else -> error("unknown recurrence")
     }
 
     private fun recurrence(o: JsonObject): Recurrence = when (str(o, "type")) {

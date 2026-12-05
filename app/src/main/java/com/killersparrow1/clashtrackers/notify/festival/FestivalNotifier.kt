@@ -30,14 +30,14 @@ object FestivalNotifier {
     }
 
     /** Posts the notification (the name is read now, not when the job was scheduled). Returns false when it could not be shown. */
-    fun post(c: Context, p: Planned, username: String?, silent: Boolean): Boolean {
+    fun post(c: Context, p: Planned, username: String?, silent: Boolean, text: String? = null): Boolean {
         if (!Notifier.allowed(c)) return false
         ensureChannels(c)
         val open = PendingIntent.getActivity(
             c, 0, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val body = com.killersparrow1.clashtrackers.core.festival.FestivalPlanner.body(p, username)
+        val body = com.killersparrow1.clashtrackers.core.festival.FestivalPlanner.body(p, username, text)
         val n = NotificationCompat.Builder(c, if (silent) CHANNEL_SILENT else CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setContentTitle(com.killersparrow1.clashtrackers.core.festival.FestivalPlanner.title(p, username))

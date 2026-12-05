@@ -5,7 +5,7 @@ import java.time.temporal.TemporalAdjusters
 
 /** One festival on one date. [key] is the dedup key: the id and the year of the date. */
 data class Occurrence(val festival: Festival, val date: LocalDate) {
-    val key: String get() = "${festival.id}_${date.year}"
+    val key: String get() = if (festival.recurrence is Recurrence.Weekly || festival.recurrence is Recurrence.Monthly) "${festival.id}_$date" else "${festival.id}_${date.year}"
 }
 
 object FestivalExpander {
@@ -24,6 +24,14 @@ object FestivalExpander {
                 if (d.monthValue == r.month) out += d // a 5th weekday that does not exist spills into the next month: skipped
             }
             is Recurrence.Table -> out += r.dates
+            is Recurrence.Monthly -> {
+                var d = from.withDayOfMonth(1)
+                while (!d.isAfter(to)) { out += d.withDayOfMonth(r.day); d = d.plusMonths(1) }
+            }
+            is Recurrence.Weekly -> {
+                var d = from.with(TemporalAdjusters.nextOrSame(r.weekday))
+                while (!d.isAfter(to)) { out += d; d = d.plusWeeks(1) }
+            }
             is Recurrence.Rule -> for (y in from.year..to.year) out += rules.datesIn(r.name, y, r.month, r.day)
         }
         return out.filter { !it.isBefore(from) && !it.isAfter(to) }.sorted()

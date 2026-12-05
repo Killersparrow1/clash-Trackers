@@ -103,6 +103,8 @@ private suspend fun sendNow(context: Context, id: String, date: LocalDate, prefs
     val occ = FestivalCatalogLoader.load(c).festivals.firstOrNull { it.id == id }?.let { com.killersparrow1.clashtrackers.core.festival.Occurrence(it, date) }
         ?: return "Unknown festival"
     val name = StateRepository(c).currentSettings().displayName
-    val ok = FestivalNotifier.post(c, Planned(occ, emptyList(), ZonedDateTime.now()), name, prefs.silent)
+    val store = com.killersparrow1.clashtrackers.notify.festival.FestivalStore(c)
+    val wish = com.killersparrow1.clashtrackers.notify.festival.FestivalWishes.compose(c, store, occ.festival, date, name)
+    val ok = FestivalNotifier.post(c, Planned(occ, emptyList(), ZonedDateTime.now()), name, prefs.silent, wish.text)
     return if (ok) "Sent" else "Not sent: notifications are off"
 }

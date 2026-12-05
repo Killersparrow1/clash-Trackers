@@ -61,9 +61,10 @@ object FestivalPlanner {
     fun render(template: String, username: String?, festivalName: String, year: Int): String =
         template.replace("{username}", displayName(username)).replace("{name}", festivalName).replace("{year}", year.toString())
 
-    fun body(p: Planned, username: String?): String {
-        val base = render(p.winner.festival.bodyTemplate, username, p.winner.festival.name, p.winner.date.year)
-        return if (p.also.isEmpty()) base else "$base Also: ${p.also.joinToString(", ") { it.festival.name }} 🎉"
+    /** [text] is the personalized wish when there is one; otherwise the festival's plain text for the date. */
+    fun body(p: Planned, username: String?, text: String? = null): String {
+        val base = text ?: FestivalPersonalizer.plain(p.winner.festival, p.winner.date, username)
+        return if (p.also.isEmpty()) base else "$base Also: ${p.also.joinToString(", ") { it.festival.name }}"
     }
 
     fun title(p: Planned, username: String?): String =
@@ -106,7 +107,7 @@ object FestivalPlanner {
 
     /** Dedup keys older than about 400 days are forgotten (the year of a key is all it keeps, so its 31 December counts). */
     fun prune(notified: Set<String>, today: LocalDate): Set<String> = notified.filterTo(HashSet()) { key ->
-        val year = key.substringAfterLast('_').toIntOrNull() ?: return@filterTo false
+        val year = key.substringAfterLast('_').take(4).toIntOrNull() ?: return@filterTo false
         !LocalDate.of(year, 12, 31).isBefore(today.minusDays(PRUNE_DAYS))
     }
 }
