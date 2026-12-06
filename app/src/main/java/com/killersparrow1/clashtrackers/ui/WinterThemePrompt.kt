@@ -33,7 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
@@ -109,10 +109,23 @@ fun WinterThemePrompt(
             val candy = ImageBitmap_candy()
             val tile = remember(candy) { ImageShader(candy, TileMode.Repeated, TileMode.Repeated) }
             Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(ShaderBrush(tile)))
-            Image(
-                painterResource(R.drawable.santa_hat), null,
-                Modifier.size(width = 96.dp, height = 79.dp).graphicsLayer { rotationZ = -8f },
-            )
+            val heightPx = { dp: Int -> (dp * context.resources.displayMetrics.density).toInt() }
+            val trees = remember {
+                // The newest tree stands in the middle, bigger; the 2026 one appears once it has been downloaded.
+                com.killersparrow1.clashtrackers.widget.ClashmasTree.ensureCurrent(context)
+                listOf(
+                    treeAsset(context, "2019", heightPx(64)) to 64,
+                    treeAsset(context, "2022", heightPx(72)) to 72,
+                    com.killersparrow1.clashtrackers.widget.ClashmasTree.bitmap(context, heightPx(104)) to 104,
+                    treeAsset(context, "2021", heightPx(72)) to 72,
+                    treeAsset(context, "snowman", heightPx(48)) to 48,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
+                trees.forEach { (bmp, _) ->
+                    if (bmp != null) Image(bmp.asImageBitmap(), null)
+                }
+            }
             Text(stringResource(R.string.winter_offer_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Text(stringResource(R.string.winter_offer_body), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
@@ -126,6 +139,11 @@ fun WinterThemePrompt(
         }
     }
 }
+
+private fun treeAsset(c: android.content.Context, name: String, heightPx: Int): android.graphics.Bitmap? = runCatching {
+    val src = c.assets.open("clashmas/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it) } ?: return null
+    android.graphics.Bitmap.createScaledBitmap(src, (src.width * heightPx.toFloat() / src.height).toInt().coerceAtLeast(1), heightPx, true)
+}.getOrNull()
 
 @Composable
 private fun ImageBitmap_candy() = androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.candy_tile)
