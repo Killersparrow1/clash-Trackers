@@ -258,18 +258,6 @@ fun ClashTrackersContent(
                                 style = MaterialTheme.typography.titleLargeEmphasized,
                                 modifier = Modifier.titleEasterEgg(),
                             )
-                            // A Santa hat on the first letter of the Home title during Winter Village.
-                            if (shown == Destination.TIMERS && rememberWinterActive()) {
-                                androidx.compose.foundation.Image(
-                                    androidx.compose.ui.res.painterResource(R.drawable.santa_hat),
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .align(Alignment.TopStart)
-                                        .offset(x = (-5).dp, y = (-9).dp)
-                                        .size(width = 22.dp, height = 18.dp)
-                                        .graphicsLayer { rotationZ = -8f },
-                                )
-                            }
                             // Other seasonal decorations on the Home title, each in its own window.
                             if (shown == Destination.TIMERS) {
                                 rememberSeasonDecor()?.let { SeasonDecorView(it, reduced) }

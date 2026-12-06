@@ -46,6 +46,10 @@ fun rememberSeasonDecor(): Decor? {
 @Composable
 fun BoxScope.SeasonDecorView(decor: Decor, reduced: Boolean) {
     when (decor) {
+        Decor.SANTA_HAT -> Image(
+            painterResource(R.drawable.santa_hat), null,
+            Modifier.align(Alignment.TopStart).offset(x = (-5).dp, y = (-9).dp).size(22.dp, 18.dp).graphicsLayer { rotationZ = -8f },
+        )
         Decor.WITCH_HAT -> Image(
             painterResource(R.drawable.witch_hat), null,
             Modifier.align(Alignment.TopStart).offset(x = (-9).dp, y = (-14).dp).size(30.dp, 25.dp).graphicsLayer { rotationZ = -10f },

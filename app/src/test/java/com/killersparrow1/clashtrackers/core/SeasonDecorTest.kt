@@ -13,6 +13,12 @@ class SeasonDecorTest {
         assertNull(SeasonDecor.forDate(LocalDate.of(2027, 1, 3)))
     }
 
+    @Test fun winterWindow() {
+        assertEquals(Decor.SANTA_HAT, SeasonDecor.forDate(LocalDate.of(2026, 12, 20)))
+        assertEquals(Decor.SANTA_HAT, SeasonDecor.forDate(LocalDate.of(2026, 12, 26)))
+        assertNull(SeasonDecor.forDate(LocalDate.of(2026, 12, 27)))
+    }
+
     @Test fun autumnWindow() {
         assertEquals(Decor.WITCH_HAT, SeasonDecor.forDate(LocalDate.of(2026, 10, 31)))
         assertNull(SeasonDecor.forDate(LocalDate.of(2026, 12, 6)))
