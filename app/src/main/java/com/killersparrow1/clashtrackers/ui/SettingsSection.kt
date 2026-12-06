@@ -534,16 +534,6 @@ private fun NumberSetting(
     val current = value ?: automatic ?: range.first
     SettingRow(
         title, valueLabel, description,
-        trailing = {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.FilledTonalIconButton(onClick = { onSet((current - 1).coerceAtLeast(range.first)) }, enabled = current > range.first) {
-                    Text("\u2212", style = MaterialTheme.typography.titleLarge)
-                }
-                androidx.compose.material3.FilledTonalIconButton(onClick = { onSet((current + 1).coerceAtMost(range.last)) }, enabled = current < range.last) {
-                    Text("+", style = MaterialTheme.typography.titleLarge)
-                }
-            }
-        },
     ) { editing = true }
     if (editing) {
         SettingValueDialog(
