@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 
 package com.killersparrow1.clashtrackers.ui
 
@@ -15,6 +15,8 @@ import com.killersparrow1.clashtrackers.sync.SyncRunner
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -209,12 +211,21 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                         com.killersparrow1.clashtrackers.widget.WinterVillageGate.setForced(context, on)
                         scope.launch { runCatching { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "winter") } }
                     }
-                    var autumn by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.HalloweenSeasonGate.forced(context)) }
-                    SwitchRow("Pretend it is late October", autumn) { on ->
-                        autumn = on
-                        com.killersparrow1.clashtrackers.widget.HalloweenSeasonGate.setForced(context, on)
+                    var decor by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.SeasonDecorGate.forced(context)) }
+                    Text("Header decoration test", style = MaterialTheme.typography.titleSmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        com.killersparrow1.clashtrackers.core.Decor.entries.forEach { d ->
+                            FilterChip(
+                                selected = decor == d,
+                                onClick = {
+                                    decor = if (decor == d) null else d
+                                    com.killersparrow1.clashtrackers.widget.SeasonDecorGate.setForced(context, decor)
+                                },
+                                label = { Text(d.label) },
+                            )
+                        }
                     }
-                    Text("Shows the seasonal hat on the Home title. Takes effect within a minute or on reopening the app.", style = MaterialTheme.typography.bodySmall)
+                    Text("Shows that decoration on the Home title now (tap again to clear). Takes effect within a minute or on reopening the app.", style = MaterialTheme.typography.bodySmall)
                     Text("Offers Winter Village in the widget theme list and turns on snowfall and the snow on the tab bar. Turn it off to see the fall-back to the previous theme.", style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(
                         onClick = {

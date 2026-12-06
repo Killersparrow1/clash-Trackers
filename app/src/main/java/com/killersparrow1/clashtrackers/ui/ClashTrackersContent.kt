@@ -270,17 +270,9 @@ fun ClashTrackersContent(
                                         .graphicsLayer { rotationZ = -8f },
                                 )
                             }
-                            // An autumn hat on the first letter, in its own window.
-                            if (shown == Destination.TIMERS && rememberHalloweenActive()) {
-                                androidx.compose.foundation.Image(
-                                    androidx.compose.ui.res.painterResource(R.drawable.witch_hat),
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .align(Alignment.TopStart)
-                                        .offset(x = (-9).dp, y = (-14).dp)
-                                        .size(width = 30.dp, height = 25.dp)
-                                        .graphicsLayer { rotationZ = -10f },
-                                )
+                            // Other seasonal decorations on the Home title, each in its own window.
+                            if (shown == Destination.TIMERS) {
+                                rememberSeasonDecor()?.let { SeasonDecorView(it, reduced) }
                             }
                         }
                     }

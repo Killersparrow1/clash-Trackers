@@ -47,20 +47,6 @@ fun rememberWinterActive(): Boolean {
     return active
 }
 
-/** True during the autumn header-decoration window (re-checked every minute). */
-@Composable
-fun rememberHalloweenActive(): Boolean {
-    val c = LocalContext.current
-    var active by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.HalloweenSeasonGate.active(c)) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(60_000)
-            active = com.killersparrow1.clashtrackers.widget.HalloweenSeasonGate.active(c)
-        }
-    }
-    return active
-}
-
 internal fun motionReduced(c: Context): Boolean {
     val scale = runCatching { Settings.Global.getFloat(c.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }.getOrDefault(1f)
     val saver = runCatching { (c.getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode }.getOrDefault(false)
