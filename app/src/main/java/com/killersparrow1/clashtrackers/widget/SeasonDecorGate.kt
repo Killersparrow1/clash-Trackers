@@ -9,7 +9,7 @@ import java.time.LocalDate
 object SeasonDecorGate {
     private const val PREFS = "season_decor"
 
-    fun current(c: Context, today: LocalDate = LocalDate.now()): Decor? = forced(c) ?: (if (WinterVillageGate.forced(c)) Decor.SANTA_HAT else null) ?: SeasonDecor.forDate(today)
+    fun current(c: Context, today: LocalDate = LocalDate.now()): Decor? = forced(c) ?: (if (WinterVillageGate.forced(c)) Decor.SANTA_HAT else null) ?: SeasonDecor.forDate(today, com.killersparrow1.clashtrackers.core.SeasonRules.effective(com.killersparrow1.clashtrackers.update.SeasonConfigUpdater.stored(c)))
 
     fun forced(c: Context): Decor? = p(c).getString("debug_decor", null)?.let { n -> Decor.entries.firstOrNull { it.name == n } }
     fun setForced(c: Context, d: Decor?) { p(c).edit().apply { if (d == null) remove("debug_decor") else putString("debug_decor", d.name) }.apply() }
