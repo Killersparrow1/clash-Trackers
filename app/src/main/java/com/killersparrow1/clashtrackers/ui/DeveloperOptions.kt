@@ -84,12 +84,11 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                 CollapsibleCard("Sample alerts", "dev_alerts") {
                     var info by remember { mutableStateOf("") }
                     val n = com.killersparrow1.clashtrackers.notify.Notifier
-                    val cat = com.killersparrow1.clashtrackers.core.JobCategory
                     Text("Posts the alert for the next-finishing upgrade in your selected village. If there is none of that kind, a fixed sample is sent instead.", style = MaterialTheme.typography.bodySmall)
                     listOf(
-                        Triple("Send builder free notification", cat.BUILDER, "Builder free: Inferno Tower"),
-                        Triple("Send lab free notification", cat.LAB, "Lab free"),
-                        Triple("Send pet house free notification", cat.PET, "Pet house free"),
+                        Triple("Send builder free notification", com.killersparrow1.clashtrackers.core.JobCategory.BUILDER, "Builder free: Inferno Tower"),
+                        Triple("Send lab free notification", com.killersparrow1.clashtrackers.core.JobCategory.LAB, "Lab free"),
+                        Triple("Send pet house free notification", com.killersparrow1.clashtrackers.core.JobCategory.PET, "Pet house free"),
                     ).forEachIndexed { i, (label, category, sampleTitle) ->
                         OutlinedButton(
                             onClick = {
