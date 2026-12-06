@@ -56,7 +56,7 @@ import java.time.LocalDate
 /**
  * One-time offer, once a year while the holiday theme is available: switch every widget to it. Yes switches (and the
  * widgets go back by themselves when the window ends); No or closing the sheet keeps the current theme. Either answer
- * is remembered for the year. With [test] it shows regardless, and nothing is changed or saved.
+ * is remembered for the year. With [test] it shows regardless and Yes really switches (so it can be tried), but the answer is not remembered.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,8 +84,7 @@ fun WinterThemePrompt(
     LaunchedEffect(Unit) { view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK) }
     fun close(accept: Boolean) {
         show = false
-        if (test) { onTestDone(); return }
-        prefs.edit().putBoolean("asked_$year", true).apply()
+        if (test) onTestDone() else prefs.edit().putBoolean("asked_$year", true).apply()
         if (accept) {
             WinterVillageGate.rememberPrevious(context, 0, settings.widgetTheme)
             onSettingsChange { it.copy(widgetTheme = WinterVillageGate.themeId(context)) }

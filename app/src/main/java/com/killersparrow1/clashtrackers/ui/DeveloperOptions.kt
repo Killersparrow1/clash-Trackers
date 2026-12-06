@@ -79,7 +79,7 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                     OutlinedButton(onClick = onTestCommunity, modifier = Modifier.fillMaxWidth()) { Text("Community popup (monthly)") }
                     OutlinedButton(onClick = onTestBlurAdvice, modifier = Modifier.fillMaxWidth()) { Text("Scroll blur suggestion") }
                     OutlinedButton(onClick = onTestVillageMaxed, modifier = Modifier.fillMaxWidth()) { Text("Village Maxed celebration") }
-                    OutlinedButton(onClick = onTestWinterOffer, modifier = Modifier.fillMaxWidth()) { Text("Holiday theme offer") }
+                    OutlinedButton(onClick = onTestWinterOffer, modifier = Modifier.fillMaxWidth()) { Text("Holiday theme offer (Yes really switches)") }
                 }
 
                 CollapsibleCard("Sample alerts", "dev_alerts") {
