@@ -82,19 +82,27 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                 }
 
                 CollapsibleCard("Sample alerts", "dev_alerts") {
-                    Text("Posts a sample notification with the sticker. The text is a fixed sample, not your village.", style = MaterialTheme.typography.bodySmall)
-                    OutlinedButton(
-                        onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Builder free: Inferno Tower", 7290) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Send builder free notification") }
-                    OutlinedButton(
-                        onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Lab free", 7291) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Send lab free notification") }
-                    OutlinedButton(
-                        onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Pet house free", 7292) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Send pet house free notification") }
+                    var info by remember { mutableStateOf("") }
+                    val n = com.killersparrow1.clashtrackers.notify.Notifier
+                    val cat = com.killersparrow1.clashtrackers.core.JobCategory
+                    Text("Posts the alert for the next-finishing upgrade in your selected village. If there is none of that kind, a fixed sample is sent instead.", style = MaterialTheme.typography.bodySmall)
+                    listOf(
+                        Triple("Send builder free notification", cat.BUILDER, "Builder free: Inferno Tower"),
+                        Triple("Send lab free notification", cat.LAB, "Lab free"),
+                        Triple("Send pet house free notification", cat.PET, "Pet house free"),
+                    ).forEachIndexed { i, (label, category, sampleTitle) ->
+                        OutlinedButton(
+                            onClick = {
+                                scope.launch {
+                                    val real = runCatching { n.testWithVillage(context, category) }.getOrDefault(false)
+                                    if (!real) n.test(context, n.CHANNEL_QUIET, sampleTitle, 7290 + i)
+                                    info = if (real) "Sent with your village's data." else "No upgrade of that kind in the saved village, so the fixed sample was sent."
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(label) }
+                    }
+                    if (info.isNotEmpty()) Text(info, style = MaterialTheme.typography.bodySmall)
                 }
 
                 CollapsibleCard("Notification sound check", "dev_sound") {

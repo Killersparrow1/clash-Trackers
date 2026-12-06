@@ -156,6 +156,22 @@ object Notifier {
         return true
     }
 
+    /**
+     * Developer check with real data: the selected village's next-finishing upgrade of [category], shown the way a real alert
+     * would be. Returns false when that village has no such upgrade (the caller then sends the fixed sample).
+     */
+    suspend fun testWithVillage(context: Context, category: com.killersparrow1.clashtrackers.core.JobCategory): Boolean {
+        val repo = com.killersparrow1.clashtrackers.data.StateRepository(context.applicationContext)
+        val export = repo.currentState().export ?: return false
+        val job = export.jobs.filter { it.category == category && !it.isGoblin }.minByOrNull { it.remainingAtT0 } ?: return false
+        val notice = com.killersparrow1.clashtrackers.core.FinishNotices.notice(job, com.killersparrow1.clashtrackers.data.Names.get(context))
+        return post(
+            context, listOf(notice), null, null, false,
+            labLevel = export.labLevel,
+            petHouseLevel = export.ownedLevels[1000068]?.maxOrNull(),
+        )
+    }
+
     /** Developer sound check: one sample notification on the given channel (ids 7201+ keep them from replacing each other). */
     fun test(context: Context, channel: String, title: String, id: Int): Boolean {
         if (!allowed(context)) return false
