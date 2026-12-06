@@ -136,11 +136,19 @@ fun ClashTrackersContent(
     var developerOpen by rememberSaveable { mutableStateOf(false) }
     var communityTest by remember { mutableStateOf(false) }
     var maxedTest by remember { mutableStateOf(false) }
+    var winterOfferTest by remember { mutableStateOf(false) }
     var passwordAsk by rememberSaveable { mutableStateOf(false) }
     CommunityPrompt(
         blocked = setupOpen || developerOpen || passwordAsk || ScrollBlurAdvice.suggest,
         test = communityTest,
         onTestDone = { communityTest = false },
+    )
+    WinterThemePrompt(
+        blocked = setupOpen || developerOpen || passwordAsk || ScrollBlurAdvice.suggest,
+        test = winterOfferTest,
+        settings = settings,
+        onSettingsChange = onSettingsChange,
+        onTestDone = { winterOfferTest = false },
     )
     val tapScope = androidx.compose.runtime.rememberCoroutineScope()
     // One pager holds every page, so swiping follows the finger and tabs and sub-tabs share the same motion.
@@ -436,6 +444,6 @@ fun ClashTrackersContent(
             val who = accounts.firstOrNull { it.tag == selectedTag }?.displayName?.takeIf { it.isNotBlank() } ?: "Chief"
             VillageMaxedSheet(who, state.export?.townHallLevel ?: 1) { maxedTest = false }
         }
-        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true })
+        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true }, onTestWinterOffer = { winterOfferTest = true })
     }
 }

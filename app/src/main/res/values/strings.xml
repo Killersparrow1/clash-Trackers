@@ -216,6 +216,11 @@
     <string name="widget_theme_dark">Dark</string>
     <string name="widget_theme_light">Light</string>
     <string name="widget_theme_winter">Winter Village</string>
+    <string name="winter_offer_title">Winter Village</string>
+    <string name="winter_offer_body">There is a snowy widget theme for the holidays. Switch your widgets to it?</string>
+    <string name="winter_offer_note">Your widgets go back to their current theme after 26 December. You can change it any time in Settings.</string>
+    <string name="winter_offer_yes">Yes, switch my widgets</string>
+    <string name="winter_offer_no">No, keep my theme</string>
     <string name="help_title">How to use Clash Trackers</string>
     <string name="help_link">How to sync</string>
     <string name="help_summary">A step-by-step guide to exporting your village and adding the home-screen widget.</string>

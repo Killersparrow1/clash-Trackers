@@ -49,7 +49,7 @@ import com.killersparrow1.clashtrackers.sync.GoldPassStore
 
 /** Hidden developer options. Opened by tapping the Support tab 11 times in 4 seconds; leaving the page hides it again. */
 @Composable
-fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Unit, onTestCommunity: () -> Unit = {}, onTestBlurAdvice: () -> Unit = {}, onTestVillageMaxed: () -> Unit = {}) {
+fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Unit, onTestCommunity: () -> Unit = {}, onTestBlurAdvice: () -> Unit = {}, onTestVillageMaxed: () -> Unit = {}, onTestWinterOffer: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     BackHandler(onBack = onClose)
@@ -79,6 +79,7 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                     OutlinedButton(onClick = onTestCommunity, modifier = Modifier.fillMaxWidth()) { Text("Community popup (monthly)") }
                     OutlinedButton(onClick = onTestBlurAdvice, modifier = Modifier.fillMaxWidth()) { Text("Scroll blur suggestion") }
                     OutlinedButton(onClick = onTestVillageMaxed, modifier = Modifier.fillMaxWidth()) { Text("Village Maxed celebration") }
+                    OutlinedButton(onClick = onTestWinterOffer, modifier = Modifier.fillMaxWidth()) { Text("Holiday theme offer") }
                 }
 
                 CollapsibleCard("Sample alerts", "dev_alerts") {
