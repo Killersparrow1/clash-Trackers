@@ -120,7 +120,10 @@ object Notifier {
     }
 
     /** Posts one notification per finished job; returns false if notifications are blocked. */
-    fun post(context: Context, notices: List<FinishNotice>, accountName: String?, accountTag: String?, multipleAccounts: Boolean): Boolean {
+    fun post(
+        context: Context, notices: List<FinishNotice>, accountName: String?, accountTag: String?, multipleAccounts: Boolean,
+        labLevel: Int? = null, petHouseLevel: Int? = null,
+    ): Boolean {
         if (!allowed(context)) return false
         ensureChannel(context)
         val nm = NotificationManagerCompat.from(context)
@@ -139,7 +142,7 @@ object Notifier {
                 // Several upgrades finishing together: only the first one makes a sound.
                 .setSilent(index > 0)
                 .setContentIntent(openIntent(context))
-                .apply { if (hasBuilderSticker(n.title)) stickerFor(context, n.title)?.let { setLargeIcon(it) } }
+                .apply { if (hasBuilderSticker(n.title)) stickerFor(context, n.title, labLevel, petHouseLevel)?.let { setLargeIcon(it) } }
                 .build()
             try {
                 val id = n.jobKey.hashCode() xor (accountTag?.hashCode() ?: 0)
@@ -162,18 +165,25 @@ object Notifier {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(openIntent(context))
-            .apply { if (hasBuilderSticker(title)) stickerFor(context, title)?.let { setLargeIcon(it) } }
+            .apply { if (hasBuilderSticker(title)) stickerFor(context, title, null, null)?.let { setLargeIcon(it) } }
             .build()
         return try { NotificationManagerCompat.from(context).notify(id, n); true } catch (e: SecurityException) { false }
     }
 
     private val stickers = HashMap<String, android.graphics.Bitmap>()
 
-    /** The picture on the right of an alert: the Laboratory for lab alerts, the Pet House for pet alerts, else the builder waving. */
-    private fun stickerFor(context: Context, title: String): android.graphics.Bitmap? = when {
-        title.startsWith("Lab ") -> sticker(context, "icons/1000007.webp")
-        title.startsWith("Pet house") -> sticker(context, "icons/1000068.webp")
-        else -> sticker(context, "celebration/builder_wave.webp")
+    /**
+     * The picture on the right of an alert: the Laboratory (at its current level) for lab alerts, the Pet House for pet alerts,
+     * else the builder waving. Levels come from the last export; without one, or before that level's art has been downloaded,
+     * the bundled picture is used.
+     */
+    private fun stickerFor(context: Context, title: String, labLevel: Int?, petHouseLevel: Int?): android.graphics.Bitmap? {
+        val size = (64 * context.resources.displayMetrics.density).toInt().coerceAtLeast(64)
+        return when {
+            title.startsWith("Lab ") -> com.killersparrow1.clashtrackers.widget.WidgetIcons.get(context).bitmapForLevel(1000007, labLevel, size)
+            title.startsWith("Pet house") -> com.killersparrow1.clashtrackers.widget.WidgetIcons.get(context).bitmapForLevel(1000068, petHouseLevel, size)
+            else -> sticker(context, "celebration/builder_wave.webp")
+        }
     }
 
     /** The alert titles that get a picture: builder, lab, pet house and star lab alerts, not the Clock Tower one. */

@@ -185,7 +185,11 @@ object WidgetUpdater {
                     }
                     if (fresh.isNotEmpty()) {
                         if (globalSettings.notificationsEnabled) {
-                            val posted = Notifier.post(app, fresh, acct.displayName, acct.tag, accounts.size > 1)
+                            val posted = Notifier.post(
+                                app, fresh, acct.displayName, acct.tag, accounts.size > 1,
+                                labLevel = state.export?.labLevel,
+                                petHouseLevel = state.export?.ownedLevels?.get(1000068)?.maxOrNull(),
+                            )
                             repo.log(source, null, if (posted) "Notified (${acct.tag}): " + fresh.joinToString("; ") { it.title }
                                 else "Not notified (notifications are blocked for the app): " + fresh.joinToString("; ") { it.title })
                         } else {
