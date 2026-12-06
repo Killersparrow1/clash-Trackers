@@ -209,6 +209,12 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                         com.killersparrow1.clashtrackers.widget.WinterVillageGate.setForced(context, on)
                         scope.launch { runCatching { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "winter") } }
                     }
+                    var autumn by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.HalloweenSeasonGate.forced(context)) }
+                    SwitchRow("Pretend it is late October", autumn) { on ->
+                        autumn = on
+                        com.killersparrow1.clashtrackers.widget.HalloweenSeasonGate.setForced(context, on)
+                    }
+                    Text("Shows the seasonal hat on the Home title. Takes effect within a minute or on reopening the app.", style = MaterialTheme.typography.bodySmall)
                     Text("Offers Winter Village in the widget theme list and turns on snowfall and the snow on the tab bar. Turn it off to see the fall-back to the previous theme.", style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(
                         onClick = {
