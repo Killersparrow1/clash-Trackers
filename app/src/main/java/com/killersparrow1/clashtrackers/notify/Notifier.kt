@@ -136,7 +136,7 @@ object Notifier {
                 .setSmallIcon(R.drawable.ic_stat_timer)
                 .setContentTitle("$titlePrefix${n.title}")
                 .setContentText(n.text)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(n.text))
+                .setStyle(inbox(n.text, if (multipleAccounts && accountName != null) "Village: $accountName ($accountTag)" else null))
                 .addAction(0, context.getString(R.string.notif_action_open), appIntent(context))
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -164,7 +164,7 @@ object Notifier {
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setContentTitle(title)
             .setContentText(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check")
-            .setStyle(NotificationCompat.BigTextStyle().bigText(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check"))
+            .setStyle(inbox(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check", "Sample alert, not your village"))
             .apply { if (hasBuilderSticker(title)) addAction(0, context.getString(R.string.notif_action_open), appIntent(context)) }
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
@@ -215,6 +215,14 @@ object Notifier {
 
     /** Tapping a notification opens Clash of Clans if it's installed, otherwise this app. */
     internal fun openAppIntent(context: Context): PendingIntent = openIntent(context)
+
+    /** Expanded layout: the text as short lines (one per sentence), then an optional extra line. */
+    private fun inbox(text: String, extra: String?): NotificationCompat.InboxStyle {
+        val style = NotificationCompat.InboxStyle()
+        text.split('\n', '.').map { it.trim() }.filter { it.isNotEmpty() }.take(5).forEach { style.addLine(it) }
+        extra?.let { style.addLine(it) }
+        return style
+    }
 
     /** Opens this app. A notification that has a button is shown expanded by Android, so alerts carry this one. */
     internal fun appIntent(context: Context): PendingIntent = PendingIntent.getActivity(
