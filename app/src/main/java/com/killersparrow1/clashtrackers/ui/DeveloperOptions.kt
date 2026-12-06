@@ -286,6 +286,14 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                     onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Builder free: Inferno Tower", 7290) },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Send builder free notification") }
+                OutlinedButton(
+                    onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Lab free", 7291) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Send lab free notification") }
+                OutlinedButton(
+                    onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Pet house free", 7292) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Send pet house free notification") }
 
                 Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Hide developer options") }
             }

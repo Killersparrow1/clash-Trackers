@@ -139,7 +139,7 @@ object Notifier {
                 // Several upgrades finishing together: only the first one makes a sound.
                 .setSilent(index > 0)
                 .setContentIntent(openIntent(context))
-                .apply { if (hasBuilderSticker(n.title)) builderSticker(context)?.let { setLargeIcon(it) } }
+                .apply { if (hasBuilderSticker(n.title)) stickerFor(context, n.title)?.let { setLargeIcon(it) } }
                 .build()
             try {
                 val id = n.jobKey.hashCode() xor (accountTag?.hashCode() ?: 0)
@@ -158,18 +158,25 @@ object Notifier {
         val n = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setContentTitle(title)
-            .setContentText(if (hasBuilderSticker(title)) "Inferno Tower reached level 12." else "Sound check")
+            .setContentText(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(openIntent(context))
-            .apply { if (hasBuilderSticker(title)) builderSticker(context)?.let { setLargeIcon(it) } }
+            .apply { if (hasBuilderSticker(title)) stickerFor(context, title)?.let { setLargeIcon(it) } }
             .build()
         return try { NotificationManagerCompat.from(context).notify(id, n); true } catch (e: SecurityException) { false }
     }
 
-    private var sticker: android.graphics.Bitmap? = null
+    private val stickers = HashMap<String, android.graphics.Bitmap>()
 
-    /** The builder sticker goes on every finish and "still free" alert (builder, lab, pet house, star lab), not on the Clock Tower one. */
+    /** The picture on the right of an alert: the Laboratory for lab alerts, the Pet House for pet alerts, else the builder waving. */
+    private fun stickerFor(context: Context, title: String): android.graphics.Bitmap? = when {
+        title.startsWith("Lab ") -> sticker(context, "icons/1000007.webp")
+        title.startsWith("Pet house") -> sticker(context, "icons/1000068.webp")
+        else -> sticker(context, "celebration/builder_wave.webp")
+    }
+
+    /** The alert titles that get a picture: builder, lab, pet house and star lab alerts, not the Clock Tower one. */
     internal fun hasBuilderSticker(title: String) = FREE_TITLES.any { title.startsWith(it) }
 
     private val FREE_TITLES = listOf(
@@ -178,17 +185,17 @@ object Notifier {
     )
 
     /**
-     * The builder waving, shown on the right of the "Builder free" notification. Android draws a notification's picture as a
-     * still image, so this is the first frame of the animated sticker. Null (no picture) if it can't be read.
+     * An asset picture for the notification. Android draws it as a still image, so an animated sticker shows its first frame.
+     * Null (no picture) if it can't be read.
      */
-    private fun builderSticker(context: Context): android.graphics.Bitmap? {
-        sticker?.let { return it }
+    private fun sticker(context: Context, path: String): android.graphics.Bitmap? {
+        stickers[path]?.let { return it }
         val size = (64 * context.resources.displayMetrics.density).toInt().coerceAtLeast(64)
         val bmp = runCatching {
-            context.assets.open("celebration/builder_wave.webp").use { android.graphics.BitmapFactory.decodeStream(it) }
+            context.assets.open(path).use { android.graphics.BitmapFactory.decodeStream(it) }
         }.getOrNull() ?: return null
         val scaled = android.graphics.Bitmap.createScaledBitmap(bmp, size, size * bmp.height / bmp.width.coerceAtLeast(1), true)
-        sticker = scaled
+        stickers[path] = scaled
         return scaled
     }
 
