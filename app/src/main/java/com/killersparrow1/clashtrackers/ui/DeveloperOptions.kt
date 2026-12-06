@@ -73,7 +73,150 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                     color = MaterialTheme.colorScheme.error,
                 )
 
-                SectionCard("App icon") {
+                GroupLabel("Test popups and alerts")
+                CollapsibleCard("Popups", "dev_popups") {
+                    Text("Each button shows the popup now, whatever the schedule says. Look only: nothing is saved or marked as seen.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = onTestCommunity, modifier = Modifier.fillMaxWidth()) { Text("Community popup (monthly)") }
+                    OutlinedButton(onClick = onTestBlurAdvice, modifier = Modifier.fillMaxWidth()) { Text("Scroll blur suggestion") }
+                    OutlinedButton(onClick = onTestVillageMaxed, modifier = Modifier.fillMaxWidth()) { Text("Village Maxed celebration") }
+                }
+
+                CollapsibleCard("Sample alerts", "dev_alerts") {
+                    Text("Posts a sample notification with the sticker. The text is a fixed sample, not your village.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(
+                        onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Builder free: Inferno Tower", 7290) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Send builder free notification") }
+                    OutlinedButton(
+                        onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Lab free", 7291) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Send lab free notification") }
+                    OutlinedButton(
+                        onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Pet house free", 7292) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Send pet house free notification") }
+                }
+
+                CollapsibleCard("Notification sound check", "dev_sound") {
+                    var blocked by remember { mutableStateOf(false) }
+                    Text(
+                        "Send posts a real notification on that channel, so it plays at the volume and Do Not Disturb rules of that channel. " +
+                            "Play previews the sound file itself at media volume.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    fun play(res: Int) {
+                        runCatching {
+                            android.media.MediaPlayer.create(context, res)?.apply {
+                                setOnCompletionListener { it.release() }
+                                start()
+                            }
+                        }
+                    }
+                    fun raw(name: String) = context.resources.getIdentifier(name, "raw", context.packageName)
+                    val n = com.killersparrow1.clashtrackers.notify.Notifier
+                    // (label, channel to send on or null, sound file)
+                    val rows = listOf(
+                        Triple("Event alert (Clan Games, Raid, CWL, season)", "events", "event_sound"),
+                        Triple("Upgrade finished: notification volume", n.CHANNEL_QUIET, "finish_sound"),
+                        Triple("Upgrade finished: alarm volume, passes Do Not Disturb", n.CHANNEL_ID, "finish_sound"),
+                        Triple("Clock Tower ready: notification volume", n.CHANNEL_CLOCK_QUIET, "clock_tower_ready"),
+                        Triple("Clock Tower ready: alarm volume, passes Do Not Disturb", n.CHANNEL_CLOCK, "clock_tower_ready"),
+                    )
+                    rows.forEachIndexed { i, (label, channel, file) ->
+                        Text(label, style = MaterialTheme.typography.bodyMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = {
+                                blocked = !(if (channel == "events") com.killersparrow1.clashtrackers.notify.EventAlerts.test(context)
+                                else n.test(context, channel, label, 7201 + i))
+                            }) { Text("Send") }
+                            OutlinedButton(onClick = { play(raw(file)) }) { Text("Play file") }
+                        }
+                    }
+                    Text("Title screen easter eggs (play only)", style = MaterialTheme.typography.bodyMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("title_easter_egg", "title_easter_egg1", "title_easter_egg2", "title_easter_egg3")
+                            .filter { raw(it) != 0 }
+                            .forEachIndexed { i, f -> OutlinedButton(onClick = { play(raw(f)) }) { Text("${i + 1}") } }
+                    }
+                    if (blocked) Text(stringResource(R.string.ev_settings_blocked), style = MaterialTheme.typography.bodySmall)
+                }
+
+
+                GroupLabel("Seasonal")
+                CollapsibleCard("Header decorations", "dev_decor") {
+                    var decor by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.SeasonDecorGate.forced(context)) }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        com.killersparrow1.clashtrackers.core.Decor.entries.forEach { d ->
+                            FilterChip(
+                                selected = decor == d,
+                                onClick = {
+                                    decor = if (decor == d) null else d
+                                    com.killersparrow1.clashtrackers.widget.SeasonDecorGate.setForced(context, decor)
+                                },
+                                label = { Text(d.label) },
+                            )
+                        }
+                    }
+                    Text("Shows that decoration on the Home title now (tap again to clear). Takes effect within a minute or on reopening the app.", style = MaterialTheme.typography.bodySmall)
+                }
+
+                CollapsibleCard("Winter Village", "dev_winter") {
+                    var forced by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.WinterVillageGate.forced(context)) }
+                    SwitchRow("Pretend it is 20-26 December", forced) { on ->
+                        forced = on
+                        com.killersparrow1.clashtrackers.widget.WinterVillageGate.setForced(context, on)
+                        scope.launch { runCatching { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "winter") } }
+                    }
+                    Text("Offers Winter Village in the widget theme list and turns on snowfall and the snow on the tab bar. Turn it off to see the fall-back to the previous theme.", style = MaterialTheme.typography.bodySmall)
+                }
+
+                CollapsibleCard("Festival wishes", "dev_wishes") {
+                    var showList by remember { mutableStateOf(false) }
+                    var note by remember { mutableStateOf("") }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                val prefs = com.killersparrow1.clashtrackers.notify.festival.FestivalStore(context).prefs()
+                                note = sendFestivalNow(context, "christmas", java.time.LocalDate.now(), prefs, bypassQuiet = true)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Send a test festival wish") }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                runCatching { com.killersparrow1.clashtrackers.notify.festival.FestivalScheduler.reschedule(context) }
+                                note = "Festival wishes re-planned."
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Re-plan festival wishes now") }
+                    OutlinedButton(onClick = { showList = true }, modifier = Modifier.fillMaxWidth()) { Text("Upcoming wishes and Send now") }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                val st = com.killersparrow1.clashtrackers.notify.festival.FestivalStore(context)
+                                st.resetStyleAffinity()
+                                st.setStopped(false)
+                                com.killersparrow1.clashtrackers.notify.festival.FestivalScheduler.reschedule(context)
+                                note = "Style learning reset and wishes switched back on."
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Reset style learning, undo Stop these") }
+                    var wishDebug by remember { mutableStateOf(false) }
+                    OutlinedButton(onClick = { wishDebug = true }, modifier = Modifier.fillMaxWidth()) { Text("Personality, behaviour and wish preview") }
+                    if (wishDebug) WishDebugDialog { wishDebug = false }
+                    if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodySmall)
+                    if (showList) {
+                        val prefs by com.killersparrow1.clashtrackers.notify.festival.FestivalStore(context).prefsFlow.collectAsState(initial = com.killersparrow1.clashtrackers.core.festival.FestivalPrefs())
+                        FestivalDebugDialog(prefs) { showList = false }
+                    }
+                }
+
+
+                GroupLabel("App and data")
+                CollapsibleCard("App icon", "dev_icon") {
                     var themed by remember { mutableStateOf(AppIcon.themed(context)) }
                     fun pick(value: Boolean) {
                         if (value == themed) return
@@ -88,14 +231,14 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                     )
                 }
 
-                SectionCard("Gold Pass") {
+                CollapsibleCard("Gold Pass", "dev_gold") {
                     Text("Forget the saved Gold Pass answer for this village and ask again, as at the start of a new month.", style = MaterialTheme.typography.bodyMedium)
                     OutlinedButton(onClick = { GoldPassStore.reset(context, selectedTag) }, modifier = Modifier.fillMaxWidth()) {
                         Text("Reset Gold Pass popup")
                     }
                 }
 
-                SectionCard("Clipboard") {
+                CollapsibleCard("Clipboard", "dev_clip") {
                     var autoClip by remember { mutableStateOf(ClipboardAutoSync.enabled(context)) }
                     SwitchRow(stringResource(R.string.settings_auto_clipboard), autoClip) { on ->
                         autoClip = on
@@ -104,7 +247,7 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                     Text(stringResource(R.string.settings_auto_clipboard_desc), style = MaterialTheme.typography.bodyMedium)
                 }
 
-                SectionCard("Open a game link") {
+                CollapsibleCard("Open a game link", "dev_link") {
                     var link by remember { mutableStateOf(CLASH_MORE_SETTINGS_LINK) }
                     var result by remember { mutableStateOf("") }
                     androidx.compose.material3.OutlinedTextField(
@@ -158,147 +301,15 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                     }
                 }
 
-                CollapsibleCard("Notification sound check", "dev_sound") {
-                    var blocked by remember { mutableStateOf(false) }
-                    Text(
-                        "Send posts a real notification on that channel, so it plays at the volume and Do Not Disturb rules of that channel. " +
-                            "Play previews the sound file itself at media volume.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    fun play(res: Int) {
-                        runCatching {
-                            android.media.MediaPlayer.create(context, res)?.apply {
-                                setOnCompletionListener { it.release() }
-                                start()
-                            }
-                        }
-                    }
-                    fun raw(name: String) = context.resources.getIdentifier(name, "raw", context.packageName)
-                    val n = com.killersparrow1.clashtrackers.notify.Notifier
-                    // (label, channel to send on or null, sound file)
-                    val rows = listOf(
-                        Triple("Event alert (Clan Games, Raid, CWL, season)", "events", "event_sound"),
-                        Triple("Upgrade finished: notification volume", n.CHANNEL_QUIET, "finish_sound"),
-                        Triple("Upgrade finished: alarm volume, passes Do Not Disturb", n.CHANNEL_ID, "finish_sound"),
-                        Triple("Clock Tower ready: notification volume", n.CHANNEL_CLOCK_QUIET, "clock_tower_ready"),
-                        Triple("Clock Tower ready: alarm volume, passes Do Not Disturb", n.CHANNEL_CLOCK, "clock_tower_ready"),
-                    )
-                    rows.forEachIndexed { i, (label, channel, file) ->
-                        Text(label, style = MaterialTheme.typography.bodyMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = {
-                                blocked = !(if (channel == "events") com.killersparrow1.clashtrackers.notify.EventAlerts.test(context)
-                                else n.test(context, channel, label, 7201 + i))
-                            }) { Text("Send") }
-                            OutlinedButton(onClick = { play(raw(file)) }) { Text("Play file") }
-                        }
-                    }
-                    Text("Title screen easter eggs (play only)", style = MaterialTheme.typography.bodyMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("title_easter_egg", "title_easter_egg1", "title_easter_egg2", "title_easter_egg3")
-                            .filter { raw(it) != 0 }
-                            .forEachIndexed { i, f -> OutlinedButton(onClick = { play(raw(f)) }) { Text("${i + 1}") } }
-                    }
-                    if (blocked) Text(stringResource(R.string.ev_settings_blocked), style = MaterialTheme.typography.bodySmall)
-                }
-
-                SectionCard("Winter Village and festival wishes") {
-                    var forced by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.WinterVillageGate.forced(context)) }
-                    var showList by remember { mutableStateOf(false) }
-                    var note by remember { mutableStateOf("") }
-                    SwitchRow("Pretend it is 20-26 December", forced) { on ->
-                        forced = on
-                        com.killersparrow1.clashtrackers.widget.WinterVillageGate.setForced(context, on)
-                        scope.launch { runCatching { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "winter") } }
-                    }
-                    var decor by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.SeasonDecorGate.forced(context)) }
-                    Text("Header decoration test", style = MaterialTheme.typography.titleSmall)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        com.killersparrow1.clashtrackers.core.Decor.entries.forEach { d ->
-                            FilterChip(
-                                selected = decor == d,
-                                onClick = {
-                                    decor = if (decor == d) null else d
-                                    com.killersparrow1.clashtrackers.widget.SeasonDecorGate.setForced(context, decor)
-                                },
-                                label = { Text(d.label) },
-                            )
-                        }
-                    }
-                    Text("Shows that decoration on the Home title now (tap again to clear). Takes effect within a minute or on reopening the app.", style = MaterialTheme.typography.bodySmall)
-                    Text("Offers Winter Village in the widget theme list and turns on snowfall and the snow on the tab bar. Turn it off to see the fall-back to the previous theme.", style = MaterialTheme.typography.bodySmall)
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                val prefs = com.killersparrow1.clashtrackers.notify.festival.FestivalStore(context).prefs()
-                                note = sendFestivalNow(context, "christmas", java.time.LocalDate.now(), prefs, bypassQuiet = true)
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Send a test festival wish") }
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                runCatching { com.killersparrow1.clashtrackers.notify.festival.FestivalScheduler.reschedule(context) }
-                                note = "Festival wishes re-planned."
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Re-plan festival wishes now") }
-                    OutlinedButton(onClick = { showList = true }, modifier = Modifier.fillMaxWidth()) { Text("Upcoming wishes and Send now") }
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                val st = com.killersparrow1.clashtrackers.notify.festival.FestivalStore(context)
-                                st.resetStyleAffinity()
-                                st.setStopped(false)
-                                com.killersparrow1.clashtrackers.notify.festival.FestivalScheduler.reschedule(context)
-                                note = "Style learning reset and wishes switched back on."
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Reset style learning, undo Stop these") }
-                    var wishDebug by remember { mutableStateOf(false) }
-                    OutlinedButton(onClick = { wishDebug = true }, modifier = Modifier.fillMaxWidth()) { Text("Personality, behaviour and wish preview") }
-                    if (wishDebug) WishDebugDialog { wishDebug = false }
-                    if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodySmall)
-                    if (showList) {
-                        val prefs by com.killersparrow1.clashtrackers.notify.festival.FestivalStore(context).prefsFlow.collectAsState(initial = com.killersparrow1.clashtrackers.core.festival.FestivalPrefs())
-                        FestivalDebugDialog(prefs) { showList = false }
-                    }
-                }
-
-                Text("Community popup (monthly)", style = MaterialTheme.typography.titleSmall)
-                Text("Shows it now, whatever the schedule says. The saved schedule is not changed.", style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = onTestCommunity, modifier = Modifier.fillMaxWidth()) { Text("Show community popup") }
-
-                Text("Scroll blur suggestion", style = MaterialTheme.typography.titleSmall)
-                Text("Shows the popup a weak phone would get. Look only: the blur setting is not changed.", style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = onTestBlurAdvice, modifier = Modifier.fillMaxWidth()) { Text("Show blur suggestion popup") }
-
-                Text("Village Maxed celebration", style = MaterialTheme.typography.titleSmall)
-                Text("Shows the sheet now with a sample name. Look only: nothing is marked as seen.", style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = onTestVillageMaxed, modifier = Modifier.fillMaxWidth()) { Text("Show Village Maxed sheet") }
-
-                Text("Builder free notification", style = MaterialTheme.typography.titleSmall)
-                Text("Posts a sample notification with the builder sticker.", style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(
-                    onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Builder free: Inferno Tower", 7290) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Send builder free notification") }
-                OutlinedButton(
-                    onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Lab free", 7291) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Send lab free notification") }
-                OutlinedButton(
-                    onClick = { com.killersparrow1.clashtrackers.notify.Notifier.test(context, com.killersparrow1.clashtrackers.notify.Notifier.CHANNEL_QUIET, "Pet house free", 7292) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Send pet house free notification") }
-
                 Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Hide developer options") }
             }
         }
     }
+}
+
+@Composable
+private fun GroupLabel(text: String) {
+    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
 }
 
 @Composable
