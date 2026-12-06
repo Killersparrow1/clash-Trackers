@@ -137,6 +137,7 @@ object Notifier {
                 .setContentTitle("$titlePrefix${n.title}")
                 .setContentText(n.text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(n.text))
+                .addAction(0, context.getString(R.string.notif_action_open), appIntent(context))
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
@@ -164,6 +165,7 @@ object Notifier {
             .setContentTitle(title)
             .setContentText(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check")
             .setStyle(NotificationCompat.BigTextStyle().bigText(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check"))
+            .apply { if (hasBuilderSticker(title)) addAction(0, context.getString(R.string.notif_action_open), appIntent(context)) }
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(openIntent(context))
@@ -213,6 +215,12 @@ object Notifier {
 
     /** Tapping a notification opens Clash of Clans if it's installed, otherwise this app. */
     internal fun openAppIntent(context: Context): PendingIntent = openIntent(context)
+
+    /** Opens this app. A notification that has a button is shown expanded by Android, so alerts carry this one. */
+    internal fun appIntent(context: Context): PendingIntent = PendingIntent.getActivity(
+        context, 1, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
 
     private fun openIntent(context: Context): PendingIntent {
         val intent = context.packageManager.getLaunchIntentForPackage(CLASH_PACKAGE)

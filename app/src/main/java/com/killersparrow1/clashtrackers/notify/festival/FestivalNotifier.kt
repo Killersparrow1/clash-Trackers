@@ -48,6 +48,7 @@ object FestivalNotifier {
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .setAutoCancel(true)
             .setContentIntent(open)
+            .addAction(0, c.getString(R.string.notif_action_open), open)
             .setDeleteIntent(FestivalActionReceiver.intent(c, FestivalActionReceiver.ACTION_DISMISSED, nid, style, posted))
         val n = builder.build()
         return try {
