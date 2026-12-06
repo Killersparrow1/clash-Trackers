@@ -158,7 +158,7 @@ object Notifier {
         val n = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setContentTitle(title)
-            .setContentText(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check")
+            .setContentText(if (hasBuilderSticker(title)) "Inferno Tower reached level 12." else "Sound check")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(openIntent(context))
@@ -169,8 +169,13 @@ object Notifier {
 
     private var sticker: android.graphics.Bitmap? = null
 
-    /** The builder sticker goes on the home-village builder alerts: "Builder free: ..." and the "Builder is still free" reminder. */
-    internal fun hasBuilderSticker(title: String) = title.startsWith("Builder free") || title.startsWith("Builder is still free")
+    /** The builder sticker goes on every finish and "still free" alert (builder, lab, pet house, star lab), not on the Clock Tower one. */
+    internal fun hasBuilderSticker(title: String) = FREE_TITLES.any { title.startsWith(it) }
+
+    private val FREE_TITLES = listOf(
+        "Builder free", "Builder is still free", "Lab free", "Lab is still free", "Pet house free",
+        "Builder Base builder free", "Star Lab free", "Goblin Builder done",
+    )
 
     /**
      * The builder waving, shown on the right of the "Builder free" notification. Android draws a notification's picture as a
