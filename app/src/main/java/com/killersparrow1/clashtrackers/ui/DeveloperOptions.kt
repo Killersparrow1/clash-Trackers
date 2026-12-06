@@ -191,6 +191,10 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Send a test festival wish") }
                     OutlinedButton(
+                        onClick = { scope.launch { note = com.killersparrow1.clashtrackers.update.FestivalCatalogUpdater.refresh(context) } },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Fetch online wishes now") }
+                    OutlinedButton(
                         onClick = {
                             scope.launch {
                                 runCatching { com.killersparrow1.clashtrackers.notify.festival.FestivalScheduler.reschedule(context) }
