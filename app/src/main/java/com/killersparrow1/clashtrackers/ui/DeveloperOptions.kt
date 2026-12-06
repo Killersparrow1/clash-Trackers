@@ -267,6 +267,22 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                     )
                 }
 
+                CollapsibleCard("Game data log", "dev_datalog") {
+                    var lines by remember { mutableStateOf(com.killersparrow1.clashtrackers.update.DataUpdater.logLines(context)) }
+                    Text("What the game data checks and installs did, newest first. Written by the automatic check when the app opens and by the buttons on the Game data card.", style = MaterialTheme.typography.bodySmall)
+                    if (lines.isEmpty()) Text("Nothing yet.", style = MaterialTheme.typography.bodyMedium)
+                    else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = { copyReport(context, lines.joinToString("\n")) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Copy") }
+                            TextButton(
+                                onClick = { com.killersparrow1.clashtrackers.update.DataUpdater.clearLog(context); lines = emptyList() },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) { Text("Clear") }
+                        }
+                        lines.forEach { SelectionContainer { Text(it, style = MaterialTheme.typography.bodySmall) } }
+                    }
+                }
+
                 CollapsibleCard("${stringResource(R.string.support_recent_activity)} (${log.entries.size})", "dev_activity") {
                     if (log.entries.isEmpty()) {
                         Text(stringResource(R.string.support_no_activity))
