@@ -449,7 +449,7 @@ fun SettingsSection(
                 boosts { it.copy(boostsApplyToGoblin = on) }
             }
         }
-        SectionCard(stringResource(R.string.settings_section_potions)) {
+        CollapsibleCard(stringResource(R.string.settings_section_potions), "settings_potions") {
             Text(stringResource(R.string.settings_potions_desc), style = MaterialTheme.typography.bodyMedium)
             HoursSetting(stringResource(R.string.potion_builder), b.builderPotionSavingSec, 1..47) { value -> boosts { it.copy(builderPotionSavingSec = value) } }
             HoursSetting(stringResource(R.string.potion_bite), b.builderBiteSavingSec, 1..23) { value -> boosts { it.copy(builderBiteSavingSec = value) } }
@@ -457,7 +457,7 @@ fun SettingsSection(
             HoursSetting(stringResource(R.string.potion_research), b.researchPotionSavingSec, 1..47) { value -> boosts { it.copy(researchPotionSavingSec = value) } }
             HoursSetting(stringResource(R.string.potion_pet), b.petPotionSavingSec, 1..47) { value -> boosts { it.copy(petPotionSavingSec = value) } }
         }
-        SectionCard(stringResource(R.string.settings_section_helpers)) {
+        CollapsibleCard(stringResource(R.string.settings_section_helpers), "settings_helpers") {
             Text(stringResource(R.string.settings_helpers_desc), style = MaterialTheme.typography.bodyMedium)
             NumberSetting(
                 title = stringResource(R.string.helper_apprentice),

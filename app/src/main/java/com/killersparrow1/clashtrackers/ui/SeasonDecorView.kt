@@ -56,7 +56,7 @@ fun BoxScope.SeasonDecorView(decor: Decor, reduced: Boolean) {
         )
         Decor.PARTY_HAT -> Image(
             painterResource(R.drawable.decor_party_hat), null,
-            Modifier.align(Alignment.TopStart).offset(x = (-8).dp, y = (-17).dp).size(24.dp, 27.dp).graphicsLayer { rotationZ = -12f },
+            Modifier.align(Alignment.TopStart).offset(x = (-6).dp, y = (-21).dp).size(22.dp, 25.dp).graphicsLayer { rotationZ = -12f },
         )
         Decor.DIYA -> Image(
             painterResource(R.drawable.decor_diya), null,
