@@ -111,13 +111,18 @@ fun WinterThemePrompt(
             Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(ShaderBrush(tile)))
             val heightPx = { dp: Int -> (dp * context.resources.displayMetrics.density).toInt() }
             val trees = remember {
-                // The newest tree stands in the middle, bigger; the 2026 one appears once it has been downloaded.
+                // The newest tree stands in the middle, bigger (the 2026 one appears once it has been downloaded). The three
+                // beside it are different older years each time, and the snowman always ends the row.
                 com.killersparrow1.clashtrackers.widget.ClashmasTree.ensureCurrent(context)
+                val years = (runCatching { context.assets.list("clashmas") }.getOrNull() ?: emptyArray())
+                    .mapNotNull { Regex("^(\\d{4})\\.webp$").matchEntire(it)?.groupValues?.get(1) }
+                val current = com.killersparrow1.clashtrackers.widget.ClashmasTree.pickYear(years.map { it.toInt() }, year)?.toString()
+                val side = (years - setOfNotNull(current)).shuffled().take(3)
                 listOf(
-                    treeAsset(context, "2019", heightPx(64)) to 64,
-                    treeAsset(context, "2022", heightPx(72)) to 72,
+                    treeAsset(context, side.getOrNull(0) ?: "", heightPx(66)) to 66,
+                    treeAsset(context, side.getOrNull(1) ?: "", heightPx(74)) to 74,
                     com.killersparrow1.clashtrackers.widget.ClashmasTree.bitmap(context, heightPx(104)) to 104,
-                    treeAsset(context, "2021", heightPx(72)) to 72,
+                    treeAsset(context, side.getOrNull(2) ?: "", heightPx(74)) to 74,
                     treeAsset(context, "snowman", heightPx(48)) to 48,
                 )
             }
