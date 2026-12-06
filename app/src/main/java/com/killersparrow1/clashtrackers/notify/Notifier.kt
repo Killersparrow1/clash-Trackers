@@ -137,13 +137,13 @@ object Notifier {
                 .setContentTitle("$titlePrefix${n.title}")
                 .setContentText(n.text)
                 .setStyle(inbox(n.text, if (multipleAccounts && accountName != null) "Village: $accountName ($accountTag)" else null))
-                .addAction(0, context.getString(R.string.notif_action_open), appIntent(context))
+                .addAction(0, context.getString(R.string.notif_action_open), openIntent(context))
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 // Several upgrades finishing together: only the first one makes a sound.
                 .setSilent(index > 0)
-                .setContentIntent(openIntent(context))
+                .setContentIntent(appIntent(context))
                 .apply { if (hasBuilderSticker(n.title)) stickerFor(context, n.title, labLevel, petHouseLevel)?.let { setLargeIcon(it) } }
                 .build()
             try {
@@ -181,10 +181,10 @@ object Notifier {
             .setContentTitle(title)
             .setContentText(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check")
             .setStyle(inbox(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check", "Sample alert, not your village"))
-            .apply { if (hasBuilderSticker(title)) addAction(0, context.getString(R.string.notif_action_open), appIntent(context)) }
+            .apply { if (hasBuilderSticker(title)) addAction(0, context.getString(R.string.notif_action_open), openIntent(context)) }
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
-            .setContentIntent(openIntent(context))
+            .setContentIntent(appIntent(context))
             .apply { if (hasBuilderSticker(title)) stickerFor(context, title, null, null)?.let { setLargeIcon(it) } }
             .build()
         return try { NotificationManagerCompat.from(context).notify(id, n); true } catch (e: SecurityException) { false }
@@ -246,7 +246,7 @@ object Notifier {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun openIntent(context: Context): PendingIntent {
+    internal fun openIntent(context: Context): PendingIntent {
         val intent = context.packageManager.getLaunchIntentForPackage(CLASH_PACKAGE)
             ?: Intent(context, MainActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
