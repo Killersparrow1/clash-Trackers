@@ -28,17 +28,6 @@ object ClashmasTree {
     /** The year to show: the newest of [available] that is not after [year]; null when there is none. */
     fun pickYear(available: Collection<Int>, year: Int): Int? = available.filter { it <= year }.maxOrNull()
 
-    /**
-     * The tree year for [date]: a different year each day, the same all day (so the widget does not flicker), picked from
-     * every year up to the current one. Christmas Day always shows the newest tree.
-     */
-    fun pickDaily(available: Collection<Int>, date: LocalDate): Int? {
-        val years = available.filter { it <= date.year }.sorted()
-        if (years.isEmpty()) return null
-        if (date.monthValue == 12 && date.dayOfMonth == 25) return years.last()
-        return years[java.util.Random(date.toEpochDay()).nextInt(years.size)]
-    }
-
     private fun yearOf(name: String): Int? = Regex("^(\\d{4})\\.webp$").matchEntire(name)?.groupValues?.get(1)?.toIntOrNull()
 
     private fun bundled(c: Context): Set<Int> =
@@ -48,14 +37,10 @@ object ClashmasTree {
 
     private fun cached(c: Context): Set<Int> = (cacheDir(c).list() ?: emptyArray()).mapNotNull { yearOf(it) }.toSet()
 
-    /** Today's tree (see [pickDaily]), scaled to [heightPx]. */
-    fun bitmapToday(c: Context, heightPx: Int, date: LocalDate = LocalDate.now()): Bitmap? =
-        bitmap(c, heightPx, date.year, pickDaily(bundled(c) + cached(c), date))
-
     /** The tree for the current year, scaled to [heightPx]; null when no picture can be read. */
-    fun bitmap(c: Context, heightPx: Int, year: Int = LocalDate.now().year, chosen: Int? = null): Bitmap? = runCatching {
+    fun bitmap(c: Context, heightPx: Int, year: Int = LocalDate.now().year): Bitmap? = runCatching {
         val fromCache = cached(c)
-        val y = chosen ?: pickYear(bundled(c) + fromCache, year) ?: return null
+        val y = pickYear(bundled(c) + fromCache, year) ?: return null
         val src = if (y in fromCache) BitmapFactory.decodeFile(File(cacheDir(c), "$y.webp").path)
         else c.assets.open("clashmas/$y.webp").use { BitmapFactory.decodeStream(it) }
         if (src == null || src.height <= 0) return null

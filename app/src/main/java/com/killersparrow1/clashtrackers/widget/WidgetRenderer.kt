@@ -448,7 +448,7 @@ class WidgetRenderer(private val context: Context) {
 
     /** The Clashmas Tree of the current year in the header (Winter Village only; hidden when no picture is available). */
     private fun xmasTree(rv: RemoteViews, t: Palette) {
-        val tree = if (isWinterPalette(t)) ClashmasTree.bitmapToday(context, heightPx = (38 * context.resources.displayMetrics.density).toInt()) else null
+        val tree = if (isWinterPalette(t)) ClashmasTree.bitmap(context, heightPx = (38 * context.resources.displayMetrics.density).toInt()) else null
         if (tree != null) {
             rv.setImageViewBitmap(R.id.xmas_tree, tree)
             rv.setViewVisibility(R.id.xmas_tree, View.VISIBLE)
