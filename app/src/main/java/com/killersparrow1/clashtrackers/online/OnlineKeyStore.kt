@@ -21,10 +21,8 @@ object OnlineKeyStore {
     fun enabled(c: Context): Boolean = hasKey(c) && p(c).getBoolean("enabled", true)
     fun setEnabled(c: Context, on: Boolean) { p(c).edit().putBoolean("enabled", on).apply() }
 
-    /** The clan tag typed in Settings, used for the war. Empty falls back to the clan seen on the profile. */
-    fun manualClan(c: Context): String? = p(c).getString("manual_clan", null)?.takeIf { it.isNotBlank() }
-    fun setManualClan(c: Context, tag: String?) { p(c).edit().putString("manual_clan", tag).apply() }
-    fun warClan(c: Context): String? = manualClan(c) ?: clanTag(c)
+    /** The clan used for the war: the one on the player's profile, learned from the game servers. */
+    fun warClan(c: Context): String? = clanTag(c)
 
     fun remove(c: Context) { p(c).edit().clear().apply() }
 }

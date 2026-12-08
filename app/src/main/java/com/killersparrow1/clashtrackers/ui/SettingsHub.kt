@@ -61,8 +61,9 @@ private fun SettingsMainPage(
         contentPadding = listPadding(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        // Online data first, so it is easy to find; the rest follows.
+        item { OnlineCard(selectedTag) }
         item { SettingsSection(settings, export, now, onSettingsChange, selectedTag) }
         item { GameDataCard() }
-        item { OnlineCard(selectedTag) }
     }
 }

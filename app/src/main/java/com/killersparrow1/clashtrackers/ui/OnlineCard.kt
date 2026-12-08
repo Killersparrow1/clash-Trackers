@@ -91,20 +91,6 @@ internal fun OnlineCard(selectedTag: String?) {
                     OnlineData.syncEnabled(context)
                 })
             }
-            var clan by remember { mutableStateOf(OnlineKeyStore.manualClan(context) ?: "") }
-            OutlinedTextField(
-                value = clan,
-                onValueChange = { v ->
-                    clan = v
-                    val clean = CocApi.normaliseTag(v)
-                    OnlineKeyStore.setManualClan(context, if (v.isBlank()) null else clean)
-                },
-                label = { Text(stringResource(R.string.online_clan_label)) },
-                supportingText = { Text(stringResource(R.string.online_clan_hint)) },
-                singleLine = true,
-                isError = clan.isNotBlank() && CocApi.normaliseTag(clan) == null,
-                modifier = Modifier.fillMaxWidth(),
-            )
             Button(
                 onClick = {
                     val tag = selectedTag

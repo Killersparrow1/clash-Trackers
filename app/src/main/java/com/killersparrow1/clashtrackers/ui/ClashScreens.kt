@@ -85,7 +85,7 @@ internal fun EventsPage(now: Long) {
             item(key = "online_war") {
                 when {
                     liveWar != null -> WarCard(liveWar, now)
-                    online.player != null && online.player?.clan == null && com.killersparrow1.clashtrackers.online.OnlineKeyStore.manualClan(onlineContext) == null -> JoinClanCard()
+                    online.player != null && online.player?.clan == null -> JoinClanCard()
                     else -> Unit
                 }
             }
