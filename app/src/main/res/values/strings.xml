@@ -629,4 +629,8 @@
     <string name="online_err_maint">The game is in maintenance. Try again later.</string>
     <string name="online_err_other">Could not connect (%1$s).</string>
     <string name="online_privacy">Your key stays on this phone, is left out of backups, and is sent only to the proxy that talks to the game servers.</string>
+    <string name="next_widget_name">Next up</string>
+    <string name="next_widget_description">Only the job that finishes first, with its time</string>
+    <string name="next_widget_empty">Nothing running</string>
+    <string name="next_widget_ends">Ends %1$s</string>
 </resources>

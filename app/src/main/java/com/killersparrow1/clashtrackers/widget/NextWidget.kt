@@ -1,0 +1,130 @@
+package com.killersparrow1.clashtrackers.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.View
+import android.widget.RemoteViews
+import com.killersparrow1.clashtrackers.R
+import com.killersparrow1.clashtrackers.core.RowKind
+import com.killersparrow1.clashtrackers.core.WidgetRow
+import com.killersparrow1.clashtrackers.locale.LanguageManager
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+/**
+ * The "Next up" widget: only the job that finishes first for its account, with a countdown that ticks by itself and the
+ * clock time it ends. When a job finishes, the finishing alarm runs [WidgetUpdater.updateAll], which redraws it with the
+ * next one.
+ */
+class NextWidgetReceiver : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = refresh(context)
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = refresh(context)
+
+    private fun refresh(context: Context) {
+        val pending = goAsync()
+        scope.launch {
+            try {
+                NextWidgetUpdater.updateAll(context)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    private companion object {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    }
+}
+
+object NextWidgetUpdater {
+    fun ids(context: Context): IntArray =
+        AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, NextWidgetReceiver::class.java))
+
+    /** The running job that ends first, or null when none is running. */
+    internal fun nextRow(model: com.killersparrow1.clashtrackers.core.WidgetModel): WidgetRow? =
+        (model.builderRows + model.labRow + model.extraLabRows + model.petRow + listOfNotNull(model.starLabRow) + model.bbRows)
+            .filter { it.kind == RowKind.RUNNING && it.finishAt != null }
+            .minByOrNull { it.finishAt!! }
+
+    /** Redraws every placed Next up widget; returns how many there are. */
+    suspend fun updateAll(context: Context): Int {
+        val app = context.applicationContext
+        val ids = ids(app)
+        if (ids.isEmpty()) return 0
+        val manager = AppWidgetManager.getInstance(app)
+        val renderer = WidgetRenderer(app)
+        for (id in ids) {
+            runCatching {
+                val model = WidgetUpdater.modelFor(app, id).first
+                manager.updateAppWidget(id, render(app, renderer, model, nextRow(model)))
+            }
+        }
+        return ids.size
+    }
+
+    private fun render(context: Context, renderer: WidgetRenderer, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?): RemoteViews {
+        val ctx = LanguageManager.wrap(context)
+        val t = renderer.palette(model.widgetTheme)
+        val rv = RemoteViews(context.packageName, R.layout.widget_next)
+        rv.setInt(R.id.panel, "setBackgroundResource", t.panel)
+        rv.setTextColor(R.id.title, t.text)
+        rv.setTextColor(R.id.chrono, t.text)
+        rv.setTextColor(R.id.text, t.text)
+        rv.setTextColor(R.id.at, t.sub)
+        rv.setOnClickPendingIntent(R.id.panel, openApp(context))
+
+        val nowMs = System.currentTimeMillis()
+        val segment = row?.finishAt?.let { com.killersparrow1.clashtrackers.core.Countdown.segment(it, nowMs, model.text.day) }
+        if (row == null || segment == null) {
+            rv.setViewVisibility(R.id.chrono, View.GONE)
+            rv.setViewVisibility(R.id.text, View.VISIBLE)
+            rv.setTextViewText(R.id.text, ctx.getString(R.string.next_widget_empty))
+            rv.setTextViewText(R.id.title, model.playerName)
+            rv.setTextViewText(R.id.at, "")
+            rv.setViewVisibility(R.id.icon, View.GONE)
+            return rv
+        }
+        val density = context.resources.displayMetrics.density
+        val icon = row.iconIds.firstNotNullOfOrNull { WidgetIcons.get(context).bitmapForLevel(it, row.iconLevel, (40 * density).toInt() * 2) }
+        if (icon != null) {
+            rv.setViewVisibility(R.id.icon, View.VISIBLE)
+            rv.setImageViewBitmap(R.id.icon, icon)
+        } else {
+            rv.setViewVisibility(R.id.icon, View.GONE)
+        }
+        rv.setViewVisibility(R.id.text, View.GONE)
+        rv.setViewVisibility(R.id.chrono, View.VISIBLE)
+        rv.setTextViewText(R.id.title, row.label)
+        rv.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
+        rv.setChronometerCountDown(R.id.chrono, true)
+        val fmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT, FormatStyle.SHORT).withZone(ZoneId.systemDefault())
+            .withLocale(ctx.resources.configuration.locales[0])
+        rv.setTextViewText(R.id.at, ctx.getString(R.string.next_widget_ends, fmt.format(Instant.ofEpochSecond(row.finishAt!!))))
+        return rv
+    }
+
+    private fun openApp(context: Context): PendingIntent {
+        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: Intent(context, com.killersparrow1.clashtrackers.MainActivity::class.java)
+        return PendingIntent.getActivity(context, 12, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+}
+
+/** Setup screen for Next up: the same account and theme choices as Road to max. */
+class NextWidgetConfigActivity : RoadWidgetConfigActivity() {
+    override val titleRes: Int = R.string.next_widget_name
+    override suspend fun redraw(context: Context) { NextWidgetUpdater.updateAll(context) }
+}

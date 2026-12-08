@@ -199,7 +199,10 @@ object RoadWidgetUpdater {
 }
 
 /** Setup screen for the Road to max widget: the account (when there are several) and the theme. */
-class RoadWidgetConfigActivity : ComponentActivity() {
+open class RoadWidgetConfigActivity : ComponentActivity() {
+    protected open val titleRes: Int = R.string.road_widget_name
+    protected open suspend fun redraw(context: Context) { RoadWidgetUpdater.updateAll(context, force = true) }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(com.killersparrow1.clashtrackers.ui.theme.AppLookStore.wrap(LanguageManager.wrap(newBase)))
     }
@@ -236,7 +239,7 @@ class RoadWidgetConfigActivity : ComponentActivity() {
                         if (tag == null || accounts.none { it.tag == tag }) tag = accounts.firstOrNull()?.tag
                     }
                     Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text(stringResource(R.string.road_widget_name), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(titleRes), style = MaterialTheme.typography.titleLarge)
                         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (accounts.isNotEmpty()) {
                                 Text(stringResource(R.string.widget_choose_account), style = MaterialTheme.typography.titleMedium)
@@ -265,7 +268,7 @@ class RoadWidgetConfigActivity : ComponentActivity() {
                                 scope.launch {
                                     tag?.let { repo.setWidgetAccount(appWidgetId, it) }
                                     repo.setWidgetTheme(appWidgetId, theme ?: "material_you")
-                                    RoadWidgetUpdater.updateAll(this@RoadWidgetConfigActivity, force = true)
+                                    redraw(this@RoadWidgetConfigActivity)
                                     setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
                                     finish()
                                 }

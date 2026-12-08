@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Next up: a small 2x1 widget showing only the job that finishes first. Chronometer ticks by itself; finishing alarms redraw it. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/next_widget_description"
+    android:initialLayout="@layout/widget_next"
+    android:minWidth="110dp"
+    android:minHeight="50dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="50dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:configure="com.killersparrow1.clashtrackers.widget.NextWidgetConfigActivity"
+    android:widgetFeatures="reconfigurable" />
