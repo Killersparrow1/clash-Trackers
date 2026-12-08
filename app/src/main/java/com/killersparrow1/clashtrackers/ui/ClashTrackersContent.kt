@@ -371,7 +371,11 @@ fun ClashTrackersContent(
                         ) {
                         androidx.compose.foundation.pager.HorizontalPager(
                             state = pager,
-                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerFade.value }.scrollBlur(pagerBlur),
+                            modifier = Modifier.fillMaxSize().graphicsLayer {
+                                alpha = pagerFade.value
+                                // The page follows the finger down while pulling, stays a little low while loading, and springs back.
+                                translationY = pullState.distanceFraction.coerceIn(0f, 1.6f) * 64.dp.toPx()
+                            }.scrollBlur(pagerBlur),
                             // The page you are on plus one each side stay composed, so a swipe or a skip never shows a blank page.
                             beyondViewportPageCount = 1,
                             flingBehavior = PagerDefaults.flingBehavior(
