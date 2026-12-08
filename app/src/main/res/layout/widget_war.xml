@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- War widget: the clan's current war from the official game servers. Filled by WarWidget.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_panel"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"
+        android:textColor="@color/w_white" android:textSize="13sp" />
+    <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+
+    <TextView android:id="@+id/score" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:fontFamily="@font/lilita_family" android:singleLine="true"
+        android:textColor="@color/w_white" android:textSize="24sp" />
+    <ImageView android:id="@+id/score_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+
+    <Chronometer android:id="@+id/chrono" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:countDown="true" android:fontFamily="@font/lilita_family"
+        android:textColor="@color/w_sub" android:textSize="14sp" />
+
+    <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"
+        android:textColor="@color/w_sub" android:textSize="11sp" />
+    <ImageView android:id="@+id/sub_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+</LinearLayout>

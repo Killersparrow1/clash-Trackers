@@ -663,4 +663,8 @@
     <string name="gold_pass_title">Gold Pass season</string>
     <string name="gold_pass_exact">Exact times from the game servers</string>
     <string name="gold_pass_estimated">Estimated date</string>
+    <string name="war_widget_name">Clan war</string>
+    <string name="war_widget_description">Your clan\'s current war: stars and time left</string>
+    <string name="war_widget_none">No war right now</string>
+    <string name="war_widget_off">Turn on Online data in Settings</string>
 </resources>

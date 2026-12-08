@@ -131,6 +131,7 @@ class OnlineSyncWorker(context: Context, params: WorkerParameters) : CoroutineWo
             OnlineData.refreshGoldPass(c),
             OnlineData.refreshWar(c),
         )
+        runCatching { com.killersparrow1.clashtrackers.widget.WarWidgetUpdater.updateAll(c) }
         // A busy or down server is tried again later with growing waits; a wrong key or a missing clan is not retried.
         val retry = failures.any { it.error == CocApi.Error.Busy || it.error == CocApi.Error.Maintenance }
         return if (retry) Result.retry() else Result.success()

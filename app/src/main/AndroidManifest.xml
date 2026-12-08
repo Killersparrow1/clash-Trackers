@@ -177,6 +177,27 @@
             </intent-filter>
         </activity>
 
+        <!-- Clan war widget (widget/WarWidget.kt): the clan's current war from the official game servers. -->
+        <receiver
+            android:name=".widget.WarWidgetReceiver"
+            android:exported="true"
+            android:label="@string/war_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/war_widget_info" />
+        </receiver>
+        <activity
+            android:name=".widget.WarWidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ClashTimer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- "Helper is ready" alerts (notify/HelperAlerts.kt). -->
         <receiver
             android:name=".notify.HelperAlertReceiver"
