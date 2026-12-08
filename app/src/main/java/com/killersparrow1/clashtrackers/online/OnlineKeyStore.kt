@@ -21,6 +21,10 @@ object OnlineKeyStore {
     fun enabled(c: Context): Boolean = hasKey(c) && p(c).getBoolean("enabled", true)
     fun setEnabled(c: Context, on: Boolean) { p(c).edit().putBoolean("enabled", on).apply() }
 
+    /** The "attacks left" war reminder; on by default. */
+    fun warReminder(c: Context): Boolean = p(c).getBoolean("war_reminder", true)
+    fun setWarReminder(c: Context, on: Boolean) { p(c).edit().putBoolean("war_reminder", on).apply() }
+
     /** The clan used for the war: the one on the player's profile, learned from the game servers. */
     fun warClan(c: Context): String? = clanTag(c)
 

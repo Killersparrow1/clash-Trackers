@@ -82,6 +82,11 @@ internal fun OnlineCard(selectedTag: String?) {
             ) { Text(stringResource(R.string.online_save)) }
         } else {
             Text(stringResource(R.string.online_saved), style = MaterialTheme.typography.titleSmall)
+            var remind by remember { mutableStateOf(OnlineKeyStore.warReminder(context)) }
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(stringResource(R.string.war_reminder_setting), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                androidx.compose.material3.Switch(checked = remind, onCheckedChange = { remind = it; OnlineKeyStore.setWarReminder(context, it) })
+            }
             var enabled by remember { mutableStateOf(OnlineKeyStore.enabled(context)) }
             androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(stringResource(R.string.online_enable), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

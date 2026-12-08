@@ -27,6 +27,17 @@ data class PlayerResponse(
 )
 
 @Serializable
+data class WarAttack(val stars: Int = 0, val destructionPercentage: Double = 0.0)
+
+@Serializable
+data class WarMember(
+    val tag: String = "",
+    val name: String = "",
+    val mapPosition: Int = 0,
+    val attacks: List<WarAttack>? = null,
+)
+
+@Serializable
 data class WarClan(
     val tag: String = "",
     val name: String = "",
@@ -34,6 +45,7 @@ data class WarClan(
     val destructionPercentage: Double = 0.0,
     val attacks: Int = 0,
     val badgeUrls: IconUrls? = null,
+    val members: List<WarMember> = emptyList(),
 )
 
 @Serializable

@@ -102,6 +102,13 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(label) }
                     }
+                    OutlinedButton(
+                        onClick = {
+                            val ok = com.killersparrow1.clashtrackers.online.WarReminder.test(context)
+                            info = if (ok) "Sent." else "Not sent: notifications are off for this app."
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Send clan reminder sample") }
                     if (info.isNotEmpty()) Text(info, style = MaterialTheme.typography.bodySmall)
                 }
 
