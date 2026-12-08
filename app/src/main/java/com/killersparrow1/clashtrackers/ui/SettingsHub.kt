@@ -47,8 +47,7 @@ internal fun SettingsPage(
     }
 }
 
-/** Settings > Settings. Pull down to check everything that comes from online (game data, season and wish files, the official profile). */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+/** Settings > Settings. Everything online is refreshed by pulling down anywhere in the app. */
 @Composable
 private fun SettingsMainPage(
     settings: AppSettings,
@@ -57,36 +56,13 @@ private fun SettingsMainPage(
     onSettingsChange: ((AppSettings) -> AppSettings) -> Unit,
     selectedTag: String?,
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var refreshing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
-        isRefreshing = refreshing,
-        onRefresh = {
-            refreshing = true
-            scope.launch {
-                runCatching { GameDataCheck.run(context) }
-                runCatching { com.killersparrow1.clashtrackers.update.SeasonConfigUpdater.refreshIfDue(context) }
-                runCatching { com.killersparrow1.clashtrackers.update.FestivalCatalogUpdater.refresh(context) }
-                val online = com.killersparrow1.clashtrackers.online.OnlineData
-                if (online.on) {
-                    selectedTag?.let { runCatching { online.refreshPlayer(context, it, force = true) } }
-                    runCatching { online.refreshGoldPass(context, force = true) }
-                    runCatching { online.refreshWar(context) }
-                }
-                refreshing = false
-            }
-        },
+    LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        contentPadding = listPadding(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = listPadding(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            item { SettingsSection(settings, export, now, onSettingsChange, selectedTag) }
-            item { GameDataCard() }
-            item { OnlineCard(selectedTag) }
-        }
+        item { SettingsSection(settings, export, now, onSettingsChange, selectedTag) }
+        item { GameDataCard() }
+        item { OnlineCard(selectedTag) }
     }
 }

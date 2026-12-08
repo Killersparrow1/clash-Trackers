@@ -42,7 +42,6 @@ import kotlinx.coroutines.launch
 
 /** Clash > Events: countdowns to the game's regular events, computed from their usual schedule (no internet). */
 @Composable
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 internal fun EventsPage(now: Long) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -76,29 +75,6 @@ internal fun EventsPage(now: Long) {
     val format = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT) }
     fun local(epoch: Long) = format.format(Instant.ofEpochSecond(epoch).atZone(zone))
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
-        isRefreshing = refreshing,
-        onRefresh = {
-            refreshing = true
-            refreshError = null
-            scope.launch {
-                // Both sources are asked; it is only an error when neither could be refreshed.
-                val schedule = runCatching { EventsStore.refresh(context) }
-                val clashKing = runCatching { ClashKingDatesStore.refresh(context) }
-                if (liveOnline) {
-                    runCatching { com.killersparrow1.clashtrackers.online.OnlineData.refreshWar(context) }
-                    runCatching { com.killersparrow1.clashtrackers.online.OnlineData.refreshGoldPass(context, force = true) }
-                }
-                if (schedule.isFailure && clashKing.isFailure) {
-                    val e = clashKing.exceptionOrNull() ?: schedule.exceptionOrNull()
-                    refreshError = e?.message ?: e?.javaClass?.simpleName
-                }
-                com.killersparrow1.clashtrackers.notify.EventAlerts.schedule(context)
-                refreshing = false
-            }
-        },
-        modifier = Modifier.fillMaxSize(),
-    ) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().scrollBlur(rememberScrollBlur(listState)),
@@ -163,11 +139,6 @@ internal fun EventsPage(now: Long) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    stringResource(R.string.pull_to_refresh_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
                     stringResource(R.string.clash_ev_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -207,7 +178,6 @@ internal fun EventsPage(now: Long) {
                 )
             }
         }
-    }
     }
 }
 

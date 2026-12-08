@@ -224,6 +224,9 @@ fun ClashTrackersContent(
     LaunchedEffect(floatingOn) { if (!floatingOn) barState.show() }
     val barItems = remember { Destination.entries.map { TabBarItem(it.labelRes, it.icon) } }
     val supportTaps = remember { mutableListOf<Long>() }
+    // One pull-down refresh from any page: all online data, and a look for a new app release.
+    var pullRefreshing by remember { mutableStateOf(false) }
+    val refreshContext = androidx.compose.ui.platform.LocalContext.current
     // Tap the Settings tab 11 times within 4 seconds to open the hidden developer options.
     fun navigate(entry: Destination) {
         barState.show()
@@ -335,6 +338,17 @@ fun ClashTrackersContent(
                         // The pager always fills the space and never changes size. The sub-tab row floats over its top edge, and the
                         // pages that have one leave room for it in their own padding, so nothing re-lays out while tabs change.
                         Box(Modifier.weight(1f).fillMaxWidth()) {
+                        androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+                            isRefreshing = pullRefreshing,
+                            onRefresh = {
+                                pullRefreshing = true
+                                tapScope.launch {
+                                    com.killersparrow1.clashtrackers.update.AppRefresh.run(refreshContext, selectedTag)
+                                    pullRefreshing = false
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
                         androidx.compose.foundation.pager.HorizontalPager(
                             state = pager,
                             modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerFade.value }.scrollBlur(pagerBlur),
@@ -383,6 +397,7 @@ fun ClashTrackersContent(
                             }
                             }
                             }
+                        }
                         }
                         val rowAlpha by androidx.compose.animation.core.animateFloatAsState(
                             if (siblings.size > 1) 1f else 0f, tween(if (reduced) 0 else 160), label = "subTabsAlpha",

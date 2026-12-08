@@ -35,11 +35,14 @@ fun UpdatePrompt() {
     var progress by remember { mutableStateOf<Float?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(Unit) {
-        if (!UpdatePrefs.dueNow(context)) return@LaunchedEffect
+    // A pull-down refresh looks right away (even for a version that was skipped before); on opening, only when due.
+    val pulled = com.killersparrow1.clashtrackers.update.AppRefresh.updateTick
+    LaunchedEffect(pulled) {
+        val manual = pulled > 0
+        if (!manual && !UpdatePrefs.dueNow(context)) return@LaunchedEffect
         val installed = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
         val info = runCatching { AppUpdater.fetchLatest() }.getOrNull() ?: return@LaunchedEffect
-        if (UpdateCheck.isNewer(installed, info.version) && !UpdatePrefs.skipped(context, info.version)) release = info
+        if (UpdateCheck.isNewer(installed, info.version) && (manual || !UpdatePrefs.skipped(context, info.version))) release = info
     }
 
     val info = release ?: return
