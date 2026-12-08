@@ -58,6 +58,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -438,6 +439,7 @@ fun SettingsSection(
             val derived = export?.derivedTotalBuilders ?: AppSettings.DEFAULT_TOTAL_BUILDERS
             NumberSetting(
                 title = stringResource(R.string.settings_total_builders),
+                icon = "1000015",
                 value = settings.totalBuildersOverride,
                 automatic = derived,
                 range = 1..10,
@@ -451,16 +453,17 @@ fun SettingsSection(
         }
         CollapsibleCard(stringResource(R.string.settings_section_potions), "settings_potions") {
             Text(stringResource(R.string.settings_potions_desc), style = MaterialTheme.typography.bodyMedium)
-            HoursSetting(stringResource(R.string.potion_builder), b.builderPotionSavingSec, 1..47) { value -> boosts { it.copy(builderPotionSavingSec = value) } }
-            HoursSetting(stringResource(R.string.potion_bite), b.builderBiteSavingSec, 1..23) { value -> boosts { it.copy(builderBiteSavingSec = value) } }
-            HoursSetting(stringResource(R.string.potion_soup), b.studySoupSavingSec, 1..23) { value -> boosts { it.copy(studySoupSavingSec = value) } }
-            HoursSetting(stringResource(R.string.potion_research), b.researchPotionSavingSec, 1..47) { value -> boosts { it.copy(researchPotionSavingSec = value) } }
-            HoursSetting(stringResource(R.string.potion_pet), b.petPotionSavingSec, 1..47) { value -> boosts { it.copy(petPotionSavingSec = value) } }
+            HoursSetting(stringResource(R.string.potion_builder), icon = "builder_potion", seconds = b.builderPotionSavingSec, range = 1..47) { value -> boosts { it.copy(builderPotionSavingSec = value) } }
+            HoursSetting(stringResource(R.string.potion_bite), icon = "builder_bite", seconds = b.builderBiteSavingSec, range = 1..23) { value -> boosts { it.copy(builderBiteSavingSec = value) } }
+            HoursSetting(stringResource(R.string.potion_soup), icon = "study_soup", seconds = b.studySoupSavingSec, range = 1..23) { value -> boosts { it.copy(studySoupSavingSec = value) } }
+            HoursSetting(stringResource(R.string.potion_research), icon = "research_potion", seconds = b.researchPotionSavingSec, range = 1..47) { value -> boosts { it.copy(researchPotionSavingSec = value) } }
+            HoursSetting(stringResource(R.string.potion_pet), icon = "pet_potion", seconds = b.petPotionSavingSec, range = 1..47) { value -> boosts { it.copy(petPotionSavingSec = value) } }
         }
         CollapsibleCard(stringResource(R.string.settings_section_helpers), "settings_helpers") {
             Text(stringResource(R.string.settings_helpers_desc), style = MaterialTheme.typography.bodyMedium)
             NumberSetting(
                 title = stringResource(R.string.helper_apprentice),
+                icon = "apprentice",
                 value = b.apprenticeSavingSecOverride?.div(H)?.toInt(),
                 automatic = export?.helper(GameIds.HELPER_BUILDERS_APPRENTICE)?.level,
                 range = 1..24,
@@ -469,6 +472,7 @@ fun SettingsSection(
             ) { value -> boosts { it.copy(apprenticeSavingSecOverride = value?.times(H)) } }
             NumberSetting(
                 title = stringResource(R.string.helper_lab_assistant),
+                icon = "lab_assistant",
                 value = b.labAssistantSavingSecOverride?.div(H)?.toInt(),
                 automatic = export?.helper(GameIds.HELPER_LAB_ASSISTANT)?.level,
                 range = 1..24,
@@ -504,9 +508,10 @@ fun SettingsSection(
 }
 
 @Composable
-private fun HoursSetting(title: String, seconds: Long, range: IntRange, onSet: (Long) -> Unit) {
+private fun HoursSetting(title: String, icon: String? = null, seconds: Long, range: IntRange, onSet: (Long) -> Unit) {
     NumberSetting(
         title = title,
+        icon = icon,
         value = (seconds / H).toInt(),
         range = range,
         unit = stringResource(R.string.unit_hours_saved),
@@ -517,6 +522,7 @@ private fun HoursSetting(title: String, seconds: Long, range: IntRange, onSet: (
 @Composable
 private fun NumberSetting(
     title: String,
+    icon: String? = null,
     value: Int?,
     range: IntRange,
     unit: String,
@@ -533,7 +539,7 @@ private fun NumberSetting(
     }
     val current = value ?: automatic ?: range.first
     SettingRow(
-        title, valueLabel, description,
+        title, valueLabel, description, icon = icon,
     ) { editing = true }
     if (editing) {
         SettingValueDialog(
@@ -549,9 +555,10 @@ private fun NumberSetting(
 }
 
 @Composable
-private fun SettingRow(title: String, value: String, description: String? = null, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+private fun SettingRow(title: String, value: String, description: String? = null, trailing: (@Composable () -> Unit)? = null, icon: String? = null, onClick: () -> Unit) {
     ListItem(
         trailingContent = trailing,
+        leadingContent = icon?.let { { SettingIcon(it) } },
         headlineContent = { Text(title, style = MaterialTheme.typography.titleSmall) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -831,4 +838,14 @@ private fun AppFontPicker() {
             }
         }
     }
+}
+
+/** The game's picture for a setting row (a bundled or downloaded icon by name), 40 dp, or nothing if it is missing. */
+@Composable
+private fun SettingIcon(name: String) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val px = with(density) { 40.dp.roundToPx() }
+    val bmp = remember(name, px) { com.killersparrow1.clashtrackers.widget.WidgetIcons.get(context).bitmap(name, px) }
+    if (bmp != null) androidx.compose.foundation.Image(bmp.asImageBitmap(), null, Modifier.size(40.dp))
 }
