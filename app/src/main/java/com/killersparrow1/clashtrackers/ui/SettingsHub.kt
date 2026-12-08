@@ -64,6 +64,5 @@ private fun SettingsMainPage(
         // Online data first, so it is easy to find; the rest follows.
         item { OnlineCard(selectedTag) }
         item { SettingsSection(settings, export, now, onSettingsChange, selectedTag) }
-        item { GameDataCard() }
     }
 }

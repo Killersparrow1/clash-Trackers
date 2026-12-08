@@ -43,20 +43,23 @@ internal fun OnlineCard(selectedTag: String?) {
     var busy by remember { mutableStateOf(false) }
 
     SectionCard(stringResource(R.string.online_title)) {
-        Text(stringResource(R.string.online_desc), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.online_steps, CocApi.PROXY_IP), style = MaterialTheme.typography.bodyMedium)
-        OutlinedButton(
-            onClick = {
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(CocApi.DEVELOPER_SITE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                }
-            },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.online_open_site)) }
-        OutlinedButton(
-            onClick = { clipboard.setText(AnnotatedString(CocApi.PROXY_IP)) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.online_copy_ip, CocApi.PROXY_IP)) }
+        // The setup steps and the two helper buttons are only needed until a key is saved.
+        if (!saved) {
+            Text(stringResource(R.string.online_desc), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.online_steps, CocApi.PROXY_IP), style = MaterialTheme.typography.bodyMedium)
+            OutlinedButton(
+                onClick = {
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(CocApi.DEVELOPER_SITE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.online_open_site)) }
+            OutlinedButton(
+                onClick = { clipboard.setText(AnnotatedString(CocApi.PROXY_IP)) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.online_copy_ip, CocApi.PROXY_IP)) }
+        }
 
         if (!saved) {
             OutlinedTextField(

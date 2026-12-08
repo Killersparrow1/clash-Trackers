@@ -70,7 +70,6 @@ internal fun EventsPage(now: Long) {
     val syncedAt = maxOf(EventsStore.updatedAt, ClashKingDatesStore.updatedAt)
     var refreshing by remember { mutableStateOf(false) }
     var refreshError by remember { mutableStateOf<String?>(null) }
-    var auto by remember { mutableStateOf(EventsStore.auto(context)) }
     val zone = remember { ZoneId.systemDefault() }
     val format = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT) }
     fun local(epoch: Long) = format.format(Instant.ofEpochSecond(epoch).atZone(zone))
@@ -150,32 +149,6 @@ internal fun EventsPage(now: Long) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 refreshError?.let { Text(stringResource(R.string.update_failed, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                androidx.compose.foundation.layout.Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    Text(stringResource(R.string.clash_ev_auto), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    androidx.compose.material3.Switch(checked = auto, onCheckedChange = {
-                        auto = it
-                        EventsStore.setAuto(context, it)
-                    })
-                }
-                var alerts by remember { mutableStateOf(com.killersparrow1.clashtrackers.notify.EventAlerts.enabled(context)) }
-                androidx.compose.foundation.layout.Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    Text(stringResource(R.string.ev_settings_enable), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    androidx.compose.material3.Switch(checked = alerts, onCheckedChange = {
-                        alerts = it
-                        com.killersparrow1.clashtrackers.notify.EventAlerts.setEnabled(context, it)
-                    })
-                }
-                Text(
-                    stringResource(R.string.ev_settings_more),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }
@@ -209,116 +182,6 @@ internal fun eventName(id: String): Int = when (id) {
     GameEvents.CWL_WARS -> R.string.clash_ev_cwl_wars
     GameEvents.SEASON_END -> R.string.clash_ev_season_end
     else -> R.string.clash_ev_league_reset
-}
-
-internal sealed interface DataCheck {
-    data object Idle : DataCheck
-    data object Checking : DataCheck
-    data object Same : DataCheck
-    data class Newer(val text: String, val townHall: Int, val items: Int) : DataCheck
-    data class Failed(val message: String) : DataCheck
-}
-
-/** The result of the last game data check, shared so a pull-to-refresh on the Settings page and the card show the same thing. */
-internal object GameDataCheck {
-    var state by mutableStateOf<DataCheck>(DataCheck.Idle)
-
-    suspend fun run(context: android.content.Context) {
-        val data = MaxDataStore.get(context)
-        state = DataCheck.Checking
-        state = try {
-            val r = DataUpdater.fetch(context)!!
-            // Never go back to fewer Town Halls than the app already knows.
-            if (!DataUpdater.isBetter(r, data, DataUpdater.currentText(context))) {
-                DataUpdater.log(context, "Manual check: nothing better, ${DataUpdater.describe(context, r)}")
-                DataCheck.Same
-            } else {
-                DataUpdater.log(context, "Manual check: newer data found, ${DataUpdater.describe(context, r)}")
-                DataCheck.Newer(r.text, r.data.maxTownHall, r.data.items.size)
-            }
-        } catch (e: Exception) {
-            DataUpdater.log(context, "Manual check failed: ${e.message ?: e.javaClass.simpleName}")
-            DataCheck.Failed(e.message ?: e.javaClass.simpleName)
-        }
-    }
-}
-
-/** Settings: which game data the app uses, whether it updates by itself, and a manual check. */
-@Composable
-internal fun GameDataCard() {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val version = MaxDataStore.version // read so this page redraws after an update
-    val data = remember(version) { MaxDataStore.get(context) }
-    val downloaded = remember(version) { MaxDataStore.isDownloaded(context) }
-    val check = GameDataCheck.state
-
-    var auto by remember { mutableStateOf(DataUpdater.auto(context)) }
-    run {
-        run {
-            SectionCard(stringResource(R.string.clash_data_title)) {
-                Text(stringResource(R.string.clash_data_desc), style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    stringResource(
-                        if (downloaded) R.string.clash_data_current_downloaded else R.string.clash_data_current_builtin,
-                        data.maxTownHall, data.items.size,
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                when (val c = check) {
-                    is DataCheck.Newer -> {
-                        Text(stringResource(R.string.clash_data_newer, c.townHall, c.items), style = MaterialTheme.typography.bodyMedium)
-                        Button(
-                            onClick = {
-                                GameDataCheck.state = if (MaxDataStore.install(context, c.text)) {
-                                    DataUpdater.log(context, "Manual: installed new data, Town Hall ${c.townHall}, ${c.items} items")
-                                    DataCheck.Idle
-                                } else {
-                                    DataUpdater.log(context, "Manual: could not save the new data")
-                                    DataCheck.Failed(context.getString(R.string.clash_data_install_failed))
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        ) { Text(stringResource(R.string.clash_data_install)) }
-                    }
-                    DataCheck.Same -> Text(stringResource(R.string.clash_data_same), style = MaterialTheme.typography.bodyMedium)
-                    DataCheck.Checking -> Text(stringResource(R.string.update_checking), style = MaterialTheme.typography.bodyMedium)
-                    is DataCheck.Failed -> Text(
-                        stringResource(R.string.update_failed, c.message),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                    DataCheck.Idle -> Unit
-                }
-                Text(
-                    stringResource(R.string.pull_to_refresh_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (downloaded) {
-                    OutlinedButton(
-                        onClick = { MaxDataStore.useBundled(context); DataUpdater.log(context, "Switched back to the built-in data") },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    ) { Text(stringResource(R.string.clash_data_use_builtin)) }
-                }
-                androidx.compose.foundation.layout.Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    Text(stringResource(R.string.clash_data_auto), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    androidx.compose.material3.Switch(checked = auto, onCheckedChange = {
-                        auto = it
-                        DataUpdater.setAuto(context, it)
-                    })
-                }
-                Text(
-                    stringResource(R.string.clash_data_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
 }
 
 /** Keeps the game data fresh: fetched quietly when the app opens (at most hourly, if switched on in Settings), then icons for any new items. */

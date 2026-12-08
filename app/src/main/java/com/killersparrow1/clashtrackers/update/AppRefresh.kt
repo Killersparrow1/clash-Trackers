@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import com.killersparrow1.clashtrackers.notify.EventAlerts
 import com.killersparrow1.clashtrackers.online.OnlineData
-import com.killersparrow1.clashtrackers.ui.GameDataCheck
 
 /** One pull-down refresh for the whole app: everything that comes from online, and a look for a newer app release. */
 object AppRefresh {
@@ -17,7 +16,7 @@ object AppRefresh {
     suspend fun run(context: Context, selectedTag: String?) {
         val c = context.applicationContext
         updateTick++
-        runCatching { GameDataCheck.run(c) }
+        runCatching { DataUpdater.refreshIfDue(c, force = true) }
         runCatching { SeasonConfigUpdater.refreshIfDue(c) }
         runCatching { FestivalCatalogUpdater.refresh(c) }
         runCatching { EventsStore.refresh(c) }

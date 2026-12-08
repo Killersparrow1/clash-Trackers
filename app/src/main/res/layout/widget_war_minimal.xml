@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- War widget, minimal style: black card, dot-matrix type, red accent. Filled by WarWidget.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/minimal_panel"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#8A8A8A" android:textSize="12dp" />
+        <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+    </FrameLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp">
+        <TextView android:id="@+id/score" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#FFFFFF" android:textSize="30dp" />
+        <ImageView android:id="@+id/score_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+    </FrameLayout>
+
+    <Chronometer android:id="@+id/chrono" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:countDown="true" android:fontFamily="@font/doto" android:includeFontPadding="false"
+        android:textColor="#D71921" android:textSize="14dp" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp">
+        <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#8A8A8A" android:textSize="11dp" />
+        <ImageView android:id="@+id/sub_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>
