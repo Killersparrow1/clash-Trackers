@@ -609,4 +609,24 @@
     <string name="maxed_glory">You\'ve conquered this Town Hall. Enjoy the glory!</string>
     <string name="maxed_button">Awesome!</string>
     <string name="maxed_sticker">A villager clapping</string>
+    <string name="online_title">Online data</string>
+    <string name="online_desc">Optional. Lets the app read your public profile from the game servers. It works only with your own free key, and nothing is sent until you save one.</string>
+    <string name="online_steps">1. Sign in at developer.clashofclans.com and create a key.\n2. Allow this address for the key: %1$s\n3. Paste the key below.</string>
+    <string name="online_open_site">Open the developer site</string>
+    <string name="online_copy_ip">Copy address %1$s</string>
+    <string name="online_key_label">API key</string>
+    <string name="online_key_bad">That does not look like a key. Copy the whole token.</string>
+    <string name="online_save">Save key</string>
+    <string name="online_saved">A key is saved on this phone.</string>
+    <string name="online_test">Test connection</string>
+    <string name="online_remove">Remove key</string>
+    <string name="online_no_account">Add a village first, then test again.</string>
+    <string name="online_no_clan">no clan</string>
+    <string name="online_ok">Connected: %1$s, Town Hall %2$s, %3$s</string>
+    <string name="online_err_key">The key was refused. Check that it allows %1$s.</string>
+    <string name="online_err_notfound">That player tag was not found.</string>
+    <string name="online_err_busy">The servers are busy. Try again in a moment.</string>
+    <string name="online_err_maint">The game is in maintenance. Try again later.</string>
+    <string name="online_err_other">Could not connect (%1$s).</string>
+    <string name="online_privacy">Your key stays on this phone, is left out of backups, and is sent only to the proxy that talks to the game servers.</string>
 </resources>

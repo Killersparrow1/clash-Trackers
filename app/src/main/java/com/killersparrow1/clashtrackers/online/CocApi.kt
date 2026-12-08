@@ -1,0 +1,82 @@
+package com.killersparrow1.clashtrackers.online
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+
+/** Pure helpers for the optional online features (no Android, so they can be tested). */
+object CocApi {
+    /** Requests go through RoyaleAPI's proxy, so the user's key must allow this address (see the setup card). */
+    const val BASE_URL = "https://cocproxy.royaleapi.dev/v1"
+    const val PROXY_IP = "45.79.218.79"
+    const val DEVELOPER_SITE = "https://developer.clashofclans.com"
+
+    private val TAG = Regex("^#[0289PYLQGRJCUV]{3,12}$")
+
+    /** `#2pp` style input made safe: trimmed, upper case, letter O read as zero, with a leading #. Null when it cannot be a tag. */
+    fun normaliseTag(input: String): String? {
+        val t = input.trim().uppercase().replace('O', '0').let { if (it.startsWith("#")) it else "#$it" }
+        return t.takeIf { TAG.matches(it) }
+    }
+
+    /** The tag as it goes into a URL path (the # must be %23). */
+    fun pathTag(tag: String): String = tag.replace("#", "%23")
+
+    /** A key is a long token without spaces; this only catches obvious paste mistakes, Supercell checks the rest. */
+    fun looksLikeKey(input: String): Boolean {
+        val k = input.trim()
+        return k.length in 40..2048 && k.none { it.isWhitespace() }
+    }
+
+    sealed interface Error {
+        data object InvalidKey : Error      // 403 accessDenied.invalidIp or invalid key
+        data object PrivateLog : Error      // 403 privateWarLog
+        data object NotFound : Error        // 404
+        data object Busy : Error            // 429 and 5xx, after retries
+        data object Maintenance : Error     // 503
+        data class Other(val code: Int) : Error
+    }
+
+    /** What an error answer means. [body] is the response text, which names the reason for a 403. */
+    fun classify(code: Int, body: String?): Error = when (code) {
+        403 -> if (body?.contains("privateWarLog") == true) Error.PrivateLog else Error.InvalidKey
+        404 -> Error.NotFound
+        503 -> Error.Maintenance
+        429, 500, 502, 504 -> Error.Busy
+        else -> Error.Other(code)
+    }
+
+    fun retryable(code: Int) = code == 429 || code in 500..599
+
+    /** Seconds to wait before attempt [n] (1-based) when the server gave no Retry-After: 1, 2, 4. */
+    fun backoffSec(n: Int): Long = 1L shl (n - 1).coerceIn(0, 2)
+
+    data class PlayerProfile(
+        val tag: String,
+        val name: String,
+        val townHall: Int?,
+        val clanName: String?,
+        val clanTag: String?,
+        val league: String?,
+    )
+
+    /** Reads `GET /players/{tag}`; null when the answer is not a player. */
+    fun parsePlayer(text: String): PlayerProfile? {
+        val o = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
+        fun str(o: JsonObject, k: String) = (o[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val tag = str(o, "tag") ?: return null
+        val name = str(o, "name") ?: return null
+        val clan = o["clan"] as? JsonObject
+        val tier = o["leagueTier"] as? JsonObject
+        return PlayerProfile(
+            tag = tag,
+            name = name,
+            townHall = (o["townHallLevel"] as? JsonPrimitive)?.intOrNull,
+            clanName = clan?.let { str(it, "name") },
+            clanTag = clan?.let { str(it, "tag") },
+            league = tier?.let { str(it, "name") },
+        )
+    }
+}

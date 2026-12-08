@@ -43,6 +43,7 @@ internal fun SettingsPage(
                 ) {
                     item { SettingsSection(settings, export, now, onSettingsChange, selectedTag) }
                     item { GameDataCard() }
+                    item { OnlineCard(selectedTag) }
                 }
                 1 -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
