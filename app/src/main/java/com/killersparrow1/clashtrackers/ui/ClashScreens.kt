@@ -42,6 +42,7 @@ import kotlinx.coroutines.launch
 
 /** Clash > Events: countdowns to the game's regular events, computed from their usual schedule (no internet). */
 @Composable
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 internal fun EventsPage(now: Long) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -59,6 +60,7 @@ internal fun EventsPage(now: Long) {
         }
     }
     val online = com.killersparrow1.clashtrackers.online.OnlineData
+    val liveOnline = online.on
     val liveWar = online.war?.takeIf { online.on && it.isLive() }
     // While the servers report a real war, their numbers replace the generic "CWL war days" card.
     // The season card with exact times from the game servers replaces the estimated "season end" card (ClashKing's date
@@ -74,6 +76,29 @@ internal fun EventsPage(now: Long) {
     val format = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT) }
     fun local(epoch: Long) = format.format(Instant.ofEpochSecond(epoch).atZone(zone))
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = {
+            refreshing = true
+            refreshError = null
+            scope.launch {
+                // Both sources are asked; it is only an error when neither could be refreshed.
+                val schedule = runCatching { EventsStore.refresh(context) }
+                val clashKing = runCatching { ClashKingDatesStore.refresh(context) }
+                if (liveOnline) {
+                    runCatching { com.killersparrow1.clashtrackers.online.OnlineData.refreshWar(context) }
+                    runCatching { com.killersparrow1.clashtrackers.online.OnlineData.refreshGoldPass(context, force = true) }
+                }
+                if (schedule.isFailure && clashKing.isFailure) {
+                    val e = clashKing.exceptionOrNull() ?: schedule.exceptionOrNull()
+                    refreshError = e?.message ?: e?.javaClass?.simpleName
+                }
+                com.killersparrow1.clashtrackers.notify.EventAlerts.schedule(context)
+                refreshing = false
+            }
+        },
+        modifier = Modifier.fillMaxSize(),
+    ) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().scrollBlur(rememberScrollBlur(listState)),
@@ -138,6 +163,11 @@ internal fun EventsPage(now: Long) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
+                    stringResource(R.string.pull_to_refresh_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
                     stringResource(R.string.clash_ev_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -175,27 +205,9 @@ internal fun EventsPage(now: Long) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedButton(
-                    enabled = !refreshing,
-                    onClick = {
-                        refreshing = true
-                        refreshError = null
-                        scope.launch {
-                            // Both sources are asked; it is only an error when neither could be refreshed.
-                            val schedule = runCatching { EventsStore.refresh(context) }
-                            val clashKing = runCatching { ClashKingDatesStore.refresh(context) }
-                            if (schedule.isFailure && clashKing.isFailure) {
-                                val e = clashKing.exceptionOrNull() ?: schedule.exceptionOrNull()
-                                refreshError = e?.message ?: e?.javaClass?.simpleName
-                            }
-                            com.killersparrow1.clashtrackers.notify.EventAlerts.schedule(context)
-                            refreshing = false
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) { Text(stringResource(if (refreshing) R.string.update_checking else R.string.clash_ev_refresh)) }
             }
         }
+    }
     }
 }
 
@@ -229,12 +241,36 @@ internal fun eventName(id: String): Int = when (id) {
     else -> R.string.clash_ev_league_reset
 }
 
-private sealed interface DataCheck {
+internal sealed interface DataCheck {
     data object Idle : DataCheck
     data object Checking : DataCheck
     data object Same : DataCheck
     data class Newer(val text: String, val townHall: Int, val items: Int) : DataCheck
     data class Failed(val message: String) : DataCheck
+}
+
+/** The result of the last game data check, shared so a pull-to-refresh on the Settings page and the card show the same thing. */
+internal object GameDataCheck {
+    var state by mutableStateOf<DataCheck>(DataCheck.Idle)
+
+    suspend fun run(context: android.content.Context) {
+        val data = MaxDataStore.get(context)
+        state = DataCheck.Checking
+        state = try {
+            val r = DataUpdater.fetch(context)!!
+            // Never go back to fewer Town Halls than the app already knows.
+            if (!DataUpdater.isBetter(r, data, DataUpdater.currentText(context))) {
+                DataUpdater.log(context, "Manual check: nothing better, ${DataUpdater.describe(context, r)}")
+                DataCheck.Same
+            } else {
+                DataUpdater.log(context, "Manual check: newer data found, ${DataUpdater.describe(context, r)}")
+                DataCheck.Newer(r.text, r.data.maxTownHall, r.data.items.size)
+            }
+        } catch (e: Exception) {
+            DataUpdater.log(context, "Manual check failed: ${e.message ?: e.javaClass.simpleName}")
+            DataCheck.Failed(e.message ?: e.javaClass.simpleName)
+        }
+    }
 }
 
 /** Settings: which game data the app uses, whether it updates by itself, and a manual check. */
@@ -245,7 +281,7 @@ internal fun GameDataCard() {
     val version = MaxDataStore.version // read so this page redraws after an update
     val data = remember(version) { MaxDataStore.get(context) }
     val downloaded = remember(version) { MaxDataStore.isDownloaded(context) }
-    var check by remember { mutableStateOf<DataCheck>(DataCheck.Idle) }
+    val check = GameDataCheck.state
 
     var auto by remember { mutableStateOf(DataUpdater.auto(context)) }
     run {
@@ -264,7 +300,7 @@ internal fun GameDataCard() {
                         Text(stringResource(R.string.clash_data_newer, c.townHall, c.items), style = MaterialTheme.typography.bodyMedium)
                         Button(
                             onClick = {
-                                check = if (MaxDataStore.install(context, c.text)) {
+                                GameDataCheck.state = if (MaxDataStore.install(context, c.text)) {
                                     DataUpdater.log(context, "Manual: installed new data, Town Hall ${c.townHall}, ${c.items} items")
                                     DataCheck.Idle
                                 } else {
@@ -284,28 +320,11 @@ internal fun GameDataCard() {
                     )
                     DataCheck.Idle -> Unit
                 }
-                OutlinedButton(
-                    onClick = {
-                        check = DataCheck.Checking
-                        scope.launch {
-                            check = try {
-                                val r = DataUpdater.fetch(context)!!
-                                // Never go back to fewer Town Halls than the app already knows.
-                                if (!DataUpdater.isBetter(r, data, DataUpdater.currentText(context))) {
-                                    DataUpdater.log(context, "Manual check: nothing better, ${DataUpdater.describe(context, r)}")
-                                    DataCheck.Same
-                                } else {
-                                    DataUpdater.log(context, "Manual check: newer data found, ${DataUpdater.describe(context, r)}")
-                                    DataCheck.Newer(r.text, r.data.maxTownHall, r.data.items.size)
-                                }
-                            } catch (e: Exception) {
-                                DataUpdater.log(context, "Manual check failed: ${e.message ?: e.javaClass.simpleName}")
-                                DataCheck.Failed(e.message ?: e.javaClass.simpleName)
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) { Text(stringResource(R.string.clash_data_check)) }
+                Text(
+                    stringResource(R.string.pull_to_refresh_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 if (downloaded) {
                     OutlinedButton(
                         onClick = { MaxDataStore.useBundled(context); DataUpdater.log(context, "Switched back to the built-in data") },
