@@ -91,9 +91,13 @@ object NextWidgetUpdater {
         if (row == null || segment == null) {
             rv.setViewVisibility(R.id.chrono, View.GONE)
             rv.setViewVisibility(R.id.text, View.VISIBLE)
-            rv.setTextViewText(R.id.text, ctx.getString(R.string.next_widget_empty))
+            val empty = ctx.getString(R.string.next_widget_empty)
+            rv.setTextViewText(R.id.text, empty)
+            WidgetTextImage.apply(context, rv, R.id.text, R.id.text_img, listOf(WidgetTextImage.Part(empty, 22f, t.text)), maxWidthDp = 220f)
             rv.setTextViewText(R.id.title, model.playerName)
+            WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(model.playerName, 13f, t.text)), maxWidthDp = 220f)
             rv.setTextViewText(R.id.at, "")
+            rv.setViewVisibility(R.id.at_img, View.GONE)
             rv.setViewVisibility(R.id.icon, View.GONE)
             return rv
         }
@@ -106,13 +110,17 @@ object NextWidgetUpdater {
             rv.setViewVisibility(R.id.icon, View.GONE)
         }
         rv.setViewVisibility(R.id.text, View.GONE)
+        rv.setViewVisibility(R.id.text_img, View.GONE)
         rv.setViewVisibility(R.id.chrono, View.VISIBLE)
         rv.setTextViewText(R.id.title, row.label)
+        WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(row.label, 13f, t.text)), maxWidthDp = 220f)
         rv.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
         rv.setChronometerCountDown(R.id.chrono, true)
         val fmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT, FormatStyle.SHORT).withZone(ZoneId.systemDefault())
             .withLocale(ctx.resources.configuration.locales[0])
-        rv.setTextViewText(R.id.at, ctx.getString(R.string.next_widget_ends, fmt.format(Instant.ofEpochSecond(row.finishAt!!))))
+        val ends = ctx.getString(R.string.next_widget_ends, fmt.format(Instant.ofEpochSecond(row.finishAt!!)))
+        rv.setTextViewText(R.id.at, ends)
+        WidgetTextImage.apply(context, rv, R.id.at, R.id.at_img, listOf(WidgetTextImage.Part(ends, 11f, t.sub)), maxWidthDp = 220f, shadow = false)
         return rv
     }
 

@@ -32,6 +32,7 @@
             android:singleLine="true"
             android:textColor="@color/w_white"
             android:textSize="13sp" />
+        <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
 
         <Chronometer
             android:id="@+id/chrono"
@@ -51,6 +52,7 @@
             android:textColor="@color/w_white"
             android:textSize="22sp"
             android:visibility="gone" />
+        <ImageView android:id="@+id/text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
 
         <TextView
             android:id="@+id/at"
@@ -60,5 +62,6 @@
             android:singleLine="true"
             android:textColor="@color/w_sub"
             android:textSize="11sp" />
+        <ImageView android:id="@+id/at_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

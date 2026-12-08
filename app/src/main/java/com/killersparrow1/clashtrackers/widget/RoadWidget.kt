@@ -131,7 +131,9 @@ object RoadWidgetUpdater {
         rv.setTextColor(R.id.empty, t.text)
 
         if (road == null) {
-            rv.setTextViewText(R.id.who, listOfNotNull(name, ctx.getString(R.string.road_widget_title)).joinToString(" · "))
+            val emptyTitle = listOfNotNull(name, ctx.getString(R.string.road_widget_title)).joinToString(" · ")
+            rv.setTextViewText(R.id.who, emptyTitle)
+            WidgetTextImage.apply(context, rv, R.id.who, R.id.who_img, listOf(WidgetTextImage.Part(emptyTitle, 14f, t.text)), maxWidthDp = 280f)
             rv.setViewVisibility(R.id.body, View.GONE)
             rv.setViewVisibility(R.id.empty, View.VISIBLE)
             rv.setTextViewText(R.id.empty, ctx.getString(R.string.road_widget_empty))
@@ -140,7 +142,9 @@ object RoadWidgetUpdater {
         }
         rv.setViewVisibility(R.id.empty, View.GONE)
         rv.setViewVisibility(R.id.body, View.VISIBLE)
-        rv.setTextViewText(R.id.who, listOfNotNull(name, ctx.getString(R.string.road_title, road.townHall)).joinToString(" · "))
+        val title = listOfNotNull(name, ctx.getString(R.string.road_title, road.townHall)).joinToString(" · ")
+        rv.setTextViewText(R.id.who, title)
+        WidgetTextImage.apply(context, rv, R.id.who, R.id.who_img, listOf(WidgetTextImage.Part(title, 14f, t.text)), maxWidthDp = 280f)
         rv.setOnClickPendingIntent(R.id.panel, openAppIntent(context))
 
         fun row(label: String, value: String, building: Int?, drawable: Int?): RemoteViews {
@@ -150,6 +154,8 @@ object RoadWidgetUpdater {
             r.setTextColor(R.id.label, t.sub)
             r.setTextViewText(R.id.value, value)
             r.setTextColor(R.id.value, t.text)
+            WidgetTextImage.apply(context, r, R.id.label, R.id.label_img, listOf(WidgetTextImage.Part(label, 10f, t.sub)), maxWidthDp = 110f, shadow = false)
+            WidgetTextImage.apply(context, r, R.id.value, R.id.value_img, listOf(WidgetTextImage.Part(value, 15f, t.text)), maxWidthDp = 110f, shadow = false)
             val bmp = building?.let { icons.bitmapForLevel(it, null, iconPx) }
             when {
                 bmp != null -> r.setImageViewBitmap(R.id.icon, bmp)
