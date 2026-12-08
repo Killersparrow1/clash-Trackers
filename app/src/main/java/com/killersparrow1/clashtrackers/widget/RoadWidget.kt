@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.killersparrow1.clashtrackers.widget
 
@@ -209,6 +209,10 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
     protected open val titleRes: Int = R.string.road_widget_name
     /** Offers Standard / Minimal (used by Next up). */
     protected open val chooseStyle: Boolean = false
+    /** Offers which kinds of job to follow (used by Next up). */
+    protected open val chooseSources: Boolean = false
+    protected open fun loadSources(id: Int): Set<String> = emptySet()
+    protected open fun saveSources(id: Int, sources: Set<String>) {}
     protected open suspend fun redraw(context: Context) { RoadWidgetUpdater.updateAll(context, force = true) }
 
     override fun attachBaseContext(newBase: Context) {
@@ -240,9 +244,11 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                     var theme by rememberSaveable { mutableStateOf<String?>(null) }
                     var tag by rememberSaveable { mutableStateOf<String?>(null) }
                     var minimal by rememberSaveable { mutableStateOf(false) }
+                    var sources by rememberSaveable { mutableStateOf(emptyList<String>()) }
                     androidx.compose.runtime.LaunchedEffect(appWidgetId) {
                         theme = repo.getWidgetTheme(appWidgetId)
                         minimal = repo.getWidgetStyle(appWidgetId) == StateRepository.WIDGET_STYLE_MINIMAL
+                        if (chooseSources) sources = loadSources(appWidgetId).toList()
                         tag = repo.getWidgetAccount(appWidgetId) ?: repo.selectedAccountTag.first()
                     }
                     androidx.compose.runtime.LaunchedEffect(accounts) {
@@ -267,6 +273,21 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                            if (chooseSources) {
+                                Text(stringResource(R.string.next_widget_follow), style = MaterialTheme.typography.titleMedium)
+                                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(
+                                        "builders" to R.string.next_src_builders, "lab" to R.string.next_src_lab,
+                                        "pets" to R.string.next_src_pets, "bb" to R.string.next_src_bb,
+                                    ).forEach { (key, label) ->
+                                        FilterChip(
+                                            selected = key in sources,
+                                            onClick = { sources = if (key in sources) sources - key else sources + key },
+                                            label = { Text(stringResource(label)) },
+                                        )
+                                    }
+                                }
+                            }
                             if (chooseStyle) {
                                 Text(stringResource(R.string.widget_style), style = MaterialTheme.typography.titleMedium)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -285,6 +306,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                 scope.launch {
                                     tag?.let { repo.setWidgetAccount(appWidgetId, it) }
                                     repo.setWidgetTheme(appWidgetId, theme ?: "material_you")
+                                    if (chooseSources) saveSources(appWidgetId, sources.toSet())
                                     if (chooseStyle) repo.setWidgetStyle(
                                         appWidgetId,
                                         if (minimal) StateRepository.WIDGET_STYLE_MINIMAL else StateRepository.WIDGET_STYLE_LIST,

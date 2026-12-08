@@ -49,13 +49,29 @@ class NextWidgetReceiver : AppWidgetProvider() {
     }
 }
 
+/** What a Next up widget may show: builders, Laboratory, Pet House, Builder Base. All are on by default; none selected means all. */
+object NextWidgetSources {
+    val KEYS = listOf("builders", "lab", "pets", "bb")
+    private fun prefs(c: Context) = c.applicationContext.getSharedPreferences("next_widget", Context.MODE_PRIVATE)
+    fun get(c: Context, id: Int): Set<String> =
+        prefs(c).getStringSet("sources_$id", null)?.filter { it in KEYS }?.toSet()?.takeIf { it.isNotEmpty() } ?: KEYS.toSet()
+    fun set(c: Context, id: Int, sources: Set<String>) {
+        prefs(c).edit().putStringSet("sources_$id", sources.filter { it in KEYS }.toSet()).apply()
+    }
+}
+
 object NextWidgetUpdater {
     fun ids(context: Context): IntArray =
         AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, NextWidgetReceiver::class.java))
 
     /** The running job that ends first, or null when none is running. */
-    internal fun nextRow(model: com.killersparrow1.clashtrackers.core.WidgetModel): WidgetRow? =
-        (model.builderRows + model.labRow + model.extraLabRows + model.petRow + listOfNotNull(model.starLabRow) + model.bbRows)
+    internal fun nextRow(model: com.killersparrow1.clashtrackers.core.WidgetModel, sources: Set<String> = NextWidgetSources.KEYS.toSet()): WidgetRow? =
+        buildList {
+            if ("builders" in sources) addAll(model.builderRows)
+            if ("lab" in sources) { add(model.labRow); addAll(model.extraLabRows) }
+            if ("pets" in sources) add(model.petRow)
+            if ("bb" in sources) { addAll(model.bbRows); model.starLabRow?.let { add(it) } }
+        }
             .filter { it.kind == RowKind.RUNNING && it.finishAt != null }
             .minByOrNull { it.finishAt!! }
 
@@ -69,9 +85,10 @@ object NextWidgetUpdater {
         for (id in ids) {
             runCatching {
                 val model = WidgetUpdater.modelFor(app, id).first
+                val sources = NextWidgetSources.get(app, id)
                 val minimal = com.killersparrow1.clashtrackers.data.StateRepository(app).getWidgetStyle(id) ==
                     com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
-                manager.updateAppWidget(id, if (minimal) renderMinimal(app, model, nextRow(model)) else render(app, renderer, model, nextRow(model)))
+                manager.updateAppWidget(id, if (minimal) renderMinimal(app, model, nextRow(model, sources)) else render(app, renderer, model, nextRow(model, sources)))
             }
         }
         return ids.size
@@ -174,5 +191,8 @@ object NextWidgetUpdater {
 class NextWidgetConfigActivity : RoadWidgetConfigActivity() {
     override val titleRes: Int = R.string.next_widget_name
     override val chooseStyle = true
+    override val chooseSources = true
     override suspend fun redraw(context: Context) { NextWidgetUpdater.updateAll(context) }
+    override fun loadSources(id: Int) = NextWidgetSources.get(this, id)
+    override fun saveSources(id: Int, sources: Set<String>) = NextWidgetSources.set(this, id, sources)
 }
