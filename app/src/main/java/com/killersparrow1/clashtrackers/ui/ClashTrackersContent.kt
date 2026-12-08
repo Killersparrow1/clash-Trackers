@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.killersparrow1.clashtrackers.ui
 
@@ -226,6 +226,16 @@ fun ClashTrackersContent(
     val supportTaps = remember { mutableListOf<Long>() }
     // One pull-down refresh from any page: all online data, and a look for a new app release.
     var pullRefreshing by remember { mutableStateOf(false) }
+    val pullState = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
+    val pullView = androidx.compose.ui.platform.LocalView.current
+    // A tick the moment the pull is far enough to start a refresh (and again if it is let back under).
+    androidx.compose.runtime.LaunchedEffect(pullState) {
+        var armed = false
+        androidx.compose.runtime.snapshotFlow { pullState.distanceFraction >= 1f }.collect { now ->
+            if (now && !armed && !pullRefreshing) Haptics.pullReady(pullView)
+            armed = now
+        }
+    }
     val refreshContext = androidx.compose.ui.platform.LocalContext.current
     // Tap the Settings tab 11 times within 4 seconds to open the hidden developer options.
     fun navigate(entry: Destination) {
@@ -340,12 +350,22 @@ fun ClashTrackersContent(
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                         androidx.compose.material3.pulltorefresh.PullToRefreshBox(
                             isRefreshing = pullRefreshing,
+                            state = pullState,
                             onRefresh = {
                                 pullRefreshing = true
                                 tapScope.launch {
                                     com.killersparrow1.clashtrackers.update.AppRefresh.run(refreshContext, selectedTag)
                                     pullRefreshing = false
+                                    Haptics.pullDone(pullView)
                                 }
+                            },
+                            // The Expressive loading indicator: the shape morphs while it is pulled and while it loads.
+                            indicator = {
+                                androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.LoadingIndicator(
+                                    state = pullState,
+                                    isRefreshing = pullRefreshing,
+                                    modifier = Modifier.align(Alignment.TopCenter),
+                                )
                             },
                             modifier = Modifier.fillMaxSize(),
                         ) {

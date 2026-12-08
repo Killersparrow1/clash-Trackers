@@ -38,6 +38,16 @@ internal object Haptics {
         else if (on) HapticFeedbackConstants.TOGGLE_ON else HapticFeedbackConstants.TOGGLE_OFF,
     )
 
+    /** The pull-down refresh was pulled far enough to start. */
+    fun pullReady(view: View) = view.performHapticFeedback(
+        if (modern) HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE else HapticFeedbackConstants.CLOCK_TICK,
+    )
+
+    /** The refresh finished. */
+    fun pullDone(view: View) = view.performHapticFeedback(
+        if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CLOCK_TICK,
+    )
+
     fun step(view: View) = view.performHapticFeedback(
         if (modern) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK,
     )
