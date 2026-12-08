@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.killersparrow1.clashtrackers.R
 import com.killersparrow1.clashtrackers.online.CocApi
 import com.killersparrow1.clashtrackers.online.CocClient
+import com.killersparrow1.clashtrackers.online.OnlineData
 import com.killersparrow1.clashtrackers.online.OnlineKeyStore
 import kotlinx.coroutines.launch
 
@@ -70,6 +71,7 @@ internal fun OnlineCard(selectedTag: String?) {
                 onClick = {
                     if (CocApi.looksLikeKey(input)) {
                         OnlineKeyStore.save(context, input)
+                        OnlineData.syncEnabled(context)
                         input = ""; saved = true; status = null
                     } else {
                         isError = true; status = context.getString(R.string.online_key_bad)
@@ -80,6 +82,29 @@ internal fun OnlineCard(selectedTag: String?) {
             ) { Text(stringResource(R.string.online_save)) }
         } else {
             Text(stringResource(R.string.online_saved), style = MaterialTheme.typography.titleSmall)
+            var enabled by remember { mutableStateOf(OnlineKeyStore.enabled(context)) }
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(stringResource(R.string.online_enable), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                androidx.compose.material3.Switch(checked = enabled, onCheckedChange = {
+                    enabled = it
+                    OnlineKeyStore.setEnabled(context, it)
+                    OnlineData.syncEnabled(context)
+                })
+            }
+            var clan by remember { mutableStateOf(OnlineKeyStore.manualClan(context) ?: "") }
+            OutlinedTextField(
+                value = clan,
+                onValueChange = { v ->
+                    clan = v
+                    val clean = CocApi.normaliseTag(v)
+                    OnlineKeyStore.setManualClan(context, if (v.isBlank()) null else clean)
+                },
+                label = { Text(stringResource(R.string.online_clan_label)) },
+                supportingText = { Text(stringResource(R.string.online_clan_hint)) },
+                singleLine = true,
+                isError = clan.isNotBlank() && CocApi.normaliseTag(clan) == null,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Button(
                 onClick = {
                     val tag = selectedTag
@@ -115,7 +140,10 @@ internal fun OnlineCard(selectedTag: String?) {
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(stringResource(if (busy) R.string.update_checking else R.string.online_test)) }
             OutlinedButton(
-                onClick = { OnlineKeyStore.remove(context); saved = false; status = null },
+                onClick = {
+                    OnlineKeyStore.remove(context); OnlineData.clear(context); OnlineData.syncEnabled(context)
+                    saved = false; status = null
+                },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(stringResource(R.string.online_remove)) }
         }

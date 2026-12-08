@@ -1,0 +1,153 @@
+package com.killersparrow1.clashtrackers.online
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.first
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/**
+ * What the game servers last said, kept apart from the village export so it can never overwrite timers or costs. The
+ * screens read the saved copy; when a call fails they keep it and show that the data is old.
+ */
+object OnlineData {
+    private const val PREFS = "online_cache"
+    private val json = Json { ignoreUnknownKeys = true }
+
+    var player by mutableStateOf<PlayerResponse?>(null)
+        private set
+    var war by mutableStateOf<CurrentWarResponse?>(null)
+        private set
+    var goldPass by mutableStateOf<GoldPassResponse?>(null)
+        private set
+    /** True when the last attempt failed, so what is shown is from the saved copy. */
+    var offline by mutableStateOf(false)
+        private set
+    /** The player the saved profile belongs to, so another village never shows this one. */
+    var playerTag by mutableStateOf<String?>(null)
+        private set
+
+    /** Whether the online features are on (a key is saved and the switch is on); screens read this to show or hide themselves. */
+    var on by mutableStateOf(false)
+        private set
+
+    /** Re-reads the switch after the key or the toggle changed, and starts or stops the background refresh. */
+    fun syncEnabled(c: Context) {
+        on = OnlineKeyStore.enabled(c)
+        if (!on) { player = null; war = null; offline = false }
+        else { loaded = false; load(c) }
+        OnlineSyncWorker.apply(c)
+    }
+
+    private var loaded = false
+    private fun p(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun load(c: Context) {
+        if (loaded) return
+        loaded = true
+        on = OnlineKeyStore.enabled(c)
+        val sp = p(c)
+        playerTag = sp.getString("player_tag", null)
+        player = sp.getString("player", null)?.let { runCatching { json.decodeFromString<PlayerResponse>(it) }.getOrNull() }
+        war = sp.getString("war", null)?.let { runCatching { json.decodeFromString<CurrentWarResponse>(it) }.getOrNull() }
+        goldPass = sp.getString("gold_pass", null)?.let { runCatching { json.decodeFromString<GoldPassResponse>(it) }.getOrNull() }
+    }
+
+    /** Forgets everything saved (the key was removed or the features were switched off). */
+    fun clear(c: Context) {
+        p(c).edit().clear().apply()
+        player = null; war = null; goldPass = null; offline = false; playerTag = null
+    }
+
+    private fun stale(c: Context, key: String, hours: Long) =
+        System.currentTimeMillis() - p(c).getLong(key, 0L) >= hours * 3_600_000L - 60_000L
+
+    /** The profile for [tag], from the servers when [force] or older than 12 hours. Returns the failure, or null on success. */
+    suspend fun refreshPlayer(c: Context, tag: String, force: Boolean = false): CocClient.Result.Failed? {
+        load(c)
+        if (!OnlineKeyStore.enabled(c)) return null
+        if (!force && playerTag == tag && !stale(c, "player_at", 12)) return null
+        return when (val r = CocClient.playerFull(c, tag)) {
+            is CocClient.Result.Ok -> {
+                player = r.value; playerTag = tag; offline = false
+                OnlineKeyStore.setClanTag(c, r.value.clan?.tag)
+                p(c).edit().putString("player", json.encodeToString(r.value)).putString("player_tag", tag)
+                    .putLong("player_at", System.currentTimeMillis()).apply()
+                null
+            }
+            is CocClient.Result.Failed -> { offline = true; r }
+        }
+    }
+
+    suspend fun refreshGoldPass(c: Context, force: Boolean = false): CocClient.Result.Failed? {
+        load(c)
+        if (!OnlineKeyStore.enabled(c)) return null
+        if (!force && goldPass != null && !stale(c, "gold_at", 12)) return null
+        return when (val r = CocClient.goldPass(c)) {
+            is CocClient.Result.Ok -> {
+                goldPass = r.value; offline = false
+                p(c).edit().putString("gold_pass", json.encodeToString(r.value)).putLong("gold_at", System.currentTimeMillis()).apply()
+                null
+            }
+            is CocClient.Result.Failed -> { offline = true; r }
+        }
+    }
+
+    suspend fun refreshWar(c: Context): CocClient.Result.Failed? {
+        load(c)
+        if (!OnlineKeyStore.enabled(c)) return null
+        val clan = OnlineKeyStore.warClan(c) ?: return null
+        return when (val r = CocClient.currentWar(c, clan)) {
+            is CocClient.Result.Ok -> {
+                war = r.value; offline = false
+                p(c).edit().putString("war", json.encodeToString(r.value)).putLong("war_at", System.currentTimeMillis()).apply()
+                null
+            }
+            is CocClient.Result.Failed -> { offline = true; r }
+        }
+    }
+}
+
+/** Background refresh while the online features are on: the war every 15 minutes, the profile and season every 12 hours. */
+class OnlineSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val c = applicationContext
+        if (!OnlineKeyStore.enabled(c)) return Result.success()
+        val tag = com.killersparrow1.clashtrackers.data.StateRepository(c).selectedAccountTag.first()
+        val failures = listOfNotNull(
+            tag?.let { OnlineData.refreshPlayer(c, it) },
+            OnlineData.refreshGoldPass(c),
+            OnlineData.refreshWar(c),
+        )
+        // A busy or down server is tried again later with growing waits; a wrong key or a missing clan is not retried.
+        val retry = failures.any { it.error == CocApi.Error.Busy || it.error == CocApi.Error.Maintenance }
+        return if (retry) Result.retry() else Result.success()
+    }
+
+    companion object {
+        private const val NAME = "online_sync"
+
+        /** Schedules the worker when the features are on and cancels it when they are off. */
+        fun apply(c: Context) {
+            val wm = WorkManager.getInstance(c.applicationContext)
+            if (!OnlineKeyStore.enabled(c)) { wm.cancelUniqueWork(NAME); return }
+            val req = PeriodicWorkRequestBuilder<OnlineSyncWorker>(15, TimeUnit.MINUTES)
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .build()
+            wm.enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, req)
+        }
+    }
+}

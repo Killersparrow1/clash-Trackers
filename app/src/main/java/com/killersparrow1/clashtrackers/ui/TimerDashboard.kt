@@ -120,6 +120,8 @@ fun TimerDashboard(
     var showHelp by rememberSaveable { mutableStateOf(false) }
     var calendar by rememberSaveable { mutableStateOf(false) }
     val gridState = rememberLazyGridState()
+    val onlineContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { com.killersparrow1.clashtrackers.online.OnlineData.load(onlineContext) }
     VillageMaxedGate(export, selectedTag, model.playerName)
     val scrollBlur = rememberScrollBlur(gridState)
     // The clock ticks every second and hands this screen a new model; while the list is being scrolled or flung it keeps
@@ -167,6 +169,9 @@ fun TimerDashboard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (com.killersparrow1.clashtrackers.online.OnlineData.on) {
+                item(key = "profile", span = { GridItemSpan(maxLineSpan) }) { PlayerProfileCard(selectedTag) }
+            }
             if (shown.hasData) {
                 item(key = "village", span = { GridItemSpan(maxLineSpan) }) { VillageOverviewCard(shown, lastSync, busy, onSync, onPickTheme) }
             } else {

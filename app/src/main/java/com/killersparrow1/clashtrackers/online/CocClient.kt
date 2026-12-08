@@ -7,6 +7,7 @@ import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.decodeFromString
 
 /** The network side of the optional online features. Each call sends the user's key and the tag asked for, nothing else. */
 object CocClient {
@@ -24,6 +25,37 @@ object CocClient {
         return when (val r = get(key, "/players/${CocApi.pathTag(clean)}")) {
             is Result.Failed -> r
             is Result.Ok -> CocApi.parsePlayer(r.value)?.let { Result.Ok(it) } ?: Result.Failed(null, "The answer was not a player")
+        }
+    }
+
+    private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; isLenient = true }
+
+    private inline fun <reified T> decode(text: String): T? = runCatching { json.decodeFromString<T>(text) }.getOrNull()
+
+    suspend fun playerFull(c: Context, tag: String): Result<PlayerResponse> {
+        val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
+        val clean = CocApi.normaliseTag(tag) ?: return Result.Failed(null, "That does not look like a player tag")
+        return when (val r = get(key, "/players/${CocApi.pathTag(clean)}")) {
+            is Result.Failed -> r
+            is Result.Ok -> decode<PlayerResponse>(r.value)?.takeIf { it.tag.isNotEmpty() }?.let { Result.Ok(it) }
+                ?: Result.Failed(null, "The answer was not a player")
+        }
+    }
+
+    suspend fun currentWar(c: Context, clanTag: String): Result<CurrentWarResponse> {
+        val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
+        val clean = CocApi.normaliseTag(clanTag) ?: return Result.Failed(null, "That does not look like a clan tag")
+        return when (val r = get(key, "/clans/${CocApi.pathTag(clean)}/currentwar")) {
+            is Result.Failed -> r
+            is Result.Ok -> decode<CurrentWarResponse>(r.value)?.let { Result.Ok(it) } ?: Result.Failed(null, "The answer was not a war")
+        }
+    }
+
+    suspend fun goldPass(c: Context): Result<GoldPassResponse> {
+        val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
+        return when (val r = get(key, "/goldpass/seasons/current")) {
+            is Result.Failed -> r
+            is Result.Ok -> decode<GoldPassResponse>(r.value)?.let { Result.Ok(it) } ?: Result.Failed(null, "The answer was not a season")
         }
     }
 

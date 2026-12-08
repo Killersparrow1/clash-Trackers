@@ -639,4 +639,16 @@
     <string name="next_src_lab">Lab</string>
     <string name="next_src_pets">Pets</string>
     <string name="next_src_bb">Builder Base</string>
+    <string name="online_enable">Use the official game data</string>
+    <string name="online_clan_label">Clan tag (optional)</string>
+    <string name="online_clan_hint">Used for the clan war. Empty uses the clan on your profile.</string>
+    <string name="online_offline">Game servers not reachable, showing saved data</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_th">Town Hall %1$d</string>
+    <string name="profile_trophies">Trophies</string>
+    <string name="profile_best">Best</string>
+    <string name="profile_war_stars">War stars</string>
+    <string name="profile_donated">Donated</string>
+    <string name="profile_received">Received</string>
+    <string name="profile_no_league">Unranked</string>
 </resources>

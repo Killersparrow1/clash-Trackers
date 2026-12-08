@@ -306,6 +306,7 @@ internal fun GameDataAutoRefresh() {
     val context = LocalContext.current
     androidx.compose.runtime.LaunchedEffect(Unit) {
         DataUpdater.refreshIfDue(context)
+        runCatching { com.killersparrow1.clashtrackers.online.OnlineData.syncEnabled(context) }
         runCatching { com.killersparrow1.clashtrackers.update.SeasonConfigUpdater.refreshIfDue(context) }
         runCatching { com.killersparrow1.clashtrackers.update.FestivalCatalogUpdater.refreshIfDue(context) }
         // Pictures come from assets.clashk.ing (missing ones now, all of them again about weekly).

@@ -17,5 +17,14 @@ object OnlineKeyStore {
     /** The clan of the village last tested, so the raid weekend can be asked for. Not secret, but lives with the key. */
     fun clanTag(c: Context): String? = p(c).getString("clan", null)
     fun setClanTag(c: Context, tag: String?) { p(c).edit().putString("clan", tag).apply() }
+    /** The user's switch for the online features. Off means no call is ever made, even with a key saved. */
+    fun enabled(c: Context): Boolean = hasKey(c) && p(c).getBoolean("enabled", true)
+    fun setEnabled(c: Context, on: Boolean) { p(c).edit().putBoolean("enabled", on).apply() }
+
+    /** The clan tag typed in Settings, used for the war. Empty falls back to the clan seen on the profile. */
+    fun manualClan(c: Context): String? = p(c).getString("manual_clan", null)?.takeIf { it.isNotBlank() }
+    fun setManualClan(c: Context, tag: String?) { p(c).edit().putString("manual_clan", tag).apply() }
+    fun warClan(c: Context): String? = manualClan(c) ?: clanTag(c)
+
     fun remove(c: Context) { p(c).edit().clear().apply() }
 }
