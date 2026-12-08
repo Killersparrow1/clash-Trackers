@@ -675,4 +675,5 @@
         <item quantity="other">You have %1$d attacks left. Battle day ends in %2$s.</item>
     </plurals>
     <string name="war_reminder_setting">Remind me before a war ends if I have attacks left</string>
+    <string name="war_cwl_prefix">Clan War League</string>
 </resources>

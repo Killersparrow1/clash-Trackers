@@ -105,4 +105,24 @@ object CocApi {
         }
         return null
     }
+
+    /** The war tags of the last two rounds that already have real tags (`#0` is a round not yet drawn), newest last. */
+    fun cwlWarTags(group: LeagueGroupResponse): List<String> =
+        group.rounds.filter { r -> r.warTags.any { it != "#0" } }.takeLast(2).flatMap { it.warTags }.filter { it != "#0" }
+
+    /**
+     * Our clan's war among the league's wars, shown from our side. Prefers the one being fought, then the one being
+     * prepared, then the latest that ended.
+     */
+    fun pickCwlWar(wars: List<CurrentWarResponse>, clanTag: String): CurrentWarResponse? {
+        val me = normaliseTag(clanTag) ?: return null
+        val mine = wars.mapNotNull { w ->
+            when {
+                normaliseTag(w.clan?.tag ?: "") == me -> w
+                normaliseTag(w.opponent?.tag ?: "") == me -> w.copy(clan = w.opponent, opponent = w.clan)
+                else -> null
+            }
+        }
+        return mine.lastOrNull { it.state == "inWar" } ?: mine.lastOrNull { it.state == "preparation" } ?: mine.lastOrNull()
+    }
 }

@@ -105,18 +105,27 @@ object OnlineData {
         }
     }
 
+    /** The clan's war: the normal war if one is on, otherwise the Clan War League round, otherwise whatever the servers last said. */
     suspend fun refreshWar(c: Context): CocClient.Result.Failed? {
         load(c)
         if (!OnlineKeyStore.enabled(c)) return null
         val clan = OnlineKeyStore.warClan(c) ?: return null
-        return when (val r = CocClient.currentWar(c, clan)) {
-            is CocClient.Result.Ok -> {
-                war = r.value; offline = false
-                p(c).edit().putString("war", json.encodeToString(r.value)).putLong("war_at", System.currentTimeMillis()).apply()
-                null
+        fun live(w: CurrentWarResponse) = w.state == "preparation" || w.state == "inWar"
+        val regular = CocClient.currentWar(c, clan)
+        val regularWar = (regular as? CocClient.Result.Ok)?.value
+        var chosen: CurrentWarResponse? = regularWar?.takeIf { live(it) }
+        var failure: CocClient.Result.Failed? = regular as? CocClient.Result.Failed
+        if (chosen == null) {
+            when (val cwl = CocClient.cwlWar(c, clan)) {
+                is CocClient.Result.Ok -> { chosen = cwl.value; if (cwl.value != null) failure = null }
+                is CocClient.Result.Failed -> if (failure == null) failure = cwl
             }
-            is CocClient.Result.Failed -> { offline = true; r }
         }
+        val result = chosen ?: regularWar
+        if (result == null && failure != null) { offline = true; return failure }
+        war = result; offline = false
+        p(c).edit().putString("war", json.encodeToString(result)).putLong("war_at", System.currentTimeMillis()).apply()
+        return null
     }
 }
 

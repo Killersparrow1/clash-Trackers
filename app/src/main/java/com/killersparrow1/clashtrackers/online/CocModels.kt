@@ -57,7 +57,16 @@ data class CurrentWarResponse(
     val endTime: String? = null,
     val clan: WarClan? = null,
     val opponent: WarClan? = null,
+    /** True when this war is a Clan War League round (set by the app; the servers never send it). */
+    val cwl: Boolean = false,
 )
+
+@Serializable
+data class LeagueRound(val warTags: List<String> = emptyList())
+
+/** `GET /clans/{tag}/currentwar/leaguegroup`: the rounds of the current Clan War League. */
+@Serializable
+data class LeagueGroupResponse(val state: String = "", val rounds: List<LeagueRound> = emptyList())
 
 /** `GET /goldpass/seasons/current` (the plain `/goldpass` path does not exist). */
 @Serializable

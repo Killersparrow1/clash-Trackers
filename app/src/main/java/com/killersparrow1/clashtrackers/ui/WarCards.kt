@@ -53,7 +53,7 @@ internal fun WarCard(war: CurrentWarResponse, now: Long) {
                     Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
                     if (war.teamSize > 0) {
                         Text(
-                            stringResource(R.string.war_size, war.teamSize, war.teamSize),
+                            (if (war.cwl) stringResource(R.string.war_cwl_prefix) + " · " else "") + stringResource(R.string.war_size, war.teamSize, war.teamSize),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

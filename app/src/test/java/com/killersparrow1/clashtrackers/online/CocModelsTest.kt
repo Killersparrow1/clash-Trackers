@@ -33,4 +33,21 @@ class CocModelsTest {
     @Test fun goldPassReads() {
         assertEquals("20261201T080000.000Z", json.decodeFromString<GoldPassResponse>("""{"startTime":"20261101T080000.000Z","endTime":"20261201T080000.000Z"}""").endTime)
     }
+
+    @Test fun cwlTagsSkipUndrawnRounds() {
+        val g = json.decodeFromString<LeagueGroupResponse>(
+            """{"state":"inWar","rounds":[{"warTags":["#A","#B"]},{"warTags":["#C","#D"]},{"warTags":["#E","#F"]},{"warTags":["#0","#0"]}]}""",
+        )
+        assertEquals(listOf("#C", "#D", "#E", "#F"), CocApi.cwlWarTags(g))
+    }
+
+    @Test fun cwlPicksOursFromOurSide() {
+        fun w(state: String, a: String, b: String) = CurrentWarResponse(state = state, clan = WarClan(tag = a, name = a), opponent = WarClan(tag = b, name = b))
+        val wars = listOf(w("warEnded", "#ME", "#X"), w("inWar", "#Y", "#ME"), w("preparation", "#ME", "#Z"), w("inWar", "#P", "#Q"))
+        val picked = CocApi.pickCwlWar(wars, "#me")!!
+        assertEquals("inWar", picked.state)
+        assertEquals("#ME", picked.clan?.tag)
+        assertEquals("#Y", picked.opponent?.tag)
+        assertEquals(null, CocApi.pickCwlWar(listOf(w("inWar", "#P", "#Q")), "#ME"))
+    }
 }

@@ -51,6 +51,23 @@ object CocClient {
         }
     }
 
+    /**
+     * The clan's Clan War League war that matters now, or Ok(null) when the clan is not in a league. Looks at the last two
+     * rounds (one is fought while the next is prepared), so up to eight small calls.
+     */
+    suspend fun cwlWar(c: Context, clanTag: String): Result<CurrentWarResponse?> {
+        val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
+        val clean = CocApi.normaliseTag(clanTag) ?: return Result.Failed(null, "That does not look like a clan tag")
+        val group = when (val r = get(key, "/clans/${CocApi.pathTag(clean)}/currentwar/leaguegroup")) {
+            is Result.Failed -> return if (r.error == CocApi.Error.NotFound) Result.Ok(null) else r
+            is Result.Ok -> decode<LeagueGroupResponse>(r.value) ?: return Result.Ok(null)
+        }
+        val wars = CocApi.cwlWarTags(group).mapNotNull { tag ->
+            (get(key, "/clanwarleagues/wars/${CocApi.pathTag(tag)}") as? Result.Ok)?.let { decode<CurrentWarResponse>(it.value) }
+        }
+        return Result.Ok(CocApi.pickCwlWar(wars, clean)?.copy(cwl = true))
+    }
+
     suspend fun goldPass(c: Context): Result<GoldPassResponse> {
         val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
         return when (val r = get(key, "/goldpass/seasons/current")) {
