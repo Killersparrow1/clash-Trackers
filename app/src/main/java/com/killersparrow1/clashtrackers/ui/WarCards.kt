@@ -125,7 +125,7 @@ internal fun GoldPassCard(official: GoldPassResponse?, fallbackEnd: Long?, now: 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Image(painterResource(R.drawable.ev_season), contentDescription = null, modifier = Modifier.size(40.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.gold_pass_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.gold_pass_season_title), style = MaterialTheme.typography.titleMedium)
                     Text(
                         stringResource(if (official?.endTime != null) R.string.gold_pass_exact else R.string.gold_pass_estimated),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

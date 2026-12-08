@@ -660,7 +660,7 @@
     <string name="war_ends_in">Ends in %1$s</string>
     <string name="war_vs">vs</string>
     <string name="war_join_clan">Join a clan to follow its wars here.</string>
-    <string name="gold_pass_title">Gold Pass season</string>
+    <string name="gold_pass_season_title">Gold Pass season</string>
     <string name="gold_pass_exact">Exact times from the game servers</string>
     <string name="gold_pass_estimated">Estimated date</string>
     <string name="war_widget_name">Clan war</string>
