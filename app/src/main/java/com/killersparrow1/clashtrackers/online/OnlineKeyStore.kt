@@ -14,5 +14,8 @@ object OnlineKeyStore {
     fun key(c: Context): String? = p(c).getString("key", null)?.takeIf { it.isNotBlank() }
     fun hasKey(c: Context) = key(c) != null
     fun save(c: Context, key: String) { p(c).edit().putString("key", key.trim()).apply() }
+    /** The clan of the village last tested, so the raid weekend can be asked for. Not secret, but lives with the key. */
+    fun clanTag(c: Context): String? = p(c).getString("clan", null)
+    fun setClanTag(c: Context, tag: String?) { p(c).edit().putString("clan", tag).apply() }
     fun remove(c: Context) { p(c).edit().clear().apply() }
 }

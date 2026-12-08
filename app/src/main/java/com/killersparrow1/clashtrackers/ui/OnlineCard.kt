@@ -92,6 +92,7 @@ internal fun OnlineCard(selectedTag: String?) {
                             is CocClient.Result.Ok -> {
                                 isError = false
                                 val p = r.value
+                                OnlineKeyStore.setClanTag(context, p.clanTag)
                                 status = context.getString(
                                     R.string.online_ok, p.name, p.townHall?.toString() ?: "?", p.clanName ?: context.getString(R.string.online_no_clan),
                                 )

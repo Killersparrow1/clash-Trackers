@@ -27,6 +27,20 @@ object CocClient {
         }
     }
 
+    /** When the current season ends, from the game servers. */
+    suspend fun seasonEnd(c: Context): Long? {
+        val key = OnlineKeyStore.key(c) ?: return null
+        return (get(key, "/goldpass/seasons/current") as? Result.Ok)?.let { CocApi.parseSeasonEnd(it.value) }
+    }
+
+    /** Start of the clan's current or coming raid weekend, or null. */
+    suspend fun raidStart(c: Context, clanTag: String, now: Long): Long? {
+        val key = OnlineKeyStore.key(c) ?: return null
+        val tag = CocApi.normaliseTag(clanTag) ?: return null
+        return (get(key, "/clans/${CocApi.pathTag(tag)}/capitalraidseasons?limit=2") as? Result.Ok)
+            ?.let { CocApi.parseRaidStart(it.value, now) }
+    }
+
     /** One GET with up to three tries for busy answers (waiting 1, 2, then 4 seconds, or the server's Retry-After). */
     private suspend fun get(key: String, path: String): Result<String> = withContext(Dispatchers.IO) {
         var last: Result.Failed = Result.Failed(null, "No answer")

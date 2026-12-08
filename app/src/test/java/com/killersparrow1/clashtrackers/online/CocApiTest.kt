@@ -45,4 +45,13 @@ class CocApiTest {
         assertNull(CocApi.parsePlayer("not json"))
         assertNull(CocApi.parsePlayer("""{"name":"x"}"""))
     }
+
+    @Test fun timesAndDates() {
+        assertEquals(1796112000L, CocApi.parseTime("20261201T080000.000Z"))
+        assertNull(CocApi.parseTime("nope"))
+        assertEquals(1796112000L, CocApi.parseSeasonEnd("""{"startTime":"20261101T080000.000Z","endTime":"20261201T080000.000Z"}"""))
+        val raids = """{"items":[{"startTime":"20261204T070000.000Z","endTime":"20261207T070000.000Z"},{"startTime":"20261127T070000.000Z","endTime":"20261130T070000.000Z"}]}"""
+        assertEquals(CocApi.parseTime("20261204T070000.000Z"), CocApi.parseRaidStart(raids, CocApi.parseTime("20261205T000000.000Z")!!))
+        assertNull(CocApi.parseRaidStart(raids, CocApi.parseTime("20261210T000000.000Z")!!))
+    }
 }

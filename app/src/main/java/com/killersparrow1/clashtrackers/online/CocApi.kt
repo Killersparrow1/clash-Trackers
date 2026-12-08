@@ -79,4 +79,30 @@ object CocApi {
             league = tier?.let { str(it, "name") },
         )
     }
+
+    /** The game's time format, `20261201T080000.000Z`, as epoch seconds; null when it is not that. */
+    fun parseTime(text: String?): Long? = text?.let {
+        runCatching {
+            java.time.LocalDateTime.parse(it.substringBefore('.').removeSuffix("Z"), java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss"))
+                .toEpochSecond(java.time.ZoneOffset.UTC)
+        }.getOrNull()
+    }
+
+    /** `GET /goldpass/seasons/current`: when the current season ends. */
+    fun parseSeasonEnd(text: String): Long? {
+        val o = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
+        return parseTime((o["endTime"] as? JsonPrimitive)?.takeIf { it.isString }?.content)
+    }
+
+    /** `GET /clans/{tag}/capitalraidseasons?limit=1`: the start of the raid weekend that has not ended at [now], or null. */
+    fun parseRaidStart(text: String, now: Long): Long? {
+        val items = runCatching { Json.parseToJsonElement(text).jsonObject["items"] as? kotlinx.serialization.json.JsonArray }.getOrNull() ?: return null
+        for (e in items) {
+            val o = e as? JsonObject ?: continue
+            val start = parseTime((o["startTime"] as? JsonPrimitive)?.content) ?: continue
+            val end = parseTime((o["endTime"] as? JsonPrimitive)?.content) ?: continue
+            if (end > now) return start
+        }
+        return null
+    }
 }
