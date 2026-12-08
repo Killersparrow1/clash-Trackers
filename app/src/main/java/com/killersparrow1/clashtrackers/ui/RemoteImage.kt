@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 /** Pictures the official game servers point to (league and clan badges), saved on the phone so they load once. */
 internal object RemoteImage {
     private const val MAX_BYTES = 300_000
-    private val HOSTS = setOf("api-assets.clashofclans.com")
+    private val HOSTS = setOf("api-assets.clashofclans.com", "assets.clashk.ing")
 
     private fun file(c: Context, url: String) = File(File(c.applicationContext.cacheDir, "online_img").apply { mkdirs() }, "${url.hashCode().toUInt()}.png")
 
@@ -45,9 +45,16 @@ internal object RemoteImage {
     }
 }
 
+/** The first of [urls] that loads, so a ClashKing picture can be tried before the game servers' own. */
 @Composable
-internal fun rememberRemoteImage(url: String?): ImageBitmap? {
+internal fun rememberRemoteImage(vararg urls: String?): ImageBitmap? {
     val context = LocalContext.current
-    val image by produceState<ImageBitmap?>(null, url) { value = RemoteImage.load(context, url)?.asImageBitmap() }
+    val key = urls.toList()
+    val image by produceState<ImageBitmap?>(null, key) {
+        for (u in key) {
+            val bmp = RemoteImage.load(context, u)
+            if (bmp != null) { value = bmp.asImageBitmap(); break }
+        }
+    }
     return image
 }

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,7 +48,7 @@ internal fun WarCard(war: CurrentWarResponse, now: Long) {
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(painterResource(R.drawable.ic_stat_swords), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Image(painterResource(R.drawable.game_clan_war), contentDescription = null, modifier = Modifier.size(36.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
                     if (war.teamSize > 0) {
@@ -82,7 +81,7 @@ private fun Side(c: WarClan?, modifier: Modifier) {
         badge?.let { Image(it, contentDescription = null, modifier = Modifier.size(40.dp)) }
         Text(c?.name ?: "", style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center, maxLines = 1)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(painterResource(R.drawable.ic_stat_star), contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+            Image(painterResource(R.drawable.game_war_star), contentDescription = null, modifier = Modifier.size(22.dp))
             Text("${c?.stars ?: 0}", style = MaterialTheme.typography.headlineSmall)
         }
         Text(
@@ -101,7 +100,7 @@ internal fun JoinClanCard() {
         shape = MaterialTheme.shapes.extraLarge,
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(painterResource(R.drawable.ic_stat_swords), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Image(painterResource(R.drawable.game_clan_war), contentDescription = null, modifier = Modifier.size(36.dp))
             Text(stringResource(R.string.war_join_clan), style = MaterialTheme.typography.bodyMedium)
         }
     }
@@ -123,7 +122,7 @@ internal fun GoldPassCard(official: GoldPassResponse?, fallbackEnd: Long?, now: 
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Image(painterResource(R.drawable.ev_season), contentDescription = null, modifier = Modifier.size(40.dp))
+                Image(painterResource(R.drawable.game_gold_pass), contentDescription = null, modifier = Modifier.size(44.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.gold_pass_season_title), style = MaterialTheme.typography.titleMedium)
                     Text(

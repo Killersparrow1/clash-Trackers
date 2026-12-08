@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,7 +50,10 @@ internal fun profileLine(p: com.killersparrow1.clashtrackers.online.PlayerRespon
 /** The league picture from the game servers' own art, or nothing while it loads or is not available. */
 @Composable
 internal fun LeagueBadge(p: com.killersparrow1.clashtrackers.online.PlayerResponse, size: androidx.compose.ui.unit.Dp) {
-    val league = rememberRemoteImage(p.leagueTier?.iconUrls?.large ?: p.leagueTier?.iconUrls?.small)
+    // ClashKing's league art is tried first (named like "golem_league_21"), then the picture the game servers point to.
+    val ck = p.leagueTier?.name?.takeIf { it.isNotBlank() }?.lowercase()?.replace(Regex("[^a-z0-9]+"), "_")?.trim('_')
+        ?.let { "https://assets.clashk.ing/leagues/league-tier/$it.png" }
+    val league = rememberRemoteImage(ck, p.leagueTier?.iconUrls?.large, p.leagueTier?.iconUrls?.small)
     league?.let { Image(it, contentDescription = null, modifier = Modifier.size(size)) }
 }
 
@@ -60,11 +62,11 @@ internal fun LeagueBadge(p: com.killersparrow1.clashtrackers.online.PlayerRespon
 internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse) {
     val nf = NumberFormat.getIntegerInstance()
     val tiles = buildList {
-        if (p.trophies > 0) add(Triple(R.drawable.ic_stat_trophy, R.string.profile_trophies, nf.format(p.trophies)))
-        if (p.bestTrophies > 0) add(Triple(R.drawable.ic_stat_trophy, R.string.profile_best, nf.format(p.bestTrophies)))
-        if (p.warStars > 0) add(Triple(R.drawable.ic_stat_star, R.string.profile_war_stars, nf.format(p.warStars)))
-        if (p.donations > 0) add(Triple(R.drawable.ic_stat_give, R.string.profile_donated, nf.format(p.donations)))
-        if (p.donationsReceived > 0) add(Triple(R.drawable.ic_stat_get, R.string.profile_received, nf.format(p.donationsReceived)))
+        if (p.trophies > 0) add(Triple(R.drawable.game_trophy, R.string.profile_trophies, nf.format(p.trophies)))
+        if (p.bestTrophies > 0) add(Triple(R.drawable.game_trophy_best, R.string.profile_best, nf.format(p.bestTrophies)))
+        if (p.warStars > 0) add(Triple(R.drawable.game_war_star, R.string.profile_war_stars, nf.format(p.warStars)))
+        if (p.donations > 0) add(Triple(R.drawable.game_donated, R.string.profile_donated, nf.format(p.donations)))
+        if (p.donationsReceived > 0) add(Triple(R.drawable.game_received, R.string.profile_received, nf.format(p.donationsReceived)))
     }
     if (tiles.isNotEmpty()) {
         FlowRow(
@@ -112,7 +114,7 @@ private fun Tile(icon: Int, label: String, value: String, modifier: Modifier) {
     Surface(modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
             Text(value, style = MaterialTheme.typography.titleMedium)

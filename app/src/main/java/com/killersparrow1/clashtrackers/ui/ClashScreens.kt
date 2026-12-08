@@ -61,7 +61,10 @@ internal fun EventsPage(now: Long) {
     val online = com.killersparrow1.clashtrackers.online.OnlineData
     val liveWar = online.war?.takeIf { online.on && it.isLive() }
     // While the servers report a real war, their numbers replace the generic "CWL war days" card.
-    val events = if (liveWar != null) allEvents.filter { it.id != GameEvents.CWL_WARS } else allEvents
+    // The season card with exact times from the game servers replaces the estimated "season end" card (ClashKing's date
+    // stays as the fallback whenever the servers have not answered).
+    val officialPass = online.goldPass?.takeIf { online.on && it.endTime != null }
+    val events = allEvents.filter { (liveWar == null || it.id != GameEvents.CWL_WARS) && (officialPass == null || it.id != GameEvents.SEASON_END) }
     // The latest successful sync of either source (the schedule file or ClashKing's dates).
     val syncedAt = maxOf(EventsStore.updatedAt, ClashKingDatesStore.updatedAt)
     var refreshing by remember { mutableStateOf(false) }
@@ -86,10 +89,8 @@ internal fun EventsPage(now: Long) {
                 }
             }
         }
-        if (online.on || dates?.seasonEnd != null) {
-            item(key = "gold_pass") {
-                GoldPassCard(if (online.on) online.goldPass else null, dates?.seasonEnd, now)
-            }
+        if (officialPass != null) {
+            item(key = "gold_pass") { GoldPassCard(officialPass, null, now) }
         }
         if (online.on && online.offline) {
             item(key = "online_offline") {
