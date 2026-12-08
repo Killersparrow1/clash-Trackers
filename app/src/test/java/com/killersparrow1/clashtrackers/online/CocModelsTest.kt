@@ -43,11 +43,11 @@ class CocModelsTest {
 
     @Test fun cwlPicksOursFromOurSide() {
         fun w(state: String, a: String, b: String) = CurrentWarResponse(state = state, clan = WarClan(tag = a, name = a), opponent = WarClan(tag = b, name = b))
-        val wars = listOf(w("warEnded", "#ME", "#X"), w("inWar", "#Y", "#ME"), w("preparation", "#ME", "#Z"), w("inWar", "#P", "#Q"))
-        val picked = CocApi.pickCwlWar(wars, "#me")!!
+        val wars = listOf(w("warEnded", "#2PP", "#8Q8"), w("inWar", "#9Y9", "#2PP"), w("preparation", "#2PP", "#LL0"), w("inWar", "#PP0", "#QQ0"))
+        val picked = CocApi.pickCwlWar(wars, "#2pp")!!
         assertEquals("inWar", picked.state)
-        assertEquals("#ME", picked.clan?.tag)
-        assertEquals("#Y", picked.opponent?.tag)
-        assertEquals(null, CocApi.pickCwlWar(listOf(w("inWar", "#P", "#Q")), "#ME"))
+        assertEquals("#2PP", picked.clan?.tag)
+        assertEquals("#9Y9", picked.opponent?.tag)
+        assertEquals(null, CocApi.pickCwlWar(listOf(w("inWar", "#PP0", "#QQ0")), "#2PP"))
     }
 }
