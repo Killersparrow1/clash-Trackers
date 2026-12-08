@@ -47,6 +47,25 @@ internal fun profileLine(p: com.killersparrow1.clashtrackers.online.PlayerRespon
         p.clan?.name?.takeIf { it.isNotBlank() },
     ).joinToString(" · ").ifBlank { null }
 
+/** League badge and name, then the clan's badge and name: "[badge] Golem League 21 · [flag] Clan". */
+@Composable
+internal fun ProfileLine(p: com.killersparrow1.clashtrackers.online.PlayerResponse) {
+    val clanBadge = rememberRemoteImage(p.clan?.badgeUrls?.small, p.clan?.badgeUrls?.medium, p.clan?.badgeUrls?.large)
+    val league = p.leagueTier?.name?.takeIf { it.isNotBlank() }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        LeagueBadge(p, 24.dp)
+        Text(league ?: stringResource(R.string.profile_no_league), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (p.clan != null) {
+            Text("·", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            clanBadge?.let { Image(it, contentDescription = null, modifier = Modifier.size(24.dp)) }
+            Text(p.clan.name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        } else {
+            Text("·", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.profile_no_clan), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
 /** The league picture from the game servers' own art, or nothing while it loads or is not available. */
 @Composable
 internal fun LeagueBadge(p: com.killersparrow1.clashtrackers.online.PlayerResponse, size: androidx.compose.ui.unit.Dp) {

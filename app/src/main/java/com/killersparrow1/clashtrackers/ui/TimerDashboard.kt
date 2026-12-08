@@ -438,16 +438,7 @@ private fun VillageOverviewCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    online?.let { p ->
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            LeagueBadge(p, 22.dp)
-                            Text(
-                                profileLine(p) ?: stringResource(R.string.profile_no_clan),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
+                    online?.let { ProfileLine(it) }
                 }
                 if (picture != null) {
                     Spacer(Modifier.size(12.dp))
