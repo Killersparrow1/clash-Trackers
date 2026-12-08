@@ -169,11 +169,11 @@ fun TimerDashboard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (com.killersparrow1.clashtrackers.online.OnlineData.on) {
+            if (com.killersparrow1.clashtrackers.online.OnlineData.on && !shown.hasData) {
                 item(key = "profile", span = { GridItemSpan(maxLineSpan) }) { PlayerProfileCard(selectedTag) }
             }
             if (shown.hasData) {
-                item(key = "village", span = { GridItemSpan(maxLineSpan) }) { VillageOverviewCard(shown, lastSync, busy, onSync, onPickTheme) }
+                item(key = "village", span = { GridItemSpan(maxLineSpan) }) { VillageOverviewCard(shown, lastSync, busy, onSync, onPickTheme, selectedTag) }
             } else {
                 item(key = "welcome", span = { GridItemSpan(maxLineSpan) }) {
                     SectionCard(stringResource(R.string.welcome_title)) {
@@ -400,7 +400,10 @@ private fun AccountSwitcherBar(
 @Composable
 private fun VillageOverviewCard(
     model: WidgetModel, last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit, onPickTheme: (String) -> Unit,
+    selectedTag: String? = null,
 ) {
+    // With the online features on, the official profile is folded into this card (league, clan and the figures).
+    val online = rememberOnlineProfile(selectedTag)
     var pickTheme by rememberSaveable { mutableStateOf(false) }
     val failed = last?.ok == false
     var showDetails by rememberSaveable { mutableStateOf(false) }
@@ -435,6 +438,16 @@ private fun VillageOverviewCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    online?.let { p ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            LeagueBadge(p, 22.dp)
+                            Text(
+                                profileLine(p) ?: stringResource(R.string.profile_no_clan),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
                 if (picture != null) {
                     Spacer(Modifier.size(12.dp))
@@ -486,6 +499,7 @@ private fun VillageOverviewCard(
                     )
                 }
             }
+            online?.let { ProfileTiles(it) }
             if (failed) {
                 Text(stringResource(R.string.sync_failed), style = MaterialTheme.typography.titleMedium)
                 last?.let { SelectionContainer { Text(SyncRunner.plainText(it.message), style = MaterialTheme.typography.bodyMedium) } }
