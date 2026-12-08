@@ -49,7 +49,19 @@ internal fun EventsPage(now: Long) {
     ClashKingDatesStore.load(context)
     val config = EventsStore.config
     val dates = ClashKingDatesStore.dates
-    val events = remember(now / 30, config, dates) { GameEvents.upcoming(now, config, dates) }
+    val allEvents = remember(now / 30, config, dates) { GameEvents.upcoming(now, config, dates) }
+    val onlineContext = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        com.killersparrow1.clashtrackers.online.OnlineData.load(onlineContext)
+        if (com.killersparrow1.clashtrackers.online.OnlineData.on) {
+            com.killersparrow1.clashtrackers.online.OnlineData.refreshWar(onlineContext)
+            com.killersparrow1.clashtrackers.online.OnlineData.refreshGoldPass(onlineContext)
+        }
+    }
+    val online = com.killersparrow1.clashtrackers.online.OnlineData
+    val liveWar = online.war?.takeIf { online.on && it.isLive() }
+    // While the servers report a real war, their numbers replace the generic "CWL war days" card.
+    val events = if (liveWar != null) allEvents.filter { it.id != GameEvents.CWL_WARS } else allEvents
     // The latest successful sync of either source (the schedule file or ClashKing's dates).
     val syncedAt = maxOf(EventsStore.updatedAt, ClashKingDatesStore.updatedAt)
     var refreshing by remember { mutableStateOf(false) }
@@ -65,6 +77,25 @@ internal fun EventsPage(now: Long) {
         contentPadding = listPadding(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (online.on) {
+            item(key = "online_war") {
+                when {
+                    liveWar != null -> WarCard(liveWar, now)
+                    online.player != null && online.player?.clan == null && com.killersparrow1.clashtrackers.online.OnlineKeyStore.manualClan(onlineContext) == null -> JoinClanCard()
+                    else -> Unit
+                }
+            }
+        }
+        if (online.on || dates?.seasonEnd != null) {
+            item(key = "gold_pass") {
+                GoldPassCard(if (online.on) online.goldPass else null, dates?.seasonEnd, now)
+            }
+        }
+        if (online.on && online.offline) {
+            item(key = "online_offline") {
+                Text(stringResource(R.string.online_offline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+        }
         items(events, key = { it.id }) { e ->
             val name = e.name ?: stringResource(eventName(e.id))
             val left = Bedtime.durationLabel((e.target - now).coerceAtLeast(0))

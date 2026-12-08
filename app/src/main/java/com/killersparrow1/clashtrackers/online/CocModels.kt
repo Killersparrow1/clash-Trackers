@@ -4,10 +4,13 @@ import kotlinx.serialization.Serializable
 
 /** The parts of the official API's answers the app uses. Unknown fields are ignored, missing ones fall back to defaults. */
 @Serializable
-data class ClanRef(val tag: String = "", val name: String = "")
+data class IconUrls(val small: String? = null, val medium: String? = null, val large: String? = null)
 
 @Serializable
-data class LeagueTier(val name: String = "")
+data class ClanRef(val tag: String = "", val name: String = "", val badgeUrls: IconUrls? = null)
+
+@Serializable
+data class LeagueTier(val name: String = "", val iconUrls: IconUrls? = null)
 
 @Serializable
 data class PlayerResponse(
@@ -30,6 +33,7 @@ data class WarClan(
     val stars: Int = 0,
     val destructionPercentage: Double = 0.0,
     val attacks: Int = 0,
+    val badgeUrls: IconUrls? = null,
 )
 
 @Serializable

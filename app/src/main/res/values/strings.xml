@@ -651,4 +651,16 @@
     <string name="profile_donated">Donated</string>
     <string name="profile_received">Received</string>
     <string name="profile_no_league">Unranked</string>
+    <string name="profile_no_clan">Not in a clan</string>
+    <string name="war_preparation">War: preparation day</string>
+    <string name="war_battle">War: battle day</string>
+    <string name="war_ended">War: finished</string>
+    <string name="war_size">%1$d vs %2$d</string>
+    <string name="war_starts_in">Starts in %1$s</string>
+    <string name="war_ends_in">Ends in %1$s</string>
+    <string name="war_vs">vs</string>
+    <string name="war_join_clan">Join a clan to follow its wars here.</string>
+    <string name="gold_pass_title">Gold Pass season</string>
+    <string name="gold_pass_exact">Exact times from the game servers</string>
+    <string name="gold_pass_estimated">Estimated date</string>
 </resources>
