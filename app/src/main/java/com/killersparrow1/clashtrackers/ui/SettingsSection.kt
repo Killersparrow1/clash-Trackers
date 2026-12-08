@@ -435,7 +435,15 @@ fun SettingsSection(
                 )
             }
         }
-        SectionCard(stringResource(R.string.settings_section_builders)) {
+        CollapsibleCard(stringResource(R.string.settings_section_potions), "settings_potions") {
+            Text(stringResource(R.string.settings_potions_desc), style = MaterialTheme.typography.bodyMedium)
+            HoursSetting(stringResource(R.string.potion_builder), icon = "builder_potion", seconds = b.builderPotionSavingSec, range = 1..47) { value -> boosts { it.copy(builderPotionSavingSec = value) } }
+            HoursSetting(stringResource(R.string.potion_bite), icon = "builder_bite", seconds = b.builderBiteSavingSec, range = 1..23) { value -> boosts { it.copy(builderBiteSavingSec = value) } }
+            HoursSetting(stringResource(R.string.potion_soup), icon = "study_soup", seconds = b.studySoupSavingSec, range = 1..23) { value -> boosts { it.copy(studySoupSavingSec = value) } }
+            HoursSetting(stringResource(R.string.potion_research), icon = "research_potion", seconds = b.researchPotionSavingSec, range = 1..47) { value -> boosts { it.copy(researchPotionSavingSec = value) } }
+            HoursSetting(stringResource(R.string.potion_pet), icon = "pet_potion", seconds = b.petPotionSavingSec, range = 1..47) { value -> boosts { it.copy(petPotionSavingSec = value) } }
+        }
+        CollapsibleCard(stringResource(R.string.settings_section_builders_helpers), "settings_helpers") {
             val derived = export?.derivedTotalBuilders ?: AppSettings.DEFAULT_TOTAL_BUILDERS
             NumberSetting(
                 title = stringResource(R.string.settings_total_builders),
@@ -450,16 +458,6 @@ fun SettingsSection(
             SwitchRow(stringResource(R.string.settings_boost_goblin), b.boostsApplyToGoblin) { on ->
                 boosts { it.copy(boostsApplyToGoblin = on) }
             }
-        }
-        CollapsibleCard(stringResource(R.string.settings_section_potions), "settings_potions") {
-            Text(stringResource(R.string.settings_potions_desc), style = MaterialTheme.typography.bodyMedium)
-            HoursSetting(stringResource(R.string.potion_builder), icon = "builder_potion", seconds = b.builderPotionSavingSec, range = 1..47) { value -> boosts { it.copy(builderPotionSavingSec = value) } }
-            HoursSetting(stringResource(R.string.potion_bite), icon = "builder_bite", seconds = b.builderBiteSavingSec, range = 1..23) { value -> boosts { it.copy(builderBiteSavingSec = value) } }
-            HoursSetting(stringResource(R.string.potion_soup), icon = "study_soup", seconds = b.studySoupSavingSec, range = 1..23) { value -> boosts { it.copy(studySoupSavingSec = value) } }
-            HoursSetting(stringResource(R.string.potion_research), icon = "research_potion", seconds = b.researchPotionSavingSec, range = 1..47) { value -> boosts { it.copy(researchPotionSavingSec = value) } }
-            HoursSetting(stringResource(R.string.potion_pet), icon = "pet_potion", seconds = b.petPotionSavingSec, range = 1..47) { value -> boosts { it.copy(petPotionSavingSec = value) } }
-        }
-        CollapsibleCard(stringResource(R.string.settings_section_helpers), "settings_helpers") {
             Text(stringResource(R.string.settings_helpers_desc), style = MaterialTheme.typography.bodyMedium)
             NumberSetting(
                 title = stringResource(R.string.helper_apprentice),

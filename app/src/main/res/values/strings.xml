@@ -162,6 +162,7 @@
     <string name="settings_reset_text">Restore builder, boost, helper and notification defaults. Your name, saved village and widget countdown preference will stay unchanged.</string>
     <string name="settings_reset_title">Reset settings?</string>
     <string name="settings_section_builders">Builders</string>
+    <string name="settings_section_builders_helpers">Builders &amp; Helpers</string>
     <string name="settings_section_helpers">Helpers</string>
     <string name="settings_section_notifications">Notifications</string>
     <string name="settings_section_potions">Potions and snacks</string>
