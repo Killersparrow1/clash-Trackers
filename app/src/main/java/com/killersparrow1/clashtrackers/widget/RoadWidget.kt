@@ -207,6 +207,8 @@ object RoadWidgetUpdater {
 /** Setup screen for the Road to max widget: the account (when there are several) and the theme. */
 open class RoadWidgetConfigActivity : ComponentActivity() {
     protected open val titleRes: Int = R.string.road_widget_name
+    /** Offers Standard / Minimal (used by Next up). */
+    protected open val chooseStyle: Boolean = false
     protected open suspend fun redraw(context: Context) { RoadWidgetUpdater.updateAll(context, force = true) }
 
     override fun attachBaseContext(newBase: Context) {
@@ -237,8 +239,10 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                     val accounts by repo.accounts.collectAsState(initial = emptyList())
                     var theme by rememberSaveable { mutableStateOf<String?>(null) }
                     var tag by rememberSaveable { mutableStateOf<String?>(null) }
+                    var minimal by rememberSaveable { mutableStateOf(false) }
                     androidx.compose.runtime.LaunchedEffect(appWidgetId) {
                         theme = repo.getWidgetTheme(appWidgetId)
+                        minimal = repo.getWidgetStyle(appWidgetId) == StateRepository.WIDGET_STYLE_MINIMAL
                         tag = repo.getWidgetAccount(appWidgetId) ?: repo.selectedAccountTag.first()
                     }
                     androidx.compose.runtime.LaunchedEffect(accounts) {
@@ -263,6 +267,13 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                            if (chooseStyle) {
+                                Text(stringResource(R.string.widget_style), style = MaterialTheme.typography.titleMedium)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilterChip(selected = !minimal, onClick = { minimal = false }, label = { Text(stringResource(R.string.widget_style_list)) })
+                                    FilterChip(selected = minimal, onClick = { minimal = true }, label = { Text(stringResource(R.string.widget_style_minimal)) })
+                                }
+                            }
                             Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleMedium)
                             themes.forEach { (key, label) ->
                                 FilterChip(selected = theme == key, onClick = { theme = key }, label = { Text(label) }, modifier = Modifier.fillMaxWidth())
@@ -274,6 +285,10 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                 scope.launch {
                                     tag?.let { repo.setWidgetAccount(appWidgetId, it) }
                                     repo.setWidgetTheme(appWidgetId, theme ?: "material_you")
+                                    if (chooseStyle) repo.setWidgetStyle(
+                                        appWidgetId,
+                                        if (minimal) StateRepository.WIDGET_STYLE_MINIMAL else StateRepository.WIDGET_STYLE_LIST,
+                                    )
                                     redraw(this@RoadWidgetConfigActivity)
                                     setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
                                     finish()

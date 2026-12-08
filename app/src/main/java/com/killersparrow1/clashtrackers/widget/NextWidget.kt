@@ -69,7 +69,9 @@ object NextWidgetUpdater {
         for (id in ids) {
             runCatching {
                 val model = WidgetUpdater.modelFor(app, id).first
-                manager.updateAppWidget(id, render(app, renderer, model, nextRow(model)))
+                val minimal = com.killersparrow1.clashtrackers.data.StateRepository(app).getWidgetStyle(id) ==
+                    com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
+                manager.updateAppWidget(id, if (minimal) renderMinimal(app, model, nextRow(model)) else render(app, renderer, model, nextRow(model)))
             }
         }
         return ids.size
@@ -124,6 +126,43 @@ object NextWidgetUpdater {
         return rv
     }
 
+    /** Minimal style: the same information in black, white and red dot-matrix type (it ignores the colour theme). */
+    private fun renderMinimal(context: Context, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?): RemoteViews {
+        val ctx = LanguageManager.wrap(context)
+        val rv = RemoteViews(context.packageName, R.layout.widget_next_minimal)
+        rv.setOnClickPendingIntent(R.id.panel, openApp(context))
+        val white = 0xFFFFFFFF.toInt(); val grey = 0xFF8A8A8A.toInt(); val red = 0xFFD71921.toInt()
+        val nowMs = System.currentTimeMillis()
+        val segment = row?.finishAt?.let { com.killersparrow1.clashtrackers.core.Countdown.segment(it, nowMs, model.text.day) }
+        if (row == null || segment == null) {
+            rv.setViewVisibility(R.id.chrono, View.GONE)
+            rv.setViewVisibility(R.id.text, View.VISIBLE)
+            val empty = ctx.getString(R.string.next_widget_empty).uppercase()
+            rv.setTextViewText(R.id.text, empty)
+            WidgetTextImage.applyDoto(ctx, rv, R.id.text, R.id.text_img, empty, 18f, red, 220f)
+            val who = model.playerName.uppercase()
+            rv.setTextViewText(R.id.title, who)
+            WidgetTextImage.applyDoto(ctx, rv, R.id.title, R.id.title_img, who, 12f, grey, 220f)
+            rv.setTextViewText(R.id.at, "")
+            rv.setViewVisibility(R.id.at_img, View.GONE)
+            return rv
+        }
+        rv.setViewVisibility(R.id.text, View.GONE)
+        rv.setViewVisibility(R.id.text_img, View.GONE)
+        rv.setViewVisibility(R.id.chrono, View.VISIBLE)
+        val label = row.label.uppercase()
+        rv.setTextViewText(R.id.title, label)
+        WidgetTextImage.applyDoto(ctx, rv, R.id.title, R.id.title_img, label, 12f, grey, 220f)
+        rv.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
+        rv.setChronometerCountDown(R.id.chrono, true)
+        val fmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT, FormatStyle.SHORT).withZone(ZoneId.systemDefault())
+            .withLocale(ctx.resources.configuration.locales[0])
+        val ends = ctx.getString(R.string.next_widget_ends, fmt.format(Instant.ofEpochSecond(row.finishAt!!))).uppercase()
+        rv.setTextViewText(R.id.at, ends)
+        WidgetTextImage.applyDoto(ctx, rv, R.id.at, R.id.at_img, ends, 11f, red, 220f)
+        return rv
+    }
+
     private fun openApp(context: Context): PendingIntent {
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?: Intent(context, com.killersparrow1.clashtrackers.MainActivity::class.java)
@@ -134,5 +173,6 @@ object NextWidgetUpdater {
 /** Setup screen for Next up: the same account and theme choices as Road to max. */
 class NextWidgetConfigActivity : RoadWidgetConfigActivity() {
     override val titleRes: Int = R.string.next_widget_name
+    override val chooseStyle = true
     override suspend fun redraw(context: Context) { NextWidgetUpdater.updateAll(context) }
 }
