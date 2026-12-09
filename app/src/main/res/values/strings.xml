@@ -747,4 +747,25 @@
     <string name="rec_pets">Pet House</string>
     <string name="rec_line">%1$s to level %2$d</string>
     <string name="rec_detail">%1$s · %2$s</string>
+    <string name="sort_rank">Clan rank</string>
+    <string name="sort_trophies">Trophies</string>
+    <string name="sort_donated">Donated</string>
+    <string name="sort_received">Received</string>
+    <string name="sort_balance">Donation balance</string>
+    <string name="sort_ratio">Donation ratio</string>
+    <string name="sort_role">Role</string>
+    <string name="sort_town_hall">Town Hall</string>
+    <string name="sort_level">XP level</string>
+    <string name="sort_builder">Builder Base trophies</string>
+    <string name="sort_movement">Rank change</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_high_first">Highest first. Tap the selected option again to reverse.</string>
+    <string name="sort_low_first">Lowest first. Tap the selected option again to reverse.</string>
+    <string name="sort_th_short">TH%1$d</string>
+    <string name="sort_level_value">XP level %1$d</string>
+    <string name="sort_builder_value">Builder Base %1$s</string>
+    <string name="sort_balance_value">Balance %1$+d</string>
+    <string name="sort_ratio_value">Ratio %1$s</string>
+    <string name="sort_movement_value">Rank change %1$+d</string>
+    <string name="sort_rank_value">Rank %1$d</string>
 </resources>

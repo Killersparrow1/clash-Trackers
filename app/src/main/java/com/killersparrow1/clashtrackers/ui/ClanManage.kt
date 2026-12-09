@@ -17,6 +17,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,6 +40,50 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 private enum class ManageView { ROSTER, WAR_LOG, CAPITAL }
+
+/** Every way the roster can be ordered with what the game servers give for a member. */
+private enum class RosterSort(val label: Int, val defaultDescending: Boolean) {
+    RANK(R.string.sort_rank, false),
+    TROPHIES(R.string.sort_trophies, true),
+    DONATED(R.string.sort_donated, true),
+    RECEIVED(R.string.sort_received, true),
+    BALANCE(R.string.sort_balance, true),
+    RATIO(R.string.sort_ratio, true),
+    ROLE(R.string.sort_role, false),
+    TOWN_HALL(R.string.sort_town_hall, true),
+    LEVEL(R.string.sort_level, true),
+    BUILDER(R.string.sort_builder, true),
+    MOVEMENT(R.string.sort_movement, true),
+    NAME(R.string.sort_name, false),
+}
+
+private fun roleOrder(role: String) = when (role) { "leader" -> 0; "coLeader" -> 1; "admin" -> 2; else -> 3 }
+
+/** Donated divided by received; a member who received nothing sorts by what they gave. */
+private fun donationRatio(m: ClanMember): Double = if (m.donationsReceived > 0) m.donations.toDouble() / m.donationsReceived else m.donations.toDouble()
+
+private fun sortRoster(list: List<ClanMember>, sort: RosterSort, descending: Boolean): List<ClanMember> {
+    val key: (ClanMember) -> Comparable<*> = when (sort) {
+        RosterSort.RANK -> { m -> m.clanRank.takeIf { it > 0 } ?: Int.MAX_VALUE }
+        RosterSort.TROPHIES -> { m -> m.trophies }
+        RosterSort.DONATED -> { m -> m.donations }
+        RosterSort.RECEIVED -> { m -> m.donationsReceived }
+        RosterSort.BALANCE -> { m -> m.donations - m.donationsReceived }
+        RosterSort.RATIO -> { m -> donationRatio(m) }
+        RosterSort.ROLE -> { m -> roleOrder(m.role) }
+        RosterSort.TOWN_HALL -> { m -> m.townHallLevel }
+        RosterSort.LEVEL -> { m -> m.expLevel }
+        RosterSort.BUILDER -> { m -> m.builderBaseTrophies }
+        // Places gained since the last update: previous rank minus rank now (only for members who had a rank).
+        RosterSort.MOVEMENT -> { m -> if (m.previousClanRank > 0 && m.clanRank > 0) m.previousClanRank - m.clanRank else Int.MIN_VALUE }
+        RosterSort.NAME -> { m -> m.name.lowercase() }
+    }
+    @Suppress("UNCHECKED_CAST")
+    val cmp = compareBy<ClanMember> { key(it) as Comparable<Any> }
+    // Ties keep the in-game order.
+    val base = (if (descending) cmp.reversed() else cmp).thenBy { it.clanRank.takeIf { r -> r > 0 } ?: Int.MAX_VALUE }
+    return list.sortedWith(base)
+}
 
 /** Leader mode pages on the Clash tab: the clan's roster, its war log and its Capital raid weekend. */
 @Composable
@@ -57,6 +105,8 @@ private fun ManagePage(view: ManageView, now: Long) {
     }
     val online = OnlineData
     val clan = online.clan?.takeIf { online.on }
+    var sort by rememberSaveable { mutableStateOf(RosterSort.RANK) }
+    var descending by rememberSaveable { mutableStateOf(RosterSort.RANK.defaultDescending) }
     val listState = rememberLazyListState()
     LazyColumn(
         state = listState,
@@ -71,7 +121,8 @@ private fun ManagePage(view: ManageView, now: Long) {
         item(key = "header") { ManageHeader(clan.name, clan.clanLevel, clan.members, clan.badgeUrls?.small ?: clan.badgeUrls?.medium) }
         when (view) {
             ManageView.ROSTER -> {
-                val members = clan.memberList.sortedBy { it.clanRank.takeIf { r -> r > 0 } ?: Int.MAX_VALUE }
+                val members = sortRoster(clan.memberList, sort, descending)
+                item(key = "sort") { SortBar(sort, descending, { sort = it; descending = it.defaultDescending }, { descending = !descending }) }
                 if (members.isEmpty()) item(key = "empty") { Note(stringResource(R.string.manage_error_text)) }
                 else {
                     item(key = "totals") {
@@ -81,7 +132,7 @@ private fun ManagePage(view: ManageView, now: Long) {
                         }
                     }
                     val average = members.sumOf { it.donations }.toDouble() / members.size
-                    items(members, key = { it.tag }) { MemberRow(it, average) }
+                    items(members, key = { it.tag }) { MemberRow(it, average, sort) }
                 }
             }
             ManageView.WAR_LOG -> {
@@ -174,7 +225,7 @@ private fun leagueIconUrl(name: String?): String? =
     name?.takeIf { it.isNotBlank() }?.lowercase()?.replace(Regex("[^a-z0-9]+"), "_")?.trim('_')?.let { "https://assets.clashk.ing/leagues/league-tier/$it.png" }
 
 @Composable
-private fun MemberRow(m: ClanMember, averageDonations: Double) {
+private fun MemberRow(m: ClanMember, averageDonations: Double, sort: RosterSort) {
     val icon = rememberRemoteImage(leagueIconUrl(m.leagueTier?.name), m.leagueTier?.iconUrls?.small)
     val role = when (m.role) {
         "leader" -> R.string.manage_role_leader
@@ -198,7 +249,11 @@ private fun MemberRow(m: ClanMember, averageDonations: Double) {
             else Image(painterResource(R.drawable.game_trophy), contentDescription = null, modifier = Modifier.size(36.dp))
             Column(Modifier.weight(1f)) {
                 Text(m.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                Text(stringResource(role), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    listOfNotNull(stringResource(role), m.townHallLevel.takeIf { it > 0 }?.let { stringResource(R.string.sort_th_short, it) }).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                sortDetail(m, sort)?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
@@ -260,5 +315,38 @@ private fun LogEntryRow(e: WarLogEntry) {
                 )
             }
         }
+    }
+}
+
+
+/** The value the roster is ordered by, shown under the name when it is not already visible on the row. */
+@Composable
+private fun sortDetail(m: ClanMember, sort: RosterSort): String? = when (sort) {
+    RosterSort.LEVEL -> stringResource(R.string.sort_level_value, m.expLevel)
+    RosterSort.BUILDER -> stringResource(R.string.sort_builder_value, String.format(Locale.US, "%,d", m.builderBaseTrophies))
+    RosterSort.BALANCE -> stringResource(R.string.sort_balance_value, m.donations - m.donationsReceived)
+    RosterSort.RATIO -> stringResource(R.string.sort_ratio_value, String.format(Locale.US, "%.2f", donationRatio(m)))
+    RosterSort.MOVEMENT -> if (m.previousClanRank > 0 && m.clanRank > 0) stringResource(R.string.sort_movement_value, m.previousClanRank - m.clanRank) else null
+    RosterSort.RANK -> if (m.clanRank > 0) stringResource(R.string.sort_rank_value, m.clanRank) else null
+    else -> null
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun SortBar(sort: RosterSort, descending: Boolean, onPick: (RosterSort) -> Unit, onFlip: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            RosterSort.entries.forEach { option ->
+                androidx.compose.material3.FilterChip(
+                    selected = option == sort,
+                    onClick = { if (option == sort) onFlip() else onPick(option) },
+                    label = { Text(stringResource(option.label)) },
+                )
+            }
+        }
+        Text(
+            stringResource(if (descending) R.string.sort_high_first else R.string.sort_low_first),
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
