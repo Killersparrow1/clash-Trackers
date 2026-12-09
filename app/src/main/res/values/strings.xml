@@ -740,13 +740,6 @@
     <string name="stats_completed">Completed</string>
     <string name="stats_progress">%1$s / %2$s</string>
     <string name="stats_empty">No achievements to show yet.</string>
-    <string name="rec_title">Suggested next upgrades</string>
-    <string name="rec_note">The longest remaining work first, so the slowest item does not hold up maxing.</string>
-    <string name="rec_builder">Builder</string>
-    <string name="rec_lab">Laboratory</string>
-    <string name="rec_pets">Pet House</string>
-    <string name="rec_line">%1$s to level %2$d</string>
-    <string name="rec_detail">%1$s · %2$s</string>
     <string name="sort_rank">Clan rank</string>
     <string name="sort_trophies">Trophies</string>
     <string name="sort_donated">Donated</string>

@@ -103,7 +103,6 @@ internal fun PlanPage(export: VillageExport?, model: WidgetModel, now: Long, pag
                     SleepStore.set(context, it)
                 }
             }
-            item(key = "suggestions") { SuggestionsHost(export, data) }
             item { FilterCard(filter) { filter = it } }
             for (slot in PlanSlot.entries) {
                 // The Builder Base cards need a Builder Hall in the village.
@@ -361,14 +360,4 @@ private fun CostChip(resource: Int, cost: Long) {
         Image(painterResource(resourceIcon(resource)), contentDescription = null, modifier = Modifier.size(18.dp))
         Text(compact(cost), style = MaterialTheme.typography.labelLarge)
     }
-}
-
-
-/** The suggested next upgrades, worked out off the main thread from the export and the game data. */
-@Composable
-private fun SuggestionsHost(export: VillageExport, data: com.killersparrow1.clashtrackers.core.MaxData) {
-    val road by androidx.compose.runtime.produceState<com.killersparrow1.clashtrackers.core.RoadToMax?>(null, export, data) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.killersparrow1.clashtrackers.core.RoadToMaxCalc.compute(data, export) }
-    }
-    road?.let { RecommendationCard(it, export, data) }
 }
