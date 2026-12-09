@@ -250,6 +250,7 @@ class WidgetRenderer(private val context: Context) {
         val sync = syncIntent()
         rv.setOnClickPendingIntent(R.id.sync_button, sync)
         rv.setTextViewText(R.id.who, title(model, palette(model.widgetTheme)).toString().uppercase())
+        WidgetTextImage.applyDoto(lctx, rv, R.id.who, R.id.who_img, title(model, palette(model.widgetTheme)).toString().uppercase(), 18f, 0xFFFFFFFF.toInt(), 220f)
         rv.setTextViewText(R.id.lbl_sync, lctx.getString(R.string.widget_sync).uppercase())
         if (!model.hasData) {
             rv.setViewVisibility(R.id.content, View.GONE)
@@ -271,6 +272,7 @@ class WidgetRenderer(private val context: Context) {
     fun minHeaderView(h: ListItem.Header, model: WidgetModel): RemoteViews {
         val v = RemoteViews(pkg, R.layout.widget_min_header)
         v.setTextViewText(R.id.mh_label, h.title.toString().uppercase())
+        WidgetTextImage.applyDoto(lctx, v, R.id.mh_label, R.id.mh_label_img, h.title.toString().uppercase(), 11f, 0xFF8A8A8A.toInt(), 150f)
         for (id in listOf(R.id.mp_bite, R.id.mp_soup, R.id.mp_bpot, R.id.mp_rpot, R.id.mp_ppot, R.id.mp_ct, R.id.mp_ctpot)) v.setViewVisibility(id, View.GONE)
         for (id in listOf(R.id.mp_bite_undo, R.id.mp_soup_undo, R.id.mp_bpot_undo, R.id.mp_rpot_undo, R.id.mp_ppot_undo, R.id.mp_ctpot_undo)) v.setViewVisibility(id, View.GONE)
         for (slot in h.pills) {
@@ -317,21 +319,25 @@ class WidgetRenderer(private val context: Context) {
         // Reused list rows keep old state, so set every optional piece each time.
         v.setViewVisibility(R.id.mr_goblin, if (row.goblin) View.VISIBLE else View.GONE)
         v.setTextViewText(R.id.mr_name, row.name.uppercase())
+        WidgetTextImage.applyDoto(lctx, v, R.id.mr_name, R.id.mr_name_img, row.name.uppercase(), 14f, 0xFFFFFFFF.toInt(), 170f)
         val level = row.levelText?.takeIf { row.kind == RowKind.RUNNING }
         v.setTextViewText(R.id.mr_level, level?.let { (if (row.showArrow) "> " else "") + it.uppercase() } ?: "")
         v.setViewVisibility(R.id.mr_level, if (level != null) View.VISIBLE else View.GONE)
+        WidgetTextImage.applyDoto(lctx, v, R.id.mr_level, R.id.mr_level_img, level?.let { (if (row.showArrow) "> " else "") + it.uppercase() } ?: "", 12f, 0xFF8A8A8A.toInt(), 70f)
         val running = row.kind == RowKind.RUNNING
         v.setProgressBar(R.id.mr_bar, 1000, if (running) (row.progress * 1000).roundToInt() else if (row.kind == RowKind.COMPLETED) 1000 else 0, false)
         val segment = if (running && live) row.finishAt?.let { Countdown.segment(it, nowMs, row.text.day) } else null
         if (segment != null) {
             v.setViewVisibility(R.id.mr_chrono, View.VISIBLE)
             v.setViewVisibility(R.id.mr_text, View.GONE)
+            v.setViewVisibility(R.id.mr_text_img, View.GONE)
             v.setChronometer(R.id.mr_chrono, elapsed + segment.chronometerMs, segment.format, true)
             v.setChronometerCountDown(R.id.mr_chrono, true)
         } else {
             v.setViewVisibility(R.id.mr_chrono, View.GONE)
             v.setViewVisibility(R.id.mr_text, View.VISIBLE)
             v.setTextViewText(R.id.mr_text, row.staticStatus.uppercase())
+            WidgetTextImage.applyDoto(lctx, v, R.id.mr_text, R.id.mr_text_img, row.staticStatus.uppercase(), 14f, 0xFFD71921.toInt(), 110f)
         }
         if (row.button != RowButton.NONE && row.jobKey != null) {
             v.setViewVisibility(R.id.mr_btn, View.VISIBLE)

@@ -26,6 +26,7 @@
     </queries>
 
     <application
+        android:enableOnBackInvokedCallback="true"
         android:name=".ClashApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -156,6 +157,68 @@
             </intent-filter>
         </activity>
 
+        <!-- Next up widget (widget/NextWidget.kt): the job that finishes first. -->
+        <receiver
+            android:name=".widget.NextWidgetReceiver"
+            android:exported="true"
+            android:label="@string/next_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_widget_info" />
+        </receiver>
+        <activity
+            android:name=".widget.NextWidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ClashTimer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Clan war widget (widget/WarWidget.kt): the clan's current war from the official game servers. -->
+        <receiver
+            android:name=".widget.WarWidgetReceiver"
+            android:exported="true"
+            android:label="@string/war_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/war_widget_info" />
+        </receiver>
+        <activity
+            android:name=".widget.WarWidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ClashTimer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Trophies widget (widget/RankedWidget.kt): league, trophies and war stars from the official game servers. -->
+        <receiver
+            android:name=".widget.RankedWidgetReceiver"
+            android:exported="true"
+            android:label="@string/ranked_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ranked_widget_info" />
+        </receiver>
+        <activity
+            android:name=".widget.RankedWidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ClashTimer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <!-- "Helper is ready" alerts (notify/HelperAlerts.kt). -->
         <receiver

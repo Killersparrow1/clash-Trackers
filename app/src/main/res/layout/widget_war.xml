@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- War widget: the clan's current war from the official game servers. Filled by WarWidget.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_panel"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageView android:id="@+id/war_icon" android:layout_width="22dp" android:layout_height="22dp"
+            android:layout_marginEnd="6dp" android:contentDescription="@null" android:scaleType="fitCenter"
+            android:src="@drawable/game_clan_war" />
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"
+                android:textColor="@color/w_white" android:textSize="13sp" />
+            <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageView android:id="@+id/badge_ours" android:layout_width="36dp" android:layout_height="36dp"
+            android:contentDescription="@null" android:scaleType="fitCenter" android:visibility="gone" />
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <TextView android:id="@+id/score" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true"
+                android:textColor="@color/w_white" android:textSize="24sp" />
+            <ImageView android:id="@+id/score_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="center" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+        </FrameLayout>
+        <ImageView android:id="@+id/badge_theirs" android:layout_width="36dp" android:layout_height="36dp"
+            android:contentDescription="@null" android:scaleType="fitCenter" android:visibility="gone" />
+    </LinearLayout>
+
+    <Chronometer android:id="@+id/chrono" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:countDown="true" android:fontFamily="@font/lilita_family" android:gravity="center"
+        android:textColor="@color/w_sub" android:textSize="14sp" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true"
+            android:textColor="@color/w_sub" android:textSize="11sp" />
+        <ImageView android:id="@+id/sub_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

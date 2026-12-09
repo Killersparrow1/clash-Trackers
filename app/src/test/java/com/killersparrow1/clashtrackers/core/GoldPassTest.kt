@@ -55,4 +55,17 @@ class GoldPassTest {
         assertEquals(1, GoldPassLogic.dayOfSeason(java.time.LocalDate.of(2026, 11, 1).atStartOfDay(java.time.ZoneOffset.UTC).toEpochSecond()))
         assertEquals(30, GoldPassLogic.dayOfSeason(java.time.LocalDate.of(2026, 11, 30).atTime(23, 59).toEpochSecond(java.time.ZoneOffset.UTC)))
     }
+
+    @Test fun exactSeasonTimesDecideTheSeasonAndDay() {
+        val start = java.time.LocalDate.of(2026, 11, 1).atTime(8, 0).toEpochSecond(java.time.ZoneOffset.UTC)
+        val end = java.time.LocalDate.of(2026, 12, 1).atTime(8, 0).toEpochSecond(java.time.ZoneOffset.UTC)
+        // 04:00 UTC on 1 December is still the November season; the calendar would say December.
+        val early = end - 4 * 3600
+        assertEquals("2026-11", GoldPassLogic.seasonKey(early, start, end))
+        assertEquals("2026-12", GoldPassLogic.seasonKey(early, null, null))
+        assertEquals(1, GoldPassLogic.seasonDay(start + 60, start, end))
+        assertEquals(4, GoldPassLogic.seasonDay(start + 3 * 86_400 + 5, start, end))
+        // Outside the known season it falls back to the calendar.
+        assertEquals("2027-01", GoldPassLogic.seasonKey(end + 40 * 86_400, start, end))
+    }
 }

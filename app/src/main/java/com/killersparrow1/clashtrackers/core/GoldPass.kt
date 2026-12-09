@@ -36,6 +36,17 @@ object GoldPassLogic {
         return "%04d-%02d".format(d.year, d.monthValue)
     }
 
+    /**
+     * The season key using the exact season times from the game servers when they cover [epochSec], otherwise the
+     * calendar month. A season is named by the month it starts in (it ends early on the 1st of the next month).
+     */
+    fun seasonKey(epochSec: Long, start: Long?, end: Long?): String =
+        if (start != null && end != null && epochSec in start until end) monthKey(start) else monthKey(epochSec)
+
+    /** 1-based day of the season, counted from the exact start when the game servers gave it. */
+    fun seasonDay(epochSec: Long, start: Long?, end: Long?): Int =
+        if (start != null && end != null && epochSec in start until end) ((epochSec - start) / 86_400).toInt() + 1 else dayOfSeason(epochSec)
+
     /** Ask once per month: when nothing is saved for the current month yet. */
     fun needsAsk(savedMonth: String?, currentMonth: String, askEnabled: Boolean): Boolean =
         askEnabled && savedMonth != currentMonth

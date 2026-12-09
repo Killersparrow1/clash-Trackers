@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher widget-picker preview of the Trophies widget with sample numbers. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_panel" android:gravity="center_vertical"
+    android:orientation="horizontal" android:padding="12dp">
+    <ImageView android:layout_width="56dp" android:layout_height="56dp" android:layout_marginEnd="10dp"
+        android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_trophy" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
+            android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="Legend League"
+            android:textColor="@color/w_sub" android:textSize="12sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/lilita_family"
+            android:singleLine="true" android:text="5,421" android:textColor="@color/w_white" android:textSize="26sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
+            android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="1,204 war stars"
+            android:textColor="@color/w_sub" android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

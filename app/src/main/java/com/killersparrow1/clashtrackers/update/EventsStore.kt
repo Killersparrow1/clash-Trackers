@@ -34,8 +34,8 @@ object EventsStore {
     private fun file(c: Context) = File(c.applicationContext.filesDir, "events_remote.json")
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun auto(c: Context) = prefs(c).getBoolean("auto", true)
-    fun setAuto(c: Context, on: Boolean) = prefs(c).edit().putBoolean("auto", on).apply()
+    /** The schedule always refreshes when the app opens; there is no switch for it any more. */
+    fun auto(@Suppress("UNUSED_PARAMETER") c: Context) = true
 
     /** Reads the saved copy once. */
     fun load(c: Context) {

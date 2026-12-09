@@ -35,8 +35,8 @@ object DataUpdater {
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun auto(c: Context) = prefs(c).getBoolean("auto", true)
-    fun setAuto(c: Context, on: Boolean) = prefs(c).edit().putBoolean("auto", on).apply()
+    /** Game data always updates by itself; there is no switch for it any more. */
+    fun auto(@Suppress("UNUSED_PARAMETER") c: Context) = true
 
     /** When data was last downloaded and installed (epoch millis), 0 if never. */
     fun installedAt(c: Context): Long = prefs(c).getLong("installed", 0L)
@@ -81,13 +81,13 @@ object DataUpdater {
     }
 
     /** Called when the app opens. Quiet: any failure is ignored and the data in use stays. */
-    suspend fun refreshIfDue(c: Context) {
-        if (!auto(c)) return
+    /** Looks for newer game data and installs it when it is better. [force] skips the waiting time (a pull-down refresh). */
+    suspend fun refreshIfDue(c: Context, force: Boolean = false) {
         val now = System.currentTimeMillis()
-        if (now - prefs(c).getLong("checked", 0L) in 0 until MIN_GAP_MS) return
+        if (!force && now - prefs(c).getLong("checked", 0L) in 0 until MIN_GAP_MS) return
         prefs(c).edit().putLong("checked", now).apply()
         try {
-            val remote = fetch(c, ifModifiedSince = prefs(c).getString("last_modified", null))
+            val remote = fetch(c, ifModifiedSince = if (force) null else prefs(c).getString("last_modified", null))
             if (remote == null) {
                 log(c, "Auto check: source unchanged since last time (nothing downloaded)")
                 return

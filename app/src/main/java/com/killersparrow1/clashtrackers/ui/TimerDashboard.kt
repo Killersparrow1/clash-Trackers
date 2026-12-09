@@ -115,11 +115,14 @@ fun TimerDashboard(
     modifier: Modifier = Modifier,
     wide: Boolean = false,
     onPickTheme: (String) -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) {
     var filter by rememberSaveable { mutableStateOf(TimerFilter.ALL) }
     var showHelp by rememberSaveable { mutableStateOf(false) }
     var calendar by rememberSaveable { mutableStateOf(false) }
     val gridState = rememberLazyGridState()
+    val onlineContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { com.killersparrow1.clashtrackers.online.OnlineData.load(onlineContext) }
     VillageMaxedGate(export, selectedTag, model.playerName)
     val scrollBlur = rememberScrollBlur(gridState)
     // The clock ticks every second and hands this screen a new model; while the list is being scrolled or flung it keeps
@@ -167,8 +170,12 @@ fun TimerDashboard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item(key = "connect_banner", span = { GridItemSpan(maxLineSpan) }) { ConnectBanner(onOpenSettings) }
+            if (com.killersparrow1.clashtrackers.online.OnlineData.on && !shown.hasData) {
+                item(key = "profile", span = { GridItemSpan(maxLineSpan) }) { PlayerProfileCard(selectedTag) }
+            }
             if (shown.hasData) {
-                item(key = "village", span = { GridItemSpan(maxLineSpan) }) { VillageOverviewCard(shown, lastSync, busy, onSync, onPickTheme) }
+                item(key = "village", span = { GridItemSpan(maxLineSpan) }) { VillageOverviewCard(shown, lastSync, busy, onSync, onPickTheme, selectedTag) }
             } else {
                 item(key = "welcome", span = { GridItemSpan(maxLineSpan) }) {
                     SectionCard(stringResource(R.string.welcome_title)) {
@@ -395,7 +402,10 @@ private fun AccountSwitcherBar(
 @Composable
 private fun VillageOverviewCard(
     model: WidgetModel, last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit, onPickTheme: (String) -> Unit,
+    selectedTag: String? = null,
 ) {
+    // With the online features on, the official profile is folded into this card (league, clan and the figures).
+    val online = rememberOnlineProfile(selectedTag)
     var pickTheme by rememberSaveable { mutableStateOf(false) }
     val failed = last?.ok == false
     var showDetails by rememberSaveable { mutableStateOf(false) }
@@ -430,6 +440,7 @@ private fun VillageOverviewCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    online?.let { ProfileLine(it) }
                 }
                 if (picture != null) {
                     Spacer(Modifier.size(12.dp))
@@ -481,6 +492,7 @@ private fun VillageOverviewCard(
                     )
                 }
             }
+            online?.let { ProfileTiles(it) }
             if (failed) {
                 Text(stringResource(R.string.sync_failed), style = MaterialTheme.typography.titleMedium)
                 last?.let { SelectionContainer { Text(SyncRunner.plainText(it.message), style = MaterialTheme.typography.bodyMedium) } }
@@ -762,7 +774,7 @@ private fun GoldPassChip(tag: String, now: Long) {
             initial = answer,
             onSave = { gold, b, r ->
                 com.killersparrow1.clashtrackers.sync.GoldPassStore.save(
-                    context, tag, com.killersparrow1.clashtrackers.core.GoldPassLogic.monthKey(now), gold, b, r,
+                    context, tag, com.killersparrow1.clashtrackers.core.GoldPassLogic.seasonKey(now, com.killersparrow1.clashtrackers.online.OnlineData.seasonStart, com.killersparrow1.clashtrackers.online.OnlineData.seasonEnd), gold, b, r,
                 )
                 open = false
                 scope.launch { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "app") }
@@ -778,8 +790,8 @@ private fun GoldPassBanner(tag: String?, now: Long) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var open by rememberSaveable { mutableStateOf(false) }
-    val month = com.killersparrow1.clashtrackers.core.GoldPassLogic.monthKey(now)
-    val day = com.killersparrow1.clashtrackers.core.GoldPassLogic.dayOfSeason(now)
+    val month = com.killersparrow1.clashtrackers.core.GoldPassLogic.seasonKey(now, com.killersparrow1.clashtrackers.online.OnlineData.seasonStart, com.killersparrow1.clashtrackers.online.OnlineData.seasonEnd)
+    val day = com.killersparrow1.clashtrackers.core.GoldPassLogic.seasonDay(now, com.killersparrow1.clashtrackers.online.OnlineData.seasonStart, com.killersparrow1.clashtrackers.online.OnlineData.seasonEnd)
     val answer = remember(tag, com.killersparrow1.clashtrackers.sync.GoldPassStore.version) {
         com.killersparrow1.clashtrackers.sync.GoldPassStore.answer(context, tag)
     }
@@ -870,4 +882,33 @@ private object ThemeHint {
     private const val PREFS = "th_theme_hint"
     fun seen(c: android.content.Context) = runCatching { c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean("seen", false) }.getOrDefault(true)
     fun markSeen(c: android.content.Context) { runCatching { c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("seen", true).apply() } }
+}
+
+
+/** One-time card for players without an API key: explains the online features and opens Settings, where the key goes. */
+@Composable
+private fun ConnectBanner(onOpenSettings: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var hidden by remember { mutableStateOf(com.killersparrow1.clashtrackers.online.OnlineKeyStore.hasKey(context) || com.killersparrow1.clashtrackers.online.OnlineKeyStore.bannerDismissed(context)) }
+    if (hidden || com.killersparrow1.clashtrackers.online.OnlineData.on) return
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        shape = MaterialTheme.shapes.large,
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_clan_castle), contentDescription = null, modifier = Modifier.size(32.dp))
+                Text(stringResource(R.string.connect_banner_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+            Text(stringResource(R.string.connect_banner_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.connect_banner_action)) }
+                androidx.compose.material3.TextButton(
+                    onClick = { com.killersparrow1.clashtrackers.online.OnlineKeyStore.dismissBanner(context); hidden = true },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.connect_banner_dismiss)) }
+            }
+        }
+    }
 }

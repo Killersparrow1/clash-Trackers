@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -139,44 +140,61 @@ internal fun PlanPage(export: VillageExport?, model: WidgetModel, now: Long, pag
 @Composable
 private fun FilterCard(filter: PlanFilter, onChange: (PlanFilter) -> Unit) {
     fun <T> Set<T>.toggle(x: T) = if (x in this) this - x else this + x
+    val categories = listOf('d' to R.string.plan_filter_defence, 'p' to R.string.plan_filter_permanent, 'a' to R.string.plan_filter_army, 'r' to R.string.plan_filter_resource)
+    val resources = listOf(0 to R.string.plan_filter_gold, 1 to R.string.plan_filter_elixir, 2 to R.string.plan_filter_dark)
+    val sorts = listOf(PlanSort.FINISH to R.string.plan_sort_time, PlanSort.COST_HIGH to R.string.plan_sort_cost_high, PlanSort.COST_LOW to R.string.plan_sort_cost_low)
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge,
     ) {
-        Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChipRow {
-                for ((c, label) in listOf('d' to R.string.plan_filter_defence, 'p' to R.string.plan_filter_permanent, 'a' to R.string.plan_filter_army, 'r' to R.string.plan_filter_resource)) {
-                    FilterChip(c in filter.categories, { onChange(filter.copy(categories = filter.categories.toggle(c))) }, { Text(stringResource(label)) })
-                }
-                FilterChip(filter.onlyNew, { onChange(filter.copy(onlyNew = !filter.onlyNew)) }, { Text(stringResource(R.string.plan_filter_new)) })
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val allLabel = stringResource(R.string.plan_filter_all)
+            val shownCategories = categories.filter { it.first in filter.categories }.map { stringResource(it.second) } +
+                listOfNotNull(if (filter.onlyNew) stringResource(R.string.plan_filter_new) else null)
+            FilterDropdown(stringResource(R.string.plan_filter_category), shownCategories.joinToString(", ").ifEmpty { allLabel }) {
+                for ((c, label) in categories) CheckItem(stringResource(label), c in filter.categories) { onChange(filter.copy(categories = filter.categories.toggle(c))) }
+                CheckItem(stringResource(R.string.plan_filter_new), filter.onlyNew) { onChange(filter.copy(onlyNew = !filter.onlyNew)) }
             }
-            ChipRow {
-                for ((r, label) in listOf(0 to R.string.plan_filter_gold, 1 to R.string.plan_filter_elixir, 2 to R.string.plan_filter_dark)) {
-                    FilterChip(r in filter.resources, { onChange(filter.copy(resources = filter.resources.toggle(r))) }, { Text(stringResource(label)) })
-                }
+            val shownResources = resources.filter { it.first in filter.resources }.map { stringResource(it.second) }
+            FilterDropdown(stringResource(R.string.plan_filter_cost_type), shownResources.joinToString(", ").ifEmpty { allLabel }) {
+                for ((r, label) in resources) CheckItem(stringResource(label), r in filter.resources) { onChange(filter.copy(resources = filter.resources.toggle(r))) }
             }
-            ChipRow {
-                for ((sort, label) in listOf(PlanSort.FINISH to R.string.plan_sort_time, PlanSort.COST_HIGH to R.string.plan_sort_cost_high, PlanSort.COST_LOW to R.string.plan_sort_cost_low)) {
-                    FilterChip(filter.sort == sort, { onChange(filter.copy(sort = sort)) }, { Text(stringResource(label)) })
+            FilterDropdown(stringResource(R.string.plan_filter_sort), stringResource(sorts.first { it.first == filter.sort }.second), closeOnPick = true) { close ->
+                for ((sort, label) in sorts) {
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(stringResource(label), color = if (sort == filter.sort) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Unspecified) },
+                        onClick = { onChange(filter.copy(sort = sort)); close() },
+                    )
                 }
             }
             if (filter != PlanFilter()) {
-                TextButton(onClick = { onChange(PlanFilter()) }, modifier = Modifier.padding(horizontal = 12.dp)) {
-                    Text(stringResource(R.string.plan_filter_clear))
-                }
+                TextButton(onClick = { onChange(PlanFilter()) }) { Text(stringResource(R.string.plan_filter_clear)) }
             }
         }
     }
 }
 
+/** A labelled button that opens a menu. The menu stays open for multi-select lists and closes after a single choice. */
 @Composable
-private fun ChipRow(content: @Composable () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) { content() }
+private fun FilterDropdown(label: String, value: String, closeOnPick: Boolean = false, content: @Composable (close: () -> Unit) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth()) {
+        androidx.compose.material3.OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text("$label: $value", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text("\u25BE")
+        }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) { content { open = false } }
+    }
+}
+
+@Composable
+private fun CheckItem(text: String, checked: Boolean, onToggle: () -> Unit) {
+    androidx.compose.material3.DropdownMenuItem(
+        text = { Text(text) },
+        leadingIcon = { androidx.compose.material3.Checkbox(checked = checked, onCheckedChange = null) },
+        onClick = onToggle,
+    )
 }
 
 private fun timeText(minutes: Int): String =

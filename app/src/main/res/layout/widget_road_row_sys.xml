@@ -32,6 +32,7 @@
             android:singleLine="true"
             android:textColor="@color/w_sub"
             android:textSize="10sp" />
+        <ImageView android:id="@+id/label_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
 
         <TextView
             android:id="@+id/value"
@@ -41,5 +42,6 @@
             android:singleLine="true"
             android:textColor="@color/w_white"
             android:textSize="15sp" />
+        <ImageView android:id="@+id/value_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

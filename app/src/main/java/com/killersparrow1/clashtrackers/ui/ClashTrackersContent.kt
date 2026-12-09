@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.killersparrow1.clashtrackers.ui
 
@@ -77,7 +77,11 @@ private enum class Page(val dest: Destination, @StringRes val labelRes: Int?) {
     TIMERS(Destination.TIMERS, null),
     PLAN_ROAD(Destination.PLAN, R.string.plan_tab_road),
     PLAN_BEDTIME(Destination.PLAN, R.string.plan_tab_bedtime),
+    PLAN_STATS(Destination.PLAN, R.string.plan_tab_stats),
     CLASH_EVENTS(Destination.CLASH, R.string.clash_tab_events),
+    CLASH_ROSTER(Destination.CLASH, R.string.clash_tab_roster),
+    CLASH_WAR_LOG(Destination.CLASH, R.string.clash_tab_war_log),
+    CLASH_CAPITAL(Destination.CLASH, R.string.clash_tab_capital),
     SETTINGS(Destination.SETTINGS, R.string.nav_settings),
     PERSONALIZATION(Destination.SETTINGS, R.string.settings_tab_personalization),
     SUPPORT(Destination.SETTINGS, R.string.nav_support),
@@ -102,7 +106,13 @@ private suspend fun PagerState.goTo(target: Int, spec: AnimationSpec<Float>, fad
     }
 }
 
-private fun Destination.firstPage(): Int = Page.entries.indexOfFirst { it.dest == this }
+/** Pages that exist only while Leader mode is on. */
+private val LEADER_PAGES = setOf(Page.CLASH_ROSTER, Page.CLASH_WAR_LOG, Page.CLASH_CAPITAL)
+
+/** Pages that exist only while the online features are on. */
+private val ONLINE_PAGES = setOf(Page.PLAN_STATS)
+
+private fun Destination.firstPage(pages: List<Page>): Int = pages.indexOfFirst { it.dest == this }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -152,7 +162,26 @@ fun ClashTrackersContent(
     )
     val tapScope = androidx.compose.runtime.rememberCoroutineScope()
     // One pager holds every page, so swiping follows the finger and tabs and sub-tabs share the same motion.
-    val pager = androidx.compose.foundation.pager.rememberPagerState { Page.entries.size }
+    // Leader mode adds Roster, War log and Capital to the Clash tab; the bottom bar stays at four tabs.
+    val leader = com.killersparrow1.clashtrackers.online.OnlineData.leaderMode
+    val online = com.killersparrow1.clashtrackers.online.OnlineData.on
+    val pages = remember(leader, online) { Page.entries.filter { (leader || it !in LEADER_PAGES) && (online || it !in ONLINE_PAGES) } }
+    val pagesNow by androidx.compose.runtime.rememberUpdatedState(pages)
+    val pager = androidx.compose.foundation.pager.rememberPagerState { pages.size }
+    // When the page list changes the page the person is on keeps its place: remember it while the list is steady, then
+    // move to it once the list has changed.
+    val placeKept = remember { arrayOf<Any?>(pages, Page.TIMERS) }
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.currentPage }.collect { i -> if (placeKept[0] === pagesNow) pagesNow.getOrNull(i)?.let { placeKept[1] = it } }
+    }
+    LaunchedEffect(pages) {
+        if (placeKept[0] !== pages) {
+            val keep = placeKept[1] as Page
+            placeKept[0] = pages
+            val target = pages.indexOf(keep).let { if (it < 0) pages.indexOfFirst { p -> p.dest == keep.dest }.coerceAtLeast(0) else it }
+            pager.scrollToPage(target)
+        }
+    }
     val pagerFade = remember { Animatable(1f) }
     val pagerBlur = rememberScrollBlur(pager)
     // A small tick when the page changes, by tap or swipe: a firmer one for another tab, a lighter one for a sub-tab.
@@ -162,7 +191,7 @@ fun ClashTrackersContent(
         var last = pager.settledPage
         snapshotFlow { pager.settledPage }.collect { page ->
             if (page == last) return@collect
-            val otherTab = Page.entries[page].dest != Page.entries[last].dest
+            val otherTab = (pages.getOrNull(page)?.dest != pages.getOrNull(last)?.dest)
             last = page
             val modern = android.os.Build.VERSION.SDK_INT >= 34
             hapticView.performHapticFeedback(
@@ -207,7 +236,7 @@ fun ClashTrackersContent(
             pageNow = now
         }
     }
-    val destination = Page.entries[pager.currentPage].dest
+    val destination = pages[pager.currentPage.coerceIn(0, pages.size - 1)].dest
     val reduced = rememberReducedMotion()
     // Tabs move on a spring (a short tween when the phone has animations removed).
     val pageSpring = remember(reduced) {
@@ -224,10 +253,23 @@ fun ClashTrackersContent(
     LaunchedEffect(floatingOn) { if (!floatingOn) barState.show() }
     val barItems = remember { Destination.entries.map { TabBarItem(it.labelRes, it.icon) } }
     val supportTaps = remember { mutableListOf<Long>() }
+    // One pull-down refresh from any page: all online data, and a look for a new app release.
+    var pullRefreshing by remember { mutableStateOf(false) }
+    val pullState = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
+    val pullView = androidx.compose.ui.platform.LocalView.current
+    // A tick the moment the pull is far enough to start a refresh (and again if it is let back under).
+    androidx.compose.runtime.LaunchedEffect(pullState) {
+        var armed = false
+        androidx.compose.runtime.snapshotFlow { pullState.distanceFraction >= 1f }.collect { now ->
+            if (now && !armed && !pullRefreshing) Haptics.pullReady(pullView)
+            armed = now
+        }
+    }
+    val refreshContext = androidx.compose.ui.platform.LocalContext.current
     // Tap the Settings tab 11 times within 4 seconds to open the hidden developer options.
     fun navigate(entry: Destination) {
         barState.show()
-        if (entry != destination) tapScope.launch { pager.goTo(entry.firstPage(), pageSpring, pagerFade) }
+        if (entry != destination) tapScope.launch { pager.goTo(entry.firstPage(pages), pageSpring, pagerFade) }
         if (entry != Destination.SETTINGS || developerOpen || passwordAsk) return
         val t = System.currentTimeMillis()
         supportTaps.add(t)
@@ -331,10 +373,34 @@ fun ClashTrackersContent(
                         Modifier.widthIn(max = 840.dp).fillMaxSize()
                             .then(if (!floating || reduced) Modifier else Modifier.nestedScroll(barState.connection)),
                     ) {
-                        val siblings = Page.entries.filter { it.dest == destination }
+                        val siblings = pages.filter { it.dest == destination }
                         // The pager always fills the space and never changes size. The sub-tab row floats over its top edge, and the
                         // pages that have one leave room for it in their own padding, so nothing re-lays out while tabs change.
                         Box(Modifier.weight(1f).fillMaxWidth()) {
+                        androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+                            isRefreshing = pullRefreshing,
+                            state = pullState,
+                            onRefresh = {
+                                pullRefreshing = true
+                                tapScope.launch {
+                                    com.killersparrow1.clashtrackers.update.AppRefresh.run(refreshContext, selectedTag)
+                                    pullRefreshing = false
+                                    Haptics.pullDone(pullView)
+                                }
+                            },
+                            // The Expressive loading indicator: the shape morphs while it is pulled and while it loads.
+                            indicator = {
+                                androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.LoadingIndicator(
+                                    state = pullState,
+                                    isRefreshing = pullRefreshing,
+                                    // Pages with sub-tabs have the tab row over their top edge; the indicator starts below it.
+                                    modifier = Modifier.align(Alignment.TopCenter).padding(
+                                        top = if (pages.getOrNull(pager.currentPage)?.let { cur -> pages.count { it.dest == cur.dest } > 1 } == true) SubTabsHeight else 0.dp,
+                                    ),
+                                )
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
                         androidx.compose.foundation.pager.HorizontalPager(
                             state = pager,
                             modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerFade.value }.scrollBlur(pagerBlur),
@@ -347,10 +413,10 @@ fun ClashTrackersContent(
                                 snapAnimationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
                             ),
                         ) { index ->
-                            val pageHasTabs = Page.entries.count { it.dest == Page.entries[index].dest } > 1
+                            val pageHasTabs = pages.count { it.dest == pages[index].dest } > 1
                             Box(Modifier.fillMaxSize()) {
                             CompositionLocalProvider(LocalTopInset provides (if (pageHasTabs) SubTabsHeight else 0.dp)) {
-                            when (Page.entries[index]) {
+                            when (pages[index]) {
                                 Page.TIMERS -> TimerDashboard(
                                     model = pageModel,
                                     lastSync = log.lastResult,
@@ -373,16 +439,22 @@ fun ClashTrackersContent(
                                     onDeleteAccount = onDeleteAccount,
                                     wide = wide,
                                     onPickTheme = { theme -> onSettingsChange { it.copy(townHallTheme = theme) } },
+                                    onOpenSettings = { navigate(Destination.SETTINGS) },
                                 )
                                 Page.PLAN_ROAD -> PlanPage(state.export, pageModel, pageNow, 0)
                                 Page.PLAN_BEDTIME -> PlanPage(state.export, pageModel, pageNow, 1)
+                                Page.PLAN_STATS -> StatsPage(selectedTag)
                                 Page.CLASH_EVENTS -> EventsPage(pageNow)
+                                Page.CLASH_ROSTER -> RosterPage(pageNow)
+                                Page.CLASH_WAR_LOG -> WarLogPage(pageNow)
+                                Page.CLASH_CAPITAL -> CapitalPage(pageNow)
                                 Page.SETTINGS -> SettingsPage(0, settings, state.export, pageNow, onSettingsChange, selectedTag, state, pageModel, log, timesCount)
                                 Page.PERSONALIZATION -> SettingsPage(1, settings, state.export, pageNow, onSettingsChange, selectedTag, state, pageModel, log, timesCount)
                                 Page.SUPPORT -> SettingsPage(2, settings, state.export, pageNow, onSettingsChange, selectedTag, state, pageModel, log, timesCount)
                             }
                             }
                             }
+                        }
                         }
                         val rowAlpha by androidx.compose.animation.core.animateFloatAsState(
                             if (siblings.size > 1) 1f else 0f, tween(if (reduced) 0 else 160), label = "subTabsAlpha",
@@ -392,7 +464,7 @@ fun ClashTrackersContent(
                         if (siblings.size > 1) rowTabs[0] = siblings
                         val tabs = rowTabs[0]
                         if (tabs.size > 1 && (siblings.size > 1 || rowAlpha > 0f)) {
-                            val first = Page.entries.indexOf(tabs.first())
+                            val first = pages.indexOf(tabs.first())
                             androidx.compose.material3.PrimaryTabRow(
                                 selectedTabIndex = (pager.currentPage - first).coerceIn(0, tabs.size - 1),
                                 // Transform and opacity only: the row slides up under the app bar, the layout never changes.

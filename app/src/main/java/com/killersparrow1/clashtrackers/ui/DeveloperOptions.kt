@@ -75,17 +75,17 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
 
                 GroupLabel("Test popups and alerts")
                 CollapsibleCard("Popups", "dev_popups") {
-                    Text("Each button shows the popup now, whatever the schedule says. Look only: nothing is saved or marked as seen.", style = MaterialTheme.typography.bodySmall)
+                    Text("Shows each popup immediately, ignoring the schedule. Nothing is saved or marked as seen.", style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick = onTestCommunity, modifier = Modifier.fillMaxWidth()) { Text("Community popup (monthly)") }
                     OutlinedButton(onClick = onTestBlurAdvice, modifier = Modifier.fillMaxWidth()) { Text("Scroll blur suggestion") }
                     OutlinedButton(onClick = onTestVillageMaxed, modifier = Modifier.fillMaxWidth()) { Text("Village Maxed celebration") }
-                    OutlinedButton(onClick = onTestWinterOffer, modifier = Modifier.fillMaxWidth()) { Text("Holiday theme offer (Yes really switches)") }
+                    OutlinedButton(onClick = onTestWinterOffer, modifier = Modifier.fillMaxWidth()) { Text("Holiday theme offer (Yes applies the theme)") }
                 }
 
                 CollapsibleCard("Sample alerts", "dev_alerts") {
                     var info by remember { mutableStateOf("") }
                     val n = com.killersparrow1.clashtrackers.notify.Notifier
-                    Text("Posts the alert for the next-finishing upgrade in your selected village. If there is none of that kind, a fixed sample is sent instead.", style = MaterialTheme.typography.bodySmall)
+                    Text("Posts the alert for the next-finishing upgrade in the selected village. A fixed sample is sent if there is none.", style = MaterialTheme.typography.bodySmall)
                     listOf(
                         Triple("Send builder free notification", com.killersparrow1.clashtrackers.core.JobCategory.BUILDER, "Builder free: Inferno Tower"),
                         Triple("Send lab free notification", com.killersparrow1.clashtrackers.core.JobCategory.LAB, "Lab free"),
@@ -102,6 +102,13 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(label) }
                     }
+                    OutlinedButton(
+                        onClick = {
+                            val ok = com.killersparrow1.clashtrackers.online.WarReminder.test(context)
+                            info = if (ok) "Sent." else "Not sent: notifications are off for this app."
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Send clan reminder sample") }
                     if (info.isNotEmpty()) Text(info, style = MaterialTheme.typography.bodySmall)
                 }
 
@@ -165,7 +172,7 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                             )
                         }
                     }
-                    Text("Shows that decoration on the Home title now (tap again to clear). Takes effect within a minute or on reopening the app.", style = MaterialTheme.typography.bodySmall)
+                    Text("Shows the decoration on the Home title (tap again to clear). Applies within a minute or on reopening the app.", style = MaterialTheme.typography.bodySmall)
                 }
 
                 CollapsibleCard("Winter Village", "dev_winter") {
@@ -175,7 +182,7 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                         com.killersparrow1.clashtrackers.widget.WinterVillageGate.setForced(context, on)
                         scope.launch { runCatching { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "winter") } }
                     }
-                    Text("Offers Winter Village in the widget theme list and turns on snowfall and the snow on the tab bar. Turn it off to see the fall-back to the previous theme.", style = MaterialTheme.typography.bodySmall)
+                    Text("Adds Winter Village to the widget theme list and enables snowfall and tab bar snow. Turning it off falls back to the previous theme.", style = MaterialTheme.typography.bodySmall)
                 }
 
                 CollapsibleCard("Festival wishes", "dev_wishes") {
@@ -244,7 +251,7 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                 }
 
                 CollapsibleCard("Gold Pass", "dev_gold") {
-                    Text("Forget the saved Gold Pass answer for this village and ask again, as at the start of a new month.", style = MaterialTheme.typography.bodyMedium)
+                    Text("Clears the saved Gold Pass answer for this village so it is asked again, as at the start of a new month.", style = MaterialTheme.typography.bodyMedium)
                     OutlinedButton(onClick = { GoldPassStore.reset(context, selectedTag) }, modifier = Modifier.fillMaxWidth()) {
                         Text("Reset Gold Pass popup")
                     }
@@ -281,7 +288,7 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
 
                 CollapsibleCard("Game data log", "dev_datalog") {
                     var lines by remember { mutableStateOf(com.killersparrow1.clashtrackers.update.DataUpdater.logLines(context)) }
-                    Text("What the game data checks and installs did, newest first. Written by the automatic check when the app opens and by the buttons on the Game data card.", style = MaterialTheme.typography.bodySmall)
+                    Text("Game data checks and installs, newest first. Written by the automatic check when the app opens.", style = MaterialTheme.typography.bodySmall)
                     if (lines.isEmpty()) Text("Nothing yet.", style = MaterialTheme.typography.bodyMedium)
                     else {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.killersparrow1.clashtrackers.widget
 
@@ -109,11 +109,12 @@ object RoadWidgetUpdater {
                 AppSettings(totalBuildersOverride = repo.getAccountSettings(tag).totalBuildersOverride).totalBuilders(export)
             val road = export?.let { RoadToMaxCalc.compute(data, it) }
             val theme = repo.getWidgetTheme(id)
+            val minimal = repo.getWidgetStyle(id) == StateRepository.WIDGET_STYLE_MINIMAL
             val widthDp = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
             // The countdown alarms call this often; only send the widget when something it shows has changed.
-            val signature = java.util.Objects.hash(road, theme, widthDp >= WIDE_DP, tag, name, builders, java.util.Locale.getDefault())
+            val signature = java.util.Objects.hash(road, theme, minimal, widthDp >= WIDE_DP, tag, name, builders, java.util.Locale.getDefault())
             if (!force && lastDrawn[id] == signature) continue
-            runCatching { manager.updateAppWidget(id, render(app, renderer, road, theme, widthDp >= WIDE_DP, name, builders)) }
+            runCatching { manager.updateAppWidget(id, if (minimal) renderMinimal(app, road, widthDp >= WIDE_DP, name, builders) else render(app, renderer, road, theme, widthDp >= WIDE_DP, name, builders)) }
                 .onSuccess { lastDrawn[id] = signature }
         }
         return ids.size
@@ -131,7 +132,9 @@ object RoadWidgetUpdater {
         rv.setTextColor(R.id.empty, t.text)
 
         if (road == null) {
-            rv.setTextViewText(R.id.who, listOfNotNull(name, ctx.getString(R.string.road_widget_title)).joinToString(" · "))
+            val emptyTitle = listOfNotNull(name, ctx.getString(R.string.road_widget_title)).joinToString(" · ")
+            rv.setTextViewText(R.id.who, emptyTitle)
+            WidgetTextImage.apply(context, rv, R.id.who, R.id.who_img, listOf(WidgetTextImage.Part(emptyTitle, 14f, t.text)), maxWidthDp = 280f)
             rv.setViewVisibility(R.id.body, View.GONE)
             rv.setViewVisibility(R.id.empty, View.VISIBLE)
             rv.setTextViewText(R.id.empty, ctx.getString(R.string.road_widget_empty))
@@ -140,7 +143,9 @@ object RoadWidgetUpdater {
         }
         rv.setViewVisibility(R.id.empty, View.GONE)
         rv.setViewVisibility(R.id.body, View.VISIBLE)
-        rv.setTextViewText(R.id.who, listOfNotNull(name, ctx.getString(R.string.road_title, road.townHall)).joinToString(" · "))
+        val title = listOfNotNull(name, ctx.getString(R.string.road_title, road.townHall)).joinToString(" · ")
+        rv.setTextViewText(R.id.who, title)
+        WidgetTextImage.apply(context, rv, R.id.who, R.id.who_img, listOf(WidgetTextImage.Part(title, 14f, t.text)), maxWidthDp = 280f)
         rv.setOnClickPendingIntent(R.id.panel, openAppIntent(context))
 
         fun row(label: String, value: String, building: Int?, drawable: Int?): RemoteViews {
@@ -150,6 +155,8 @@ object RoadWidgetUpdater {
             r.setTextColor(R.id.label, t.sub)
             r.setTextViewText(R.id.value, value)
             r.setTextColor(R.id.value, t.text)
+            WidgetTextImage.apply(context, r, R.id.label, R.id.label_img, listOf(WidgetTextImage.Part(label, 10f, t.sub)), maxWidthDp = 110f, shadow = false)
+            WidgetTextImage.apply(context, r, R.id.value, R.id.value_img, listOf(WidgetTextImage.Part(value, 15f, t.text)), maxWidthDp = 110f, shadow = false)
             val bmp = building?.let { icons.bitmapForLevel(it, null, iconPx) }
             when {
                 bmp != null -> r.setImageViewBitmap(R.id.icon, bmp)
@@ -178,6 +185,55 @@ object RoadWidgetUpdater {
         return rv
     }
 
+    private const val RED = 0xFFD71921.toInt()
+    private const val GREY = 0xFF8A8A8A.toInt()
+
+    /** Minimal style: black card, Doto text drawn as pictures (launchers ignore layout fonts), no icons. */
+    private fun renderMinimal(context: Context, road: RoadToMax?, wide: Boolean, name: String?, builders: Int): RemoteViews {
+        val ctx = LanguageManager.wrap(context)
+        val rv = RemoteViews(context.packageName, R.layout.widget_road_minimal)
+        val title = if (road == null) listOfNotNull(name, ctx.getString(R.string.road_widget_title)).joinToString(" · ")
+        else listOfNotNull(name, ctx.getString(R.string.road_title, road.townHall)).joinToString(" · ")
+        rv.setTextViewText(R.id.who, title)
+        WidgetTextImage.applyDoto(context, rv, R.id.who, R.id.who_img, title, 12f, GREY, 280f)
+        if (road == null) {
+            rv.setViewVisibility(R.id.body, View.GONE)
+            rv.setViewVisibility(R.id.empty, View.VISIBLE)
+            rv.setTextViewText(R.id.empty, ctx.getString(R.string.road_widget_empty))
+            rv.setOnClickPendingIntent(R.id.panel, syncIntent(context))
+            return rv
+        }
+        rv.setViewVisibility(R.id.empty, View.GONE)
+        rv.setViewVisibility(R.id.body, View.VISIBLE)
+        rv.setOnClickPendingIntent(R.id.panel, openAppIntent(context))
+
+        fun row(label: String, value: String, accent: Boolean): RemoteViews {
+            val r = RemoteViews(context.packageName, R.layout.widget_road_row_minimal)
+            r.setTextViewText(R.id.label, label)
+            r.setTextViewText(R.id.value, value)
+            WidgetTextImage.applyDoto(context, r, R.id.label, R.id.label_img, label, 10f, GREY, 120f)
+            WidgetTextImage.applyDoto(context, r, R.id.value, R.id.value_img, value, 18f, if (accent) RED else 0xFFFFFFFF.toInt(), 120f)
+            return r
+        }
+
+        val day = ctx.getString(R.string.time_day_short)
+        val all = road.builderWork + road.lab + road.pets
+        rv.removeAllViews(R.id.col_time)
+        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_widget_builders), duration(road.builderSeconds(builders), day), true))
+        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_lab), duration(road.lab.seconds, day), false))
+        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_pets), duration(road.pets.seconds, day), false))
+        rv.removeAllViews(R.id.col_res)
+        if (wide) {
+            rv.setViewVisibility(R.id.col_res, View.VISIBLE)
+            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_gold), compact(all.gold), false))
+            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_elixir), compact(all.elixir), false))
+            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_dark_elixir), compact(all.darkElixir), false))
+        } else {
+            rv.setViewVisibility(R.id.col_res, View.GONE)
+        }
+        return rv
+    }
+
     private fun duration(seconds: Long, dayUnit: String): String {
         val days = seconds / 86_400
         return if (days >= 1) String.format(Locale.US, "%,d %s", days, dayUnit) else Countdown.text(seconds, dayUnit)
@@ -199,7 +255,16 @@ object RoadWidgetUpdater {
 }
 
 /** Setup screen for the Road to max widget: the account (when there are several) and the theme. */
-class RoadWidgetConfigActivity : ComponentActivity() {
+open class RoadWidgetConfigActivity : ComponentActivity() {
+    protected open val titleRes: Int = R.string.road_widget_name
+    /** Offers Standard / Minimal (used by Next up). */
+    protected open val chooseStyle: Boolean = true
+    /** Offers which kinds of job to follow (used by Next up). */
+    protected open val chooseSources: Boolean = false
+    protected open fun loadSources(id: Int): Set<String> = emptySet()
+    protected open fun saveSources(id: Int, sources: Set<String>) {}
+    protected open suspend fun redraw(context: Context) { RoadWidgetUpdater.updateAll(context, force = true) }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(com.killersparrow1.clashtrackers.ui.theme.AppLookStore.wrap(LanguageManager.wrap(newBase)))
     }
@@ -228,15 +293,19 @@ class RoadWidgetConfigActivity : ComponentActivity() {
                     val accounts by repo.accounts.collectAsState(initial = emptyList())
                     var theme by rememberSaveable { mutableStateOf<String?>(null) }
                     var tag by rememberSaveable { mutableStateOf<String?>(null) }
+                    var minimal by rememberSaveable { mutableStateOf(false) }
+                    var sources by rememberSaveable { mutableStateOf(emptyList<String>()) }
                     androidx.compose.runtime.LaunchedEffect(appWidgetId) {
                         theme = repo.getWidgetTheme(appWidgetId)
+                        minimal = repo.getWidgetStyle(appWidgetId) == StateRepository.WIDGET_STYLE_MINIMAL
+                        if (chooseSources) sources = loadSources(appWidgetId).toList()
                         tag = repo.getWidgetAccount(appWidgetId) ?: repo.selectedAccountTag.first()
                     }
                     androidx.compose.runtime.LaunchedEffect(accounts) {
                         if (tag == null || accounts.none { it.tag == tag }) tag = accounts.firstOrNull()?.tag
                     }
                     Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text(stringResource(R.string.road_widget_name), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(titleRes), style = MaterialTheme.typography.titleLarge)
                         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (accounts.isNotEmpty()) {
                                 Text(stringResource(R.string.widget_choose_account), style = MaterialTheme.typography.titleMedium)
@@ -254,6 +323,28 @@ class RoadWidgetConfigActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                            if (chooseSources) {
+                                Text(stringResource(R.string.next_widget_follow), style = MaterialTheme.typography.titleMedium)
+                                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(
+                                        "builders" to R.string.next_src_builders, "lab" to R.string.next_src_lab,
+                                        "pets" to R.string.next_src_pets, "bb" to R.string.next_src_bb,
+                                    ).forEach { (key, label) ->
+                                        FilterChip(
+                                            selected = key in sources,
+                                            onClick = { sources = if (key in sources) sources - key else sources + key },
+                                            label = { Text(stringResource(label)) },
+                                        )
+                                    }
+                                }
+                            }
+                            if (chooseStyle) {
+                                Text(stringResource(R.string.widget_style), style = MaterialTheme.typography.titleMedium)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilterChip(selected = !minimal, onClick = { minimal = false }, label = { Text(stringResource(R.string.widget_style_list)) })
+                                    FilterChip(selected = minimal, onClick = { minimal = true }, label = { Text(stringResource(R.string.widget_style_minimal)) })
+                                }
+                            }
                             Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleMedium)
                             themes.forEach { (key, label) ->
                                 FilterChip(selected = theme == key, onClick = { theme = key }, label = { Text(label) }, modifier = Modifier.fillMaxWidth())
@@ -265,7 +356,12 @@ class RoadWidgetConfigActivity : ComponentActivity() {
                                 scope.launch {
                                     tag?.let { repo.setWidgetAccount(appWidgetId, it) }
                                     repo.setWidgetTheme(appWidgetId, theme ?: "material_you")
-                                    RoadWidgetUpdater.updateAll(this@RoadWidgetConfigActivity, force = true)
+                                    if (chooseSources) saveSources(appWidgetId, sources.toSet())
+                                    if (chooseStyle) repo.setWidgetStyle(
+                                        appWidgetId,
+                                        if (minimal) StateRepository.WIDGET_STYLE_MINIMAL else StateRepository.WIDGET_STYLE_LIST,
+                                    )
+                                    redraw(this@RoadWidgetConfigActivity)
                                     setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
                                     finish()
                                 }

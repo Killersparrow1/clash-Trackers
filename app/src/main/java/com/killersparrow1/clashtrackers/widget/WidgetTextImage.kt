@@ -76,4 +76,29 @@ object WidgetTextImage {
         rv.setViewVisibility(textId, View.GONE)
         return true
     }
+
+    /**
+     * The minimal style's dot-matrix text. Some launchers ignore the font set in a widget layout, so the text is drawn into
+     * an image with Doto and shown instead of the TextView, like [apply] does for the other styles. No shadow, one run.
+     */
+    fun applyDoto(ctx: Context, rv: RemoteViews, textId: Int, imgId: Int, text: String, sizeDp: Float, color: Int, maxWidthDp: Float): Boolean {
+        val tf = runCatching { ResourcesCompat.getFont(ctx, R.font.doto) }.getOrNull()
+        if (tf == null || text.isEmpty()) {
+            rv.setViewVisibility(imgId, View.GONE)
+            rv.setViewVisibility(textId, if (text.isEmpty()) View.GONE else View.VISIBLE)
+            return false
+        }
+        val density = ctx.resources.displayMetrics.density
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf; textSize = sizeDp * density; this.color = color }
+        val shown = TextUtils.ellipsize(text, paint, (maxWidthDp * density).coerceAtLeast(1f), TextUtils.TruncateAt.END)
+        val fm = paint.fontMetrics
+        val w = ceil(paint.measureText(shown, 0, shown.length) + 2).toInt().coerceAtLeast(1)
+        val h = ceil(fm.descent - fm.ascent + 2).toInt().coerceAtLeast(1)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        Canvas(bmp).drawText(shown, 0, shown.length, 1f, 1f - fm.ascent, paint)
+        rv.setImageViewBitmap(imgId, bmp)
+        rv.setViewVisibility(imgId, View.VISIBLE)
+        rv.setViewVisibility(textId, View.GONE)
+        return true
+    }
 }

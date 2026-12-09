@@ -59,20 +59,36 @@ object ClashKingDatesStore {
         val now = System.currentTimeMillis() / 1000
         val old = dates
         val result = withContext(Dispatchers.IO) {
-            val current = runCatching { get("/v2/dates/current") }
-            val raid = current.getOrNull()?.let { ClashKingDates.parseRaidStart(it) }
-            // A season is named by the month it ends in, so ask for the named one and the one after, and take the first
-            // that has not ended.
-            var seasonEnd: Long? = null
-            var reached = current.isSuccess
-            for (id in ClashKingDates.seasonCandidates(current.getOrNull()?.let { ClashKingDates.parseSeasonId(it) }, now)) {
-                val bounds = runCatching { get("/v2/dates/season-start-end?season=$id") }
-                reached = reached || bounds.isSuccess
-                val end = bounds.getOrNull()?.let { ClashKingDates.parseSeasonBounds(it) }?.second
-                if (end != null && end > now) { seasonEnd = end; break }
+            // The official game servers come first when the user has saved their own key; ClashKing fills in anything
+            // they could not give, and covers everyone else.
+            var officialSeason: Long? = null
+            var officialRaid: Long? = null
+            if (com.killersparrow1.clashtrackers.online.OnlineKeyStore.hasKey(c)) {
+                officialSeason = runCatching { com.killersparrow1.clashtrackers.online.CocClient.seasonEnd(c) }.getOrNull()?.takeIf { it > now }
+                officialRaid = com.killersparrow1.clashtrackers.online.OnlineKeyStore.clanTag(c)?.let { clan ->
+                    runCatching { com.killersparrow1.clashtrackers.online.CocClient.raidStart(c, clan, now) }.getOrNull()
+                }
+            }
+            var raid: Long? = officialRaid
+            var seasonEnd: Long? = officialSeason
+            var reached = officialSeason != null || officialRaid != null
+            if (raid == null || seasonEnd == null) {
+                val current = runCatching { get("/v2/dates/current") }
+                reached = reached || current.isSuccess
+                if (raid == null) raid = current.getOrNull()?.let { ClashKingDates.parseRaidStart(it) }
+                if (seasonEnd == null) {
+                    // A season is named by the month it ends in, so ask for the named one and the one after, and take
+                    // the first that has not ended.
+                    for (id in ClashKingDates.seasonCandidates(current.getOrNull()?.let { ClashKingDates.parseSeasonId(it) }, now)) {
+                        val bounds = runCatching { get("/v2/dates/season-start-end?season=$id") }
+                        reached = reached || bounds.isSuccess
+                        val end = bounds.getOrNull()?.let { ClashKingDates.parseSeasonBounds(it) }?.second
+                        if (end != null && end > now) { seasonEnd = end; break }
+                    }
+                }
             }
             if (raid == null && seasonEnd == null) {
-                throw IOException(if (reached) "ClashKing answered, but not with usable dates" else "ClashKing could not be reached")
+                throw IOException(if (reached) "No usable dates were found" else "The date servers could not be reached")
             }
             ClashKingDates(
                 fetchedAt = now,
