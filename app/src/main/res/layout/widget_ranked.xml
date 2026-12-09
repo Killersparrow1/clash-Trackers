@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trophies widget: league badge, league name, trophies and war stars from the official game servers. Filled by RankedWidget.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_panel"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <ImageView android:id="@+id/badge" android:layout_width="56dp" android:layout_height="56dp"
+        android:layout_marginEnd="10dp" android:contentDescription="@null" android:scaleType="fitCenter" android:visibility="gone" />
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"
+                android:textColor="@color/w_sub" android:textSize="12sp" />
+            <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+        </FrameLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <TextView android:id="@+id/score" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:fontFamily="@font/lilita_family" android:singleLine="true"
+                android:textColor="@color/w_white" android:textSize="26sp" />
+            <ImageView android:id="@+id/score_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+        </FrameLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"
+                android:textColor="@color/w_sub" android:textSize="11sp" />
+            <ImageView android:id="@+id/sub_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

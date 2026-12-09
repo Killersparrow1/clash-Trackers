@@ -25,7 +25,10 @@ object AppRefresh {
             selectedTag?.let { runCatching { OnlineData.refreshPlayer(c, it, force = true) } }
             runCatching { OnlineData.refreshGoldPass(c, force = true) }
             runCatching { OnlineData.refreshWar(c) }
+            runCatching { OnlineData.refreshClan(c, force = true) }
         }
+        runCatching { com.killersparrow1.clashtrackers.widget.RankedWidgetUpdater.updateAll(c) }
+        runCatching { com.killersparrow1.clashtrackers.widget.WarWidgetUpdater.updateAll(c) }
         runCatching { EventAlerts.schedule(c) }
     }
 }

@@ -50,4 +50,17 @@ class CocModelsTest {
         assertEquals("#9Y9", picked.opponent?.tag)
         assertEquals(null, CocApi.pickCwlWar(listOf(w("inWar", "#PP0", "#QQ0")), "#2PP"))
     }
+
+    @Test fun clanWarLogAndRaidRead() {
+        val c = json.decodeFromString<ClanResponse>("""{"tag":"#2PP","name":"Crew","clanLevel":12,"members":40,"warWins":100,"isWarLogPublic":false,"warLeague":{"id":1,"name":"Crystal League I"},"x":1}""")
+        assertEquals(12, c.clanLevel)
+        assertEquals(false, c.isWarLogPublic)
+        assertEquals("Crystal League I", c.warLeague?.name)
+        val log = json.decodeFromString<WarLogResponse>("""{"items":[{"result":"win","teamSize":15,"clan":{"stars":40},"opponent":{"name":"B","stars":30}},{"teamSize":15}]}""")
+        assertEquals("win", log.items[0].result)
+        assertNull(log.items[1].result)
+        val r = json.decodeFromString<RaidSeasonsResponse>("""{"items":[{"state":"ongoing","capitalTotalLoot":1200,"members":[{"name":"A","attacks":4,"attackLimit":5,"bonusAttackLimit":1,"capitalResourcesLooted":900}]}]}""")
+        assertEquals(1200, r.items.first().capitalTotalLoot)
+        assertEquals(900, r.items.first().members.first().capitalResourcesLooted)
+    }
 }

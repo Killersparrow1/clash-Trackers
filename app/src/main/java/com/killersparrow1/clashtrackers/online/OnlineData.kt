@@ -32,6 +32,15 @@ object OnlineData {
         private set
     var goldPass by mutableStateOf<GoldPassResponse?>(null)
         private set
+    var clan by mutableStateOf<ClanResponse?>(null)
+        private set
+    var warLog by mutableStateOf<List<WarLogEntry>>(emptyList())
+        private set
+    /** True when the clan keeps its war log private, so the list cannot be shown. */
+    var warLogPrivate by mutableStateOf(false)
+        private set
+    var raid by mutableStateOf<RaidSeason?>(null)
+        private set
     /** True when the last attempt failed, so what is shown is from the saved copy. */
     var offline by mutableStateOf(false)
         private set
@@ -66,6 +75,10 @@ object OnlineData {
         playerTag = sp.getString("player_tag", null)
         player = sp.getString("player", null)?.let { runCatching { json.decodeFromString<PlayerResponse>(it) }.getOrNull() }
         war = sp.getString("war", null)?.let { runCatching { json.decodeFromString<CurrentWarResponse>(it) }.getOrNull() }
+        clan = sp.getString("clan", null)?.let { runCatching { json.decodeFromString<ClanResponse>(it) }.getOrNull() }
+        warLog = sp.getString("war_log", null)?.let { runCatching { json.decodeFromString<List<WarLogEntry>>(it) }.getOrNull() } ?: emptyList()
+        warLogPrivate = sp.getBoolean("war_log_private", false)
+        raid = sp.getString("raid", null)?.let { runCatching { json.decodeFromString<RaidSeason>(it) }.getOrNull() }
         goldPass = sp.getString("gold_pass", null)?.let { runCatching { json.decodeFromString<GoldPassResponse>(it) }.getOrNull() }
     }
 
@@ -73,6 +86,7 @@ object OnlineData {
     fun clear(c: Context) {
         p(c).edit().clear().apply()
         player = null; war = null; goldPass = null; offline = false; playerTag = null
+        clan = null; warLog = emptyList(); warLogPrivate = false; raid = null
     }
 
     private fun stale(c: Context, key: String, hours: Long) =
@@ -109,6 +123,37 @@ object OnlineData {
         }
     }
 
+    /** The clan page, its war log and the latest raid weekend, from the servers when [force] or older than an hour. */
+    suspend fun refreshClan(c: Context, force: Boolean = false): CocClient.Result.Failed? {
+        load(c)
+        if (!OnlineKeyStore.enabled(c)) return null
+        val tag = OnlineKeyStore.warClan(c) ?: return null
+        if (!force && clan?.tag == CocApi.normaliseTag(tag) && !stale(c, "clan_at", 1)) return null
+        val edit = p(c).edit()
+        var failure: CocClient.Result.Failed? = null
+        when (val r = CocClient.clan(c, tag)) {
+            is CocClient.Result.Ok -> { clan = r.value; edit.putString("clan", json.encodeToString(r.value)) }
+            is CocClient.Result.Failed -> failure = r
+        }
+        when (val r = CocClient.warLog(c, tag)) {
+            is CocClient.Result.Ok -> {
+                warLog = r.value.items; warLogPrivate = false
+                edit.putString("war_log", json.encodeToString(r.value.items)).putBoolean("war_log_private", false)
+            }
+            is CocClient.Result.Failed -> if (r.error == CocApi.Error.PrivateLog) {
+                warLog = emptyList(); warLogPrivate = true; edit.putBoolean("war_log_private", true).remove("war_log")
+            } else if (failure == null) failure = r
+        }
+        when (val r = CocClient.raid(c, tag)) {
+            is CocClient.Result.Ok -> { raid = r.value; if (r.value != null) edit.putString("raid", json.encodeToString(r.value)) else edit.remove("raid") }
+            is CocClient.Result.Failed -> if (failure == null) failure = r
+        }
+        if (failure == null) edit.putLong("clan_at", System.currentTimeMillis())
+        edit.apply()
+        offline = failure != null && clan == null
+        return failure
+    }
+
     /** The clan's war: the normal war if one is on, otherwise the Clan War League round, otherwise whatever the servers last said. */
     suspend fun refreshWar(c: Context): CocClient.Result.Failed? {
         load(c)
@@ -143,8 +188,10 @@ class OnlineSyncWorker(context: Context, params: WorkerParameters) : CoroutineWo
             tag?.let { OnlineData.refreshPlayer(c, it) },
             OnlineData.refreshGoldPass(c),
             OnlineData.refreshWar(c),
+            OnlineData.refreshClan(c),
         )
         runCatching { com.killersparrow1.clashtrackers.widget.WarWidgetUpdater.updateAll(c) }
+        runCatching { com.killersparrow1.clashtrackers.widget.RankedWidgetUpdater.updateAll(c) }
         runCatching { WarReminder.check(c) }
         // A busy or down server is tried again later with growing waits; a wrong key or a missing clan is not retried.
         val retry = failures.any { it.error == CocApi.Error.Busy || it.error == CocApi.Error.Maintenance }

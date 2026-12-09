@@ -42,6 +42,35 @@ object CocClient {
         }
     }
 
+    suspend fun clan(c: Context, clanTag: String): Result<ClanResponse> {
+        val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
+        val clean = CocApi.normaliseTag(clanTag) ?: return Result.Failed(null, "That does not look like a clan tag")
+        return when (val r = get(key, "/clans/${CocApi.pathTag(clean)}")) {
+            is Result.Failed -> r
+            is Result.Ok -> decode<ClanResponse>(r.value)?.takeIf { it.tag.isNotEmpty() }?.let { Result.Ok(it) } ?: Result.Failed(null, "The answer was not a clan")
+        }
+    }
+
+    /** The last few finished wars. A private war log answers with [CocApi.Error.PrivateLog]. */
+    suspend fun warLog(c: Context, clanTag: String): Result<WarLogResponse> {
+        val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
+        val clean = CocApi.normaliseTag(clanTag) ?: return Result.Failed(null, "That does not look like a clan tag")
+        return when (val r = get(key, "/clans/${CocApi.pathTag(clean)}/warlog?limit=6")) {
+            is Result.Failed -> r
+            is Result.Ok -> decode<WarLogResponse>(r.value)?.let { Result.Ok(it) } ?: Result.Failed(null, "The answer was not a war log")
+        }
+    }
+
+    /** The latest raid weekend (running or finished), or Ok(null) when the clan has none. */
+    suspend fun raid(c: Context, clanTag: String): Result<RaidSeason?> {
+        val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
+        val clean = CocApi.normaliseTag(clanTag) ?: return Result.Failed(null, "That does not look like a clan tag")
+        return when (val r = get(key, "/clans/${CocApi.pathTag(clean)}/capitalraidseasons?limit=1")) {
+            is Result.Failed -> r
+            is Result.Ok -> decode<RaidSeasonsResponse>(r.value)?.let { Result.Ok(it.items.firstOrNull()) } ?: Result.Failed(null, "The answer was not a raid season")
+        }
+    }
+
     suspend fun currentWar(c: Context, clanTag: String): Result<CurrentWarResponse> {
         val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
         val clean = CocApi.normaliseTag(clanTag) ?: return Result.Failed(null, "That does not look like a clan tag")

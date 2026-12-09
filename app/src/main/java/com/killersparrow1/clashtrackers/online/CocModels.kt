@@ -71,3 +71,72 @@ data class LeagueGroupResponse(val state: String = "", val rounds: List<LeagueRo
 /** `GET /goldpass/seasons/current` (the plain `/goldpass` path does not exist). */
 @Serializable
 data class GoldPassResponse(val startTime: String? = null, val endTime: String? = null)
+
+@Serializable
+data class LeagueRef(val name: String = "")
+
+/** `GET /clans/{tag}`. */
+@Serializable
+data class ClanResponse(
+    val tag: String = "",
+    val name: String = "",
+    val badgeUrls: IconUrls? = null,
+    val clanLevel: Int = 0,
+    val members: Int = 0,
+    val warWins: Int = 0,
+    val warLosses: Int = 0,
+    val warTies: Int = 0,
+    val warWinStreak: Int = 0,
+    val isWarLogPublic: Boolean = true,
+    val warLeague: LeagueRef? = null,
+    val capitalLeague: LeagueRef? = null,
+)
+
+@Serializable
+data class WarLogSide(
+    val tag: String = "",
+    val name: String = "",
+    val badgeUrls: IconUrls? = null,
+    val stars: Int = 0,
+    val destructionPercentage: Double = 0.0,
+)
+
+/** One finished war in `GET /clans/{tag}/warlog`; `result` is missing for Clan War League rounds. */
+@Serializable
+data class WarLogEntry(
+    val result: String? = null,
+    val endTime: String? = null,
+    val teamSize: Int = 0,
+    val clan: WarLogSide? = null,
+    val opponent: WarLogSide? = null,
+)
+
+@Serializable
+data class WarLogResponse(val items: List<WarLogEntry> = emptyList())
+
+@Serializable
+data class RaidMember(
+    val name: String = "",
+    val attacks: Int = 0,
+    val attackLimit: Int = 0,
+    val bonusAttackLimit: Int = 0,
+    val capitalResourcesLooted: Int = 0,
+)
+
+/** One raid weekend in `GET /clans/{tag}/capitalraidseasons`. */
+@Serializable
+data class RaidSeason(
+    val state: String = "",
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val capitalTotalLoot: Int = 0,
+    val raidsCompleted: Int = 0,
+    val totalAttacks: Int = 0,
+    val enemyDistrictsDestroyed: Int = 0,
+    val offensiveReward: Int = 0,
+    val defensiveReward: Int = 0,
+    val members: List<RaidMember> = emptyList(),
+)
+
+@Serializable
+data class RaidSeasonsResponse(val items: List<RaidSeason> = emptyList())

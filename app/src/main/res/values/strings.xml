@@ -680,4 +680,27 @@
     <string name="connect_banner_text">Adds the player profile, clan war, Clan War League, Gold Pass dates and war reminders. Optional; needs a free personal API key.</string>
     <string name="connect_banner_action">Set up</string>
     <string name="connect_banner_dismiss">Not now</string>
+    <string name="clan_level_members">Level %1$d · %2$d members</string>
+    <string name="clan_wins">Wins</string>
+    <string name="clan_losses">Losses</string>
+    <string name="clan_ties">Ties</string>
+    <string name="clan_streak">Streak</string>
+    <string name="clan_recent_wars">Recent wars</string>
+    <string name="clan_log_private">The war log of this clan is private.</string>
+    <string name="clan_result_win">Win</string>
+    <string name="clan_result_loss">Loss</string>
+    <string name="clan_result_tie">Tie</string>
+    <string name="clan_result_cwl">CWL</string>
+    <string name="clan_unknown_opponent">Unknown clan</string>
+    <string name="raid_title">Raid weekend</string>
+    <string name="raid_ongoing">Raid weekend in progress</string>
+    <string name="raid_finished">Last raid weekend</string>
+    <string name="raid_loot">Capital gold</string>
+    <string name="raid_raids">Raids</string>
+    <string name="raid_districts">Districts</string>
+    <string name="raid_attacks_used">%1$d of %2$d attacks used</string>
+    <string name="ranked_widget_name">Trophies and league</string>
+    <string name="ranked_widget_description">League, trophies and war stars</string>
+    <string name="ranked_widget_off">Turn on Online data in Settings</string>
+    <string name="ranked_widget_sub">Best %1$s · War stars %2$s</string>
 </resources>

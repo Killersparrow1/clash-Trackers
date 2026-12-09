@@ -56,6 +56,7 @@ internal fun EventsPage(now: Long) {
         if (com.killersparrow1.clashtrackers.online.OnlineData.on) {
             com.killersparrow1.clashtrackers.online.OnlineData.refreshWar(onlineContext)
             com.killersparrow1.clashtrackers.online.OnlineData.refreshGoldPass(onlineContext)
+            com.killersparrow1.clashtrackers.online.OnlineData.refreshClan(onlineContext)
         }
     }
     val online = com.killersparrow1.clashtrackers.online.OnlineData
@@ -88,6 +89,10 @@ internal fun EventsPage(now: Long) {
                     else -> Unit
                 }
             }
+        }
+        if (online.on) {
+            online.raid?.let { raid -> item(key = "raid") { RaidCard(raid, now) } }
+            online.clan?.let { clan -> item(key = "clan") { ClanCard(clan, online.warLog, online.warLogPrivate) } }
         }
         if (officialPass != null) {
             item(key = "gold_pass") { GoldPassCard(officialPass, null, now) }
