@@ -759,8 +759,9 @@
     <string name="sort_builder">Builder Base trophies</string>
     <string name="sort_movement">Rank change</string>
     <string name="sort_name">Name</string>
-    <string name="sort_high_first">Highest first. Tap the selected option again to reverse.</string>
-    <string name="sort_low_first">Lowest first. Tap the selected option again to reverse.</string>
+    <string name="sort_by">Sort by: %1$s</string>
+    <string name="sort_high_short">High to low</string>
+    <string name="sort_low_short">Low to high</string>
     <string name="sort_th_short">TH%1$d</string>
     <string name="sort_level_value">XP level %1$d</string>
     <string name="sort_builder_value">Builder Base %1$s</string>

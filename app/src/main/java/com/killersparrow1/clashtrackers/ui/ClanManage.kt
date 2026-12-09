@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -331,22 +332,27 @@ private fun sortDetail(m: ClanMember, sort: RosterSort): String? = when (sort) {
     else -> null
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** One drop-down for the sort field and one button that flips the direction. */
 @Composable
 private fun SortBar(sort: RosterSort, descending: Boolean, onPick: (RosterSort) -> Unit, onFlip: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            RosterSort.entries.forEach { option ->
-                androidx.compose.material3.FilterChip(
-                    selected = option == sort,
-                    onClick = { if (option == sort) onFlip() else onPick(option) },
-                    label = { Text(stringResource(option.label)) },
-                )
+    var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+            androidx.compose.material3.OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.sort_by, stringResource(sort.label)), maxLines = 1, modifier = Modifier.weight(1f))
+                Text("\u25BE")
+            }
+            androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                RosterSort.entries.forEach { option ->
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(stringResource(option.label), color = if (option == sort) MaterialTheme.colorScheme.primary else Color.Unspecified) },
+                        onClick = { open = false; if (option != sort) onPick(option) },
+                    )
+                }
             }
         }
-        Text(
-            stringResource(if (descending) R.string.sort_high_first else R.string.sort_low_first),
-            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        androidx.compose.material3.FilledTonalButton(onClick = onFlip, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(if (descending) R.string.sort_high_short else R.string.sort_low_short))
+        }
     }
 }
