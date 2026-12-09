@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher widget-picker preview of Next up with a sample job. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_panel" android:gravity="center_vertical"
+    android:orientation="horizontal" android:padding="10dp">
+    <ImageView android:layout_width="40dp" android:layout_height="40dp" android:layout_marginEnd="10dp"
+        android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/prev_queen" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
+            android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="Archer Queen"
+            android:textColor="@color/w_white" android:textSize="13sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/lilita_family"
+            android:singleLine="true" android:text="1d 04:12:30" android:textColor="@color/w_white" android:textSize="22sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
+            android:singleLine="true" android:text="Ends Thu 21:40" android:textColor="@color/w_sub" android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

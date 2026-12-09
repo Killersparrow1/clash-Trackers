@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher widget-picker preview of the clan war widget with a sample score. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_panel" android:gravity="center_vertical"
+    android:orientation="vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="6dp"
+            android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_clan_war" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end"
+            android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="Battle day"
+            android:textColor="@color/w_white" android:textSize="13sp" />
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true" android:text="31 - 27"
+        android:textColor="@color/w_white" android:textSize="24sp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/lilita_family"
+        android:gravity="center" android:text="11:42:08" android:textColor="@color/w_sub" android:textSize="14sp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
+        android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true" android:text="12 attacks left"
+        android:textColor="@color/w_sub" android:textSize="11sp" />
+</LinearLayout>

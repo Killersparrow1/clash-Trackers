@@ -2,6 +2,7 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/ranked_widget_description"
     android:initialLayout="@layout/widget_ranked"
+    android:previewLayout="@layout/widget_ranked_preview"
     android:minWidth="110dp"
     android:minHeight="110dp"
     android:minResizeWidth="110dp"
