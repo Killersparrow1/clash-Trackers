@@ -56,7 +56,7 @@ internal fun StatsPage(selectedTag: String?) {
                 style = MaterialTheme.typography.titleMedium,
             )
         }
-        items(list, key = { it.name }) { AchievementRow(it) }
+        items(list.size, key = { "${list[it].village}:${list[it].name}:$it" }) { AchievementRow(list[it]) }
     }
 }
 
