@@ -13,6 +13,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,7 +59,7 @@ internal fun StatsPage(selectedTag: String?) {
             val villages = listOf("home" to R.string.stats_village_home, "builderBase" to R.string.stats_village_builder, "clanCapital" to R.string.stats_village_capital)
             androidx.compose.material3.SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 villages.forEachIndexed { i, (id, label) ->
-                    androidx.compose.material3.SegmentedButton(
+                    SegmentedButton(
                         selected = village == id,
                         onClick = { village = id },
                         shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(i, villages.size),
