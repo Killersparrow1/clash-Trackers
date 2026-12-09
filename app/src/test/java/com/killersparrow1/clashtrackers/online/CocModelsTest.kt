@@ -66,6 +66,7 @@ class CocModelsTest {
 
     @Test fun roleAndMemberListRead() {
         assertEquals("coLeader", json.decodeFromString<PlayerResponse>("""{"tag":"#2PP","role":"coLeader","clan":{"tag":"#8Q8"}}""").role)
+        assertEquals(151, json.decodeFromString<PlayerResponse>("""{"tag":"#2PP","expLevel":151}""").expLevel)
         val c = json.decodeFromString<ClanResponse>("""{"tag":"#8Q8","memberList":[{"tag":"#2PP","name":"A","role":"admin","clanRank":1,"donations":30,"donationsReceived":5,"leagueTier":{"name":"Legend League"}}]}""")
         assertEquals("admin", c.memberList.single().role)
         assertEquals(30, c.memberList.single().donations)

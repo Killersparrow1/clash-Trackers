@@ -35,6 +35,8 @@ data class PlayerResponse(
     val tag: String = "",
     val name: String = "",
     val townHallLevel: Int = 0,
+    /** The blue XP star level. */
+    val expLevel: Int = 0,
     val trophies: Int = 0,
     val bestTrophies: Int = 0,
     val warStars: Int = 0,

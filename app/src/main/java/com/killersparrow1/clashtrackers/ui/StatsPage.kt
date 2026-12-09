@@ -13,16 +13,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.platform.LocalContext
@@ -33,21 +28,24 @@ import com.killersparrow1.clashtrackers.online.Achievement
 import com.killersparrow1.clashtrackers.online.OnlineData
 import java.util.Locale
 
-/** Plan > Stats: the home village's achievements from the official game servers, with progress to the next star. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+/** Plan > Stats: every achievement from the official game servers in one list (home village, builder base, clan capital), under the blue XP star. */
 @Composable
 internal fun StatsPage(selectedTag: String?) {
     val context = LocalContext.current
     LaunchedEffect(selectedTag) {
         OnlineData.load(context)
-        selectedTag?.let { runCatching { OnlineData.refreshPlayer(context, it, force = OnlineData.player?.achievements.isNullOrEmpty()) } }
+        selectedTag?.let { runCatching { OnlineData.refreshPlayer(context, it, force = OnlineData.player?.achievements.isNullOrEmpty() || OnlineData.player?.expLevel == 0) } }
     }
     val player = OnlineData.player?.takeIf { OnlineData.on }
-    var village by rememberSaveable { mutableStateOf("home") }
     val every = player?.achievements.orEmpty().filter { it.name.isNotBlank() }
-    val all = every.filter { it.village == village }
     // Not finished first, the closest to the next star at the top; finished ones after them.
-    val list = all.sortedWith(compareBy<Achievement> { it.completed }.thenByDescending { it.progress })
+    val order = compareBy<Achievement> { it.completed }.thenByDescending { it.progress }
+    val sections = listOf(
+        Triple("home", R.string.stats_village_home, R.drawable.game_sword),
+        Triple("builderBase", R.string.stats_village_builder, R.drawable.game_builder_base),
+        Triple("clanCapital", R.string.stats_village_capital, R.drawable.game_capital_trophy),
+    ).map { (id, label, icon) -> Triple(label, icon, every.filter { it.village == id }.sortedWith(order)) }
+        .filter { it.third.isNotEmpty() }
     val listState = rememberLazyListState()
     LazyColumn(
         state = listState,
@@ -55,31 +53,46 @@ internal fun StatsPage(selectedTag: String?) {
         contentPadding = listPadding(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item(key = "villages") {
-            val villages = listOf("home" to R.string.stats_village_home, "builderBase" to R.string.stats_village_builder, "clanCapital" to R.string.stats_village_capital)
-            androidx.compose.material3.SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                villages.forEachIndexed { i, (id, label) ->
-                    SegmentedButton(
-                        selected = village == id,
-                        onClick = { village = id },
-                        shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(i, villages.size),
-                    ) { Text(stringResource(label), maxLines = 1) }
-                }
-            }
-        }
-        if (list.isEmpty()) {
+        if (sections.isEmpty()) {
             item(key = "empty") {
                 Text(stringResource(R.string.stats_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             return@LazyColumn
         }
-        item(key = "summary") {
-            Text(
-                stringResource(R.string.stats_summary, all.count { it.completed }, all.size, all.sumOf { it.stars }),
-                style = MaterialTheme.typography.titleMedium,
-            )
+        item(key = "profile") {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                androidx.compose.foundation.layout.Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_xp), contentDescription = null, modifier = Modifier.fillMaxSize())
+                    if ((player?.expLevel ?: 0) > 0) {
+                        Text(
+                            player!!.expLevel.toString(),
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                shadow = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color.Black, androidx.compose.ui.geometry.Offset(1f, 1f), 3f),
+                            ),
+                            color = androidx.compose.ui.graphics.Color.White,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(player?.name.orEmpty(), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    Text(
+                        stringResource(R.string.stats_summary, every.count { it.completed }, every.size, every.sumOf { it.stars }),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
-        items(list.size, key = { "${list[it].village}:${list[it].name}:$it" }) { AchievementRow(list[it]) }
+        sections.forEach { (label, icon, rows) ->
+            item(key = "head:$label") {
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(icon), contentDescription = null, modifier = Modifier.size(26.dp))
+                    Text(stringResource(label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text("${rows.count { it.completed }}/${rows.size}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            items(rows.size, key = { "${rows[it].village}:${rows[it].name}:$it" }) { AchievementRow(rows[it]) }
+        }
     }
 }
 
