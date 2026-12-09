@@ -251,18 +251,15 @@ private fun MemberRow(m: ClanMember, averageDonations: Double, sort: RosterSort)
             Column(Modifier.weight(1f)) {
                 Text(m.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 Text(
-                    listOfNotNull(stringResource(role), m.townHallLevel.takeIf { it > 0 }?.let { stringResource(R.string.sort_th_short, it) }).joinToString(" · "),
+                    listOfNotNull(stringResource(role), m.townHallLevel.takeIf { it > 0 && sort != RosterSort.TOWN_HALL }?.let { stringResource(R.string.sort_th_short, it) }).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                sortDetail(m, sort)?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
             }
+            val (value, caption) = sortValue(m, sort)
+            val donationSort = sort == RosterSort.DONATED || sort == RosterSort.RECEIVED || sort == RosterSort.BALANCE || sort == RosterSort.RATIO
             Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    if (m.donations == 0) stringResource(R.string.manage_zero_donations)
-                    else stringResource(R.string.manage_donated_received, String.format(Locale.US, "%,d", m.donations), String.format(Locale.US, "%,d", m.donationsReceived)),
-                    style = MaterialTheme.typography.bodySmall, color = donationColor,
-                )
-                Text(String.format(Locale.US, "%,d", m.trophies), style = MaterialTheme.typography.labelMedium)
+                Text(value, style = MaterialTheme.typography.titleSmall, color = if (donationSort) donationColor else MaterialTheme.colorScheme.onSurface)
+                caption?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
     }
@@ -320,16 +317,24 @@ private fun LogEntryRow(e: WarLogEntry) {
 }
 
 
-/** The value the roster is ordered by, shown under the name when it is not already visible on the row. */
+/** The value the roster is ordered by (what the right side of a row shows) with a short caption under it. */
 @Composable
-private fun sortDetail(m: ClanMember, sort: RosterSort): String? = when (sort) {
-    RosterSort.LEVEL -> stringResource(R.string.sort_level_value, m.expLevel)
-    RosterSort.BUILDER -> stringResource(R.string.sort_builder_value, String.format(Locale.US, "%,d", m.builderBaseTrophies))
-    RosterSort.BALANCE -> stringResource(R.string.sort_balance_value, m.donations - m.donationsReceived)
-    RosterSort.RATIO -> stringResource(R.string.sort_ratio_value, String.format(Locale.US, "%.2f", donationRatio(m)))
-    RosterSort.MOVEMENT -> if (m.previousClanRank > 0 && m.clanRank > 0) stringResource(R.string.sort_movement_value, m.previousClanRank - m.clanRank) else null
-    RosterSort.RANK -> if (m.clanRank > 0) stringResource(R.string.sort_rank_value, m.clanRank) else null
-    else -> null
+private fun sortValue(m: ClanMember, sort: RosterSort): Pair<String, String?> {
+    fun n(v: Int) = String.format(Locale.US, "%,d", v)
+    return when (sort) {
+        RosterSort.RANK -> (if (m.clanRank > 0) "#${m.clanRank}" else "-") to stringResource(R.string.sort_trophies_caption, n(m.trophies))
+        RosterSort.TROPHIES, RosterSort.ROLE, RosterSort.NAME -> n(m.trophies) to null
+        RosterSort.DONATED -> n(m.donations) to stringResource(R.string.sort_donated)
+        RosterSort.RECEIVED -> n(m.donationsReceived) to stringResource(R.string.sort_received)
+        RosterSort.BALANCE -> String.format(Locale.US, "%+d", m.donations - m.donationsReceived) to stringResource(R.string.manage_donated_received, n(m.donations), n(m.donationsReceived))
+        RosterSort.RATIO -> String.format(Locale.US, "%.2f", donationRatio(m)) to stringResource(R.string.manage_donated_received, n(m.donations), n(m.donationsReceived))
+        RosterSort.TOWN_HALL -> (if (m.townHallLevel > 0) stringResource(R.string.sort_th_short, m.townHallLevel) else "-") to null
+        RosterSort.LEVEL -> m.expLevel.toString() to stringResource(R.string.sort_level)
+        RosterSort.BUILDER -> n(m.builderBaseTrophies) to stringResource(R.string.sort_builder)
+        RosterSort.MOVEMENT ->
+            (if (m.previousClanRank > 0 && m.clanRank > 0) String.format(Locale.US, "%+d", m.previousClanRank - m.clanRank) else "-") to
+                (if (m.clanRank > 0) "#${m.clanRank}" else null)
+    }
 }
 
 /** One drop-down for the sort field and one button that flips the direction. */

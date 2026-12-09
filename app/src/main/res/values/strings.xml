@@ -763,10 +763,5 @@
     <string name="sort_high_short">High to low</string>
     <string name="sort_low_short">Low to high</string>
     <string name="sort_th_short">TH%1$d</string>
-    <string name="sort_level_value">XP level %1$d</string>
-    <string name="sort_builder_value">Builder Base %1$s</string>
-    <string name="sort_balance_value">Balance %1$+d</string>
-    <string name="sort_ratio_value">Ratio %1$s</string>
-    <string name="sort_movement_value">Rank change %1$+d</string>
-    <string name="sort_rank_value">Rank %1$d</string>
+    <string name="sort_trophies_caption">%1$s trophies</string>
 </resources>
