@@ -73,11 +73,17 @@ private fun AchievementRow(a: Achievement) {
         shape = MaterialTheme.shapes.large,
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_trophy_best), contentDescription = null, modifier = Modifier.size(28.dp))
                 Text(a.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), maxLines = 1)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_war_star), contentDescription = null, modifier = Modifier.size(16.dp))
-                    Text("${a.stars}/3", style = MaterialTheme.typography.labelLarge)
+                // Three stars: the ones earned are lit, the rest are empty.
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    for (i in 1..3) {
+                        androidx.compose.foundation.Image(
+                            androidx.compose.ui.res.painterResource(if (i <= a.stars) R.drawable.game_war_star else R.drawable.game_no_star),
+                            contentDescription = null, modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
             }
             if (a.info.isNotBlank()) Text(a.info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
