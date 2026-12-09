@@ -63,4 +63,13 @@ class CocModelsTest {
         assertEquals(1200, r.items.first().capitalTotalLoot)
         assertEquals(900, r.items.first().members.first().capitalResourcesLooted)
     }
+
+    @Test fun roleAndMemberListRead() {
+        assertEquals("coLeader", json.decodeFromString<PlayerResponse>("""{"tag":"#2PP","role":"coLeader","clan":{"tag":"#8Q8"}}""").role)
+        val c = json.decodeFromString<ClanResponse>("""{"tag":"#8Q8","memberList":[{"tag":"#2PP","name":"A","role":"admin","clanRank":1,"donations":30,"donationsReceived":5,"leagueTier":{"name":"Legend League"}}]}""")
+        assertEquals("admin", c.memberList.single().role)
+        assertEquals(30, c.memberList.single().donations)
+        val r = json.decodeFromString<RaidSeasonsResponse>("""{"items":[{"attackLog":[{"defender":{"tag":"#X","name":"Foe"},"attackCount":6,"districtCount":7,"districtsDestroyed":5,"districts":[]}]}]}""")
+        assertEquals(5, r.items.first().attackLog.single().districtsDestroyed)
+    }
 }

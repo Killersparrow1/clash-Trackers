@@ -90,6 +90,17 @@ internal fun OnlineCard(selectedTag: String?) {
                 Text(stringResource(R.string.war_reminder_setting), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 androidx.compose.material3.Switch(checked = remind, onCheckedChange = { remind = it; OnlineKeyStore.setWarReminder(context, it) })
             }
+            Text(stringResource(R.string.leader_section), style = MaterialTheme.typography.titleSmall)
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.leader_mode), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.leader_mode_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                androidx.compose.material3.Switch(checked = OnlineData.leaderMode, onCheckedChange = {
+                    OnlineKeyStore.setLeaderOverride(context, it)
+                    OnlineData.syncLeader(context)
+                })
+            }
             var enabled by remember { mutableStateOf(OnlineKeyStore.enabled(context)) }
             androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(stringResource(R.string.online_enable), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

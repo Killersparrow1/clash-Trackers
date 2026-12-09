@@ -52,6 +52,13 @@ object OnlineData {
     val seasonStart: Long? get() = if (on) CocApi.parseTime(goldPass?.startTime) else null
     val seasonEnd: Long? get() = if (on) CocApi.parseTime(goldPass?.endTime) else null
 
+    /** Leader mode: the clan tools on the Clash tab. On for leaders and co-leaders until the user switches it off. */
+    var leaderMode by mutableStateOf(false)
+        private set
+
+    /** Re-reads Leader mode after the switch, the key or the player's role changed. */
+    fun syncLeader(c: Context) { leaderMode = OnlineKeyStore.leaderMode(c) }
+
     /** Whether the online features are on (a key is saved and the switch is on); screens read this to show or hide themselves. */
     var on by mutableStateOf(false)
         private set
@@ -59,6 +66,7 @@ object OnlineData {
     /** Re-reads the switch after the key or the toggle changed, and starts or stops the background refresh. */
     fun syncEnabled(c: Context) {
         on = OnlineKeyStore.enabled(c)
+        leaderMode = OnlineKeyStore.leaderMode(c)
         if (!on) { player = null; war = null; offline = false }
         else { loaded = false; load(c) }
         OnlineSyncWorker.apply(c)
@@ -71,6 +79,7 @@ object OnlineData {
         if (loaded) return
         loaded = true
         on = OnlineKeyStore.enabled(c)
+        leaderMode = OnlineKeyStore.leaderMode(c)
         val sp = p(c)
         playerTag = sp.getString("player_tag", null)
         player = sp.getString("player", null)?.let { runCatching { json.decodeFromString<PlayerResponse>(it) }.getOrNull() }
@@ -89,8 +98,8 @@ object OnlineData {
         clan = null; warLog = emptyList(); warLogPrivate = false; raid = null
     }
 
-    private fun stale(c: Context, key: String, hours: Long) =
-        System.currentTimeMillis() - p(c).getLong(key, 0L) >= hours * 3_600_000L - 60_000L
+    private fun stale(c: Context, key: String, hours: Long, minutes: Long = 0) =
+        System.currentTimeMillis() - p(c).getLong(key, 0L) >= (hours * 60L + minutes) * 60_000L - 60_000L
 
     /** The profile for [tag], from the servers when [force] or older than 12 hours. Returns the failure, or null on success. */
     suspend fun refreshPlayer(c: Context, tag: String, force: Boolean = false): CocClient.Result.Failed? {
@@ -101,6 +110,9 @@ object OnlineData {
             is CocClient.Result.Ok -> {
                 player = r.value; playerTag = tag; offline = false
                 OnlineKeyStore.setClanTag(c, r.value.clan?.tag)
+                OnlineKeyStore.setRole(c, r.value.role.takeIf { r.value.clan != null })
+                leaderMode = OnlineKeyStore.leaderMode(c)
+                if (r.value.clan == null) { clan = null; warLog = emptyList(); raid = null }
                 p(c).edit().putString("player", json.encodeToString(r.value)).putString("player_tag", tag)
                     .putLong("player_at", System.currentTimeMillis()).apply()
                 null
@@ -123,32 +135,47 @@ object OnlineData {
         }
     }
 
-    /** The clan page, its war log and the latest raid weekend, from the servers when [force] or older than an hour. */
+    /**
+     * The clan page (with its member list), the war log and the latest raid weekend. The clan and the raid are asked for
+     * again after 30 minutes (the raid after a day when no raid weekend is running), the war log after 6 hours, and it
+     * is longer (up to 50 wars) while Leader mode is on.
+     */
     suspend fun refreshClan(c: Context, force: Boolean = false): CocClient.Result.Failed? {
         load(c)
         if (!OnlineKeyStore.enabled(c)) return null
         val tag = OnlineKeyStore.warClan(c) ?: return null
-        if (!force && clan?.tag == CocApi.normaliseTag(tag) && !stale(c, "clan_at", 1)) return null
+        val sameClan = clan?.tag == CocApi.normaliseTag(tag)
+        val wantLog = if (leaderMode) 50 else 6
+        val logTooShort = leaderMode && warLog.size < 50 && !warLogPrivate && p(c).getInt("war_log_limit", 0) < 50
+        val clanDue = force || !sameClan || stale(c, "clan_at", 0, 30)
+        val raidDue = force || !sameClan || stale(c, "raid_at", if (raid?.state == "ongoing") 0 else 24, if (raid?.state == "ongoing") 30 else 0)
+        val logDue = force || !sameClan || logTooShort || stale(c, "war_log_at", 6, 0)
+        if (!clanDue && !raidDue && !logDue) return null
         val edit = p(c).edit()
         var failure: CocClient.Result.Failed? = null
-        when (val r = CocClient.clan(c, tag)) {
-            is CocClient.Result.Ok -> { clan = r.value; edit.putString("clan", json.encodeToString(r.value)) }
+        if (clanDue) when (val r = CocClient.clan(c, tag)) {
+            is CocClient.Result.Ok -> { clan = r.value; edit.putString("clan", json.encodeToString(r.value)).putLong("clan_at", System.currentTimeMillis()) }
             is CocClient.Result.Failed -> failure = r
         }
-        when (val r = CocClient.warLog(c, tag)) {
+        if (logDue) when (val r = CocClient.warLog(c, tag, wantLog)) {
             is CocClient.Result.Ok -> {
                 warLog = r.value.items; warLogPrivate = false
                 edit.putString("war_log", json.encodeToString(r.value.items)).putBoolean("war_log_private", false)
+                    .putInt("war_log_limit", wantLog).putLong("war_log_at", System.currentTimeMillis())
             }
             is CocClient.Result.Failed -> if (r.error == CocApi.Error.PrivateLog) {
-                warLog = emptyList(); warLogPrivate = true; edit.putBoolean("war_log_private", true).remove("war_log")
+                warLog = emptyList(); warLogPrivate = true
+                edit.putBoolean("war_log_private", true).remove("war_log").putLong("war_log_at", System.currentTimeMillis())
             } else if (failure == null) failure = r
         }
-        when (val r = CocClient.raid(c, tag)) {
-            is CocClient.Result.Ok -> { raid = r.value; if (r.value != null) edit.putString("raid", json.encodeToString(r.value)) else edit.remove("raid") }
+        if (raidDue) when (val r = CocClient.raid(c, tag)) {
+            is CocClient.Result.Ok -> {
+                raid = r.value
+                if (r.value != null) edit.putString("raid", json.encodeToString(r.value)) else edit.remove("raid")
+                edit.putLong("raid_at", System.currentTimeMillis())
+            }
             is CocClient.Result.Failed -> if (failure == null) failure = r
         }
-        if (failure == null) edit.putLong("clan_at", System.currentTimeMillis())
         edit.apply()
         offline = failure != null && clan == null
         return failure

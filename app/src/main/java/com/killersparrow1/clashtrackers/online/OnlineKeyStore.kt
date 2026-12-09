@@ -28,9 +28,17 @@ object OnlineKeyStore {
     /** The clan used for the war: the one on the player's profile, learned from the game servers. */
     fun warClan(c: Context): String? = clanTag(c)
 
+    /** The player's role in the clan, learned from the profile, so Leader mode can switch itself on for leaders. */
+    fun role(c: Context): String? = p(c).getString("role", null)
+    fun setRole(c: Context, role: String?) { p(c).edit().putString("role", role).apply() }
+    /** The user's own choice for Leader mode, or null while they have not touched it (then leaders get it on). */
+    fun leaderOverride(c: Context): Boolean? = if (p(c).contains("leader_mode")) p(c).getBoolean("leader_mode", false) else null
+    fun setLeaderOverride(c: Context, on: Boolean) { p(c).edit().putBoolean("leader_mode", on).apply() }
+    fun leaderMode(c: Context): Boolean = enabled(c) && (leaderOverride(c) ?: (role(c) == "leader" || role(c) == "coLeader"))
+
     /** The Timers-tab "connect" banner was closed. */
     fun bannerDismissed(c: Context): Boolean = p(c).getBoolean("banner_dismissed", false)
     fun dismissBanner(c: Context) { p(c).edit().putBoolean("banner_dismissed", true).apply() }
 
-    fun remove(c: Context) { val d = bannerDismissed(c); p(c).edit().clear().putBoolean("banner_dismissed", d).apply() }
+    fun remove(c: Context) { val d = bannerDismissed(c); val lo = leaderOverride(c); p(c).edit().clear().putBoolean("banner_dismissed", d).apply(); if (lo != null) setLeaderOverride(c, lo) }
 }

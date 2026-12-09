@@ -16,7 +16,7 @@ object CocClient {
         data class Failed(val error: CocApi.Error?, val message: String) : Result<Nothing>
     }
 
-    private const val MAX_BYTES = 600_000
+    private const val MAX_BYTES = 1_500_000
     private const val MAX_ATTEMPTS = 3
 
     suspend fun player(c: Context, tag: String): Result<CocApi.PlayerProfile> {
@@ -52,10 +52,10 @@ object CocClient {
     }
 
     /** The last few finished wars. A private war log answers with [CocApi.Error.PrivateLog]. */
-    suspend fun warLog(c: Context, clanTag: String): Result<WarLogResponse> {
+    suspend fun warLog(c: Context, clanTag: String, limit: Int = 6): Result<WarLogResponse> {
         val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
         val clean = CocApi.normaliseTag(clanTag) ?: return Result.Failed(null, "That does not look like a clan tag")
-        return when (val r = get(key, "/clans/${CocApi.pathTag(clean)}/warlog?limit=6")) {
+        return when (val r = get(key, "/clans/${CocApi.pathTag(clean)}/warlog?limit=${limit.coerceIn(1, 50)}")) {
             is Result.Failed -> r
             is Result.Ok -> decode<WarLogResponse>(r.value)?.let { Result.Ok(it) } ?: Result.Failed(null, "The answer was not a war log")
         }

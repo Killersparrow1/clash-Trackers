@@ -70,6 +70,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        com.killersparrow1.clashtrackers.online.OnlineData.load(this) // Leader mode decides which pages exist, so it is read before the first frame
         syncRequestHandled = savedInstanceState != null // a recreated activity must not repeat the widget's sync
         // The start-up animation plays on a fresh launch only (not after a rotation or a process restore).
         val playSplash = savedInstanceState == null

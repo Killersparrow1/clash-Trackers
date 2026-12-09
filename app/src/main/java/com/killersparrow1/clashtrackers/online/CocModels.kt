@@ -24,6 +24,8 @@ data class PlayerResponse(
     val donationsReceived: Int = 0,
     val leagueTier: LeagueTier? = null,
     val clan: ClanRef? = null,
+    /** Role in the clan: leader, coLeader, admin (elder) or member. */
+    val role: String? = null,
 )
 
 @Serializable
@@ -77,6 +79,18 @@ data class LeagueRef(val name: String = "")
 
 /** `GET /clans/{tag}`. */
 @Serializable
+data class ClanMember(
+    val tag: String = "",
+    val name: String = "",
+    val role: String = "member",
+    val clanRank: Int = 0,
+    val trophies: Int = 0,
+    val donations: Int = 0,
+    val donationsReceived: Int = 0,
+    val leagueTier: LeagueTier? = null,
+)
+
+@Serializable
 data class ClanResponse(
     val tag: String = "",
     val name: String = "",
@@ -90,6 +104,7 @@ data class ClanResponse(
     val isWarLogPublic: Boolean = true,
     val warLeague: LeagueRef? = null,
     val capitalLeague: LeagueRef? = null,
+    val memberList: List<ClanMember> = emptyList(),
 )
 
 @Serializable
@@ -123,6 +138,15 @@ data class RaidMember(
     val capitalResourcesLooted: Int = 0,
 )
 
+/** One enemy clan's capital that this clan raided during the weekend. */
+@Serializable
+data class RaidAttackLog(
+    val defender: ClanRef? = null,
+    val attackCount: Int = 0,
+    val districtCount: Int = 0,
+    val districtsDestroyed: Int = 0,
+)
+
 /** One raid weekend in `GET /clans/{tag}/capitalraidseasons`. */
 @Serializable
 data class RaidSeason(
@@ -136,6 +160,7 @@ data class RaidSeason(
     val offensiveReward: Int = 0,
     val defensiveReward: Int = 0,
     val members: List<RaidMember> = emptyList(),
+    val attackLog: List<RaidAttackLog> = emptyList(),
 )
 
 @Serializable
