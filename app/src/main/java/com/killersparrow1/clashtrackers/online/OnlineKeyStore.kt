@@ -28,5 +28,9 @@ object OnlineKeyStore {
     /** The clan used for the war: the one on the player's profile, learned from the game servers. */
     fun warClan(c: Context): String? = clanTag(c)
 
-    fun remove(c: Context) { p(c).edit().clear().apply() }
+    /** The Timers-tab "connect" banner was closed. */
+    fun bannerDismissed(c: Context): Boolean = p(c).getBoolean("banner_dismissed", false)
+    fun dismissBanner(c: Context) { p(c).edit().putBoolean("banner_dismissed", true).apply() }
+
+    fun remove(c: Context) { val d = bannerDismissed(c); p(c).edit().clear().putBoolean("banner_dismissed", d).apply() }
 }

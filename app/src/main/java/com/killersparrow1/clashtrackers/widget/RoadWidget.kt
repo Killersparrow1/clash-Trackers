@@ -109,11 +109,12 @@ object RoadWidgetUpdater {
                 AppSettings(totalBuildersOverride = repo.getAccountSettings(tag).totalBuildersOverride).totalBuilders(export)
             val road = export?.let { RoadToMaxCalc.compute(data, it) }
             val theme = repo.getWidgetTheme(id)
+            val minimal = repo.getWidgetStyle(id) == StateRepository.WIDGET_STYLE_MINIMAL
             val widthDp = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
             // The countdown alarms call this often; only send the widget when something it shows has changed.
-            val signature = java.util.Objects.hash(road, theme, widthDp >= WIDE_DP, tag, name, builders, java.util.Locale.getDefault())
+            val signature = java.util.Objects.hash(road, theme, minimal, widthDp >= WIDE_DP, tag, name, builders, java.util.Locale.getDefault())
             if (!force && lastDrawn[id] == signature) continue
-            runCatching { manager.updateAppWidget(id, render(app, renderer, road, theme, widthDp >= WIDE_DP, name, builders)) }
+            runCatching { manager.updateAppWidget(id, if (minimal) renderMinimal(app, road, widthDp >= WIDE_DP, name, builders) else render(app, renderer, road, theme, widthDp >= WIDE_DP, name, builders)) }
                 .onSuccess { lastDrawn[id] = signature }
         }
         return ids.size
@@ -184,6 +185,55 @@ object RoadWidgetUpdater {
         return rv
     }
 
+    private const val RED = 0xFFD71921.toInt()
+    private const val GREY = 0xFF8A8A8A.toInt()
+
+    /** Minimal style: black card, Doto text drawn as pictures (launchers ignore layout fonts), no icons. */
+    private fun renderMinimal(context: Context, road: RoadToMax?, wide: Boolean, name: String?, builders: Int): RemoteViews {
+        val ctx = LanguageManager.wrap(context)
+        val rv = RemoteViews(context.packageName, R.layout.widget_road_minimal)
+        val title = if (road == null) listOfNotNull(name, ctx.getString(R.string.road_widget_title)).joinToString(" · ")
+        else listOfNotNull(name, ctx.getString(R.string.road_title, road.townHall)).joinToString(" · ")
+        rv.setTextViewText(R.id.who, title)
+        WidgetTextImage.applyDoto(context, rv, R.id.who, R.id.who_img, title, 12f, GREY, 280f)
+        if (road == null) {
+            rv.setViewVisibility(R.id.body, View.GONE)
+            rv.setViewVisibility(R.id.empty, View.VISIBLE)
+            rv.setTextViewText(R.id.empty, ctx.getString(R.string.road_widget_empty))
+            rv.setOnClickPendingIntent(R.id.panel, syncIntent(context))
+            return rv
+        }
+        rv.setViewVisibility(R.id.empty, View.GONE)
+        rv.setViewVisibility(R.id.body, View.VISIBLE)
+        rv.setOnClickPendingIntent(R.id.panel, openAppIntent(context))
+
+        fun row(label: String, value: String, accent: Boolean): RemoteViews {
+            val r = RemoteViews(context.packageName, R.layout.widget_road_row_minimal)
+            r.setTextViewText(R.id.label, label)
+            r.setTextViewText(R.id.value, value)
+            WidgetTextImage.applyDoto(context, r, R.id.label, R.id.label_img, label, 10f, GREY, 120f)
+            WidgetTextImage.applyDoto(context, r, R.id.value, R.id.value_img, value, 18f, if (accent) RED else 0xFFFFFFFF.toInt(), 120f)
+            return r
+        }
+
+        val day = ctx.getString(R.string.time_day_short)
+        val all = road.builderWork + road.lab + road.pets
+        rv.removeAllViews(R.id.col_time)
+        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_widget_builders), duration(road.builderSeconds(builders), day), true))
+        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_lab), duration(road.lab.seconds, day), false))
+        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_pets), duration(road.pets.seconds, day), false))
+        rv.removeAllViews(R.id.col_res)
+        if (wide) {
+            rv.setViewVisibility(R.id.col_res, View.VISIBLE)
+            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_gold), compact(all.gold), false))
+            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_elixir), compact(all.elixir), false))
+            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_dark_elixir), compact(all.darkElixir), false))
+        } else {
+            rv.setViewVisibility(R.id.col_res, View.GONE)
+        }
+        return rv
+    }
+
     private fun duration(seconds: Long, dayUnit: String): String {
         val days = seconds / 86_400
         return if (days >= 1) String.format(Locale.US, "%,d %s", days, dayUnit) else Countdown.text(seconds, dayUnit)
@@ -208,7 +258,7 @@ object RoadWidgetUpdater {
 open class RoadWidgetConfigActivity : ComponentActivity() {
     protected open val titleRes: Int = R.string.road_widget_name
     /** Offers Standard / Minimal (used by Next up). */
-    protected open val chooseStyle: Boolean = false
+    protected open val chooseStyle: Boolean = true
     /** Offers which kinds of job to follow (used by Next up). */
     protected open val chooseSources: Boolean = false
     protected open fun loadSources(id: Int): Set<String> = emptySet()

@@ -39,6 +39,10 @@ object OnlineData {
     var playerTag by mutableStateOf<String?>(null)
         private set
 
+    /** Start and end of the current Gold Pass season (epoch seconds) from the last answer, or null when not known. */
+    val seasonStart: Long? get() = if (on) CocApi.parseTime(goldPass?.startTime) else null
+    val seasonEnd: Long? get() = if (on) CocApi.parseTime(goldPass?.endTime) else null
+
     /** Whether the online features are on (a key is saved and the switch is on); screens read this to show or hide themselves. */
     var on by mutableStateOf(false)
         private set

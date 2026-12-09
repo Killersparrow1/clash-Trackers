@@ -676,4 +676,8 @@
     </plurals>
     <string name="war_reminder_setting">Remind before a war ends if attacks are left</string>
     <string name="war_cwl_prefix">Clan War League</string>
+    <string name="connect_banner_title">Connect to the game servers</string>
+    <string name="connect_banner_text">Adds the player profile, clan war, Clan War League, Gold Pass dates and war reminders. Optional; needs a free personal API key.</string>
+    <string name="connect_banner_action">Set up</string>
+    <string name="connect_banner_dismiss">Not now</string>
 </resources>

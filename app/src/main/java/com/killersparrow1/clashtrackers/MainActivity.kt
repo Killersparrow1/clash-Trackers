@@ -235,7 +235,7 @@ private fun ClashTimersApp() {
                     }
                 }
             }
-            val month = GoldPassLogic.monthKey(now)
+            val month = GoldPassLogic.seasonKey(now, com.killersparrow1.clashtrackers.online.OnlineData.seasonStart, com.killersparrow1.clashtrackers.online.OnlineData.seasonEnd)
             var goldPassOpen by remember { mutableStateOf(false) }
             LaunchedEffect(selectedTag, month, GoldPassStore.version, settings.needsPlayerName, state.export != null) {
                 if (!settings.needsPlayerName && state.export != null &&

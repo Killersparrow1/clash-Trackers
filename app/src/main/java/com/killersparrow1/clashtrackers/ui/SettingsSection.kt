@@ -427,7 +427,7 @@ fun SettingsSection(
                     initial = gp,
                     laterLabel = stringResource(android.R.string.cancel),
                     onSave = { gold, b, r ->
-                        GoldPassStore.save(context, selectedTag, GoldPassLogic.monthKey(now), gold, b, r)
+                        GoldPassStore.save(context, selectedTag, GoldPassLogic.seasonKey(now, com.killersparrow1.clashtrackers.online.OnlineData.seasonStart, com.killersparrow1.clashtrackers.online.OnlineData.seasonEnd), gold, b, r)
                         gpOpen = false
                         gpScope.launch { SyncRunner.refreshWidgets(context.applicationContext, "settings") }
                     },
