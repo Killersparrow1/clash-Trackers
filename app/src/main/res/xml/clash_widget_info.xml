@@ -7,7 +7,7 @@
     android:initialLayout="@layout/widget_root"
     android:previewLayout="@layout/widget_root_preview"
     android:minWidth="250dp"
-    android:minHeight="180"
+    android:minHeight="180dp"
     android:minResizeWidth="250dp"
     android:minResizeHeight="180dp"
     android:targetCellWidth="4"
