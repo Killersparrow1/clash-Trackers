@@ -727,4 +727,24 @@
     <string name="manage_enemy_capitals">Enemy capitals raided</string>
     <string name="manage_districts_destroyed">%1$d of %2$d districts</string>
     <string name="manage_no_raid">No raid weekend yet.</string>
+    <string name="war_you_title">Your war</string>
+    <string name="war_you_attacks">Attacks</string>
+    <string name="war_you_stars">Stars</string>
+    <string name="war_you_best">Best destruction</string>
+    <plurals name="war_you_left">
+        <item quantity="one">%1$d attack remaining</item>
+        <item quantity="other">%1$d attacks remaining</item>
+    </plurals>
+    <string name="plan_tab_stats">Stats</string>
+    <string name="stats_summary">%1$d of %2$d completed · %3$d stars</string>
+    <string name="stats_completed">Completed</string>
+    <string name="stats_progress">%1$s / %2$s</string>
+    <string name="stats_empty">No achievements to show yet.</string>
+    <string name="rec_title">Suggested next upgrades</string>
+    <string name="rec_note">The longest remaining work first, so the slowest item does not hold up maxing.</string>
+    <string name="rec_builder">Builder</string>
+    <string name="rec_lab">Laboratory</string>
+    <string name="rec_pets">Pet House</string>
+    <string name="rec_line">%1$s to level %2$d</string>
+    <string name="rec_detail">%1$s · %2$s</string>
 </resources>

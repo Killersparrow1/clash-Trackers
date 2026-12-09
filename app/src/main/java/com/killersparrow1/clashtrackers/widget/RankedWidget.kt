@@ -48,11 +48,13 @@ object RankedWidgetUpdater {
         val leagueName = player?.leagueTier?.name?.takeIf { it.isNotBlank() }
         val ck = leagueName?.lowercase()?.replace(Regex("[^a-z0-9]+"), "_")?.trim('_')?.let { "https://assets.clashk.ing/leagues/league-tier/$it.png" }
         val badge = RemoteImage.load(app, ck) ?: RemoteImage.load(app, player?.leagueTier?.iconUrls?.large ?: player?.leagueTier?.iconUrls?.small)
+        val density = app.resources.displayMetrics.density
+        val th = player?.townHallLevel?.takeIf { it > 0 }?.let { WidgetIcons.get(app).townHall(it, (44 * density).toInt() * 2) }
         for (id in ids) {
             runCatching {
                 val model = WidgetUpdater.modelFor(app, id).first
                 val minimal = repo.getWidgetStyle(id) == StateRepository.WIDGET_STYLE_MINIMAL
-                manager.updateAppWidget(id, if (minimal) renderMinimal(app, player, leagueName) else render(app, renderer, model.widgetTheme, player, leagueName, badge))
+                manager.updateAppWidget(id, if (minimal) renderMinimal(app, player, leagueName, th) else render(app, renderer, model.widgetTheme, player, leagueName, badge, th))
             }
         }
         return ids.size
@@ -67,7 +69,7 @@ object RankedWidgetUpdater {
 
     private fun render(
         context: Context, renderer: WidgetRenderer, theme: String,
-        player: com.killersparrow1.clashtrackers.online.PlayerResponse?, leagueName: String?, badge: android.graphics.Bitmap?,
+        player: com.killersparrow1.clashtrackers.online.PlayerResponse?, leagueName: String?, badge: android.graphics.Bitmap?, th: android.graphics.Bitmap?,
     ): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val t = renderer.palette(theme)
@@ -83,11 +85,12 @@ object RankedWidgetUpdater {
         text(R.id.score, R.id.score_img, score, 26f, t.text)
         text(R.id.sub, R.id.sub_img, sub, 11f, t.sub)
         if (badge != null) { rv.setImageViewBitmap(R.id.badge, badge); rv.setViewVisibility(R.id.badge, View.VISIBLE) } else rv.setViewVisibility(R.id.badge, View.GONE)
+        showTownHall(rv, th)
         return rv
     }
 
     /** Minimal style: black, white and red dot-matrix type, no pictures. */
-    private fun renderMinimal(context: Context, player: com.killersparrow1.clashtrackers.online.PlayerResponse?, leagueName: String?): RemoteViews {
+    private fun renderMinimal(context: Context, player: com.killersparrow1.clashtrackers.online.PlayerResponse?, leagueName: String?, th: android.graphics.Bitmap?): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val rv = RemoteViews(context.packageName, R.layout.widget_ranked_minimal)
         rv.setOnClickPendingIntent(R.id.panel, openApp(context))
@@ -100,7 +103,12 @@ object RankedWidgetUpdater {
         text(R.id.title, R.id.title_img, title, 12f, 0xFF8A8A8A.toInt())
         text(R.id.score, R.id.score_img, score, 34f, 0xFFFFFFFF.toInt())
         text(R.id.sub, R.id.sub_img, sub, 11f, 0xFFD71921.toInt())
+        showTownHall(rv, th)
         return rv
+    }
+
+    private fun showTownHall(rv: RemoteViews, th: android.graphics.Bitmap?) {
+        if (th != null) { rv.setImageViewBitmap(R.id.th, th); rv.setViewVisibility(R.id.th, View.VISIBLE) } else rv.setViewVisibility(R.id.th, View.GONE)
     }
 
     private fun openApp(context: Context): PendingIntent {

@@ -77,6 +77,7 @@ private enum class Page(val dest: Destination, @StringRes val labelRes: Int?) {
     TIMERS(Destination.TIMERS, null),
     PLAN_ROAD(Destination.PLAN, R.string.plan_tab_road),
     PLAN_BEDTIME(Destination.PLAN, R.string.plan_tab_bedtime),
+    PLAN_STATS(Destination.PLAN, R.string.plan_tab_stats),
     CLASH_EVENTS(Destination.CLASH, R.string.clash_tab_events),
     CLASH_ROSTER(Destination.CLASH, R.string.clash_tab_roster),
     CLASH_WAR_LOG(Destination.CLASH, R.string.clash_tab_war_log),
@@ -107,6 +108,9 @@ private suspend fun PagerState.goTo(target: Int, spec: AnimationSpec<Float>, fad
 
 /** Pages that exist only while Leader mode is on. */
 private val LEADER_PAGES = setOf(Page.CLASH_ROSTER, Page.CLASH_WAR_LOG, Page.CLASH_CAPITAL)
+
+/** Pages that exist only while the online features are on. */
+private val ONLINE_PAGES = setOf(Page.PLAN_STATS)
 
 private fun Destination.firstPage(pages: List<Page>): Int = pages.indexOfFirst { it.dest == this }
 
@@ -160,7 +164,8 @@ fun ClashTrackersContent(
     // One pager holds every page, so swiping follows the finger and tabs and sub-tabs share the same motion.
     // Leader mode adds Roster, War log and Capital to the Clash tab; the bottom bar stays at four tabs.
     val leader = com.killersparrow1.clashtrackers.online.OnlineData.leaderMode
-    val pages = remember(leader) { Page.entries.filter { leader || it !in LEADER_PAGES } }
+    val online = com.killersparrow1.clashtrackers.online.OnlineData.on
+    val pages = remember(leader, online) { Page.entries.filter { (leader || it !in LEADER_PAGES) && (online || it !in ONLINE_PAGES) } }
     val pagesNow by androidx.compose.runtime.rememberUpdatedState(pages)
     val pager = androidx.compose.foundation.pager.rememberPagerState { pages.size }
     // When the page list changes the page the person is on keeps its place: remember it while the list is steady, then
@@ -435,6 +440,7 @@ fun ClashTrackersContent(
                                 )
                                 Page.PLAN_ROAD -> PlanPage(state.export, pageModel, pageNow, 0)
                                 Page.PLAN_BEDTIME -> PlanPage(state.export, pageModel, pageNow, 1)
+                                Page.PLAN_STATS -> StatsPage(selectedTag)
                                 Page.CLASH_EVENTS -> EventsPage(pageNow)
                                 Page.CLASH_ROSTER -> RosterPage(pageNow)
                                 Page.CLASH_WAR_LOG -> WarLogPage(pageNow)

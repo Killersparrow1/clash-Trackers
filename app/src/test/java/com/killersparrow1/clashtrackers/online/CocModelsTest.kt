@@ -72,4 +72,12 @@ class CocModelsTest {
         val r = json.decodeFromString<RaidSeasonsResponse>("""{"items":[{"attackLog":[{"defender":{"tag":"#X","name":"Foe"},"attackCount":6,"districtCount":7,"districtsDestroyed":5,"districts":[]}]}]}""")
         assertEquals(5, r.items.first().attackLog.single().districtsDestroyed)
     }
+
+    @Test fun achievementsRead() {
+        val p = json.decodeFromString<PlayerResponse>("""{"tag":"#2PP","achievements":[{"name":"War Hero","stars":1,"value":1500,"target":3000,"info":"Win stars","completionInfo":null,"village":"home"},{"name":"Done","stars":3,"value":9,"target":9,"village":"builderBase"}]}""")
+        val a = p.achievements.first()
+        assertEquals(0.5f, a.progress, 0.001f)
+        assertEquals(false, a.completed)
+        assertEquals(true, p.achievements[1].completed)
+    }
 }

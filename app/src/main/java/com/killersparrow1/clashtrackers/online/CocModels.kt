@@ -12,6 +12,22 @@ data class ClanRef(val tag: String = "", val name: String = "", val badgeUrls: I
 @Serializable
 data class LeagueTier(val name: String = "", val iconUrls: IconUrls? = null)
 
+/** One entry of the player's `achievements` list. [village] is `home`, `builderBase` or `clanCapital`. */
+@Serializable
+data class Achievement(
+    val name: String = "",
+    val stars: Int = 0,
+    val value: Int = 0,
+    val target: Int = 0,
+    val info: String = "",
+    val village: String = "home",
+) {
+    /** All three stars earned. */
+    val completed: Boolean get() = stars >= 3
+    /** 0..1 progress to the next star's target (the target the servers give is already the next one). */
+    val progress: Float get() = if (target > 0) (value.toFloat() / target).coerceIn(0f, 1f) else if (completed) 1f else 0f
+}
+
 @Serializable
 data class PlayerResponse(
     val tag: String = "",
@@ -26,6 +42,7 @@ data class PlayerResponse(
     val clan: ClanRef? = null,
     /** Role in the clan: leader, coLeader, admin (elder) or member. */
     val role: String? = null,
+    val achievements: List<Achievement> = emptyList(),
 )
 
 @Serializable

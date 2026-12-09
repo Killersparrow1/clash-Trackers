@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -136,5 +137,50 @@ internal fun GoldPassCard(official: GoldPassResponse?, fallbackEnd: Long?, now: 
                 LinearProgressIndicator(progress = { ((now - start).toFloat() / (end - start)).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
             }
         }
+    }
+}
+
+
+/** The player's own part in the war: attacks used, stars and best destruction, with a warning while attacks are left. */
+@Composable
+internal fun WarPerformanceCard(war: CurrentWarResponse, playerTag: String?) {
+    val me = CocApi.normaliseTag(playerTag ?: "") ?: return
+    val member = war.clan?.members?.firstOrNull { CocApi.normaliseTag(it.tag) == me } ?: return
+    if (war.state == "preparation") return
+    val allowed = war.attacksPerMember.takeIf { it > 0 } ?: if (war.cwl) 1 else 2
+    val attacks = member.attacks.orEmpty()
+    val left = (allowed - attacks.size).coerceAtLeast(0)
+    Card(
+        Modifier.fillMaxWidth().wiggleOnTap(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (left > 0 && war.state == "inWar") MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
+        shape = MaterialTheme.shapes.extraLarge,
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.war_you_title), style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                PerfStat("${attacks.size}/$allowed", stringResource(R.string.war_you_attacks))
+                PerfStat("${attacks.sumOf { it.stars }}", stringResource(R.string.war_you_stars))
+                PerfStat(
+                    if (attacks.isEmpty()) "-" else String.format(Locale.US, "%.0f%%", attacks.maxOf { it.destructionPercentage }),
+                    stringResource(R.string.war_you_best),
+                )
+            }
+            if (left > 0 && war.state == "inWar") {
+                Text(
+                    pluralStringResource(R.plurals.war_you_left, left, left),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PerfStat(value: String, label: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, style = MaterialTheme.typography.titleLarge)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

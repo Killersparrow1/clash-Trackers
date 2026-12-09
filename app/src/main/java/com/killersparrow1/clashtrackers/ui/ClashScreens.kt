@@ -90,6 +90,9 @@ internal fun EventsPage(now: Long) {
                 }
             }
         }
+        if (online.on && liveWar != null) {
+            item(key = "war_you") { WarPerformanceCard(liveWar, online.playerTag) }
+        }
         if (online.on) {
             online.raid?.let { raid -> item(key = "raid") { RaidCard(raid, now) } }
             online.clan?.let { clan -> item(key = "clan") { ClanCard(clan, online.warLog, online.warLogPrivate) } }

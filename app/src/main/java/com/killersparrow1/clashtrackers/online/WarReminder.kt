@@ -22,7 +22,7 @@ object WarReminder {
         if (war.state != "inWar") return null
         val me = CocApi.normaliseTag(playerTag) ?: return null
         val member = war.clan?.members?.firstOrNull { CocApi.normaliseTag(it.tag) == me } ?: return null
-        val allowed = war.attacksPerMember.takeIf { it > 0 } ?: 2
+        val allowed = war.attacksPerMember.takeIf { it > 0 } ?: if (war.cwl) 1 else 2
         return (allowed - (member.attacks?.size ?: 0)).coerceAtLeast(0)
     }
 
