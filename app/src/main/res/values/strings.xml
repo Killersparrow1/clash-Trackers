@@ -764,4 +764,11 @@
     <string name="sort_low_short">Low to high</string>
     <string name="sort_th_short">TH%1$d</string>
     <string name="sort_trophies_caption">%1$s trophies</string>
+    <string name="plan_filter_all">All</string>
+    <string name="plan_filter_category">Category</string>
+    <string name="plan_filter_cost_type">Cost type</string>
+    <string name="plan_filter_sort">Sort</string>
+    <string name="stats_village_home">Home Village</string>
+    <string name="stats_village_builder">Builder Base</string>
+    <string name="stats_village_capital">Clan Capital</string>
 </resources>

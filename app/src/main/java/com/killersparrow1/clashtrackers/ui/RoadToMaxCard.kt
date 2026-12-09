@@ -94,7 +94,6 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
         CollapsibleCard(stringResource(R.string.road_title, road.townHall), "road_summary", alwaysOpen = true) {
             ProgressLine(road.overallDone, large = true)
         }
-        RecommendationCard(road, export, data)
 
         OutlinedTextField(
             value = query, onValueChange = { query = it },

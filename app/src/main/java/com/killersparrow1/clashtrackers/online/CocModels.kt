@@ -20,6 +20,8 @@ data class Achievement(
     val value: Int = 0,
     val target: Int = 0,
     val info: String = "",
+    /** The line the game shows on the right, such as "Total Gold looted: 1 205 125 824". */
+    val completionInfo: String? = null,
     val village: String = "home",
 ) {
     /** All three stars earned. */

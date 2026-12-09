@@ -54,9 +54,9 @@ internal fun ClanCard(clan: ClanResponse, log: List<WarLogEntry>, logPrivate: Bo
             if (clan.isWarLogPublic || clan.warWins + clan.warLosses + clan.warTies > 0) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     Stat(clan.warWins, stringResource(R.string.clan_wins), R.drawable.game_war_star)
-                    Stat(clan.warLosses, stringResource(R.string.clan_losses))
-                    Stat(clan.warTies, stringResource(R.string.clan_ties))
-                    Stat(clan.warWinStreak, stringResource(R.string.clan_streak))
+                    Stat(clan.warLosses, stringResource(R.string.clan_losses), R.drawable.game_broken_sword)
+                    Stat(clan.warTies, stringResource(R.string.clan_ties), R.drawable.game_sword)
+                    Stat(clan.warWinStreak, stringResource(R.string.clan_streak), R.drawable.game_flag)
                 }
             }
             if (logPrivate) {
@@ -124,7 +124,7 @@ internal fun RaidCard(raid: RaidSeason, now: Long) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 Stat(raid.capitalTotalLoot, stringResource(R.string.raid_loot), R.drawable.game_capital_gold)
                 Stat(raid.raidsCompleted, stringResource(R.string.raid_raids), R.drawable.game_raid_attack)
-                Stat(raid.enemyDistrictsDestroyed, stringResource(R.string.raid_districts))
+                Stat(raid.enemyDistrictsDestroyed, stringResource(R.string.raid_districts), R.drawable.game_capital_trophy)
             }
             if (limit > 0) {
                 Text(stringResource(R.string.raid_attacks_used, used, limit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

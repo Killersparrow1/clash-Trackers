@@ -281,6 +281,7 @@ private fun WarSummary(log: List<WarLogEntry>) {
             Stat(decided.count { it.result == "lose" }, stringResource(R.string.clan_losses), R.drawable.game_broken_sword)
             Stat(decided.count { it.result == "tie" }, stringResource(R.string.clan_ties), R.drawable.game_sword)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(painterResource(R.drawable.game_trophy_best), contentDescription = null, modifier = Modifier.size(20.dp))
                 Text("$rate%", style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.manage_win_rate), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

@@ -73,7 +73,7 @@ internal fun RecommendationCard(road: RoadToMax, export: VillageExport?, data: M
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_builder_potion), contentDescription = null, modifier = Modifier.size(28.dp))
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_flag), contentDescription = null, modifier = Modifier.size(28.dp))
                 Text(stringResource(R.string.rec_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
             }
             picks.forEachIndexed { i, s ->

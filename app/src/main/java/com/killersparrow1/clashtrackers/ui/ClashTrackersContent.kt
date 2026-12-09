@@ -393,7 +393,10 @@ fun ClashTrackersContent(
                                 androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.LoadingIndicator(
                                     state = pullState,
                                     isRefreshing = pullRefreshing,
-                                    modifier = Modifier.align(Alignment.TopCenter),
+                                    // Pages with sub-tabs have the tab row over their top edge; the indicator starts below it.
+                                    modifier = Modifier.align(Alignment.TopCenter).padding(
+                                        top = if (pages.getOrNull(pager.currentPage)?.let { cur -> pages.count { it.dest == cur.dest } > 1 } == true) SubTabsHeight else 0.dp,
+                                    ),
                                 )
                             },
                             modifier = Modifier.fillMaxSize(),
