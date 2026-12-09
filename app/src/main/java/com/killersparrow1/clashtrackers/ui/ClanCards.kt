@@ -39,7 +39,7 @@ internal fun ClanCard(clan: ClanResponse, log: List<WarLogEntry>, logPrivate: Bo
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (badge != null) Image(badge, contentDescription = null, modifier = Modifier.size(48.dp))
-                else Image(painterResource(R.drawable.game_clan_war), contentDescription = null, modifier = Modifier.size(48.dp))
+                else Image(painterResource(R.drawable.game_clan_castle), contentDescription = null, modifier = Modifier.size(48.dp))
                 Column(Modifier.weight(1f)) {
                     Text(clan.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                     Text(
@@ -53,7 +53,7 @@ internal fun ClanCard(clan: ClanResponse, log: List<WarLogEntry>, logPrivate: Bo
             }
             if (clan.isWarLogPublic || clan.warWins + clan.warLosses + clan.warTies > 0) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Stat(clan.warWins, stringResource(R.string.clan_wins))
+                    Stat(clan.warWins, stringResource(R.string.clan_wins), R.drawable.game_war_star)
                     Stat(clan.warLosses, stringResource(R.string.clan_losses))
                     Stat(clan.warTies, stringResource(R.string.clan_ties))
                     Stat(clan.warWinStreak, stringResource(R.string.clan_streak))
@@ -71,8 +71,9 @@ internal fun ClanCard(clan: ClanResponse, log: List<WarLogEntry>, logPrivate: Bo
 }
 
 @Composable
-private fun Stat(value: Int, label: String) {
+private fun Stat(value: Int, label: String, icon: Int? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (icon != null) Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
         Text("$value", style = MaterialTheme.typography.titleLarge)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -105,7 +106,7 @@ internal fun RaidCard(raid: RaidSeason, now: Long) {
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Image(painterResource(R.drawable.game_clan_war), contentDescription = null, modifier = Modifier.size(36.dp))
+                Image(painterResource(R.drawable.game_raid_medal), contentDescription = null, modifier = Modifier.size(36.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.raid_title), style = MaterialTheme.typography.titleMedium)
                     Text(
@@ -121,8 +122,8 @@ internal fun RaidCard(raid: RaidSeason, now: Long) {
                 LinearProgressIndicator(progress = { ((now - start).toFloat() / (end - start)).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Stat(raid.capitalTotalLoot, stringResource(R.string.raid_loot))
-                Stat(raid.raidsCompleted, stringResource(R.string.raid_raids))
+                Stat(raid.capitalTotalLoot, stringResource(R.string.raid_loot), R.drawable.game_capital_gold)
+                Stat(raid.raidsCompleted, stringResource(R.string.raid_raids), R.drawable.game_raid_attack)
                 Stat(raid.enemyDistrictsDestroyed, stringResource(R.string.raid_districts))
             }
             if (limit > 0) {

@@ -128,8 +128,8 @@ private fun ManagePage(view: ManageView, now: Long) {
                 else {
                     item(key = "totals") {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            Stat(members.sumOf { it.donations }, stringResource(R.string.manage_total_donated))
-                            Stat(members.sumOf { it.donationsReceived }, stringResource(R.string.manage_total_received))
+                            Stat(members.sumOf { it.donations }, stringResource(R.string.manage_total_donated), R.drawable.game_donated)
+                            Stat(members.sumOf { it.donationsReceived }, stringResource(R.string.manage_total_received), R.drawable.game_received)
                         }
                     }
                     val average = members.sumOf { it.donations }.toDouble() / members.size
@@ -154,7 +154,7 @@ private fun ManagePage(view: ManageView, now: Long) {
                     item(key = "raid") { RaidCard(raid, now) }
                     val members = raid.members.sortedByDescending { it.capitalResourcesLooted }
                     if (members.isNotEmpty()) {
-                        item(key = "participation_title") { Text(stringResource(R.string.manage_participation), style = MaterialTheme.typography.titleSmall) }
+                        item(key = "participation_title") { SectionTitle(R.drawable.game_raid_attack, stringResource(R.string.manage_participation)) }
                         items(members.size, key = { "pm$it" }) { i ->
                             val m = members[i]
                             val limit = m.attackLimit + m.bonusAttackLimit
@@ -167,7 +167,7 @@ private fun ManagePage(view: ManageView, now: Long) {
                         }
                     }
                     if (raid.attackLog.isNotEmpty()) {
-                        item(key = "enemy_title") { Text(stringResource(R.string.manage_enemy_capitals), style = MaterialTheme.typography.titleSmall) }
+                        item(key = "enemy_title") { SectionTitle(R.drawable.game_capital_gold, stringResource(R.string.manage_enemy_capitals)) }
                         items(raid.attackLog.size, key = { "al$it" }) { i ->
                             val a = raid.attackLog[i]
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -206,7 +206,7 @@ private fun ManageHeader(name: String, level: Int, members: Int, badgeUrl: Strin
     val badge = rememberRemoteImage(badgeUrl)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (badge != null) Image(badge, contentDescription = null, modifier = Modifier.size(44.dp))
-        else Image(painterResource(R.drawable.game_clan_war), contentDescription = null, modifier = Modifier.size(44.dp))
+        else Image(painterResource(R.drawable.game_clan_castle), contentDescription = null, modifier = Modifier.size(44.dp))
         Column {
             Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1)
             Text(stringResource(R.string.clan_level_members, level, members), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -215,8 +215,9 @@ private fun ManageHeader(name: String, level: Int, members: Int, badgeUrl: Strin
 }
 
 @Composable
-private fun Stat(value: Int, label: String) {
+private fun Stat(value: Int, label: String, icon: Int? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (icon != null) Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
         Text(String.format(Locale.US, "%,d", value), style = MaterialTheme.typography.titleLarge)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -276,9 +277,9 @@ private fun WarSummary(log: List<WarLogEntry>) {
         shape = MaterialTheme.shapes.extraLarge,
     ) {
         Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Stat(wins, stringResource(R.string.clan_wins))
-            Stat(decided.count { it.result == "lose" }, stringResource(R.string.clan_losses))
-            Stat(decided.count { it.result == "tie" }, stringResource(R.string.clan_ties))
+            Stat(wins, stringResource(R.string.clan_wins), R.drawable.game_war_star)
+            Stat(decided.count { it.result == "lose" }, stringResource(R.string.clan_losses), R.drawable.game_broken_sword)
+            Stat(decided.count { it.result == "tie" }, stringResource(R.string.clan_ties), R.drawable.game_sword)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("$rate%", style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.manage_win_rate), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -298,6 +299,10 @@ private fun LogEntryRow(e: WarLogEntry) {
         shape = MaterialTheme.shapes.large,
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Image(
+                painterResource(when (e.result) { "win" -> R.drawable.game_war_star; "lose" -> R.drawable.game_broken_sword; "tie" -> R.drawable.game_sword; else -> R.drawable.game_cwl_medal }),
+                contentDescription = null, modifier = Modifier.size(24.dp),
+            )
             Text(
                 stringResource(result), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(0.2f),
                 color = when (e.result) { "win" -> Color(0xFF2E9E4F); "lose" -> MaterialTheme.colorScheme.error; else -> MaterialTheme.colorScheme.onSurface },
@@ -359,5 +364,14 @@ private fun SortBar(sort: RosterSort, descending: Boolean, onPick: (RosterSort) 
         androidx.compose.material3.FilledTonalButton(onClick = onFlip, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(stringResource(if (descending) R.string.sort_high_short else R.string.sort_low_short))
         }
+    }
+}
+
+
+@Composable
+private fun SectionTitle(icon: Int, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(22.dp))
+        Text(text, style = MaterialTheme.typography.titleSmall)
     }
 }

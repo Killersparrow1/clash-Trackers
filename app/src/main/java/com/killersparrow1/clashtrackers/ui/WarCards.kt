@@ -158,7 +158,10 @@ internal fun WarPerformanceCard(war: CurrentWarResponse, playerTag: String?) {
         shape = MaterialTheme.shapes.extraLarge,
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.war_you_title), style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Image(painterResource(R.drawable.game_sword), contentDescription = null, modifier = Modifier.size(24.dp))
+                Text(stringResource(R.string.war_you_title), style = MaterialTheme.typography.titleMedium)
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 PerfStat("${attacks.size}/$allowed", stringResource(R.string.war_you_attacks))
                 PerfStat("${attacks.sumOf { it.stars }}", stringResource(R.string.war_you_stars))

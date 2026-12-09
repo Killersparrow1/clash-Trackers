@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -91,7 +92,8 @@ internal fun OnlineCard(selectedTag: String?) {
                 androidx.compose.material3.Switch(checked = remind, onCheckedChange = { remind = it; OnlineKeyStore.setWarReminder(context, it) })
             }
             Text(stringResource(R.string.leader_section), style = MaterialTheme.typography.titleSmall)
-            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_clan_castle), contentDescription = null, modifier = Modifier.size(32.dp))
                 androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.leader_mode), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(R.string.leader_mode_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

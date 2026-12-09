@@ -16,7 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -51,10 +53,13 @@ internal fun StatsPage(selectedTag: String?) {
             return@LazyColumn
         }
         item(key = "summary") {
-            Text(
-                stringResource(R.string.stats_summary, all.count { it.completed }, all.size, all.sumOf { it.stars }),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_trophy_best), contentDescription = null, modifier = Modifier.size(32.dp))
+                Text(
+                    stringResource(R.string.stats_summary, all.count { it.completed }, all.size, all.sumOf { it.stars }),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
         }
         items(list.size, key = { "${list[it].village}:${list[it].name}:$it" }) { AchievementRow(list[it]) }
     }
@@ -70,7 +75,10 @@ private fun AchievementRow(a: Achievement) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(a.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), maxLines = 1)
-                Text("${a.stars}/3", style = MaterialTheme.typography.labelLarge)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_war_star), contentDescription = null, modifier = Modifier.size(16.dp))
+                    Text("${a.stars}/3", style = MaterialTheme.typography.labelLarge)
+                }
             }
             if (a.info.isNotBlank()) Text(a.info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
             if (a.completed) {
