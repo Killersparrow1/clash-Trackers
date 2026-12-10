@@ -256,6 +256,21 @@ object ShizukuManager {
         if (before != operational) CompanionService.refresh()
     }
 
+    /** A few lines for the diagnostic report: what a person whose import does not work would need to tell. */
+    fun report(ctx: Context): List<String> {
+        val installed = try { ctx.packageManager.getPackageInfo("moe.shizuku.privileged.api", 0).versionName } catch (_: Throwable) { null }
+        val running = ping()
+        return listOf(
+            "Auto-import: ${if (enabled(ctx)) "on" else "off"}, state: ${_status.value}, retries: $retries",
+            "Shizuku app: ${installed?.let { "installed ($it)" } ?: "not found"}, service: ${if (running) "running" else "not running"}",
+            "Server: " + if (!running) "-" else try {
+                "version ${Shizuku.getVersion()}, uid ${Shizuku.getUid()}" + if (isPreV11()) ", pre-v11" else ""
+            } catch (t: Throwable) { t.javaClass.simpleName },
+            "Permission for this app: ${if (running) (if (hasPermission()) "granted" else "not granted") else "-"}",
+            "Helper: ${if (service?.asBinder()?.pingBinder() == true) "connected" else "not connected"}",
+        )
+    }
+
     // ---- Shizuku helpers ------------------------------------------------------------------------------------------
 
     private fun userServiceArgs(ctx: Context): Shizuku.UserServiceArgs {

@@ -62,6 +62,11 @@ object DiagnosticReport {
             }
         }
         appendLine()
+        runCatching { com.killersparrow1.clashtrackers.shizuku.ShizukuManager.report(context) }.getOrNull()?.let { lines ->
+            appendLine("Shizuku")
+            lines.forEach { appendLine("  $it") }
+            appendLine()
+        }
         appendLine("Village")
         val e = state.export
         if (e == null) appendLine("  none saved") else {
