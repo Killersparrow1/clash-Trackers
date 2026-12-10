@@ -38,13 +38,15 @@ class ClipboardWatcherService : IClipboardWatcher.Stub() {
         this.token = token
     }
 
-    override fun isWatching(): Boolean = worker?.isAlive == true
+    /** Alive AND able to read: a watcher whose clipboard calls keep failing must not look healthy (it hides the Companion button). */
+    override fun isWatching(): Boolean = worker?.isAlive == true && errors < MAX_ERRORS
 
     /** What the loop last saw, kept as short text; read through [diagnostics]. */
     @Volatile private var seen = "no clipboard change seen yet"
     @Volatile private var changes = 0
     @Volatile private var forwarded = "nothing sent yet"
     @Volatile private var failure: String? = null
+    @Volatile private var errors = 0
 
     private fun clock() = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
 
@@ -67,7 +69,9 @@ class ClipboardWatcherService : IClipboardWatcher.Stub() {
         while (true) {
             try {
                 Thread.sleep(POLL_MS)
-                val stamp = clipboard.stamp() ?: continue
+                val stamp = clipboard.stamp()
+                errors = 0
+                if (stamp == null) continue
                 if (stamp == lastStamp) continue
                 lastStamp = stamp
                 changes++
@@ -89,6 +93,7 @@ class ClipboardWatcherService : IClipboardWatcher.Stub() {
             } catch (_: InterruptedException) {
                 return
             } catch (e: Throwable) {
+                errors++
                 failure = (e.cause ?: e).let { "${clock()} ${it.javaClass.simpleName}: ${it.message}" }.take(160)
                 System.err.println("Clash Trackers watcher: $e")
             }
@@ -167,6 +172,7 @@ class ClipboardWatcherService : IClipboardWatcher.Stub() {
 
     companion object {
         private const val POLL_MS = 2000L
+        private const val MAX_ERRORS = 3
         private const val MIN_LENGTH = 50
         private const val MAX_LENGTH = 120_000 // stays well below the limit for one command-line argument
         private const val SHELL_PACKAGE = "com.android.shell"
