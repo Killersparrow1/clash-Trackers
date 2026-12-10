@@ -43,6 +43,14 @@ object DiagnosticReport {
         appendLine("Font: ${com.killersparrow1.clashtrackers.ui.theme.AppFontStore.get(context).key}")
         appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
+        appendLine("System: ${Build.DISPLAY}")
+        runCatching {
+            val home = context.packageManager.resolveActivity(
+                android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME),
+                android.content.pm.PackageManager.MATCH_DEFAULT_ONLY,
+            )?.activityInfo?.packageName
+            if (home != null) appendLine("Launcher: $home")
+        }
         appendLine("Time: ${formatTimestamp(now)}")
         appendLine()
         appendLine("Health")
@@ -62,6 +70,23 @@ object DiagnosticReport {
             }
         }
         appendLine()
+        runCatching {
+            // Where the game lives and what the clipboard holds right now (length and first character only, never the text).
+            val game = try {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo("com.supercell.clashofclans", 0).versionName
+            } catch (_: Throwable) { null }
+            val userId = android.os.Process.myUid() / 100000
+            val clip = (context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                .primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
+            appendLine("Clash of Clans")
+            appendLine("  Game: ${game?.let { "installed ($it)" } ?: "not visible to this app"}; this app runs as user $userId" + if (userId != 0) " (not the main user)" else "")
+            appendLine("  Clipboard now: " + when {
+                clip == null -> "empty or not readable from here"
+                else -> "${clip.length} characters, " + if (clip.trimStart().startsWith("{")) "starts like a village export" else "does not start like a village export"
+            })
+            appendLine()
+        }
         runCatching { com.killersparrow1.clashtrackers.shizuku.ShizukuManager.report(context) }.getOrNull()?.let { lines ->
             appendLine("Shizuku")
             lines.forEach { appendLine("  $it") }
