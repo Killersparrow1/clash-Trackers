@@ -8,6 +8,9 @@ interface IClipboardWatcher {
     // True while the watcher thread is alive and can read the clipboard.
     boolean isWatching() = 2;
 
+    // A few lines about what the watcher last saw, for the diagnostic report.
+    String diagnostics() = 3;
+
     // Reserved transaction code Shizuku uses to stop a user service.
     void destroy() = 16777114;
 }

@@ -268,6 +268,7 @@ object ShizukuManager {
             } catch (t: Throwable) { t.javaClass.simpleName },
             "Permission for this app: ${if (running) (if (hasPermission()) "granted" else "not granted") else "-"}",
             "Helper: ${if (service?.asBinder()?.pingBinder() == true) "connected" else "not connected"}",
+            "Watcher: " + (try { service?.diagnostics() ?: "-" } catch (t: Throwable) { "not answering (${t.javaClass.simpleName})" }),
         )
     }
 
