@@ -110,7 +110,7 @@ private fun AchievementRow(a: Achievement) {
                 Row(horizontalArrangement = Arrangement.spacedBy(1.dp), verticalAlignment = Alignment.CenterVertically) {
                     for (i in 1..3) {
                         androidx.compose.foundation.Image(
-                            androidx.compose.ui.res.painterResource(if (i <= a.stars) R.drawable.game_war_star else R.drawable.game_no_star),
+                            androidx.compose.ui.res.painterResource(if (i <= a.shownStars) R.drawable.game_war_star else R.drawable.game_no_star),
                             contentDescription = null, modifier = Modifier.size(24.dp),
                         )
                     }

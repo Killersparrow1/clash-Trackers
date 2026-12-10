@@ -81,4 +81,11 @@ class CocModelsTest {
         assertEquals(false, a.completed)
         assertEquals(true, p.achievements[1].completed)
     }
+
+    @Test fun singleStepAchievementWithZeroStarsCountsAsDone() {
+        val a = json.decodeFromString<Achievement>("""{"name":"Keep Your Account Safe!","stars":0,"value":0,"target":1,"completionInfo":"Completed!"}""")
+        assertEquals(true, a.completed)
+        assertEquals(3, a.shownStars)
+        assertEquals(1, Achievement(name = "x", stars = 1, value = 1, target = 3).shownStars)
+    }
 }
