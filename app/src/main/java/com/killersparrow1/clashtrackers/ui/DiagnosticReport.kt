@@ -53,6 +53,14 @@ object DiagnosticReport {
         val count = runCatching { WidgetUpdater.widgetIds(context).size + com.killersparrow1.clashtrackers.widget.RoadWidgetUpdater.ids(context).size }.getOrDefault(-1)
         appendLine("  placed: $count")
         runCatching { widgetSizeReport(context, state) }.getOrNull()?.lines()?.filter { it.isNotBlank() }?.forEach { appendLine("  $it") }
+        runCatching {
+            val fmt = java.text.SimpleDateFormat("dd.MM.yyyy, HH:mm:ss", java.util.Locale.getDefault())
+            WidgetUpdater.widgetIds(context).forEach { id ->
+                val drawn = com.killersparrow1.clashtrackers.widget.WidgetRenderer.lastDrawn[id]?.let { fmt.format(java.util.Date(it)) } ?: "not since the app started"
+                val path = com.killersparrow1.clashtrackers.widget.WidgetRenderer.listPaths[id] ?: "unknown"
+                appendLine("  Widget #$id: last drawn $drawn · $path")
+            }
+        }
         appendLine()
         appendLine("Village")
         val e = state.export

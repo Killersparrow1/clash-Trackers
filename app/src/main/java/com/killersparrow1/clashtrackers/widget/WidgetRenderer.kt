@@ -160,9 +160,11 @@ class WidgetRenderer(private val context: Context) {
             if (items != null) {
                 rv.setRemoteAdapter(R.id.list, items)
                 rv.setPendingIntentTemplate(R.id.list, tapTemplate())
+                listPaths[appWidgetId] = "rows sent with the widget (${items.itemCount})"
                 return
             }
         }
+        listPaths[appWidgetId] = "rows from the list service"
         val adapter = Intent(context, WidgetListService::class.java)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             .putExtra(WidgetListService.EXTRA_COLS, cols)
@@ -778,6 +780,12 @@ class WidgetRenderer(private val context: Context) {
         const val PILL_SOUP = 4
         const val PILL_CLOCKTOWER = 5
         const val PILL_CTPOT = 6
+        /** Per widget id: how its rows were last attached, for the diagnostic report. */
+        val listPaths = java.util.concurrent.ConcurrentHashMap<Int, String>()
+
+        /** Per widget id: when it was last handed to the launcher (epoch ms), for the diagnostic report. */
+        val lastDrawn = java.util.concurrent.ConcurrentHashMap<Int, Long>()
+
         const val MAX_TILES = 18
         const val TILES_PER_ROW = 3
 
