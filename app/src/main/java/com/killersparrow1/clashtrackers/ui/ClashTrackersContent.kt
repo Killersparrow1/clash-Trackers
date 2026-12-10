@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -266,6 +267,22 @@ fun ClashTrackersContent(
         }
     }
     val refreshContext = androidx.compose.ui.platform.LocalContext.current
+    // The pull-down guide: a fresh install sees it two or three times, on a calm moment of the Timers page.
+    var hintOn by remember { mutableStateOf(false) }
+    var hintTest by remember { mutableStateOf(false) }
+    var hintChecked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (hintChecked) return@LaunchedEffect
+        hintChecked = true
+        if (reduced || !RefreshHintStore.shouldShow(refreshContext)) return@LaunchedEffect
+        kotlinx.coroutines.delay(2500)
+        snapshotFlow {
+            pages.getOrNull(pager.currentPage)?.dest == Destination.TIMERS && !setupOpen && !developerOpen && !passwordAsk &&
+                !ScrollBlurAdvice.suggest && !pullRefreshing
+        }.first { it }
+        RefreshHintStore.shown(refreshContext)
+        hintOn = true
+    }
     // Tap the Settings tab 11 times within 4 seconds to open the hidden developer options.
     fun navigate(entry: Destination) {
         barState.show()
@@ -382,6 +399,7 @@ fun ClashTrackersContent(
                             state = pullState,
                             onRefresh = {
                                 pullRefreshing = true
+                                RefreshHintStore.learned(refreshContext)
                                 tapScope.launch {
                                     com.killersparrow1.clashtrackers.update.AppRefresh.run(refreshContext, selectedTag)
                                     pullRefreshing = false
@@ -484,6 +502,22 @@ fun ClashTrackersContent(
                                 }
                             }
                         }
+                        if (hintOn || hintTest) {
+                            val topInset = if (pages.getOrNull(pager.currentPage)?.let { cur -> pages.count { it.dest == cur.dest } > 1 } == true) SubTabsHeight else 0.dp
+                            RefreshHint(
+                                state = pullState,
+                                topInset = topInset,
+                                onRefresh = {
+                                    pullRefreshing = true
+                                    tapScope.launch {
+                                        com.killersparrow1.clashtrackers.update.AppRefresh.run(refreshContext, selectedTag)
+                                        pullRefreshing = false
+                                        Haptics.pullDone(pullView)
+                                    }
+                                },
+                                onDone = { hintOn = false; hintTest = false },
+                            )
+                        }
                         }
                     }
                     }
@@ -516,6 +550,6 @@ fun ClashTrackersContent(
             val who = accounts.firstOrNull { it.tag == selectedTag }?.displayName?.takeIf { it.isNotBlank() } ?: "Chief"
             VillageMaxedSheet(who, state.export?.townHallLevel ?: 1) { maxedTest = false }
         }
-        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true }, onTestWinterOffer = { winterOfferTest = true })
+        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true }, onTestWinterOffer = { winterOfferTest = true }, onTestRefreshHint = { developerOpen = false; navigate(Destination.TIMERS); hintTest = true })
     }
 }
