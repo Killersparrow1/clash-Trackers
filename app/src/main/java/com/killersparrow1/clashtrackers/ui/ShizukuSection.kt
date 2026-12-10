@@ -45,6 +45,11 @@ internal fun ShizukuCard() {
             on = v
             ShizukuManager.setEnabled(context, v)
         }
+        Text(
+            stringResource(R.string.shizuku_wireless_only),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (on) {
             Text(
                 stringResource(
