@@ -38,7 +38,20 @@ class ClipboardWatcherService : IClipboardWatcher.Stub() {
         this.token = token
     }
 
-    override fun isWatching(): Boolean = worker?.isAlive == true
+    /** Alive AND able to read: a watcher whose clipboard calls keep failing must not look healthy (it hides the Companion button). */
+    override fun isWatching(): Boolean = worker?.isAlive == true && errors < MAX_ERRORS
+
+    /** What the loop last saw, kept as short text; read through [diagnostics]. */
+    @Volatile private var seen = "no clipboard change seen yet"
+    @Volatile private var changes = 0
+    @Volatile private var forwarded = "nothing sent yet"
+    @Volatile private var failure: String? = null
+    @Volatile private var errors = 0
+
+    private fun clock() = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+
+    override fun diagnostics(): String =
+        "clipboard changes seen: $changes; last: $seen; $forwarded" + (failure?.let { "; last error: $it" } ?: "")
 
     override fun destroy() {
         exitProcess(0)
@@ -56,20 +69,32 @@ class ClipboardWatcherService : IClipboardWatcher.Stub() {
         while (true) {
             try {
                 Thread.sleep(POLL_MS)
-                val stamp = clipboard.stamp() ?: continue
+                val stamp = clipboard.stamp()
+                errors = 0
+                if (stamp == null) continue
                 if (stamp == lastStamp) continue
                 lastStamp = stamp
+                changes++
                 // The text is only read when something new was copied AND the game is in front.
-                if (!gameInFront()) continue
-                val text = clipboard.text()?.trim() ?: continue
-                if (text.length !in MIN_LENGTH..MAX_LENGTH || !text.startsWith("{")) continue
+                val front = gameInFront()
+                if (!front) { seen = "${clock()}, game not in front"; continue }
+                val raw = clipboard.text()
+                if (raw == null) { seen = "${clock()}, game in front, clipboard could not be read (empty or blocked)"; continue }
+                val text = raw.trim()
+                if (text.length !in MIN_LENGTH..MAX_LENGTH || !text.startsWith("{")) {
+                    seen = "${clock()}, game in front, text ignored (${text.length} characters, starts with ${if (text.startsWith("{")) "{" else "other"})"
+                    continue
+                }
+                seen = "${clock()}, game in front, village text of ${text.length} characters"
                 val hash = text.hashCode()
-                if (hash == lastSent) continue
+                if (hash == lastSent) { forwarded = "same text as the last one, not sent again"; continue }
                 lastSent = hash
                 forward(text)
             } catch (_: InterruptedException) {
                 return
             } catch (e: Throwable) {
+                errors++
+                failure = (e.cause ?: e).let { "${clock()} ${it.javaClass.simpleName}: ${it.message}" }.take(160)
                 System.err.println("Clash Trackers watcher: $e")
             }
         }
@@ -85,8 +110,9 @@ class ClipboardWatcherService : IClipboardWatcher.Stub() {
             "--es", EXTRA_TOKEN, secret,
             "--es", EXTRA_JSON, text,
         ).redirectErrorStream(true).start()
-        process.inputStream.readBytes()
-        process.waitFor()
+        val output = process.inputStream.readBytes().decodeToString().trim().take(120)
+        val code = process.waitFor()
+        forwarded = "sent ${clock()}, exit $code" + if (output.isNotEmpty()) ", $output" else ""
     }
 
     /** True only when Clash of Clans is positively seen as the resumed app; unknown counts as "not in front". */
@@ -146,6 +172,7 @@ class ClipboardWatcherService : IClipboardWatcher.Stub() {
 
     companion object {
         private const val POLL_MS = 2000L
+        private const val MAX_ERRORS = 3
         private const val MIN_LENGTH = 50
         private const val MAX_LENGTH = 120_000 // stays well below the limit for one command-line argument
         private const val SHELL_PACKAGE = "com.android.shell"

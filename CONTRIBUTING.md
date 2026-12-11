@@ -18,7 +18,7 @@ A few rules keep the project working:
 - **Road to max rules.** The groups and the percentages are described in the README ("How Road to max is calculated"); change that text with the code. Buildings, defences, crafted defenses, traps and pets are weighted by upgrade time; heroes, troops, spells, siege machines and equipment by levels. An upgrade in progress is not done. Siege machines are told apart from troops by a list of ids in `RoadToMaxCalc`, so add new ones there. Put the logic in `core/RoadToMax.kt` and cover it in `RoadToMaxTest`; compare any change with a real village in ClashKing, using a copy of the export that never goes into the repository.
 - **Pictures.** Items need a picture under `app/src/main/assets/icons/<id>.webp` (about 128 px) or the app only shows them after the pictures are downloaded. Crafted Defense modules and hero equipment are bundled.
 - **Upload to `dev`, not `main`.** Pull requests and GitHub web uploads go to `dev`; `main` only receives merges from it.
-- **Network use stays small and visible.** The app uses the internet only for GitHub updates and ClashKing data (game data, pictures, event dates). Never send the player tag, village data or anything personal, and keep a cached copy so the app still works offline.
+- **Network use stays small and visible.** The app uses the internet only for GitHub updates, ClashKing data (game data, pictures, event dates) and, if the user saves their own key, the official game API through the RoyaleAPI proxy (`online/`). Never send the player tag, village data or anything personal, and keep a cached copy so the app still works offline.
 
 ## Project map
 
@@ -38,6 +38,9 @@ mindmap
         Event dates
       GitHub releases
         Update check
+      Official game API (optional)
+        Profile, clan, war, raid weekend
+        Player's own key through the RoyaleAPI proxy
     Core logic
       ExportParser reads the export
       SyncLogic updates the stored state
@@ -57,6 +60,7 @@ mindmap
       Plan
         Road to max
         Bedtime
+        Stats
       Clash events
       Settings
         Personalization
@@ -65,7 +69,9 @@ mindmap
     Outputs
       Home-screen widgets
         Timers widget
+        Next up widget
         Road to max widget
+        Clan war and Trophies widgets
       Notifications
         Finish alerts
         Event alerts
@@ -105,7 +111,8 @@ All paths are under `app/src/main/java/com/killersparrow1/clashtrackers/` unless
 | `data/` | Saving and loading: `StateRepository` (DataStore), `MaxDataStore` (game data), `WidgetTexts` (localised text for the rows). |
 | `sync/` | Getting an export in (`SyncRunner`, `SyncActivity`, `ClipboardAutoSync`) and small stored choices (`GoldPassStore`, `SleepStore`, `IdleAlert`, `ClockTowerTracking`, `AppIcon`). |
 | `ui/` | Compose screens and dialogs. `ClashTrackersContent.kt` is the shell: the four bottom tabs and their swipeable pages. |
-| `widget/` | The home-screen widgets (`ClashWidget`, `RoadWidget`), their list service and the renderer that fills the layouts. |
+| `widget/` | The home-screen widgets (`ClashWidget`, `NextWidget`, `RoadWidget`, `WarWidget`, `RankedWidget`), their list services and the renderer that fills the layouts. When you add a widget, give it every style (List, Grid where it applies, Minimal) and the font choices, and a picker preview (`previewLayout` in its `res/xml` info file). |
+| `online/` | The optional official-API client: `CocClient` (network), `CocApi` and `CocModels` (parsing), `OnlineKeyStore` (the user's key, private and not backed up), `OnlineData` (cache) and `WarReminder`. The key is never committed, logged or sent anywhere but the proxy. |
 | `notify/` | Notifications and alarms: `Notifier` (finish alerts), `EventAlerts`, `LiveStatus`, their receivers. |
 | `update/` | Everything that touches the network: app updates, game data, event dates, pictures. |
 | `companion/` | The accessibility service (the floating import button). Decisions are in `CompanionLogic` and `CompanionSession`. |
@@ -115,7 +122,7 @@ All paths are under `app/src/main/java/com/killersparrow1/clashtrackers/` unless
 | `app/src/main/assets/` | `max_data.json`, `names.json`, `upgrade_times.json`, `icon_paths.json`, `icons/`. |
 | `app/src/test/` | Unit tests. Fixtures (anonymised exports) are in `resources/fixtures`. |
 | `tools/` | Node scripts that regenerate the game data files from ClashKing. |
-| `.github/workflows/` | The Build APK workflow. |
+| `.github/workflows/` | `build-apk.yml` (tests, builds, release), `update-game-data.yml` (weekly game data pull request) and `update-downloads-chip.yml` (daily downloads pill, kept on the `badges` branch). |
 
 The four bottom tabs are Timers, Plan (Road to max, Bedtime), Clash (events) and Settings (Settings, Personalization, Support). Do not add a fifth.
 
@@ -150,7 +157,7 @@ The four bottom tabs are Timers, Plan (Road to max, Bedtime), Clash (events) and
 
 - All work goes to `dev`. `main` only receives merges from `dev`.
 - A push to `main` runs the workflow: unit tests, a debug build, a release build, and then the release job (after the production approval) publishes a GitHub release. The in-app updater reads the latest release and installs its APK.
-- Releases are numbered `CT<major>.<minor>`; the workflow picks the next number itself.
+- Releases are numbered `CT<major>.<minor>.<patch>`. The workflow takes the next number from the newest `CT` tag; put `[major]` or `[minor]` in the merge commit message to bump that part, otherwise it is a patch.
 - Keep `CHANGELOG.md` up to date for anything a player can notice.
 
 ## Keeping things safe

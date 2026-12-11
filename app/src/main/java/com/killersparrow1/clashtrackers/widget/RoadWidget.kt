@@ -263,6 +263,10 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
     protected open val chooseSources: Boolean = false
     protected open fun loadSources(id: Int): Set<String> = emptySet()
     protected open fun saveSources(id: Int, sources: Set<String>) {}
+    /** Offers "All accounts" above the account list (used by Next up). */
+    protected open val chooseAll: Boolean = false
+    protected open fun loadAll(id: Int): Boolean = false
+    protected open fun saveAll(id: Int, all: Boolean) {}
     protected open suspend fun redraw(context: Context) { RoadWidgetUpdater.updateAll(context, force = true) }
 
     override fun attachBaseContext(newBase: Context) {
@@ -295,10 +299,12 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                     var tag by rememberSaveable { mutableStateOf<String?>(null) }
                     var minimal by rememberSaveable { mutableStateOf(false) }
                     var sources by rememberSaveable { mutableStateOf(emptyList<String>()) }
+                    var all by rememberSaveable { mutableStateOf(false) }
                     androidx.compose.runtime.LaunchedEffect(appWidgetId) {
                         theme = repo.getWidgetTheme(appWidgetId)
                         minimal = repo.getWidgetStyle(appWidgetId) == StateRepository.WIDGET_STYLE_MINIMAL
                         if (chooseSources) sources = loadSources(appWidgetId).toList()
+                        if (chooseAll) all = loadAll(appWidgetId)
                         tag = repo.getWidgetAccount(appWidgetId) ?: repo.selectedAccountTag.first()
                     }
                     androidx.compose.runtime.LaunchedEffect(accounts) {
@@ -309,11 +315,24 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (accounts.isNotEmpty()) {
                                 Text(stringResource(R.string.widget_choose_account), style = MaterialTheme.typography.titleMedium)
+                                if (chooseAll && accounts.size > 1) {
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth().clickable { all = true },
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = if (all) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                                        ),
+                                    ) {
+                                        Column(Modifier.padding(16.dp)) {
+                                            Text(stringResource(R.string.next_widget_all_accounts), style = MaterialTheme.typography.titleMedium)
+                                            Text(stringResource(R.string.next_widget_all_accounts_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                }
                                 accounts.forEach { acct ->
                                     Card(
-                                        modifier = Modifier.fillMaxWidth().clickable { tag = acct.tag },
+                                        modifier = Modifier.fillMaxWidth().clickable { tag = acct.tag; all = false },
                                         colors = CardDefaults.cardColors(
-                                            containerColor = if (acct.tag == tag) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                                            containerColor = if (acct.tag == tag && !all) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                                         ),
                                     ) {
                                         Column(Modifier.padding(16.dp)) {
@@ -357,6 +376,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     tag?.let { repo.setWidgetAccount(appWidgetId, it) }
                                     repo.setWidgetTheme(appWidgetId, theme ?: "material_you")
                                     if (chooseSources) saveSources(appWidgetId, sources.toSet())
+                                    if (chooseAll) saveAll(appWidgetId, all && accounts.size > 1)
                                     if (chooseStyle) repo.setWidgetStyle(
                                         appWidgetId,
                                         if (minimal) StateRepository.WIDGET_STYLE_MINIMAL else StateRepository.WIDGET_STYLE_LIST,

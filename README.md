@@ -22,7 +22,7 @@
 <img src="docs/chip_m3.png" alt="Material 3 Expressive" height="36">
 <img src="docs/chip_privacy.png" alt="No tracking" height="36">
 <a href="LICENSE"><img src="docs/chip_mit.png" alt="MIT license" height="36"></a>
-<a href="https://github.com/Killersparrow1/clash-Trackers/releases"><img src="docs/chip_downloads.svg" alt="Total downloads" height="36"></a>
+<a href="https://github.com/Killersparrow1/clash-Trackers/releases"><img src="https://raw.githubusercontent.com/Killersparrow1/clash-Trackers/badges/chip_downloads.svg" alt="Total downloads" height="36"></a>
 
 [Screenshots](#screenshots) · [Highlights](#highlights) · [Quick setup](#quick-setup) · [Permissions](#permissions) · [Build](#building-from-source) · [Disclaimer](#disclaimer)
 
@@ -107,6 +107,13 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 - **Sources**: raid weekend and season end come from the [ClashKing API](https://api.clashk.ing/swagger/index.html). Everything else (ClashKing has no endpoint for it) is worked out from the game's usual UTC schedule, and `events.json` in this repository can override any event.
 - **Always instant**: the last good schedule is stored on the phone and shown the moment the tab opens. It refreshes in the background about every 6 hours, or on demand with the refresh button, and shows when it last synced. A failed refresh never throws the cache away.
 
+### Online data (optional)
+- Off until you save your own key from the [Clash of Clans developer site](https://developer.clashofclans.com) in **Settings > Online data** (the screen lists the address to allow for the key). The key stays on the phone, is excluded from backups and is never logged.
+- With it on, the app reads your public profile and clan from the official game servers: a **profile card** on Timers (name, Town Hall, league, clan and a few key numbers), a **Stats** page under Progress, and on the Clash tab a **clan war** card, **Your war** (attacks left, stars, best destruction), the clan card with **recent wars**, and the **raid weekend** card. An optional **war reminder** warns before a war ends with attacks left.
+- **Stats** is one scrolling list: your experience level at the top, then Home Village, Builder Base and Clan Capital achievements with their stars, a tick when completed and a progress bar when not.
+- **Pull down to refresh** the online data on any of these screens. For a new install, a short transparent guide shows the gesture a few times at random, then never again.
+- If the servers cannot be reached (or the game is in maintenance) the app shows the last saved data and says so. Nothing here changes how timers are calculated; village data still comes from the export.
+
 ### Game data (Settings)
 - Costs, times, levels, names (English and Russian) and per-Town-Hall counts come from ClashKing's [ClashKingAssets](https://github.com/ClashKingInc/ClashKingAssets) (`static_data.json`), so new Town Halls and items arrive without an app update.
 - **Check for new data** (or the automatic option) downloads from `assets.clashk.ing`, with the GitHub copy as a backup, converts the file on the phone, validates it and only then swaps it in atomically. A failed or invalid update leaves the data in use untouched. **Use the built-in data** goes back to what shipped with the app.
@@ -115,9 +122,11 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 
 ### Widgets
 - **Three styles** per widget: **List** (a progress bar per timer), **Grid** (progress rings with the building icon) and **Minimal** (black, dot-matrix, one red accent).
+- **Five widgets**: **Timers** (the full list or grid), **Next up**, **Road to max**, **Clan war** and **Trophies and league** (the last two need Online data). The picker shows a preview of each.
+- **Next up** shows the job that finishes first, with a live countdown and the time it ends, for one account or, with **Multi**, one row per registered account in a scrolling list. Choose what it follows (builders, Laboratory, pets, Builder Base). Its width stops at about four columns.
 - **Five themes**: Material You, Classic, Dark, Material dark and Light, set as a default in Settings and overridable per widget (Minimal keeps its own look).
 - Live per-second countdowns, scrolling at any size, goblin badges, helper assignment (Builder's Apprentice and Lab Assistant) with predicted finish times, and exact alarms for re-rendering at completion edges.
-- A picker asks which account each widget should show.
+- A picker asks which account each widget should show. The Grid style shows idle slots too, like the List.
 
 ### Interface
 - **Four tabs**: Timers, Progress, Clash and Settings (sub-tabs: Progress has Road to max and Bedtime level up; Clash has Events; Settings has Settings, Personalization and Support), with swipe to switch.
@@ -144,6 +153,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 ### Notifications
 - **Event alerts**: when Clan Games, Raid Weekend, CWL signup or wars start, and 1 hour, 6 hours or 1 day before they end (season end and league reset: before they happen). Choose the events and the lead time in **Settings > Event alerts**; the event sound is a bundled file you can replace. Finish alerts when a builder, the lab or a pet is free, with the Clash of Clans sound; a Clock Tower ready alert; an optional idle reminder (off by default).
 - **Separate villages**: in **Settings > Notifications** the Town Hall village and the Builder Base have their own alert switches. Turn Builder Base off (builders, Star Laboratory, Clock Tower) and you still get Town Hall alerts, or the other way round.
+- **Alert tap:** a switch in **Settings > Notifications** decides whether tapping a finish alert opens Clash of Clans or this app; the button on the alert opens the other one.
 - **Developer options** (tap the Settings tab 11 times) has a sound check: send a real test notification on each channel or play each sound file, including the title-screen easter eggs.
 - A switch makes alerts follow Do Not Disturb (default) or ring through it like an alarm.
 
@@ -151,12 +161,13 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 - **Update notification**: a background check (about every 12 hours, online only) posts one notification when a new release is out, even if the app is closed.
 - **In-app update**: **Settings > Support > About > Check for updates** looks up the latest GitHub release, shows what is new, downloads the APK and hands it to Android's installer. Builds use a fixed signing key, so updates install over the old version. [Obtainium](https://github.com/ImranR98/Obtainium) also works: add `https://github.com/Killersparrow1/clash-Trackers`.
 - **Issues and feature requests** open [GitHub Issues](https://github.com/Killersparrow1/clash-Trackers/issues/); *Report an issue* copies a diagnostic report first. **Settings > Support** also links to the [Telegram group](https://t.me/clashtrackers).
-- **Diagnostics**: a health checklist (saved village, notifications, exact alarms, battery restriction, icons) and a copyable report with app, Android and widget info, recent activity and the last crash. It never includes your player tag or name.
+- **Diagnostics**: a health checklist (saved village, notifications, exact alarms, battery restriction, icons) and a copyable report with app, Android, launcher and widget info (including how each widget last drew), device state (memory, storage, battery saver, standby bucket, network), what decides alert sounds (channels, Do Not Disturb, volumes), the Shizuku watcher, whether the game is installed, recent activity and the last crash. It never includes your player tag, name or clipboard text.
 - A short toast on launch asks you to connect when there is no internet.
 
 ### Privacy
 - No account, no ads, no tracking. Your village data stays on the phone.
 - The internet is used for: the update check and APK download from GitHub, game data and pictures from `assets.clashk.ing` (and its GitHub copy), and event dates from `api.clashk.ing`. None of these requests carry your village, player tag or name.
+- **Only if you turn on Online data:** requests to the official Clash of Clans API through the [RoyaleAPI proxy](https://docs.royaleapi.com/proxy.html) (`cocproxy.royaleapi.dev`) carry your own key and the player or clan tag being looked up. Nothing is sent until a key is saved.
 - The clipboard is read when you tap **Sync** or open the app, and only a Clash of Clans village export is used.
 
 ---
@@ -198,13 +209,14 @@ clash-trackers/
 │   │   ├── GameEvents.kt       # Event schedule (API dates first, algorithm as fallback)
 │   │   ├── RoadToMax.kt, Bedtime.kt, TimerEngine.kt, BoostEngine.kt, ExportParser.kt ...
 │   ├── data/      # DataStore state, game data store (validated, atomic install)
+│   ├── online/    # Optional official API client (key store, models, profile, clan, war, raid)
 │   ├── update/    # DataUpdater, ClashKingDatesStore, RemoteIcons, EventsStore, AppUpdater, Connectivity
 │   ├── ui/        # Compose Material 3 Expressive screens (Timers, Plan, Clash, Settings, About)
 │   ├── widget/    # RemoteViews widgets, renderers, account picker
 │   ├── notify/ sync/ locale/ crash/
 ├── app/src/test/  # Unit tests (parser, engines, game data conversion, dates, localisation)
 ├── tools/         # Node generators that build the bundled game data from ClashKing
-└── .github/workflows/  # build-apk.yml, update-game-data.yml
+└── .github/workflows/  # build-apk.yml, update-game-data.yml, update-downloads-chip.yml
 ```
 
 ### Game data pipeline
@@ -231,7 +243,7 @@ cd clash-Trackers
 
 | Permission | Purpose |
 |---|---|
-| `INTERNET` | Game data, pictures and event dates from ClashKing, and the update check and download from GitHub. |
+| `INTERNET` | Game data, pictures and event dates from ClashKing, the update check and download from GitHub, and (only with a key saved) the official game API. |
 | `ACCESS_NETWORK_STATE` | Detects whether the phone is online, for the launch toast. |
 | `USE_EXACT_ALARM` / `SCHEDULE_EXACT_ALARM` | Exact alarms to re-render the widget when upgrades finish. |
 | `POST_NOTIFICATIONS` | Finish, Clock Tower and idle alerts. |
@@ -246,6 +258,7 @@ cd clash-Trackers
 
 - **[ClashKing](https://clashk.ing)**: game data, names, upgrade times and pictures from [ClashKingAssets](https://github.com/ClashKingInc/ClashKingAssets) (GPL-3.0, data only; no code copied), and event dates from the [ClashKing API](https://api.clashk.ing/swagger/index.html). Thank you to the ClashKing team.
 - **Design ideas**: Material 3 UI ideas from [Hy4ri/clash-timers](https://github.com/Hy4ri/clash-timers/tree/feat/material-app-ui).
+- **[RoyaleAPI](https://royaleapi.com)**: the [proxy](https://docs.royaleapi.com/proxy.html) that connects the app to the official Clash of Clans API. Thank you to the RoyaleAPI team.
 - **Built-in icons** (shown until the current pictures download) and the Study Soup and Clock Tower level images: [clash-of-clans-data](https://github.com/chiefpansancolt/clash-of-clans-data) by Christopher Pezza (MIT). This is the only thing still taken from that package.
 - **Scroll motion blur**: modelled on the blur in [Essentials](https://github.com/sameerasw/essentials) by Sameera Sandakelum (MIT); a separate implementation.
 - **Fonts**: [Lilita One](app/src/main/res/font/lilita_one.ttf) by Juan Montoreano and [Doto](https://github.com/oliverlalan/Doto) by The Doto Project Authors, both SIL Open Font License 1.1 (licences in `app/src/main/assets/licenses/`). The optional Clash font ([`clash_regular.ttf`](app/src/main/res/font/clash_regular.ttf), [`clash_bold.ttf`](app/src/main/res/font/clash_bold.ttf)) is Supercell's (converted from OTF to TTF outlines), taken from the [Supercell Fan Kit](https://fankit.supercell.com), and is not under the OFL or the MIT licence; it is used under Supercell's Fan Content Policy.
@@ -266,6 +279,6 @@ This material is unofficial and is not endorsed by Supercell. For more informati
 
 - **Dev builds:** Actions > **Build APK** > **Run workflow** on `dev`, then download the APK. Nothing is published.
 - **Production:** merging into `main` runs the same build, then the **release** job waits for approval (Actions > the run > **Review deployments** > `production`). Not approving means no release.
-- **After approval** it takes the next version from the newest `CT` tag (`CT2.3` to `CT2.4`, ... `CT2.9` to `CT3.0`), tags the built commit and publishes a GitHub Release with `ClashTrackers-CT2.4.apk` and generated notes.
+- **After approval** it takes the next version from the newest `CT` tag as Major.Minor.Patch. Put `[major]` or `[minor]` in the merge commit message to choose (`CT3.4.2` to `CT4.0.0` or `CT3.5.0`); with neither it is a patch (`CT3.4.3`). Older two-part tags count as `X.Y.0`. It tags the built commit and publishes a GitHub Release with `ClashTrackers-CT3.4.3.apk` and generated notes.
 - **One-time setup:** Settings > **Environments** > New environment `production` > **Required reviewers**, add yourself, before merging. Also enable Settings > Actions > General > **Allow GitHub Actions to create and approve pull requests** for the weekly game data pull request.
 - Dev and release builds share one version rule. Builds from any branch except `main` use the package `com.killersparrow1.clashtrackers.dev` and the name **Clash Trackers Dev**, so they install **next to** the released app with their own data, widgets and permissions. Dev builds do not check for updates. Locally: `./gradlew assembleDebug -PdevBuild=true`.

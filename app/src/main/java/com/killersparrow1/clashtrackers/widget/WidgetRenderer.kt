@@ -160,9 +160,11 @@ class WidgetRenderer(private val context: Context) {
             if (items != null) {
                 rv.setRemoteAdapter(R.id.list, items)
                 rv.setPendingIntentTemplate(R.id.list, tapTemplate())
+                listPaths[appWidgetId] = "rows sent with the widget (${items.itemCount})"
                 return
             }
         }
+        listPaths[appWidgetId] = "rows from the list service"
         val adapter = Intent(context, WidgetListService::class.java)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             .putExtra(WidgetListService.EXTRA_COLS, cols)
@@ -649,12 +651,12 @@ class WidgetRenderer(private val context: Context) {
         return items
     }
 
-    /** Tiles style: the same section headings, then each section's busy or just-finished timers, 3 tiles per list item. */
+    /** Tiles style: the same section headings, then each section's timers (busy, just finished or idle, as in the List style), 3 tiles per list item. */
     fun tileItems(model: WidgetModel, t: Palette, cols: Int = TILES_PER_ROW): List<ListItem> {
         val items = mutableListOf<ListItem>()
         fun section(title: CharSequence, pills: List<Int>, rows: List<WidgetRow>) {
             items += ListItem.Header(title, pills)
-            rows.filter { it.kind != RowKind.IDLE }.take(MAX_TILES).chunked(cols).forEach { items += ListItem.Tiles(it) }
+            rows.take(MAX_TILES).chunked(cols).forEach { items += ListItem.Tiles(it) }
         }
         section(buildersLabel(model, t), listOf(PILL_BITE, PILL_BUILDER), model.builderRows)
         section(lctx.getString(R.string.widget_lab), listOf(PILL_SOUP, PILL_RESEARCH), model.labRows)
@@ -778,6 +780,12 @@ class WidgetRenderer(private val context: Context) {
         const val PILL_SOUP = 4
         const val PILL_CLOCKTOWER = 5
         const val PILL_CTPOT = 6
+        /** Per widget id: how its rows were last attached, for the diagnostic report. */
+        val listPaths = java.util.concurrent.ConcurrentHashMap<Int, String>()
+
+        /** Per widget id: when it was last handed to the launcher (epoch ms), for the diagnostic report. */
+        val lastDrawn = java.util.concurrent.ConcurrentHashMap<Int, Long>()
+
         const val MAX_TILES = 18
         const val TILES_PER_ROW = 3
 

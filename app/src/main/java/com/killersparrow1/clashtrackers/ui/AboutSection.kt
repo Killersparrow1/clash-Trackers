@@ -249,6 +249,11 @@ Thank you to the ClashKing team.
   https://github.com/ClashKingInc/ClashKingAssets
   https://api.clashk.ing/swagger/index.html
 
+ROYALEAPI PROXY
+Connects the app to the official Clash of Clans API.
+Thank you to the RoyaleAPI team.
+  https://docs.royaleapi.com/proxy.html
+
 CLASH-OF-CLANS-DATA
 Built-in icons and names, by Christopher Pezza (MIT).
   https://github.com/chiefpansancolt/clash-of-clans-data

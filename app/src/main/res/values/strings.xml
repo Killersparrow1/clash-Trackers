@@ -26,6 +26,7 @@
     <string name="clash_ev_note">Times are shown in local time and may change if the schedule changes.</string>
     <string name="offline_toast">No internet connection. Connect to the internet to get the latest game data and event dates.</string>
     <string name="notif_action_open">Open game</string>
+    <string name="notif_action_open_app">Open app</string>
     <string name="clash_data_title">Game data</string>
     <string name="clash_data_desc">Levels, costs and times behind Road to max and Bedtime level up, from ClashKing\'s game data. When a new Town Hall arrives the app gets the new data by itself, without waiting for an app update.</string>
     <string name="clash_data_current_builtin">In use: built into the app. Town Hall %1$d, %2$d items.</string>
@@ -293,6 +294,7 @@
     <string name="settings_alerts_bb_desc">Builders, Star Laboratory and Clock Tower</string>
     <string name="settings_follow_dnd">Follow Do Not Disturb</string>
     <string name="settings_follow_dnd_desc">On: alerts stay silent during Do Not Disturb and use the notification volume. Off: alerts sound like an alarm, even during Do Not Disturb.</string>
+    <string name="settings_tap_game">Tapping an alert opens the game</string>
     <string name="widget_style_minimal">Minimal</string>
     <string name="about_version">Clash Trackers %1$s</string>
     <string name="about_check_updates">Check for updates</string>
@@ -552,10 +554,12 @@
     <string name="settings_live_chip_time">Finish time</string>
     <string name="settings_live_chip_free">Free builders</string>
     <string name="gold_pass_chip_f2p">F2P</string>
+    <string name="refresh_hint">Pull down to refresh</string>
     <string name="shizuku_title">Shizuku auto-import</string>
-    <string name="shizuku_desc">Imports the village automatically when Copy is tapped in Clash of Clans. Requires the Shizuku app started with wireless debugging (no root). Optional.</string>
+    <string name="shizuku_desc">Imports the village when Copy is tapped in Clash of Clans.</string>
     <string name="shizuku_enable">Use Shizuku for import</string>
     <string name="shizuku_enable_desc">Reads the clipboard only while Clash of Clans is open, and only keeps village data.</string>
+    <string name="shizuku_wireless_only">Start Shizuku with wireless debugging. Root is not supported.</string>
     <string name="shizuku_status_unavailable">Shizuku is not running. Open it and start it.</string>
     <string name="shizuku_status_permission">Allow Clash Trackers in Shizuku.</string>
     <string name="shizuku_status_off">Off.</string>
@@ -634,6 +638,8 @@
     <string name="next_widget_description">Only the job that finishes first, with its time</string>
     <string name="next_widget_empty">Nothing running</string>
     <string name="next_widget_ends">Ends %1$s</string>
+    <string name="next_widget_all_accounts">Multi</string>
+    <string name="next_widget_all_accounts_hint">Lists the next job of each account</string>
     <string name="next_widget_follow">Follow</string>
     <string name="next_src_builders">Builders</string>
     <string name="next_src_lab">Lab</string>

@@ -110,7 +110,7 @@ private fun AchievementRow(a: Achievement) {
                 Row(horizontalArrangement = Arrangement.spacedBy(1.dp), verticalAlignment = Alignment.CenterVertically) {
                     for (i in 1..3) {
                         androidx.compose.foundation.Image(
-                            androidx.compose.ui.res.painterResource(if (i <= a.stars) R.drawable.game_war_star else R.drawable.game_no_star),
+                            androidx.compose.ui.res.painterResource(if (i <= a.shownStars) R.drawable.game_war_star else R.drawable.game_no_star),
                             contentDescription = null, modifier = Modifier.size(24.dp),
                         )
                     }
@@ -123,7 +123,7 @@ private fun AchievementRow(a: Achievement) {
                     val line = a.completionInfo?.takeIf { it.isNotBlank() }
                         ?: if (a.completed) stringResource(R.string.stats_completed) else stringResource(R.string.stats_progress, String.format(Locale.US, "%,d", a.value), String.format(Locale.US, "%,d", a.target))
                     Text(line, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.End)
-                    if (a.completed) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_check), contentDescription = null, modifier = Modifier.size(24.dp))
+                    if (a.completed) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.widget_tick), contentDescription = null, modifier = Modifier.size(24.dp))
                 }
             }
             if (!a.completed) LinearProgressIndicator(progress = { a.progress }, modifier = Modifier.fillMaxWidth())

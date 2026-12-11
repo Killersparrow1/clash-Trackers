@@ -153,7 +153,7 @@ internal fun WarPerformanceCard(war: CurrentWarResponse, playerTag: String?) {
     Card(
         Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(
-            containerColor = if (left > 0 && war.state == "inWar") MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = if (left > 0 && war.state == "inWar") MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
         shape = MaterialTheme.shapes.extraLarge,
     ) {
@@ -173,7 +173,7 @@ internal fun WarPerformanceCard(war: CurrentWarResponse, playerTag: String?) {
             if (left > 0 && war.state == "inWar") {
                 Text(
                     pluralStringResource(R.plurals.war_you_left, left, left),
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
         }

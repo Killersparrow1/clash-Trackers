@@ -5,8 +5,9 @@ name: Build APK
 # "production" environment, which must have you as a required reviewer; see README, "Releasing").
 # When you approve it creates the CT<version> tag and a GitHub Release with the APK attached.
 #
-# Version numbers: the next one after the newest CT tag (CT2.3 -> 2.4 ... 2.9 -> 3.0), worked out here
-# from the git tags and passed to Gradle, so dev and release builds always count upward together.
+# Version numbers: Major.Minor.Patch, counted from the newest CT tag and passed to Gradle, so dev and release
+# builds always count upward together. Put [major] or [minor] in the merge commit message to choose the size
+# (CT3.4.2 -> CT4.0.0 or CT3.5.0); without either it is a patch (CT3.4.3). Older two-part tags count as X.Y.0.
 # Applies builder-base-support.patch and builder-base-icons.patch (if they are in the repo root),
 # runs the tests and builds the debug APK. Game data, names, times and pictures come from ClashKing
 # (see tools/gen_*_ck.cjs and the weekly "Update game data" workflow); the icons in assets/icons are
@@ -27,6 +28,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      DEV_TOTP_SECRET: ${{ secrets.DEV_TOTP_SECRET }}
     timeout-minutes: 45
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -39,16 +42,20 @@ jobs:
       - name: Work out the next version
         id: version
         run: |
-          latest=$(git tag -l 'CT*' | sed -n 's/^CT\([0-9]\+\(\.[0-9]\+\)\?\)$/\1/p' | sort -V | tail -1)
-          latest=${latest:-2.0}
-          major=${latest%%.*}
-          minor=0
-          case "$latest" in *.*) minor=${latest#*.};; esac
-          if [ "$minor" -ge 9 ]; then major=$((major + 1)); minor=0; else minor=$((minor + 1)); fi
-          echo "Newest release tag: CT$latest -> building ${major}.${minor}"
-          echo "version=${major}.${minor}" >> "$GITHUB_OUTPUT"
-          echo "tag=CT${major}.${minor}" >> "$GITHUB_OUTPUT"
-          echo "code=$((major * 100 + minor))" >> "$GITHUB_OUTPUT"
+          latest=$(git tag -l 'CT*' | sed -n 's/^CT\([0-9]\+\(\.[0-9]\+\)\{0,2\}\)$/\1/p' | sort -V | tail -1)
+          latest=${latest:-2.0.0}
+          IFS=. read -r major minor patch <<< "$latest"
+          minor=${minor:-0}; patch=${patch:-0}
+          # The size of the release is chosen by the last commit message (the merge commit on main):
+          # [major] -> 4.0.0, [minor] -> 3.5.0, anything else -> 3.4.1.
+          msg=$(git log -1 --format=%B HEAD)
+          if printf '%s' "$msg" | grep -qiF '[major]'; then major=$((major + 1)); minor=0; patch=0
+          elif printf '%s' "$msg" | grep -qiF '[minor]'; then minor=$((minor + 1)); patch=0
+          else patch=$((patch + 1)); fi
+          echo "Newest release tag: CT$latest -> building ${major}.${minor}.${patch}"
+          echo "version=${major}.${minor}.${patch}" >> "$GITHUB_OUTPUT"
+          echo "tag=CT${major}.${minor}.${patch}" >> "$GITHUB_OUTPUT"
+          echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
 
       - name: Apply patches (in order, if present and not applied yet)
         run: |

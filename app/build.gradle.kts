@@ -33,11 +33,14 @@ android {
         manifestPlaceholders["appLabel"] = if (devBuild) "Clash Trackers Dev" else "@string/app_name"
         // The launcher shortcuts name their target package from this (res/xml/shortcuts.xml).
         resValue("string", "app_package", applicationId!!)
+        // Secret for the 11-tap developer code (a TOTP secret, base32). It comes from the DEV_TOTP_SECRET environment variable
+        // (a GitHub Actions secret) and is never in the source. Without it, developer options cannot be unlocked.
+        resValue("string", "dev_totp_secret", System.getenv("DEV_TOTP_SECRET") ?: "")
         minSdk = 26
         targetSdk = 37
-        // GitHub Actions passes the next release number (-PappVersionName=2.4 -PappVersionCode=204, from the
+        // GitHub Actions passes the next release number (-PappVersionName=3.4.2 -PappVersionCode=30402, from the
         // newest CT tag), so dev and release builds count upward together. The values below are only used
-        // for local builds. Releases are named CT<versionName> (CT2.4 ... CT2.9, CT3.0).
+        // for local builds. Releases are named CT<versionName> (Major.Minor.Patch, e.g. CT3.4.2).
         versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 4
         versionName = (findProperty("appVersionName") as String?) ?: "2.2"
         // Shown in crash reports (crash/CrashReporter.kt). R8 is off in every build (see release below).

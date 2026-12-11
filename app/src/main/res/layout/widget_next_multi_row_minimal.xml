@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One account's next job inside the multi Next up widget, minimal style. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:id="@+id/row"
+    android:layout_height="64dp"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/doto"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#8A8A8A"
+            android:textSize="11dp" />
+        <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <Chronometer
+            android:id="@+id/chrono"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:countDown="true"
+            android:fontFamily="@font/doto"
+            android:includeFontPadding="false"
+            android:textColor="#FFFFFF"
+            android:textSize="20dp" />
+        <TextView
+            android:id="@+id/text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/doto"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#D71921"
+            android:textSize="14dp"
+            android:visibility="gone" />
+        <ImageView android:id="@+id/text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1">
+            <TextView
+                android:id="@+id/at"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/doto"
+                android:gravity="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#D71921"
+                android:textSize="10dp" />
+            <ImageView android:id="@+id/at_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

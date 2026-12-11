@@ -58,6 +58,9 @@ object NextWidgetSources {
     fun set(c: Context, id: Int, sources: Set<String>) {
         prefs(c).edit().putStringSet("sources_$id", sources.filter { it in KEYS }.toSet()).apply()
     }
+    /** Follow every registered account instead of one. */
+    fun getAll(c: Context, id: Int): Boolean = prefs(c).getBoolean("all_$id", false)
+    fun setAll(c: Context, id: Int, all: Boolean) { prefs(c).edit().putBoolean("all_$id", all).apply() }
 }
 
 object NextWidgetUpdater {
@@ -84,11 +87,18 @@ object NextWidgetUpdater {
         val renderer = WidgetRenderer(app)
         for (id in ids) {
             runCatching {
-                val model = WidgetUpdater.modelFor(app, id).first
-                val sources = NextWidgetSources.get(app, id)
-                val minimal = com.killersparrow1.clashtrackers.data.StateRepository(app).getWidgetStyle(id) ==
-                    com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
-                manager.updateAppWidget(id, if (minimal) renderMinimal(app, model, nextRow(model, sources)) else render(app, renderer, model, nextRow(model, sources)))
+                val multi = multiRows(app, id, renderer)
+                if (multi != null) {
+                    manager.updateAppWidget(id, multiShell(app, id, multi))
+                    if (android.os.Build.VERSION.SDK_INT < 36) manager.notifyAppWidgetViewDataChanged(id, R.id.list)
+                } else {
+                    val sources = NextWidgetSources.get(app, id)
+                    val repo = com.killersparrow1.clashtrackers.data.StateRepository(app)
+                    val minimal = repo.getWidgetStyle(id) == com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
+                    val model = WidgetUpdater.modelFor(app, id).first
+                    val row = nextRow(model, sources)
+                    manager.updateAppWidget(id, if (minimal) renderMinimal(app, model, row) else render(app, renderer, model, row))
+                }
             }
         }
         return ids.size
@@ -113,8 +123,9 @@ object NextWidgetUpdater {
             val empty = ctx.getString(R.string.next_widget_empty)
             rv.setTextViewText(R.id.text, empty)
             WidgetTextImage.apply(context, rv, R.id.text, R.id.text_img, listOf(WidgetTextImage.Part(empty, 22f, t.text)), maxWidthDp = 220f)
-            rv.setTextViewText(R.id.title, model.playerName)
-            WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(model.playerName, 13f, t.text)), maxWidthDp = 220f)
+            val name = model.playerName
+            rv.setTextViewText(R.id.title, name)
+            WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(name, 13f, t.text)), maxWidthDp = 220f)
             rv.setTextViewText(R.id.at, "")
             rv.setViewVisibility(R.id.at_img, View.GONE)
             rv.setViewVisibility(R.id.icon, View.GONE)
@@ -131,8 +142,9 @@ object NextWidgetUpdater {
         rv.setViewVisibility(R.id.text, View.GONE)
         rv.setViewVisibility(R.id.text_img, View.GONE)
         rv.setViewVisibility(R.id.chrono, View.VISIBLE)
-        rv.setTextViewText(R.id.title, row.label)
-        WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(row.label, 13f, t.text)), maxWidthDp = 220f)
+        val title = row.label
+        rv.setTextViewText(R.id.title, title)
+        WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(title, 13f, t.text)), maxWidthDp = 220f)
         rv.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
         rv.setChronometerCountDown(R.id.chrono, true)
         val fmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT, FormatStyle.SHORT).withZone(ZoneId.systemDefault())
@@ -157,9 +169,9 @@ object NextWidgetUpdater {
             val empty = ctx.getString(R.string.next_widget_empty).uppercase()
             rv.setTextViewText(R.id.text, empty)
             WidgetTextImage.applyDoto(ctx, rv, R.id.text, R.id.text_img, empty, 18f, red, 220f)
-            val who = model.playerName.uppercase()
-            rv.setTextViewText(R.id.title, who)
-            WidgetTextImage.applyDoto(ctx, rv, R.id.title, R.id.title_img, who, 12f, grey, 220f)
+            val name = model.playerName.uppercase()
+            rv.setTextViewText(R.id.title, name)
+            WidgetTextImage.applyDoto(ctx, rv, R.id.title, R.id.title_img, name, 12f, grey, 220f)
             rv.setTextViewText(R.id.at, "")
             rv.setViewVisibility(R.id.at_img, View.GONE)
             return rv
@@ -180,6 +192,141 @@ object NextWidgetUpdater {
         return rv
     }
 
+    /** The rows of a Multi widget, or null when the widget follows a single account (or only one account exists). */
+    internal class Multi(val theme: String, val minimal: Boolean, val rows: List<RemoteViews>)
+
+    internal suspend fun multiRows(app: Context, id: Int, renderer: WidgetRenderer = WidgetRenderer(app)): Multi? {
+        if (!NextWidgetSources.getAll(app, id)) return null
+        val repo = com.killersparrow1.clashtrackers.data.StateRepository(app)
+        val accounts = repo.accounts.first()
+        if (accounts.size < 2) return null
+        val sources = NextWidgetSources.get(app, id)
+        val minimal = repo.getWidgetStyle(id) == com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
+        val entries = accounts.map { acct ->
+            val m = WidgetUpdater.modelFor(app, id, acct.tag).first
+            Triple(acct.displayName, m, nextRow(m, sources))
+        }
+        // Rows share the widget's height when they fit; otherwise they keep a readable height and the list scrolls.
+        val heightDp = AppWidgetManager.getInstance(app).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+        val rowDp = if (heightDp > 0) ((heightDp - 24f) / entries.size).coerceIn(MULTI_ROW_MIN_DP, MULTI_ROW_MAX_DP) else MULTI_ROW_MIN_DP
+        val rows = entries.map { (name, m, row) ->
+            if (minimal) multiRowMinimal(app, name, m, row, rowDp) else multiRow(app, renderer.palette(m.widgetTheme), name, m, row, rowDp)
+        }
+        return Multi(entries.first().second.widgetTheme, minimal, rows)
+    }
+
+    private const val MULTI_ROW_MIN_DP = 54f
+    private const val MULTI_ROW_MAX_DP = 110f
+
+    /** The frame of a Multi widget: the panel and a scrolling list that holds one row per account. */
+    private fun multiShell(context: Context, id: Int, multi: Multi): RemoteViews {
+        val rv = RemoteViews(context.packageName, if (multi.minimal) R.layout.widget_next_multi_minimal else R.layout.widget_next_multi)
+        if (!multi.minimal) rv.setInt(R.id.panel, "setBackgroundResource", WidgetRenderer(context).palette(multi.theme).panel)
+        rv.setPendingIntentTemplate(R.id.list, openApp(context))
+        rv.setOnClickPendingIntent(R.id.panel, openApp(context))
+        if (android.os.Build.VERSION.SDK_INT >= 36) {
+            val items = RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(2).setHasStableIds(false)
+            multi.rows.forEachIndexed { i, r -> items.addItem(i.toLong(), r) }
+            rv.setRemoteAdapter(R.id.list, items.build())
+        } else {
+            val adapter = Intent(context, NextListService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            adapter.data = android.net.Uri.parse(adapter.toUri(Intent.URI_INTENT_SCHEME))
+            rv.setRemoteAdapter(R.id.list, adapter)
+        }
+        return rv
+    }
+
+    private fun endsText(ctx: Context, finishAt: Long, upper: Boolean = false): String {
+        val fmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT, FormatStyle.SHORT).withZone(ZoneId.systemDefault())
+            .withLocale(ctx.resources.configuration.locales[0])
+        return ctx.getString(R.string.next_widget_ends, fmt.format(Instant.ofEpochSecond(finishAt))).let { if (upper) it.uppercase() else it }
+    }
+
+    private fun sizeRow(r: RemoteViews, rowDp: Float) {
+        if (android.os.Build.VERSION.SDK_INT >= 31) r.setViewLayoutHeight(R.id.row, rowDp, android.util.TypedValue.COMPLEX_UNIT_DIP)
+        r.setOnClickFillInIntent(R.id.row, Intent())
+    }
+
+    /** One account's row: its name and next job, the countdown, and when it ends (pushed to the right edge). */
+    private fun multiRow(
+        context: Context, t: WidgetRenderer.Palette, name: String,
+        model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, rowDp: Float,
+    ): RemoteViews {
+        val ctx = LanguageManager.wrap(context)
+        val r = RemoteViews(context.packageName, R.layout.widget_next_multi_row)
+        sizeRow(r, rowDp)
+        r.setTextColor(R.id.title, t.text)
+        r.setTextColor(R.id.chrono, t.text)
+        r.setTextColor(R.id.text, t.text)
+        r.setTextColor(R.id.at, t.sub)
+        val nowMs = System.currentTimeMillis()
+        val density = context.resources.displayMetrics.density
+        val segment = row?.finishAt?.let { com.killersparrow1.clashtrackers.core.Countdown.segment(it, nowMs, model.text.day) }
+        if (row == null || segment == null) {
+            r.setViewVisibility(R.id.chrono, View.GONE)
+            r.setViewVisibility(R.id.text, View.VISIBLE)
+            r.setViewVisibility(R.id.icon, View.INVISIBLE)
+            val empty = ctx.getString(R.string.next_widget_empty)
+            r.setTextViewText(R.id.text, empty)
+            WidgetTextImage.apply(context, r, R.id.text, R.id.text_img, listOf(WidgetTextImage.Part(empty, 16f, t.text)), maxWidthDp = 200f)
+            r.setTextViewText(R.id.title, name)
+            WidgetTextImage.apply(context, r, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(name, 12f, t.text)), maxWidthDp = 200f)
+            r.setTextViewText(R.id.at, "")
+            r.setViewVisibility(R.id.at_img, View.GONE)
+        } else {
+            val icon = row.iconIds.firstNotNullOfOrNull { WidgetIcons.get(context).bitmapForLevel(it, row.iconLevel, (32 * density).toInt() * 2) }
+            if (icon != null) { r.setViewVisibility(R.id.icon, View.VISIBLE); r.setImageViewBitmap(R.id.icon, icon) } else r.setViewVisibility(R.id.icon, View.INVISIBLE)
+            r.setViewVisibility(R.id.text, View.GONE)
+            r.setViewVisibility(R.id.text_img, View.GONE)
+            r.setViewVisibility(R.id.chrono, View.VISIBLE)
+            val title = "$name - ${row.label}"
+            r.setTextViewText(R.id.title, title)
+            WidgetTextImage.apply(context, r, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(title, 12f, t.text)), maxWidthDp = 220f)
+            r.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
+            r.setChronometerCountDown(R.id.chrono, true)
+            val ends = endsText(ctx, row.finishAt!!)
+            r.setTextViewText(R.id.at, ends)
+            WidgetTextImage.apply(context, r, R.id.at, R.id.at_img, listOf(WidgetTextImage.Part(ends, 10f, t.sub)), maxWidthDp = 120f, shadow = false)
+        }
+        return r
+    }
+
+    private fun multiRowMinimal(
+        context: Context, name: String,
+        model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, rowDp: Float,
+    ): RemoteViews {
+        val ctx = LanguageManager.wrap(context)
+        val r = RemoteViews(context.packageName, R.layout.widget_next_multi_row_minimal)
+        sizeRow(r, rowDp)
+        val grey = 0xFF8A8A8A.toInt(); val red = 0xFFD71921.toInt()
+        val segment = row?.finishAt?.let { com.killersparrow1.clashtrackers.core.Countdown.segment(it, System.currentTimeMillis(), model.text.day) }
+        if (row == null || segment == null) {
+            r.setViewVisibility(R.id.chrono, View.GONE)
+            r.setViewVisibility(R.id.text, View.VISIBLE)
+            val empty = ctx.getString(R.string.next_widget_empty).uppercase()
+            r.setTextViewText(R.id.text, empty)
+            WidgetTextImage.applyDoto(ctx, r, R.id.text, R.id.text_img, empty, 14f, red, 200f)
+            val who = name.uppercase()
+            r.setTextViewText(R.id.title, who)
+            WidgetTextImage.applyDoto(ctx, r, R.id.title, R.id.title_img, who, 11f, grey, 200f)
+            r.setTextViewText(R.id.at, "")
+            r.setViewVisibility(R.id.at_img, View.GONE)
+        } else {
+            r.setViewVisibility(R.id.text, View.GONE)
+            r.setViewVisibility(R.id.text_img, View.GONE)
+            r.setViewVisibility(R.id.chrono, View.VISIBLE)
+            val title = "$name - ${row.label}".uppercase()
+            r.setTextViewText(R.id.title, title)
+            WidgetTextImage.applyDoto(ctx, r, R.id.title, R.id.title_img, title, 11f, grey, 220f)
+            r.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
+            r.setChronometerCountDown(R.id.chrono, true)
+            val ends = endsText(ctx, row.finishAt!!, upper = true)
+            r.setTextViewText(R.id.at, ends)
+            WidgetTextImage.applyDoto(ctx, r, R.id.at, R.id.at_img, ends, 10f, red, 120f)
+        }
+        return r
+    }
+
     private fun openApp(context: Context): PendingIntent {
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?: Intent(context, com.killersparrow1.clashtrackers.MainActivity::class.java)
@@ -195,4 +342,28 @@ class NextWidgetConfigActivity : RoadWidgetConfigActivity() {
     override suspend fun redraw(context: Context) { NextWidgetUpdater.updateAll(context) }
     override fun loadSources(id: Int) = NextWidgetSources.get(this, id)
     override fun saveSources(id: Int, sources: Set<String>) = NextWidgetSources.set(this, id, sources)
+    override val chooseAll = true
+    override fun loadAll(id: Int) = NextWidgetSources.getAll(this, id)
+    override fun saveAll(id: Int, all: Boolean) = NextWidgetSources.setAll(this, id, all)
+}
+
+/** Feeds the scrolling list of a Multi Next up widget on Android versions that cannot send the rows with the widget. */
+class NextListService : android.widget.RemoteViewsService() {
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory =
+        Factory(applicationContext, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
+
+    private class Factory(private val context: Context, private val id: Int) : RemoteViewsFactory {
+        private var rows: List<RemoteViews> = emptyList()
+        override fun onCreate() {}
+        override fun onDataSetChanged() {
+            rows = runCatching { kotlinx.coroutines.runBlocking { NextWidgetUpdater.multiRows(context, id)?.rows } }.getOrNull().orEmpty()
+        }
+        override fun onDestroy() { rows = emptyList() }
+        override fun getCount() = rows.size
+        override fun getViewAt(position: Int): RemoteViews = rows[position]
+        override fun getLoadingView(): RemoteViews? = null
+        override fun getViewTypeCount() = 2
+        override fun getItemId(position: Int) = position.toLong()
+        override fun hasStableIds() = false
+    }
 }
