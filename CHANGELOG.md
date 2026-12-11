@@ -8,6 +8,22 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Added
 
+- **Next up widget, Multi:** one scrolling row per registered account, each with its next job, a live countdown and when it ends. Set it when you place the widget; its width stops at about four columns.
+- **Alert tap setting:** Settings > Notifications decides whether tapping a finish alert opens Clash of Clans or this app (the alert's button opens the other one).
+- **Online data (optional, your own API key):** profile card, Stats page (achievements per village, with the profile level), clan war, Your war, recent wars, raid weekend, an optional war reminder, and the Clan war and Trophies and league widgets. Pull down to refresh; a short guide shows the gesture a few times on a new install. Uses the official game API through the RoyaleAPI proxy, which is now credited in About.
+- Widget picker previews for Next up, Clan war and Trophies; new default sizes for the widgets.
+- The Grid widget shows idle slots like the List.
+- Support diagnostics report: device state, alert sound details (channels, Do Not Disturb, volumes), widget drawing and icon checks, the Shizuku watcher and the game install. No player tag, name or clipboard text.
+- Release versions are Major.Minor.Patch, chosen with `[major]` or `[minor]` in the merge commit.
+- The "Sync" shortcut on the app icon is now created by the app itself.
+
+### Changed
+
+- Stats shows completed achievements with the widget's green tick and three stars; the "Your war" card follows the app look.
+- Shizuku auto-import text now says it needs wireless debugging (not root); the watcher stops counting as running if its clipboard calls keep failing.
+
+### Added (earlier)
+
 - Sub-tab and bottom-bar labels shrink to fit instead of breaking a word across two lines (large system text, large display size, wide fonts).
 
 - **Fonts:** Settings > Personalization > Font lets you choose the Clash-style font (default), the phone's system font, or Clash, Supercell's own font from the Fan Kit (sized down to fit), which is now the default. The three Material app looks now carry Material icons. The widgets follow the chosen font too (the minimal widget keeps its dot-matrix font).
