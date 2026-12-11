@@ -295,7 +295,6 @@
     <string name="settings_follow_dnd">Follow Do Not Disturb</string>
     <string name="settings_follow_dnd_desc">On: alerts stay silent during Do Not Disturb and use the notification volume. Off: alerts sound like an alarm, even during Do Not Disturb.</string>
     <string name="settings_tap_game">Tapping an alert opens the game</string>
-    <string name="settings_tap_game_desc">On: tapping an alert opens Clash of Clans, and its button opens this app. Off: tapping opens this app, and the button opens the game.</string>
     <string name="widget_style_minimal">Minimal</string>
     <string name="about_version">Clash Trackers %1$s</string>
     <string name="about_check_updates">Check for updates</string>
