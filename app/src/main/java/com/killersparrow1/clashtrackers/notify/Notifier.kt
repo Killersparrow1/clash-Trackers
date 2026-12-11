@@ -111,6 +111,40 @@ object Notifier {
         make(CHANNEL_CLOCK, lctx.getString(R.string.notif_channel_clock), AudioAttributes.USAGE_ALARM)
     }
 
+    /** Diagnostic lines: what decides whether an alert makes a sound (channels, volumes, ringer mode, Do Not Disturb). */
+    fun report(context: Context): List<String> {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return emptyList()
+        val am = context.getSystemService(android.media.AudioManager::class.java)
+        val out = mutableListOf<String>()
+        out += "Allowed: ${allowed(context)}; follows Do Not Disturb: ${respectDnd(context)}"
+        val filter = when (nm.currentInterruptionFilter) {
+            NotificationManager.INTERRUPTION_FILTER_ALL -> "off"
+            NotificationManager.INTERRUPTION_FILTER_PRIORITY -> "priority only"
+            NotificationManager.INTERRUPTION_FILTER_ALARMS -> "alarms only"
+            NotificationManager.INTERRUPTION_FILTER_NONE -> "total silence"
+            else -> "unknown"
+        }
+        val ringer = when (am?.ringerMode) {
+            android.media.AudioManager.RINGER_MODE_NORMAL -> "normal"
+            android.media.AudioManager.RINGER_MODE_VIBRATE -> "vibrate"
+            android.media.AudioManager.RINGER_MODE_SILENT -> "silent"
+            else -> "unknown"
+        }
+        out += "Do Not Disturb: $filter; ringer: $ringer"
+        if (am != null) {
+            fun vol(stream: Int) = "${am.getStreamVolume(stream)}/${am.getStreamMaxVolume(stream)}"
+            out += "Volume: notification ${vol(android.media.AudioManager.STREAM_NOTIFICATION)}, alarm ${vol(android.media.AudioManager.STREAM_ALARM)}"
+        }
+        for (id in listOf(CHANNEL_QUIET, CHANNEL_ID, CHANNEL_CLOCK_QUIET, CHANNEL_CLOCK)) {
+            val c = nm.getNotificationChannel(id)
+            if (c == null) { out += "$id: not created"; continue }
+            val usage = c.audioAttributes?.usage
+            out += "$id: importance ${c.importance}, sound ${if (c.sound != null) "set" else "none"}, usage ${usage ?: "-"}, " +
+                "bypass DND ${c.canBypassDnd()}, vibration ${c.shouldVibrate()}"
+        }
+        return out
+    }
+
     /** True if the app may post notifications (runtime permission on Android 13+, and not blocked in settings). */
     fun allowed(context: Context): Boolean {
         val permission = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
