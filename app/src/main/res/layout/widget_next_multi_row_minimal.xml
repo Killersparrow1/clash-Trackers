@@ -2,8 +2,8 @@
 <!-- One account's next job inside the multi Next up widget, minimal style. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="0dp"
-    android:layout_weight="1"
+    android:id="@+id/row"
+    android:layout_height="64dp"
     android:gravity="center_vertical"
     android:orientation="vertical"
     android:paddingTop="4dp"
@@ -51,19 +51,23 @@
             android:textSize="14dp"
             android:visibility="gone" />
         <ImageView android:id="@+id/text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
-        <TextView
-            android:id="@+id/at"
+        <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:fontFamily="@font/doto"
-            android:gravity="end"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="#D71921"
-            android:textSize="10dp" />
-        <ImageView android:id="@+id/at_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+            android:layout_weight="1">
+            <TextView
+                android:id="@+id/at"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/doto"
+                android:gravity="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#D71921"
+                android:textSize="10dp" />
+            <ImageView android:id="@+id/at_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 </LinearLayout>
