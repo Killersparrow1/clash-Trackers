@@ -26,10 +26,25 @@ class ClashApp : Application() {
                 }
             }
         }
+        // The icon's "Sync" shortcut is published here (not in shortcuts.xml) so its target is built from this app's own package.
+        runCatching { if (!CrashReporter.isCrashProcess(this)) publishSyncShortcut() }
         runCatching { com.killersparrow1.clashtrackers.ui.ScrollBlurSetting.init(this) }
         runCatching { com.killersparrow1.clashtrackers.ui.GlassSetting.init(this) }
         // Optional Shizuku auto-import: reconnects whenever Shizuku (re)starts. A no-op when the user never turned it on.
         runCatching { if (!CrashReporter.isCrashProcess(this)) com.killersparrow1.clashtrackers.shizuku.ShizukuManager.init(this) }
+    }
+
+    private fun publishSyncShortcut() {
+        val manager = getSystemService(android.content.pm.ShortcutManager::class.java) ?: return
+        val intent = android.content.Intent(this, com.killersparrow1.clashtrackers.sync.SyncActivity::class.java)
+            .setAction(android.content.Intent.ACTION_MAIN)
+        val shortcut = android.content.pm.ShortcutInfo.Builder(this, "sync_clipboard")
+            .setShortLabel(getString(R.string.shortcut_sync_short))
+            .setLongLabel(getString(R.string.shortcut_sync_long))
+            .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_shortcut_sync))
+            .setIntent(intent)
+            .build()
+        manager.dynamicShortcuts = listOf(shortcut)
     }
 
     override fun attachBaseContext(base: Context) {
