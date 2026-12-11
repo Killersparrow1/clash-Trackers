@@ -18,15 +18,62 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import java.security.MessageDigest
 
-/** The password asked after the 11 taps. Only a salted SHA-256 of it is kept in the app, never the password itself. */
+/**
+ * The code asked after the 11 taps: a 6-digit time-based code (TOTP, RFC 6238) from an authenticator app.
+ * The secret is not in the source. The build reads it from the `DEV_TOTP_SECRET` environment variable (a GitHub Actions secret)
+ * and a build without it never unlocks developer options.
+ */
 object DeveloperGate {
-    private const val SALT = "clash-trackers-dev:"
-    private const val HASH = "78619ddaab76e8e1b9cf73017fce8fa6da15bb18c101b29cc01d779965ed8fe8"
+    private const val STEP_SECONDS = 30L
+    private const val DIGITS = 6
 
-    fun accepts(input: String): Boolean {
-        val digest = MessageDigest.getInstance("SHA-256").digest((SALT + input.trim()).toByteArray(Charsets.UTF_8))
-        val hex = digest.joinToString("") { "%02x".format(it) }
-        return MessageDigest.isEqual(hex.toByteArray(), HASH.toByteArray())
+    fun accepts(context: android.content.Context, input: String, nowMillis: Long = System.currentTimeMillis()): Boolean {
+        val secret = context.getString(com.killersparrow1.clashtrackers.R.string.dev_totp_secret)
+        return accepts(secret, input, nowMillis)
+    }
+
+    /** True if [input] is the code for the current 30 second window, or the one before or after it (clock drift). */
+    internal fun accepts(secret: String, input: String, nowMillis: Long): Boolean {
+        val key = decodeBase32(secret) ?: return false
+        if (key.isEmpty()) return false
+        val typed = input.trim()
+        if (typed.length != DIGITS || typed.any { it !in '0'..'9' }) return false
+        val counter = nowMillis / 1000 / STEP_SECONDS
+        var ok = false
+        for (delta in -1L..1L) {
+            // No early exit, so the time taken does not depend on which window matched.
+            if (MessageDigest.isEqual(code(key, counter + delta).toByteArray(), typed.toByteArray())) ok = true
+        }
+        return ok
+    }
+
+    internal fun code(key: ByteArray, counter: Long): String {
+        val mac = javax.crypto.Mac.getInstance("HmacSHA1")
+        mac.init(javax.crypto.spec.SecretKeySpec(key, "HmacSHA1"))
+        val h = mac.doFinal(java.nio.ByteBuffer.allocate(8).putLong(counter).array())
+        val o = h[h.size - 1].toInt() and 0x0f
+        val bin = ((h[o].toInt() and 0x7f) shl 24) or ((h[o + 1].toInt() and 0xff) shl 16) or
+            ((h[o + 2].toInt() and 0xff) shl 8) or (h[o + 3].toInt() and 0xff)
+        var mod = 1
+        repeat(DIGITS) { mod *= 10 }
+        return (bin % mod).toString().padStart(DIGITS, '0')
+    }
+
+    internal fun decodeBase32(text: String): ByteArray? {
+        val clean = text.trim().replace(" ", "").replace("=", "").uppercase()
+        if (clean.isEmpty()) return null
+        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+        val out = java.io.ByteArrayOutputStream()
+        var buffer = 0
+        var bits = 0
+        for (ch in clean) {
+            val v = alphabet.indexOf(ch)
+            if (v < 0) return null
+            buffer = (buffer shl 5) or v
+            bits += 5
+            if (bits >= 8) { bits -= 8; out.write((buffer shr bits) and 0xff) }
+        }
+        return out.toByteArray()
     }
 }
 
@@ -34,7 +81,8 @@ object DeveloperGate {
 fun DeveloperPasswordDialog(onUnlocked: () -> Unit, onCancel: () -> Unit) {
     var text by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
-    fun submit() { if (DeveloperGate.accepts(text)) onUnlocked() else { wrong = true; text = "" } }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    fun submit() { if (DeveloperGate.accepts(context, text)) onUnlocked() else { wrong = true; text = "" } }
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text("Developer options") },
@@ -42,15 +90,15 @@ fun DeveloperPasswordDialog(onUnlocked: () -> Unit, onCancel: () -> Unit) {
             Column {
                 OutlinedTextField(
                     value = text,
-                    onValueChange = { text = it; wrong = false },
-                    label = { Text("Password") },
+                    onValueChange = { text = it.filter(Char::isDigit).take(6); wrong = false },
+                    label = { Text("Authenticator code") },
                     singleLine = true,
                     isError = wrong,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { submit() }),
                 )
-                if (wrong) Text("Wrong password", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (wrong) Text("Wrong code", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = { TextButton(onClick = { submit() }) { Text("Unlock") } },

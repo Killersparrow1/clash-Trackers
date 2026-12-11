@@ -28,6 +28,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      DEV_TOTP_SECRET: ${{ secrets.DEV_TOTP_SECRET }}
     timeout-minutes: 45
     outputs:
       version: ${{ steps.version.outputs.version }}

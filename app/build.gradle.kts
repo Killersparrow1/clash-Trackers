@@ -33,6 +33,9 @@ android {
         manifestPlaceholders["appLabel"] = if (devBuild) "Clash Trackers Dev" else "@string/app_name"
         // The launcher shortcuts name their target package from this (res/xml/shortcuts.xml).
         resValue("string", "app_package", applicationId!!)
+        // Secret for the 11-tap developer code (a TOTP secret, base32). It comes from the DEV_TOTP_SECRET environment variable
+        // (a GitHub Actions secret) and is never in the source. Without it, developer options cannot be unlocked.
+        resValue("string", "dev_totp_secret", System.getenv("DEV_TOTP_SECRET") ?: "")
         minSdk = 26
         targetSdk = 37
         // GitHub Actions passes the next release number (-PappVersionName=3.4.2 -PappVersionCode=30402, from the
