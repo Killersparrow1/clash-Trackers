@@ -118,11 +118,11 @@ class ClashWidgetReceiver : AppWidgetProvider() {
 object WidgetUpdater {
 
     /** The model one placed widget shows right now (also used by the scrolling list's service), or null with no data. */
-    suspend fun modelFor(context: Context, id: Int): Pair<com.killersparrow1.clashtrackers.core.WidgetModel, Boolean> {
+    suspend fun modelFor(context: Context, id: Int, tagOverride: String? = null): Pair<com.killersparrow1.clashtrackers.core.WidgetModel, Boolean> {
         val app = context.applicationContext
         val repo = StateRepository(app)
         val accounts = repo.accounts.first()
-        val tag = repo.getWidgetAccount(id) ?: repo.selectedAccountTag.first() ?: accounts.firstOrNull()?.tag
+        val tag = tagOverride ?: repo.getWidgetAccount(id) ?: repo.selectedAccountTag.first() ?: accounts.firstOrNull()?.tag
         val state = if (tag != null) repo.getAccountState(tag) else repo.currentState()
         val acctSettings = if (tag != null) repo.getAccountSettings(tag) else AccountSettings()
         val global = repo.currentSettings()

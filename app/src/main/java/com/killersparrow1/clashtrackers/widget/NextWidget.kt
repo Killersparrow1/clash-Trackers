@@ -58,6 +58,9 @@ object NextWidgetSources {
     fun set(c: Context, id: Int, sources: Set<String>) {
         prefs(c).edit().putStringSet("sources_$id", sources.filter { it in KEYS }.toSet()).apply()
     }
+    /** Follow every registered account instead of one. */
+    fun getAll(c: Context, id: Int): Boolean = prefs(c).getBoolean("all_$id", false)
+    fun setAll(c: Context, id: Int, all: Boolean) { prefs(c).edit().putBoolean("all_$id", all).apply() }
 }
 
 object NextWidgetUpdater {
@@ -84,17 +87,31 @@ object NextWidgetUpdater {
         val renderer = WidgetRenderer(app)
         for (id in ids) {
             runCatching {
-                val model = WidgetUpdater.modelFor(app, id).first
                 val sources = NextWidgetSources.get(app, id)
+                var model = WidgetUpdater.modelFor(app, id).first
+                var row = nextRow(model, sources)
+                var who: String? = null
+                if (NextWidgetSources.getAll(app, id)) {
+                    // The job that ends first across every account; the title says whose it is.
+                    val accounts = com.killersparrow1.clashtrackers.data.StateRepository(app).accounts.first()
+                    var best: Triple<com.killersparrow1.clashtrackers.core.WidgetModel, WidgetRow, String>? = null
+                    for (acct in accounts) {
+                        val m = WidgetUpdater.modelFor(app, id, acct.tag).first
+                        val r = nextRow(m, sources) ?: continue
+                        if (best == null || r.finishAt!! < best.second.finishAt!!) best = Triple(m, r, acct.displayName)
+                    }
+                    if (best != null) { model = best.first; row = best.second; who = best.third }
+                    else who = app.getString(R.string.next_widget_all_accounts)
+                }
                 val minimal = com.killersparrow1.clashtrackers.data.StateRepository(app).getWidgetStyle(id) ==
                     com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
-                manager.updateAppWidget(id, if (minimal) renderMinimal(app, model, nextRow(model, sources)) else render(app, renderer, model, nextRow(model, sources)))
+                manager.updateAppWidget(id, if (minimal) renderMinimal(app, model, row, who) else render(app, renderer, model, row, who))
             }
         }
         return ids.size
     }
 
-    private fun render(context: Context, renderer: WidgetRenderer, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?): RemoteViews {
+    private fun render(context: Context, renderer: WidgetRenderer, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, who: String? = null): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val t = renderer.palette(model.widgetTheme)
         val rv = RemoteViews(context.packageName, R.layout.widget_next)
@@ -113,8 +130,9 @@ object NextWidgetUpdater {
             val empty = ctx.getString(R.string.next_widget_empty)
             rv.setTextViewText(R.id.text, empty)
             WidgetTextImage.apply(context, rv, R.id.text, R.id.text_img, listOf(WidgetTextImage.Part(empty, 22f, t.text)), maxWidthDp = 220f)
-            rv.setTextViewText(R.id.title, model.playerName)
-            WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(model.playerName, 13f, t.text)), maxWidthDp = 220f)
+            val name = who ?: model.playerName
+            rv.setTextViewText(R.id.title, name)
+            WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(name, 13f, t.text)), maxWidthDp = 220f)
             rv.setTextViewText(R.id.at, "")
             rv.setViewVisibility(R.id.at_img, View.GONE)
             rv.setViewVisibility(R.id.icon, View.GONE)
@@ -131,8 +149,9 @@ object NextWidgetUpdater {
         rv.setViewVisibility(R.id.text, View.GONE)
         rv.setViewVisibility(R.id.text_img, View.GONE)
         rv.setViewVisibility(R.id.chrono, View.VISIBLE)
-        rv.setTextViewText(R.id.title, row.label)
-        WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(row.label, 13f, t.text)), maxWidthDp = 220f)
+        val title = if (who != null) "$who - ${row.label}" else row.label
+        rv.setTextViewText(R.id.title, title)
+        WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(title, 13f, t.text)), maxWidthDp = 220f)
         rv.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
         rv.setChronometerCountDown(R.id.chrono, true)
         val fmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT, FormatStyle.SHORT).withZone(ZoneId.systemDefault())
@@ -144,7 +163,7 @@ object NextWidgetUpdater {
     }
 
     /** Minimal style: the same information in black, white and red dot-matrix type (it ignores the colour theme). */
-    private fun renderMinimal(context: Context, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?): RemoteViews {
+    private fun renderMinimal(context: Context, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, who: String? = null): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val rv = RemoteViews(context.packageName, R.layout.widget_next_minimal)
         rv.setOnClickPendingIntent(R.id.panel, openApp(context))
@@ -157,9 +176,9 @@ object NextWidgetUpdater {
             val empty = ctx.getString(R.string.next_widget_empty).uppercase()
             rv.setTextViewText(R.id.text, empty)
             WidgetTextImage.applyDoto(ctx, rv, R.id.text, R.id.text_img, empty, 18f, red, 220f)
-            val who = model.playerName.uppercase()
-            rv.setTextViewText(R.id.title, who)
-            WidgetTextImage.applyDoto(ctx, rv, R.id.title, R.id.title_img, who, 12f, grey, 220f)
+            val name = (who ?: model.playerName).uppercase()
+            rv.setTextViewText(R.id.title, name)
+            WidgetTextImage.applyDoto(ctx, rv, R.id.title, R.id.title_img, name, 12f, grey, 220f)
             rv.setTextViewText(R.id.at, "")
             rv.setViewVisibility(R.id.at_img, View.GONE)
             return rv
@@ -167,7 +186,7 @@ object NextWidgetUpdater {
         rv.setViewVisibility(R.id.text, View.GONE)
         rv.setViewVisibility(R.id.text_img, View.GONE)
         rv.setViewVisibility(R.id.chrono, View.VISIBLE)
-        val label = row.label.uppercase()
+        val label = (if (who != null) "$who - ${row.label}" else row.label).uppercase()
         rv.setTextViewText(R.id.title, label)
         WidgetTextImage.applyDoto(ctx, rv, R.id.title, R.id.title_img, label, 12f, grey, 220f)
         rv.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
@@ -195,4 +214,7 @@ class NextWidgetConfigActivity : RoadWidgetConfigActivity() {
     override suspend fun redraw(context: Context) { NextWidgetUpdater.updateAll(context) }
     override fun loadSources(id: Int) = NextWidgetSources.get(this, id)
     override fun saveSources(id: Int, sources: Set<String>) = NextWidgetSources.set(this, id, sources)
+    override val chooseAll = true
+    override fun loadAll(id: Int) = NextWidgetSources.getAll(this, id)
+    override fun saveAll(id: Int, all: Boolean) = NextWidgetSources.setAll(this, id, all)
 }
