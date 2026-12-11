@@ -639,7 +639,7 @@
     <string name="next_widget_empty">Nothing running</string>
     <string name="next_widget_ends">Ends %1$s</string>
     <string name="next_widget_all_accounts">Multi</string>
-    <string name="next_widget_all_accounts_hint">Shows the job that finishes first across every account</string>
+    <string name="next_widget_all_accounts_hint">Lists the next job of each account</string>
     <string name="next_widget_follow">Follow</string>
     <string name="next_src_builders">Builders</string>
     <string name="next_src_lab">Lab</string>
