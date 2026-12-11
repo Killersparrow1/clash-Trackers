@@ -254,6 +254,12 @@ fun SettingsSection(
                 Notifier.setRespectDnd(context, on)
             }
             Text(stringResource(R.string.settings_follow_dnd_desc), style = MaterialTheme.typography.bodyMedium)
+            var tapGame by remember { mutableStateOf(Notifier.tapOpensGame(context)) }
+            SwitchRow(stringResource(R.string.settings_tap_game), tapGame) { on ->
+                tapGame = on
+                Notifier.setTapOpensGame(context, on)
+            }
+            Text(stringResource(R.string.settings_tap_game_desc), style = MaterialTheme.typography.bodyMedium)
             var liveOn by remember { mutableStateOf(com.killersparrow1.clashtrackers.notify.LiveStatus.enabled(context)) }
             val liveScope = rememberCoroutineScope()
             SwitchRow(stringResource(R.string.settings_live_status), liveOn) { on ->

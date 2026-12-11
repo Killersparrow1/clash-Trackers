@@ -39,6 +39,19 @@ object Notifier {
     fun respectDnd(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_RESPECT_DND, true)
 
+    /** What tapping an alert opens: the game (on) or this app (off, the default). The button on the alert opens the other one. */
+    fun tapOpensGame(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("tap_opens_game", false)
+
+    fun setTapOpensGame(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("tap_opens_game", on).apply()
+    }
+
+    private fun tapIntent(context: Context) = if (tapOpensGame(context)) openIntent(context) else appIntent(context)
+    private fun buttonIntent(context: Context) = if (tapOpensGame(context)) appIntent(context) else openIntent(context)
+    private fun buttonLabel(context: Context) =
+        context.getString(if (tapOpensGame(context)) R.string.notif_action_open_app else R.string.notif_action_open)
+
     fun setRespectDnd(context: Context, on: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_RESPECT_DND, on).apply()
     }
@@ -179,13 +192,13 @@ object Notifier {
                 .setContentTitle("$titlePrefix${n.title}")
                 .setContentText(n.text)
                 .setStyle(inbox(n.text, if (multipleAccounts && accountName != null) "Village: $accountName ($accountTag)" else null))
-                .addAction(0, context.getString(R.string.notif_action_open), openIntent(context))
+                .addAction(0, buttonLabel(context), buttonIntent(context))
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 // Several upgrades finishing together: only the first one makes a sound.
                 .setSilent(index > 0)
-                .setContentIntent(appIntent(context))
+                .setContentIntent(tapIntent(context))
                 .apply { if (hasBuilderSticker(n.title)) stickerFor(context, n.title, labLevel, petHouseLevel)?.let { setLargeIcon(it) } }
                 .build()
             try {
@@ -225,10 +238,10 @@ object Notifier {
             .setContentTitle(title)
             .setContentText(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check")
             .setStyle(inbox(if (title.startsWith("Builder free")) "Inferno Tower reached level 12." else "Sound check", "Sample alert, not your village"))
-            .apply { if (hasBuilderSticker(title)) addAction(0, context.getString(R.string.notif_action_open), openIntent(context)) }
+            .apply { if (hasBuilderSticker(title)) addAction(0, buttonLabel(context), buttonIntent(context)) }
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
-            .setContentIntent(appIntent(context))
+            .setContentIntent(tapIntent(context))
             .apply { if (hasBuilderSticker(title)) stickerFor(context, title, null, null)?.let { setLargeIcon(it) } }
             .build()
         return try { NotificationManagerCompat.from(context).notify(id, n); true } catch (e: SecurityException) { false }
