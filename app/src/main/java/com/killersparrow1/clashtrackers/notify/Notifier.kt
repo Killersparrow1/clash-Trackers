@@ -135,6 +135,14 @@ object Notifier {
             fun vol(stream: Int) = "${am.getStreamVolume(stream)}/${am.getStreamMaxVolume(stream)}"
             out += "Volume: notification ${vol(android.media.AudioManager.STREAM_NOTIFICATION)}, alarm ${vol(android.media.AudioManager.STREAM_ALARM)}"
         }
+        runCatching {
+            val last = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("last_post", null)?.split('|')
+            out += if (last != null && last.size == 3) {
+                val at = java.text.SimpleDateFormat("dd.MM.yyyy, HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(last[0].toLong()))
+                "Last alert posted: $at on ${last[1]} (${last[2]} together; only the first has a sound)"
+            } else "Last alert posted: none since this build"
+            out += "Shown in the shade now: ${nm.activeNotifications.count { it.packageName == context.packageName }}"
+        }
         for (id in listOf(CHANNEL_QUIET, CHANNEL_ID, CHANNEL_CLOCK_QUIET, CHANNEL_CLOCK)) {
             val c = nm.getNotificationChannel(id)
             if (c == null) { out += "$id: not created"; continue }
@@ -183,6 +191,8 @@ object Notifier {
             try {
                 val id = n.jobKey.hashCode() xor (accountTag?.hashCode() ?: 0)
                 nm.notify(id, notification)
+                if (index == 0) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                    .putString("last_post", "${System.currentTimeMillis()}|$notifChannel|${notices.size}").apply()
             } catch (e: SecurityException) {
                 return false
             }
