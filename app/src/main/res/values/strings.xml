@@ -68,6 +68,8 @@
     <string name="plan_none">Nothing would run overnight and finish after wake-up from this start time.</string>
     <string name="plan_estimate_note">Estimates from base times: potions, helpers and the Gold Pass are not counted, so the real finish can be earlier.</string>
     <string name="plan_pick_time">Set time</string>
+    <string name="account_mute">Mute alerts for this account</string>
+    <string name="account_unmute">Turn alerts back on for this account</string>
     <string name="accounts_title">Accounts</string>
     <string name="accounts_count">%1$d saved</string>
     <string name="accounts_add">+ Add account</string>

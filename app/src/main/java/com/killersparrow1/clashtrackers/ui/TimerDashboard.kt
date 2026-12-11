@@ -54,6 +54,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -298,6 +299,8 @@ private fun AccountSwitcherBar(
     val selectedAccount = accounts.firstOrNull { it.tag == selectedTag } ?: accounts.firstOrNull()
 
     var sheetOpen by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var muted by remember { mutableStateOf(com.killersparrow1.clashtrackers.notify.AccountMute.all(context)) }
     // One compact button; tapping it opens the Accounts sheet (every account, Rename / Delete for the current one, how to add another).
     Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         AssistChip(
@@ -340,6 +343,17 @@ private fun AccountSwitcherBar(
                                 listOfNotNull(acct.townHall?.let { stringResource(R.string.town_hall, it) }, acct.tag).joinToString(" \u00B7 "),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        val isMuted = acct.tag in muted
+                        IconButton(onClick = {
+                            com.killersparrow1.clashtrackers.notify.AccountMute.set(context, acct.tag, !isMuted)
+                            muted = com.killersparrow1.clashtrackers.notify.AccountMute.all(context)
+                        }) {
+                            Icon(
+                                painterResource(if (isMuted) R.drawable.ic_bell_off else R.drawable.ic_bell),
+                                contentDescription = stringResource(if (isMuted) R.string.account_unmute else R.string.account_mute),
+                                tint = if (isMuted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
                             )
                         }
                         if (selected) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
