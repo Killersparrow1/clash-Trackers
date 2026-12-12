@@ -256,6 +256,10 @@ object NextWidgetUpdater {
         val ctx = LanguageManager.wrap(context)
         val r = RemoteViews(context.packageName, R.layout.widget_next_multi_row)
         sizeRow(r, rowDp)
+        r.setInt(R.id.slot, "setBackgroundResource", t.rowSlot)
+        // Only the bar that belongs to the widget theme is shown (same as the List rows).
+        intArrayOf(R.id.row_fill, R.id.row_fill_clash, R.id.row_fill_dark, R.id.row_fill_light, R.id.row_fill_xmas)
+            .forEach { r.setViewVisibility(it, if (it == t.fillId) View.VISIBLE else View.GONE) }
         r.setTextColor(R.id.title, t.text)
         r.setTextColor(R.id.chrono, t.text)
         r.setTextColor(R.id.text, t.text)
@@ -266,7 +270,8 @@ object NextWidgetUpdater {
         if (row == null || segment == null) {
             r.setViewVisibility(R.id.chrono, View.GONE)
             r.setViewVisibility(R.id.text, View.VISIBLE)
-            r.setViewVisibility(R.id.icon_box, View.INVISIBLE)
+            r.setViewVisibility(R.id.icon, View.INVISIBLE)
+            r.setProgressBar(t.fillId, 1000, 0, false)
             val empty = ctx.getString(R.string.next_widget_empty)
             r.setTextViewText(R.id.text, empty)
             WidgetTextImage.apply(context, r, R.id.text, R.id.text_img, listOf(WidgetTextImage.Part(empty, 16f, t.text)), maxWidthDp = 200f)
@@ -276,10 +281,8 @@ object NextWidgetUpdater {
             r.setViewVisibility(R.id.at_img, View.GONE)
         } else {
             val icon = row.iconIds.firstNotNullOfOrNull { WidgetIcons.get(context).bitmapForLevel(it, row.iconLevel, (32 * density).toInt() * 2) }
-            if (icon != null) {
-                r.setViewVisibility(R.id.icon_box, View.VISIBLE); r.setImageViewBitmap(R.id.icon, icon)
-                r.setProgressBar(R.id.ring, 1000, (row.progress * 1000).roundToInt(), false)
-            } else r.setViewVisibility(R.id.icon_box, View.INVISIBLE)
+            if (icon != null) { r.setViewVisibility(R.id.icon, View.VISIBLE); r.setImageViewBitmap(R.id.icon, icon) } else r.setViewVisibility(R.id.icon, View.INVISIBLE)
+            r.setProgressBar(t.fillId, 1000, (row.progress * 1000).roundToInt(), false)
             r.setViewVisibility(R.id.text, View.GONE)
             r.setViewVisibility(R.id.text_img, View.GONE)
             r.setViewVisibility(R.id.chrono, View.VISIBLE)

@@ -1,99 +1,161 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One account's next job inside the multi Next up widget. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
+<!-- One account's next job inside the multi Next up widget: a slot with the progress bar filling behind the text, like a List row. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/row"
+    android:layout_width="match_parent"
     android:layout_height="64dp"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingTop="3dp"
-    android:paddingBottom="3dp">
+    android:paddingTop="2dp"
+    android:paddingBottom="2dp">
 
     <FrameLayout
-        android:id="@+id/icon_box"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginEnd="8dp">
+        android:id="@+id/slot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/row_slot">
 
         <ProgressBar
-            android:id="@+id/ring"
+            android:id="@+id/row_fill"
             style="@android:style/Widget.ProgressBar.Horizontal"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="center"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="1.5dp"
             android:indeterminate="false"
             android:indeterminateOnly="false"
             android:max="1000"
             android:maxHeight="200dp"
             android:minHeight="0dp"
             android:progress="0"
-            android:progressDrawable="@drawable/tile_ring" />
-
-        <ImageView
-            android:id="@+id/icon"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="center"
-            android:contentDescription="@null"
-            android:padding="8dp"
-            android:scaleType="fitCenter" />
-    </FrameLayout>
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
-        <TextView
-            android:id="@+id/title"
+            android:progressDrawable="@drawable/row_fill" />
+        <ProgressBar
+            android:id="@+id/row_fill_clash"
+            style="@android:style/Widget.ProgressBar.Horizontal"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:fontFamily="@font/lilita_family"
-            android:singleLine="true"
-            android:textColor="@color/w_white"
-            android:textSize="12sp" />
-        <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+            android:layout_height="match_parent"
+            android:layout_margin="1.5dp"
+            android:indeterminate="false"
+            android:indeterminateOnly="false"
+            android:max="1000"
+            android:maxHeight="200dp"
+            android:minHeight="0dp"
+            android:progress="0"
+            android:visibility="gone"
+            android:progressDrawable="@drawable/row_fill_clash" />
+        <ProgressBar
+            android:id="@+id/row_fill_dark"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="1.5dp"
+            android:indeterminate="false"
+            android:indeterminateOnly="false"
+            android:max="1000"
+            android:maxHeight="200dp"
+            android:minHeight="0dp"
+            android:progress="0"
+            android:visibility="gone"
+            android:progressDrawable="@drawable/row_fill_dark" />
+        <ProgressBar
+            android:id="@+id/row_fill_light"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="1.5dp"
+            android:indeterminate="false"
+            android:indeterminateOnly="false"
+            android:max="1000"
+            android:maxHeight="200dp"
+            android:minHeight="0dp"
+            android:progress="0"
+            android:visibility="gone"
+            android:progressDrawable="@drawable/row_fill_light" />
+        <ProgressBar
+            android:id="@+id/row_fill_xmas"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="1.5dp"
+            android:indeterminate="false"
+            android:indeterminateOnly="false"
+            android:max="1000"
+            android:maxHeight="200dp"
+            android:minHeight="0dp"
+            android:progress="0"
+            android:visibility="gone"
+            android:progressDrawable="@drawable/row_fill_xmas" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <Chronometer
-                android:id="@+id/chrono"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/lilita_family"
-                android:singleLine="true"
-                android:textColor="@color/w_white"
-                android:textSize="18sp" />
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="10dp">
+
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
             <TextView
-                android:id="@+id/text"
-                android:layout_width="wrap_content"
+                android:id="@+id/title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
                 android:fontFamily="@font/lilita_family"
                 android:singleLine="true"
                 android:textColor="@color/w_white"
-                android:textSize="16sp"
-                android:visibility="gone" />
-            <ImageView android:id="@+id/text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
-            <FrameLayout
-                android:layout_width="0dp"
+                android:textSize="12sp" />
+            <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1">
-                <TextView
-                    android:id="@+id/at"
-                    android:layout_width="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <Chronometer
+                    android:id="@+id/chrono"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:gravity="end"
+                    android:fontFamily="@font/lilita_family"
                     android:singleLine="true"
-                    android:textColor="@color/w_sub"
-                    android:textSize="10sp" />
-                <ImageView android:id="@+id/at_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
-            </FrameLayout>
+                    android:textColor="@color/w_white"
+                    android:textSize="18sp" />
+                <TextView
+                    android:id="@+id/text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/lilita_family"
+                    android:singleLine="true"
+                    android:textColor="@color/w_white"
+                    android:textSize="16sp"
+                    android:visibility="gone" />
+                <ImageView android:id="@+id/text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1">
+                    <TextView
+                        android:id="@+id/at"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:gravity="end"
+                        android:singleLine="true"
+                        android:textColor="@color/w_sub"
+                        android:textSize="10sp" />
+                    <ImageView android:id="@+id/at_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+                </FrameLayout>
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
-</LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
