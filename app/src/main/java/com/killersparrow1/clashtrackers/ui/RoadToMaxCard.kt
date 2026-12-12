@@ -154,8 +154,14 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
         }
 
         CollapsibleCard(stringResource(R.string.road_resources_left), "road_resources_left", alwaysOpen = true) {
-            RoadRow(stringResource(R.string.resource_gold), compact(timed.gold), iconRes = R.drawable.road_gold)
-            RoadRow(stringResource(R.string.resource_elixir), compact(timed.elixir), iconRes = R.drawable.road_elixir)
+            if (bb) {
+                // The Builder Base has its own Gold and Elixir; shown with the pictures of its storages.
+                RoadRow(stringResource(R.string.resource_builder_gold), compact(timed.gold), buildingId = 1000038)
+                RoadRow(stringResource(R.string.resource_builder_elixir), compact(timed.elixir), buildingId = 1000036)
+            } else {
+                RoadRow(stringResource(R.string.resource_gold), compact(timed.gold), iconRes = R.drawable.road_gold)
+                RoadRow(stringResource(R.string.resource_elixir), compact(timed.elixir), iconRes = R.drawable.road_elixir)
+            }
             if (!bb) RoadRow(stringResource(R.string.resource_dark_elixir), compact(timed.darkElixir), iconRes = R.drawable.road_dark_elixir)
             if (road.walls.goldOrElixir > 0) {
                 RoadRow(stringResource(R.string.road_gold_or_elixir), compact(road.walls.goldOrElixir), iconRes = R.drawable.road_gold)

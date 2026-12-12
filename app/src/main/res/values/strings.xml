@@ -415,6 +415,8 @@
     <string name="road_item_time">Time left: %1$s (one builder)</string>
     <string name="road_pets">Pet House</string>
     <string name="road_cost">Resources needed</string>
+    <string name="resource_builder_gold">Builder Gold</string>
+    <string name="resource_builder_elixir">Builder Elixir</string>
     <string name="resource_gold">Gold</string>
     <string name="resource_elixir">Elixir</string>
     <string name="resource_dark_elixir">Dark Elixir</string>
