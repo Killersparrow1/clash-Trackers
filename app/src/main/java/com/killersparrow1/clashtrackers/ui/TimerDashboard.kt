@@ -276,20 +276,34 @@ private fun AccountPicture(
     size: androidx.compose.ui.unit.Dp = 28.dp,
     avatar: String? = null,
     shape: androidx.compose.ui.graphics.Shape = CircleShape,
+    tint: Int? = null,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val bitmap = remember(townHall, size, avatar) {
+    val raw = remember(townHall, size, avatar) {
         val px = with(density) { size.roundToPx() }
-        (avatar?.let { AccountAvatar.bitmap(context, it, px * 2) } ?: WidgetIcons.get(context).townHall(townHall, px))?.asImageBitmap()
+        avatar?.let { AccountAvatar.bitmap(context, it, px * 2) } ?: WidgetIcons.get(context).townHall(townHall, px)
     }
+    val bitmap = remember(raw) { raw?.asImageBitmap() }
+    // A chosen picture sits on a soft glow of the picked colour (or of its own main colour); the Town Hall keeps the plain backdrop.
+    val base = if (avatar != null && raw != null) androidx.compose.ui.graphics.Color(tint ?: remember(raw) { AccountAvatar.dominantColor(raw) }) else null
+    val backdrop: Modifier = if (base != null) {
+        Modifier.background(
+            androidx.compose.ui.graphics.Brush.radialGradient(
+                listOf(
+                    androidx.compose.ui.graphics.lerp(base, androidx.compose.ui.graphics.Color.White, 0.30f),
+                    base,
+                    androidx.compose.ui.graphics.lerp(base, androidx.compose.ui.graphics.Color.Black, 0.35f),
+                ),
+            ),
+        )
+    } else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)
     if (bitmap != null) {
         Image(
             bitmap = bitmap,
             contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-            modifier = Modifier.size(size).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .padding(if (avatar != null) 4.dp else 2.dp),
+            modifier = Modifier.size(size).clip(shape).then(backdrop).padding(if (avatar != null) 4.dp else 2.dp),
         )
     }
 }
@@ -310,6 +324,7 @@ private fun AccountSwitcherBar(
     val context = androidx.compose.ui.platform.LocalContext.current
     var muted by remember { mutableStateOf(com.killersparrow1.clashtrackers.notify.AccountMute.all(context)) }
     val avatars = remember { mutableStateOf(accounts.associate { it.tag to AccountAvatar.get(context, it.tag) }) }
+    val colors = remember { mutableStateOf(accounts.associate { it.tag to AccountAvatar.color(context, it.tag) }) }
     var pickerOpen by remember { mutableStateOf(false) }
     val buttonShape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
     // One profile button on the left: the account's picture in a rounded square. Tapping it opens the Accounts sheet
@@ -322,7 +337,7 @@ private fun AccountSwitcherBar(
                 .semantics { contentDescription = selectedAccount?.displayName ?: "" },
             contentAlignment = Alignment.Center,
         ) {
-            AccountPicture(selectedAccount?.townHall, 36.dp, avatars.value[selectedAccount?.tag], buttonShape)
+            AccountPicture(selectedAccount?.townHall, 36.dp, avatars.value[selectedAccount?.tag], buttonShape, colors.value[selectedAccount?.tag])
         }
         Icon(
             painterResource(R.drawable.ic_dropdown),
@@ -359,7 +374,7 @@ private fun AccountSwitcherBar(
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                 .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier),
                             contentAlignment = Alignment.Center,
-                        ) { AccountPicture(acct.townHall, 44.dp, avatars.value[acct.tag]) }
+                        ) { AccountPicture(acct.townHall, 44.dp, avatars.value[acct.tag], tint = colors.value[acct.tag]) }
                         Column(Modifier.weight(1f)) {
                             Text(acct.displayName, style = MaterialTheme.typography.titleMedium)
                             Text(
@@ -404,7 +419,9 @@ private fun AccountSwitcherBar(
             onDismissRequest = { pickerOpen = false },
             title = { Text(stringResource(R.string.account_choose_picture)) },
             text = {
+              Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                    modifier = Modifier.heightIn(max = 280.dp),
                     columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(64.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -423,9 +440,28 @@ private fun AccountSwitcherBar(
                             AccountAvatar.set(context, selectedAccount.tag, name)
                             avatars.value = avatars.value + (selectedAccount.tag to name)
                             pickerOpen = false
-                        }) { AccountPicture(selectedAccount.townHall, 56.dp, name, androidx.compose.foundation.shape.RoundedCornerShape(14.dp)) }
+                        }) { AccountPicture(selectedAccount.townHall, 56.dp, name, androidx.compose.foundation.shape.RoundedCornerShape(14.dp), colors.value[selectedAccount.tag]) }
                     }
                 }
+            
+                Text(stringResource(R.string.account_background), style = MaterialTheme.typography.labelLarge)
+                Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val current = colors.value[selectedAccount.tag]
+                    // First swatch = automatic (tinted from the picture).
+                    (listOf<Int?>(null) + AccountAvatar.SWATCHES).forEach { swatch ->
+                        Box(
+                            Modifier.size(32.dp).clip(CircleShape)
+                                .background(if (swatch == null) MaterialTheme.colorScheme.surfaceContainerHighest else androidx.compose.ui.graphics.Color(swatch))
+                                .then(if (current == swatch) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier)
+                                .clickable {
+                                    AccountAvatar.setColor(context, selectedAccount.tag, swatch)
+                                    colors.value = colors.value + (selectedAccount.tag to swatch)
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) { if (swatch == null) Text("A", style = MaterialTheme.typography.labelMedium) }
+                    }
+                }
+              }
             },
             confirmButton = { TextButton(onClick = { pickerOpen = false }) { Text(stringResource(R.string.action_cancel)) } },
         )

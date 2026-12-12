@@ -71,6 +71,7 @@
     <string name="account_mute">Mute alerts for this account</string>
     <string name="account_unmute">Turn alerts back on for this account</string>
     <string name="account_change_picture">DP</string>
+    <string name="account_background">Background</string>
     <string name="account_choose_picture">Choose a DP</string>
     <string name="accounts_title">Accounts</string>
     <string name="accounts_count">%1$d saved</string>

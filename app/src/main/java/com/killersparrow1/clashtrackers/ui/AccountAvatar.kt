@@ -24,6 +24,37 @@ object AccountAvatar {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply { if (name == null) remove(tag) else putString(tag, name) }.apply()
     }
 
+    /** Backdrop colours offered next to the pictures; with none chosen the backdrop is tinted from the picture itself. */
+    val SWATCHES: List<Int> = listOf(
+        0xFFE57373.toInt(), 0xFFFFB74D.toInt(), 0xFFFFD54F.toInt(), 0xFF81C784.toInt(), 0xFF4DB6AC.toInt(),
+        0xFF64B5F6.toInt(), 0xFF7986CB.toInt(), 0xFFBA68C8.toInt(), 0xFFF06292.toInt(), 0xFF90A4AE.toInt(),
+    )
+
+    fun color(c: Context, tag: String): Int? {
+        val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return if (p.contains("color_$tag")) p.getInt("color_$tag", 0) else null
+    }
+
+    fun setColor(c: Context, tag: String, color: Int?) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
+            if (color == null) remove("color_$tag") else putInt("color_$tag", color)
+        }.apply()
+    }
+
+    /** The picture's main colour (average of its visible pixels), used as the default backdrop. */
+    fun dominantColor(bitmap: Bitmap): Int {
+        val small = Bitmap.createScaledBitmap(bitmap, 16, 16, true)
+        var r = 0L; var g = 0L; var b = 0L; var n = 0L
+        for (y in 0 until 16) for (x in 0 until 16) {
+            val px = small.getPixel(x, y)
+            val a = px ushr 24
+            if (a < 128) continue
+            r += (px shr 16) and 0xFF; g += (px shr 8) and 0xFF; b += px and 0xFF; n++
+        }
+        if (n == 0L) return 0xFF90A4AE.toInt()
+        return (0xFF shl 24) or ((r / n).toInt() shl 16) or ((g / n).toInt() shl 8) or (b / n).toInt()
+    }
+
     fun bitmap(c: Context, name: String, px: Int): Bitmap? = runCatching {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         c.assets.open("$DIR/$name").use { BitmapFactory.decodeStream(it, null, bounds) }
