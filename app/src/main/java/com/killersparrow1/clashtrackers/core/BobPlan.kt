@@ -64,6 +64,19 @@ object BobPlanner {
         return Triple(seconds, cost, hall)
     }
 
+    /**
+     * Like [climb], but for an item whose game data lists fewer levels than [to] while the player is already beyond them (the
+     * data is behind the game): the missing levels are priced like the last known one, so the troop can still be compared.
+     */
+    private fun climbOrEstimate(item: MaxItem, from: Int, to: Int): Triple<Long, Long, Int> {
+        val size = item.steps.size
+        if (size >= to) return climb(item, from, to)
+        val known = if (from < size) climb(item, from, size) else Triple(0L, 0L, 0)
+        val last = item.steps.last()
+        val missing = (to - maxOf(from, size)).coerceAtLeast(0)
+        return Triple(known.first + last.seconds * missing, known.second + last.cost * missing, maxOf(known.third, last.townHall))
+    }
+
     /** Null when the village has no Builder Base. */
     fun compute(data: MaxData, export: VillageExport): BobPlan? {
         val bh = Bedtime.builderHall(export) ?: return null
@@ -77,14 +90,18 @@ object BobPlanner {
         }
 
         // Any Star Laboratory troop at level 18: the one you already have there, or the one that gets there fastest.
-        val troops = data.items.filter { it.value.kind == 'S' && owned(it.key).isNotEmpty() && it.value.steps.size >= TROOP_LEVEL }
+        // A troop whose listed levels stop before 18 still counts when you are already past that list (the data is then out of date).
+        val troops = data.items.filter {
+            it.value.kind == 'S' && owned(it.key).isNotEmpty() &&
+                (it.value.steps.size >= TROOP_LEVEL || owned(it.key).max() > it.value.steps.size)
+        }
         val bestTroop = troops.minByOrNull { (id, item) ->
             val have = owned(id).max()
-            if (have >= TROOP_LEVEL) -1L else climb(item, have, TROOP_LEVEL).first
+            if (have >= TROOP_LEVEL) -1L else climbOrEstimate(item, have, TROOP_LEVEL).first
         }
         rows += if (bestTroop == null) BobRow(BobKind.TROOP, 0, false, 0, TROOP_LEVEL) else {
             val have = owned(bestTroop.key).max()
-            val (s, c, h) = climb(bestTroop.value, have, TROOP_LEVEL)
+            val (s, c, h) = climbOrEstimate(bestTroop.value, have, TROOP_LEVEL)
             BobRow(BobKind.TROOP, bestTroop.key, have >= TROOP_LEVEL, have, TROOP_LEVEL, s, c, needsBuilderHall = gate(h))
         }
 
