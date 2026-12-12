@@ -63,12 +63,16 @@ internal fun VillagePager(
     }
     val state = rememberPagerState { 2 }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val context = LocalContext.current
     LaunchedEffect(state) {
-        var first = true
+        var previous = state.settledPage
         snapshotFlow { state.settledPage }.collect { page ->
-            if (first) first = false else {
-                // A light tick when a card snaps into place.
-                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+            if (page != previous) {
+                // The card has locked in: a directional snap (tick/click order follows the swipe), or a plain tick where the phone lacks the primitives.
+                if (!PagerHaptics.snap(context, forward = page > previous)) {
+                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+                }
+                previous = page
                 onPage(page == 1)
             }
         }
