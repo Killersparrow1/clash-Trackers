@@ -342,7 +342,8 @@ private fun AccountSwitcherBar(
                 .semantics { contentDescription = selectedAccount?.displayName ?: "" },
             contentAlignment = Alignment.Center,
         ) {
-            AccountPicture(selectedAccount?.townHall, 36.dp, avatars.value[selectedAccount?.tag], buttonShape, colors.value[selectedAccount?.tag])
+            // 40 dp minus the 1 dp rim on each side, with a radius 1 dp smaller, so the picture fills right up to the rim.
+            AccountPicture(selectedAccount?.townHall, 38.dp, avatars.value[selectedAccount?.tag], androidx.compose.foundation.shape.RoundedCornerShape(13.dp), colors.value[selectedAccount?.tag])
         }
         Icon(
             painterResource(R.drawable.ic_dropdown),
