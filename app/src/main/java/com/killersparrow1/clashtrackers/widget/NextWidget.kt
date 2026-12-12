@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
+import kotlin.math.roundToInt
 import com.killersparrow1.clashtrackers.R
 import com.killersparrow1.clashtrackers.core.RowKind
 import com.killersparrow1.clashtrackers.core.WidgetRow
@@ -128,16 +129,17 @@ object NextWidgetUpdater {
             WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(name, 13f, t.text)), maxWidthDp = 220f)
             rv.setTextViewText(R.id.at, "")
             rv.setViewVisibility(R.id.at_img, View.GONE)
-            rv.setViewVisibility(R.id.icon, View.GONE)
+            rv.setViewVisibility(R.id.icon_box, View.GONE)
             return rv
         }
         val density = context.resources.displayMetrics.density
         val icon = row.iconIds.firstNotNullOfOrNull { WidgetIcons.get(context).bitmapForLevel(it, row.iconLevel, (40 * density).toInt() * 2) }
         if (icon != null) {
-            rv.setViewVisibility(R.id.icon, View.VISIBLE)
+            rv.setViewVisibility(R.id.icon_box, View.VISIBLE)
             rv.setImageViewBitmap(R.id.icon, icon)
+            rv.setProgressBar(R.id.ring, 1000, (row.progress * 1000).roundToInt(), false)
         } else {
-            rv.setViewVisibility(R.id.icon, View.GONE)
+            rv.setViewVisibility(R.id.icon_box, View.GONE)
         }
         rv.setViewVisibility(R.id.text, View.GONE)
         rv.setViewVisibility(R.id.text_img, View.GONE)
@@ -265,7 +267,7 @@ object NextWidgetUpdater {
         if (row == null || segment == null) {
             r.setViewVisibility(R.id.chrono, View.GONE)
             r.setViewVisibility(R.id.text, View.VISIBLE)
-            r.setViewVisibility(R.id.icon, View.INVISIBLE)
+            r.setViewVisibility(R.id.icon_box, View.INVISIBLE)
             val empty = ctx.getString(R.string.next_widget_empty)
             r.setTextViewText(R.id.text, empty)
             WidgetTextImage.apply(context, r, R.id.text, R.id.text_img, listOf(WidgetTextImage.Part(empty, 16f, t.text)), maxWidthDp = 200f)
@@ -275,7 +277,10 @@ object NextWidgetUpdater {
             r.setViewVisibility(R.id.at_img, View.GONE)
         } else {
             val icon = row.iconIds.firstNotNullOfOrNull { WidgetIcons.get(context).bitmapForLevel(it, row.iconLevel, (32 * density).toInt() * 2) }
-            if (icon != null) { r.setViewVisibility(R.id.icon, View.VISIBLE); r.setImageViewBitmap(R.id.icon, icon) } else r.setViewVisibility(R.id.icon, View.INVISIBLE)
+            if (icon != null) {
+                r.setViewVisibility(R.id.icon_box, View.VISIBLE); r.setImageViewBitmap(R.id.icon, icon)
+                r.setProgressBar(R.id.ring, 1000, (row.progress * 1000).roundToInt(), false)
+            } else r.setViewVisibility(R.id.icon_box, View.INVISIBLE)
             r.setViewVisibility(R.id.text, View.GONE)
             r.setViewVisibility(R.id.text_img, View.GONE)
             r.setViewVisibility(R.id.chrono, View.VISIBLE)

@@ -9,13 +9,35 @@
     android:orientation="horizontal"
     android:padding="10dp">
 
-    <ImageView
-        android:id="@+id/icon"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginEnd="10dp"
-        android:contentDescription="@null"
-        android:scaleType="fitCenter" />
+    <FrameLayout
+        android:id="@+id/icon_box"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginEnd="10dp">
+
+        <ProgressBar
+            android:id="@+id/ring"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:indeterminate="false"
+            android:indeterminateOnly="false"
+            android:max="1000"
+            android:maxHeight="200dp"
+            android:minHeight="0dp"
+            android:progress="0"
+            android:progressDrawable="@drawable/tile_ring" />
+
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:padding="8dp"
+            android:scaleType="fitCenter" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
