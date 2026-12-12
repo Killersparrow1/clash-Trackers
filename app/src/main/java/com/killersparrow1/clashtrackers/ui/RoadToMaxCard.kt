@@ -94,7 +94,7 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
 
     // Only one group is open at a time: opening one closes the other.
     val openGroup = rememberSaveable { mutableStateOf<String?>(null) }
-    androidx.compose.runtime.CompositionLocalProvider(LocalRoadOpenGroup provides openGroup) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalRoadOpenGroup provides openGroup, LocalRoadBb provides bb) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (hasBb) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -155,9 +155,9 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
 
         CollapsibleCard(stringResource(R.string.road_resources_left), "road_resources_left", alwaysOpen = true) {
             if (bb) {
-                // The Builder Base has its own Gold and Elixir; shown with the pictures of its storages.
-                RoadRow(stringResource(R.string.resource_builder_gold), compact(timed.gold), buildingId = 1000038)
-                RoadRow(stringResource(R.string.resource_builder_elixir), compact(timed.elixir), buildingId = 1000036)
+                // The Builder Base has its own Gold and Elixir, with their own pictures.
+                RoadRow(stringResource(R.string.resource_builder_gold), compact(timed.gold), iconRes = R.drawable.bb_gold)
+                RoadRow(stringResource(R.string.resource_builder_elixir), compact(timed.elixir), iconRes = R.drawable.bb_elixir)
             } else {
                 RoadRow(stringResource(R.string.resource_gold), compact(timed.gold), iconRes = R.drawable.road_gold)
                 RoadRow(stringResource(R.string.resource_elixir), compact(timed.elixir), iconRes = R.drawable.road_elixir)
@@ -236,6 +236,9 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
     }
 }
 
+/** True while the Builder Base view is shown, so costs use the Builder Base gold and elixir pictures. */
+private val LocalRoadBb = androidx.compose.runtime.compositionLocalOf { false }
+
 private val LocalRoadOpenGroup = androidx.compose.runtime.compositionLocalOf<androidx.compose.runtime.MutableState<String?>?> { null }
 
 /** One group of upgrades: picture, name, share done, a bar, the time left (or "No timer") and the cost left. */
@@ -298,8 +301,9 @@ private fun CategoryCard(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.road_cost_label), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(48.dp))
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CostChip(R.drawable.road_gold, remaining.gold)
-                    CostChip(R.drawable.road_elixir, remaining.elixir)
+                    val bbView = LocalRoadBb.current
+                    CostChip(if (bbView) R.drawable.bb_gold else R.drawable.road_gold, remaining.gold)
+                    CostChip(if (bbView) R.drawable.bb_elixir else R.drawable.road_elixir, remaining.elixir)
                     CostChip(R.drawable.road_dark_elixir, remaining.darkElixir)
                     if (remaining.goldOrElixir > 0) {
                         // Walls: Gold or Elixir, shown as the two drops together.
@@ -509,8 +513,8 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
             Text(stringResource(R.string.road_levels_left, item.levelsLeft), style = MaterialTheme.typography.bodyMedium)
             if (left.seconds > 0) Text(stringResource(R.string.road_item_time, formatDuration(left.seconds, dayUnit)), style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                CostChip(R.drawable.road_gold, left.gold)
-                CostChip(R.drawable.road_elixir, left.elixir)
+                CostChip(if (builderBase) R.drawable.bb_gold else R.drawable.road_gold, left.gold)
+                CostChip(if (builderBase) R.drawable.bb_elixir else R.drawable.road_elixir, left.elixir)
                 CostChip(R.drawable.road_dark_elixir, left.darkElixir)
                 if (left.goldOrElixir > 0) Text(compact(left.goldOrElixir), style = MaterialTheme.typography.titleSmall)
                 if (left.shinyOre + left.glowyOre + left.starryOre > 0) Text(oreText(left), style = MaterialTheme.typography.titleSmall)
