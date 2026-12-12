@@ -192,13 +192,14 @@ private fun Spacer12() = androidx.compose.foundation.layout.Spacer(Modifier.size
 @Composable
 private fun BuilderProfileLine(p: com.killersparrow1.clashtrackers.online.PlayerResponse) {
     val league = p.builderBaseLeague?.name?.takeIf { it.isNotBlank() }
-    val slug = league?.lowercase()?.replace(Regex("[^a-z0-9]+"), "_")?.trim('_')
-    // ClashKing's art is tried under its likely folder names; the first one that loads is kept on the phone.
-    val badge = rememberRemoteImage(
-        *listOf("builder-base-league", "builder_base_league", "builder-base").map { dir ->
-            slug?.let { "https://assets.clashk.ing/leagues/$dir/$it.png" }
-        }.toTypedArray(),
-    )
+    // ClashKing names the files leagues/builder-base/<name>_league[_<tier number>].png, the game's roman numerals written as digits.
+    val slug = league?.trim()?.lowercase()?.let { n ->
+        val roman = mapOf("i" to "1", "ii" to "2", "iii" to "3", "iv" to "4", "v" to "5")
+        val parts = n.split(Regex("\\s+"))
+        val tier = roman[parts.last()]
+        (if (tier != null) parts.dropLast(1) + tier else parts).joinToString("_").replace(Regex("[^a-z0-9]+"), "_").trim('_')
+    }
+    val badge = rememberRemoteImage(slug?.let { "https://assets.clashk.ing/leagues/builder-base/$it.png" })
     val clanBadge = rememberRemoteImage(p.clan?.badgeUrls?.small, p.clan?.badgeUrls?.medium, p.clan?.badgeUrls?.large)
     val grey = MaterialTheme.colorScheme.onSurfaceVariant
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
