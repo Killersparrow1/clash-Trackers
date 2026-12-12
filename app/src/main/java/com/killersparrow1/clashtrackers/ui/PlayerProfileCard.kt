@@ -26,13 +26,18 @@ import com.killersparrow1.clashtrackers.R
 import com.killersparrow1.clashtrackers.online.OnlineData
 import java.text.NumberFormat
 
+private var lastForcedTag: String? = null
+
 /** The profile for the selected village while the online features are on, refreshed when needed; null otherwise. */
 @Composable
 internal fun rememberOnlineProfile(selectedTag: String?): com.killersparrow1.clashtrackers.online.PlayerResponse? {
     val context = LocalContext.current
     LaunchedEffect(selectedTag, OnlineData.on) {
         OnlineData.load(context)
-        if (OnlineData.on && selectedTag != null) OnlineData.refreshPlayer(context, selectedTag)
+        // Switching to another account always fetches its profile fresh; the other cards asking at the same moment share that one fetch.
+        val switched = selectedTag != null && lastForcedTag != selectedTag
+        if (switched) lastForcedTag = selectedTag
+        if (OnlineData.on && selectedTag != null) OnlineData.refreshPlayer(context, selectedTag, force = switched)
     }
     val p = OnlineData.player ?: return null
     if (!OnlineData.on || selectedTag == null || OnlineData.playerTag != selectedTag) return null
