@@ -129,17 +129,16 @@ object NextWidgetUpdater {
             WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(name, 13f, t.text)), maxWidthDp = 220f)
             rv.setTextViewText(R.id.at, "")
             rv.setViewVisibility(R.id.at_img, View.GONE)
-            rv.setViewVisibility(R.id.icon_box, View.GONE)
+            rv.setViewVisibility(R.id.icon, View.GONE)
             return rv
         }
         val density = context.resources.displayMetrics.density
         val icon = row.iconIds.firstNotNullOfOrNull { WidgetIcons.get(context).bitmapForLevel(it, row.iconLevel, (40 * density).toInt() * 2) }
         if (icon != null) {
-            rv.setViewVisibility(R.id.icon_box, View.VISIBLE)
+            rv.setViewVisibility(R.id.icon, View.VISIBLE)
             rv.setImageViewBitmap(R.id.icon, icon)
-            rv.setProgressBar(R.id.ring, 1000, (row.progress * 1000).roundToInt(), false)
         } else {
-            rv.setViewVisibility(R.id.icon_box, View.GONE)
+            rv.setViewVisibility(R.id.icon, View.GONE)
         }
         rv.setViewVisibility(R.id.text, View.GONE)
         rv.setViewVisibility(R.id.text_img, View.GONE)
