@@ -374,6 +374,10 @@
     <string name="gold_pass_banner_update">Update</string>
     <string name="gold_pass_banner_dismiss">Not yet</string>
     <string name="road_title">Road to max · Town Hall %1$d</string>
+    <string name="road_title_bb">Road to max · Builder Hall %1$d</string>
+    <string name="road_home_village">Home Village</string>
+    <string name="road_item_level_bb">Level %1$d of %2$d at Builder Hall %3$d</string>
+    <string name="road_item_maxed_bb">Maxed: level %1$d at Builder Hall %2$d</string>
     <string name="road_time_left">Time left</string>
     <string name="road_resources_left">Resources left</string>
     <string name="road_builders_x">Builders ×%1$d</string>

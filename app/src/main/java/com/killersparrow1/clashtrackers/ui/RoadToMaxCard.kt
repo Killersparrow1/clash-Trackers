@@ -76,12 +76,17 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
     val context = LocalContext.current
     val data = remember(MaxDataStore.version) { MaxDataStore.get(context) }
     // The calculation walks every item of the game data, so it runs off the main thread instead of stalling a swipe to this page.
-    val roadState by produceState<RoadToMax?>(null, export, data) {
-        value = export?.let { e -> withContext(Dispatchers.Default) { RoadToMaxCalc.compute(data, e) } }
+    // A village with a Builder Hall can switch between its two villages; the Builder Base is measured against the Builder Hall.
+    val hasBb = remember(export) { export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) } != null }
+    var bbChoice by rememberSaveable { mutableStateOf(false) }
+    val bb = bbChoice && hasBb
+    val roadState by produceState<RoadToMax?>(null, export, data, bb) {
+        value = export?.let { e -> withContext(Dispatchers.Default) { RoadToMaxCalc.compute(data, e, bb) } }
     }
     val road = roadState ?: return
     val dayUnit = stringResource(R.string.time_day_short)
-    val n = builders.coerceAtLeast(1)
+    // The Builder Base always has two builders.
+    val n = if (bb) 2 else builders.coerceAtLeast(1)
     val timed = road.builderWork + road.lab + road.pets
     var query by rememberSaveable { mutableStateOf("") }
     var selectedId by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -91,7 +96,16 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
     val openGroup = rememberSaveable { mutableStateOf<String?>(null) }
     androidx.compose.runtime.CompositionLocalProvider(LocalRoadOpenGroup provides openGroup) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CollapsibleCard(stringResource(R.string.road_title, road.townHall), "road_summary", alwaysOpen = true) {
+        if (hasBb) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.FilterChip(selected = !bb, onClick = { bbChoice = false }, label = { Text(stringResource(R.string.road_home_village)) })
+                androidx.compose.material3.FilterChip(selected = bb, onClick = { bbChoice = true }, label = { Text(stringResource(R.string.filter_bb)) })
+            }
+        }
+        CollapsibleCard(
+            if (bb) stringResource(R.string.road_title_bb, road.townHall) else stringResource(R.string.road_title, road.townHall),
+            "road_summary", alwaysOpen = true,
+        ) {
             ProgressLine(road.overallDone, large = true)
         }
 
@@ -129,16 +143,20 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
                 detail = if (n > 1 && road.builderWork.seconds > 0)
                     stringResource(R.string.road_builders_work, n, formatDuration(road.builderWork.seconds, dayUnit))
                 else null,
-                buildingId = 1000015,
+                buildingId = if (bb) 1000034 else 1000015,
             )
-            RoadRow(stringResource(R.string.road_lab), formatDuration(road.lab.seconds, dayUnit), buildingId = 1000007)
-            RoadRow(stringResource(R.string.road_pets), formatDuration(road.pets.seconds, dayUnit), buildingId = 1000068)
+            if (bb) {
+                if (road.lab.seconds > 0) RoadRow(stringResource(R.string.stat_star_lab), formatDuration(road.lab.seconds, dayUnit), buildingId = 1000046)
+            } else {
+                RoadRow(stringResource(R.string.road_lab), formatDuration(road.lab.seconds, dayUnit), buildingId = 1000007)
+                RoadRow(stringResource(R.string.road_pets), formatDuration(road.pets.seconds, dayUnit), buildingId = 1000068)
+            }
         }
 
         CollapsibleCard(stringResource(R.string.road_resources_left), "road_resources_left", alwaysOpen = true) {
             RoadRow(stringResource(R.string.resource_gold), compact(timed.gold), iconRes = R.drawable.road_gold)
             RoadRow(stringResource(R.string.resource_elixir), compact(timed.elixir), iconRes = R.drawable.road_elixir)
-            RoadRow(stringResource(R.string.resource_dark_elixir), compact(timed.darkElixir), iconRes = R.drawable.road_dark_elixir)
+            if (!bb) RoadRow(stringResource(R.string.resource_dark_elixir), compact(timed.darkElixir), iconRes = R.drawable.road_dark_elixir)
             if (road.walls.goldOrElixir > 0) {
                 RoadRow(stringResource(R.string.road_gold_or_elixir), compact(road.walls.goldOrElixir), iconRes = R.drawable.road_gold)
             }
@@ -146,26 +164,26 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
 
         fun items(group: Char) = road.items.filter { it.group == group }
         CategoryCard(
-            title = stringResource(R.string.road_buildings), buildingId = 1000015,
+            title = stringResource(R.string.road_buildings), buildingId = if (bb) 1000034 else 1000015,
             done = road.work.buildings.done,
             seconds = road.buildings.seconds / n, remaining = road.buildings, dayUnit = dayUnit, items = items('b'), onItem = { selectedId = it.id },
         )
         CategoryCard(
-            title = stringResource(R.string.road_defences), buildingId = 1000008,
+            title = stringResource(R.string.road_defences), buildingId = if (bb) 1000044 else 1000008,
             done = road.work.defences.done,
             seconds = road.defences.seconds / n, remaining = road.defences, dayUnit = dayUnit, items = items('d'), onItem = { selectedId = it.id },
         )
-        if (road.items.any { it.group == 'c' }) CategoryCard(
+        if (!bb && road.items.any { it.group == 'c' }) CategoryCard(
             title = stringResource(R.string.road_crafted), buildingId = 1000097,
             done = road.work.crafted.done,
             seconds = road.crafted.seconds / n, remaining = road.crafted, dayUnit = dayUnit, items = items('c'), onItem = { selectedId = it.id },
         )
         if (road.items.any { it.group == 't' }) CategoryCard(
-            title = stringResource(R.string.road_traps), buildingId = 12000002,
+            title = stringResource(R.string.road_traps), buildingId = if (bb) 12000013 else 12000002,
             done = road.work.traps.done,
             seconds = road.traps.seconds / n, remaining = road.traps, dayUnit = dayUnit, items = items('t'), onItem = { selectedId = it.id },
         )
-        CategoryCard(
+        if (!bb) CategoryCard(
             title = stringResource(R.string.road_walls), buildingId = 1000010,
             done = road.work.walls.done,
             seconds = null, remaining = road.walls, dayUnit = dayUnit, items = items('w'), onItem = { selectedId = it.id },
@@ -176,32 +194,32 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
             seconds = road.heroSeconds(n), remaining = road.heroes, dayUnit = dayUnit, items = items('h'), onItem = { selectedId = it.id },
         )
         CategoryCard(
-            title = stringResource(R.string.road_troops), buildingId = 1000007,
+            title = stringResource(R.string.road_troops), buildingId = if (bb) 1000046 else 1000007,
             done = road.work.troops.done,
             seconds = road.troops.seconds, remaining = road.troops, dayUnit = dayUnit, items = items('l'), onItem = { selectedId = it.id },
         )
-        CategoryCard(
+        if (!bb) CategoryCard(
             title = stringResource(R.string.road_spells), buildingId = 1000020,
             done = road.work.spells.done,
             seconds = road.spells.seconds, remaining = road.spells, dayUnit = dayUnit, items = items('x'), onItem = { selectedId = it.id },
         )
-        CategoryCard(
+        if (!bb) CategoryCard(
             title = stringResource(R.string.road_siege), buildingId = 1000059,
             done = road.work.siege.done,
             seconds = road.siege.seconds, remaining = road.siege, dayUnit = dayUnit, items = items('m'), onItem = { selectedId = it.id },
         )
-        CategoryCard(
+        if (!bb) CategoryCard(
             title = stringResource(R.string.road_equipment), buildingId = 1000070,
             done = road.work.equipment.done,
             seconds = null, remaining = road.equipment, dayUnit = dayUnit, items = items('e'), onItem = { selectedId = it.id },
         )
-        CategoryCard(
+        if (!bb) CategoryCard(
             title = stringResource(R.string.road_pets), buildingId = 1000068,
             done = road.work.pets.done,
             seconds = road.pets.seconds, remaining = road.pets, dayUnit = dayUnit, items = items('p'), onItem = { selectedId = it.id },
         )
 
-        if (selected != null) ItemSheet(selected, data, road.townHall, dayUnit) { selectedId = null }
+        if (selected != null) ItemSheet(selected, data, road.townHall, dayUnit, bb) { selectedId = null }
 
         Text(
             stringResource(R.string.road_note),
@@ -443,10 +461,11 @@ internal fun compact(n: Long): String = when {
 /** What is left for one item: its picture, the level you have, the copies and the time and cost still to pay. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: String, onClose: () -> Unit) {
+private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: String, builderBase: Boolean, onClose: () -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val steps = data.items[item.id]?.steps.orEmpty()
+    // Builder Base costs are stored as resource 4 (gold) and 5 (elixir); shown here as gold and elixir.
+    val steps = data.items[item.id]?.steps.orEmpty().map { if (builderBase) it.copy(resource = it.resource - 4) else it }
     val left = remember(item, data) {
         var t = RoadTotals()
         for (level in item.levels) for (i in level.coerceAtLeast(if (item.group == 'l' || item.group == 'x' || item.group == 'm' || item.group == 'e') 1 else 0) until item.maxLevel) {
@@ -464,7 +483,10 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
                 Column(Modifier.weight(1f)) {
                     Text(item.name ?: "#${item.id}", style = MaterialTheme.typography.titleLarge)
                     Text(
-                        if (item.maxed) stringResource(R.string.road_item_maxed, item.maxLevel, townHall)
+                        if (builderBase) {
+                            if (item.maxed) stringResource(R.string.road_item_maxed_bb, item.maxLevel, townHall)
+                            else stringResource(R.string.road_item_level_bb, item.lowest, item.maxLevel, townHall)
+                        } else if (item.maxed) stringResource(R.string.road_item_maxed, item.maxLevel, townHall)
                         else stringResource(R.string.road_item_level, item.lowest, item.maxLevel, townHall),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
