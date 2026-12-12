@@ -62,10 +62,15 @@ internal fun VillagePager(
         return
     }
     val state = rememberPagerState { 2 }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     LaunchedEffect(state) {
         var first = true
         snapshotFlow { state.settledPage }.collect { page ->
-            if (first) first = false else onPage(page == 1)
+            if (first) first = false else {
+                // A light tick when a card snaps into place.
+                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+                onPage(page == 1)
+            }
         }
     }
     val density = LocalDensity.current
