@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -332,17 +333,12 @@ fun ClashTrackersContent(
                         }
                     }
                 }, actions = {
-                    // A fixed-size slot, so the bar never re-lays out when the button comes and goes.
-                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    // A fixed-width slot, so the bar never re-lays out when the controls come and go: the Timers page shows the
+                    // village controls (Gold Pass, B.O.B., account) here, right-aligned; the other pages leave it empty.
+                    Box(Modifier.width(152.dp).padding(end = 12.dp), contentAlignment = Alignment.CenterEnd) {
                         SlideSwitcher(index = destination.ordinal, reduced = reduced) { i ->
-                            if (Destination.entries[i] == Destination.TIMERS) {
-                                val openContext = androidx.compose.ui.platform.LocalContext.current
-                                val failed = stringResource(R.string.open_game_failed)
-                                OpenGameButton(onClick = {
-                                    if (!openGameLink(openContext, CLASH_MORE_SETTINGS_LINK)) {
-                                        tapScope.launch { snackbarHost.showSnackbar(failed) }
-                                    }
-                                })
+                            if (Destination.entries[i] == Destination.TIMERS && accounts.isNotEmpty()) {
+                                HeaderVillageActions(accounts, selectedTag, state.export, onSelectAccount, onRenameAccount, onDeleteAccount)
                             }
                         }
                     }

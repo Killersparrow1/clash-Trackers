@@ -7,6 +7,10 @@ import com.killersparrow1.clashtrackers.core.formatTimestamp
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
@@ -156,14 +160,8 @@ fun TimerDashboard(
     }
     val showFilters = filtersVisible || atTop
 
-    // The account switcher floats over the top of the list and hides with transform and opacity only, so the list is never
-    // re-measured while you scroll; the list leaves room for it in its own top padding.
-    val hasBar = accounts.isNotEmpty()
-    val bobContext = androidx.compose.ui.platform.LocalContext.current
-    val bobPlan = remember(export, MaxDataStore.version) { export?.let { com.killersparrow1.clashtrackers.core.BobPlanner.compute(MaxDataStore.get(bobContext), it) } }
-    val barHide by androidx.compose.animation.core.animateFloatAsState(if (showFilters) 0f else 1f, label = "accountBarHide")
     Box(modifier.fillMaxSize().nestedScroll(scrollConnection)) {
-      CompositionLocalProvider(LocalTopInset provides (LocalTopInset.current + if (hasBar) AccountBarHeight else 0.dp)) {
+      CompositionLocalProvider(LocalTopInset provides LocalTopInset.current) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(if (wide) 2 else 1),
             state = gridState,
@@ -241,33 +239,9 @@ fun TimerDashboard(
             }
         }
       }
-      if (hasBar) {
-        Box(
-            Modifier.align(Alignment.TopStart).fillMaxWidth().height(AccountBarHeight)
-                .graphicsLayer {
-                    translationY = -AccountBarHeight.toPx() * barHide
-                    alpha = 1f - barHide
-                }
-                .background(MaterialTheme.colorScheme.background),
-        ) {
-            AccountSwitcherBar(accounts, selectedTag, onSelectAccount, onRenameAccount, onDeleteAccount)
-            // The 6th builder (B.O.B.) tracker sits opposite the account button.
-            Row(
-                Modifier.align(Alignment.CenterEnd).padding(end = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (selectedTag != null) GoldPassChip(selectedTag, now)
-                if (bobPlan != null && !bobPlan.unlocked) BobChip(bobPlan)
-            }
-        }
-      }
     }
     if (showHelp) HelpDialog(onDismiss = { showHelp = false })
 }
-
-/** Height of the floating account switcher: a 32 dp chip with 8 dp above and below. */
-private val AccountBarHeight = 48.dp
 
 /**
  * Round picture of an account's Town Hall at its level, like a profile photo.
@@ -314,7 +288,7 @@ private fun AccountPicture(
 }
 
 @Composable
-private fun AccountSwitcherBar(
+internal fun AccountSwitcherBar(
     accounts: List<AccountMeta>,
     selectedTag: String?,
     onSelect: (String) -> Unit,
@@ -332,24 +306,62 @@ private fun AccountSwitcherBar(
     val colors = remember { mutableStateOf(accounts.associate { it.tag to AccountAvatar.color(context, it.tag) }) }
     var pickerOpen by remember { mutableStateOf(false) }
     val buttonShape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    // Swiping up on the button goes to the next account, down to the previous one (and round again at the ends); the picture
+    // slides the same way. Keeps going while the finger keeps travelling, one account per 36 dp.
+    var slide by remember { mutableIntStateOf(1) }
+    var dragged by remember { mutableFloatStateOf(0f) }
+    val stepPx = with(androidx.compose.ui.platform.LocalDensity.current) { 36.dp.toPx() }
+    fun step(by: Int) {
+        if (accounts.size < 2) return
+        val at = accounts.indexOfFirst { it.tag == selectedAccount?.tag }.coerceAtLeast(0)
+        slide = by
+        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+        onSelect(accounts[(at + by).mod(accounts.size)].tag)
+    }
     // One profile button on the left: the account's picture in a rounded square. Tapping it opens the Accounts sheet
     // (every account, change picture / Rename / Delete for the current one, how to add another).
-    Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+    Box {
         Box(
-            Modifier.size(40.dp).clip(buttonShape)
+            Modifier.size(HeaderIconSize).clip(buttonShape)
                 .border(1.dp, MaterialTheme.colorScheme.outline, buttonShape)
+                .pointerInput(accounts, selectedAccount?.tag) {
+                    androidx.compose.foundation.gestures.detectVerticalDragGestures(
+                        onDragStart = { dragged = 0f },
+                        onDragEnd = { dragged = 0f },
+                        onDragCancel = { dragged = 0f },
+                    ) { change, amount ->
+                        change.consume()
+                        dragged += amount
+                        if (kotlin.math.abs(dragged) >= stepPx) {
+                            step(if (dragged < 0) 1 else -1)
+                            dragged = 0f
+                        }
+                    }
+                }
                 .clickable { sheetOpen = true }
                 .semantics { contentDescription = selectedAccount?.displayName ?: "" },
             contentAlignment = Alignment.Center,
         ) {
-            // 40 dp minus the 1 dp rim on each side, with a radius 1 dp smaller, so the picture fills right up to the rim.
-            AccountPicture(selectedAccount?.townHall, 38.dp, avatars.value[selectedAccount?.tag], androidx.compose.foundation.shape.RoundedCornerShape(13.dp), colors.value[selectedAccount?.tag])
+            androidx.compose.animation.AnimatedContent(
+                targetState = selectedAccount?.tag,
+                transitionSpec = {
+                    val up = slide > 0
+                    (androidx.compose.animation.slideInVertically(androidx.compose.animation.core.spring(stiffness = 600f)) { if (up) it else -it } + fadeIn())
+                        .togetherWith(androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.spring(stiffness = 600f)) { if (up) -it else it } + fadeOut())
+                },
+                label = "accountSwipe",
+            ) { tag ->
+                val acct = accounts.firstOrNull { it.tag == tag }
+                // The button minus the 1 dp rim on each side, with a radius 1 dp smaller, so the picture fills right up to the rim.
+                AccountPicture(acct?.townHall, HeaderIconSize - 2.dp, avatars.value[tag], androidx.compose.foundation.shape.RoundedCornerShape(13.dp), colors.value[tag])
+            }
         }
         Icon(
             painterResource(R.drawable.ic_dropdown),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 2.dp).size(16.dp)
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp).size(16.dp)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape).padding(2.dp),
         )
     }
@@ -870,33 +882,63 @@ internal fun StatTile(label: String, value: String, accent: androidx.compose.ui.
     }
 }
 
-/** A dismissible nudge on Day 4 / Day 8 when a Gold Pass player may have unlocked a bigger builder boost. */
-/** A small chip that shows the Gold Pass answer and opens the same popup as the monthly question. */
+/** Side of every icon button in the header (account, pass, B.O.B.), so they match. */
+internal val HeaderIconSize = 40.dp
+
+/** A square rounded icon button with a thin outline, the common shape of the header icons. */
 @Composable
-private fun GoldPassChip(tag: String, now: Long) {
+internal fun HeaderIconButton(label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    Box(
+        Modifier.size(HeaderIconSize).clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+/** The header's village controls on the Timers page: Gold Pass, B.O.B. (until unlocked) and the account button, right-aligned and the same size. */
+@Composable
+internal fun HeaderVillageActions(
+    accounts: List<AccountMeta>,
+    selectedTag: String?,
+    export: VillageExport?,
+    onSelect: (String) -> Unit,
+    onRename: (String, String) -> Unit,
+    onDelete: (String) -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val bobPlan = remember(export, MaxDataStore.version) { export?.let { com.killersparrow1.clashtrackers.core.BobPlanner.compute(MaxDataStore.get(context), it) } }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (selectedTag != null) GoldPassChip(selectedTag)
+        if (bobPlan != null && !bobPlan.unlocked) BobChip(bobPlan)
+        AccountSwitcherBar(accounts, selectedTag, onSelect, onRename, onDelete)
+    }
+}
+
+/** The Gold Pass answer as an icon (silver for F2P, gold with the pass); it opens the same popup as the monthly question. */
+@Composable
+private fun GoldPassChip(tag: String) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var open by rememberSaveable { mutableStateOf(false) }
     val answer = remember(tag, com.killersparrow1.clashtrackers.sync.GoldPassStore.version) {
         com.killersparrow1.clashtrackers.sync.GoldPassStore.answer(context, tag)
     }
-    androidx.compose.material3.AssistChip(
-        onClick = { open = true },
-        label = { Text(stringResource(if (answer.gold) R.string.gold_pass_title_short else R.string.gold_pass_chip_f2p)) },
-        leadingIcon = {
-            androidx.compose.foundation.Image(
-                androidx.compose.ui.res.painterResource(if (answer.gold) R.drawable.gold_pass else R.drawable.silver_pass),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-        },
-    )
+    HeaderIconButton(stringResource(if (answer.gold) R.string.gold_pass_title_short else R.string.gold_pass_chip_f2p), { open = true }) {
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(if (answer.gold) R.drawable.gold_pass else R.drawable.silver_pass),
+            contentDescription = null,
+            modifier = Modifier.size(28.dp),
+        )
+    }
     if (open) {
         GoldPassDialog(
             initial = answer,
             onSave = { gold, b, r ->
                 com.killersparrow1.clashtrackers.sync.GoldPassStore.save(
-                    context, tag, com.killersparrow1.clashtrackers.core.GoldPassLogic.seasonKey(now, com.killersparrow1.clashtrackers.online.OnlineData.seasonStart, com.killersparrow1.clashtrackers.online.OnlineData.seasonEnd), gold, b, r,
+                    context, tag, com.killersparrow1.clashtrackers.core.GoldPassLogic.seasonKey(System.currentTimeMillis(), com.killersparrow1.clashtrackers.online.OnlineData.seasonStart, com.killersparrow1.clashtrackers.online.OnlineData.seasonEnd), gold, b, r,
                 )
                 open = false
                 scope.launch { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "app") }
