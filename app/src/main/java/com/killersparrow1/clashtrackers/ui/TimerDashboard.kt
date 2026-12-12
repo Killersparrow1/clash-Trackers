@@ -345,16 +345,9 @@ private fun AccountSwitcherBar(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        val isMuted = acct.tag in muted
-                        IconButton(onClick = {
-                            com.killersparrow1.clashtrackers.notify.AccountMute.set(context, acct.tag, !isMuted)
+                        BellToggle(muted = acct.tag in muted) {
+                            com.killersparrow1.clashtrackers.notify.AccountMute.set(context, acct.tag, acct.tag !in muted)
                             muted = com.killersparrow1.clashtrackers.notify.AccountMute.all(context)
-                        }) {
-                            Icon(
-                                painterResource(if (isMuted) R.drawable.ic_bell_off else R.drawable.ic_bell),
-                                contentDescription = stringResource(if (isMuted) R.string.account_unmute else R.string.account_mute),
-                                tint = if (isMuted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                            )
                         }
                     }
                     if (selected) {
@@ -922,6 +915,47 @@ private fun ConnectBanner(onOpenSettings: () -> Unit) {
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.connect_banner_dismiss)) }
             }
+        }
+    }
+}
+
+/** The per-account alert switch: the bell swings when alerts come back on and dips when they are muted, with a soft tick. */
+@Composable
+private fun BellToggle(muted: Boolean, onToggle: () -> Unit) {
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val swing = remember { androidx.compose.animation.core.Animatable(0f) }
+    val dip = remember { androidx.compose.animation.core.Animatable(1f) }
+    IconButton(onClick = {
+        val turningOn = muted
+        haptics.performHapticFeedback(
+            if (turningOn) androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOn
+            else androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOff,
+        )
+        onToggle()
+        scope.launch {
+            if (turningOn) {
+                for (angle in floatArrayOf(22f, -16f, 10f, -5f, 0f)) {
+                    swing.animateTo(angle, androidx.compose.animation.core.tween(90))
+                }
+            } else {
+                dip.animateTo(0.65f, androidx.compose.animation.core.tween(90))
+                dip.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 500f))
+            }
+        }
+    }) {
+        androidx.compose.animation.Crossfade(targetState = muted, animationSpec = androidx.compose.animation.core.tween(160), label = "bell") { off ->
+            Icon(
+                painterResource(if (off) R.drawable.ic_bell_off else R.drawable.ic_bell),
+                contentDescription = stringResource(if (off) R.string.account_unmute else R.string.account_mute),
+                tint = if (off) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.graphicsLayer {
+                    rotationZ = swing.value
+                    scaleX = dip.value
+                    scaleY = dip.value
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.1f)
+                },
+            )
         }
     }
 }
