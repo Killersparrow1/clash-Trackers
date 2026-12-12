@@ -455,6 +455,7 @@
     <string name="road_widget_description">Time and resources still needed to max the Town Hall</string>
     <string name="road_widget_title">Road to max</string>
     <string name="road_widget_empty">Tap to sync the village</string>
+    <string name="road_widget_village">Village</string>
     <string name="road_widget_builders">Builders</string>
     <string name="perm_title">Allow what the app needs</string>
     <string name="perm_intro">Some settings are off, so timers and alerts may be late or stop. Android only lets you switch these on yourself.</string>

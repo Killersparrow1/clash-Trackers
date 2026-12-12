@@ -149,7 +149,7 @@
                 android:resource="@xml/road_widget_info" />
         </receiver>
         <activity
-            android:name=".widget.RoadWidgetConfigActivity"
+            android:name=".widget.RoadWidgetSetupActivity"
             android:exported="true"
             android:theme="@style/Theme.ClashTimer">
             <intent-filter>

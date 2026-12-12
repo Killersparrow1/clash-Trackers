@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -82,6 +84,13 @@ class RoadWidgetReceiver : AppWidgetProvider() {
     }
 }
 
+/** Which village a Road to max widget shows: the Home Village (default) or the Builder Base. */
+object RoadWidgetVillage {
+    private fun prefs(c: Context) = c.getSharedPreferences("road_widget", Context.MODE_PRIVATE)
+    fun builderBase(c: Context, id: Int): Boolean = prefs(c).getBoolean("bb_$id", false)
+    fun setBuilderBase(c: Context, id: Int, bb: Boolean) { prefs(c).edit().putBoolean("bb_$id", bb).apply() }
+}
+
 object RoadWidgetUpdater {
     /** Width (dp) from which the resource column is added. */
     private const val WIDE_DP = 200
@@ -107,20 +116,22 @@ object RoadWidgetUpdater {
             val export = tag?.let { repo.getAccountState(it).export }
             val builders = if (tag == null) 1 else
                 AppSettings(totalBuildersOverride = repo.getAccountSettings(tag).totalBuildersOverride).totalBuilders(export)
-            val road = export?.let { RoadToMaxCalc.compute(data, it) }
+            // A widget set to the Builder Base falls back to the Home Village while the account has no Builder Hall.
+            val bb = RoadWidgetVillage.builderBase(app, id) && export != null && com.killersparrow1.clashtrackers.core.Bedtime.builderHall(export) != null
+            val road = export?.let { RoadToMaxCalc.compute(data, it, bb) }
             val theme = repo.getWidgetTheme(id)
             val minimal = repo.getWidgetStyle(id) == StateRepository.WIDGET_STYLE_MINIMAL
             val widthDp = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
             // The countdown alarms call this often; only send the widget when something it shows has changed.
-            val signature = java.util.Objects.hash(road, theme, minimal, widthDp >= WIDE_DP, tag, name, builders, java.util.Locale.getDefault())
+            val signature = java.util.Objects.hash(road, theme, minimal, widthDp >= WIDE_DP, tag, name, builders, bb, java.util.Locale.getDefault())
             if (!force && lastDrawn[id] == signature) continue
-            runCatching { manager.updateAppWidget(id, if (minimal) renderMinimal(app, road, widthDp >= WIDE_DP, name, builders) else render(app, renderer, road, theme, widthDp >= WIDE_DP, name, builders)) }
+            runCatching { manager.updateAppWidget(id, if (minimal) renderMinimal(app, road, widthDp >= WIDE_DP, name, builders, bb) else render(app, renderer, road, theme, widthDp >= WIDE_DP, name, builders, bb)) }
                 .onSuccess { lastDrawn[id] = signature }
         }
         return ids.size
     }
 
-    private fun render(context: Context, renderer: WidgetRenderer, road: RoadToMax?, theme: String, wide: Boolean, name: String?, builders: Int): RemoteViews {
+    private fun render(context: Context, renderer: WidgetRenderer, road: RoadToMax?, theme: String, wide: Boolean, name: String?, builders: Int, bb: Boolean): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val t = renderer.palette(theme)
         val icons = WidgetIcons.get(context)
@@ -143,7 +154,7 @@ object RoadWidgetUpdater {
         }
         rv.setViewVisibility(R.id.empty, View.GONE)
         rv.setViewVisibility(R.id.body, View.VISIBLE)
-        val title = listOfNotNull(name, ctx.getString(R.string.road_title, road.townHall)).joinToString(" · ")
+        val title = listOfNotNull(name, ctx.getString(if (bb) R.string.road_title_bb else R.string.road_title, road.townHall)).joinToString(" · ")
         rv.setTextViewText(R.id.who, title)
         WidgetTextImage.apply(context, rv, R.id.who, R.id.who_img, listOf(WidgetTextImage.Part(title, 14f, t.text)), maxWidthDp = 280f)
         rv.setOnClickPendingIntent(R.id.panel, openAppIntent(context))
@@ -169,16 +180,26 @@ object RoadWidgetUpdater {
         val day = ctx.getString(R.string.time_day_short)
         val all = road.builderWork + road.lab + road.pets
         rv.removeAllViews(R.id.col_time)
-        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_widget_builders), duration(road.builderSeconds(builders), day), 1000015, null))
-        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_lab), duration(road.lab.seconds, day), 1000007, null))
-        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_pets), duration(road.pets.seconds, day), 1000068, null))
+        if (bb) {
+            rv.addView(R.id.col_time, row(ctx.getString(R.string.road_widget_builders), duration(road.builderSeconds(2), day), 1000034, null))
+            rv.addView(R.id.col_time, row(ctx.getString(R.string.stat_star_lab), duration(road.lab.seconds, day), 1000046, null))
+        } else {
+            rv.addView(R.id.col_time, row(ctx.getString(R.string.road_widget_builders), duration(road.builderSeconds(builders), day), 1000015, null))
+            rv.addView(R.id.col_time, row(ctx.getString(R.string.road_lab), duration(road.lab.seconds, day), 1000007, null))
+            rv.addView(R.id.col_time, row(ctx.getString(R.string.road_pets), duration(road.pets.seconds, day), 1000068, null))
+        }
 
         rv.removeAllViews(R.id.col_res)
         if (wide) {
             rv.setViewVisibility(R.id.col_res, View.VISIBLE)
-            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_gold), compact(all.gold), null, R.drawable.road_gold))
-            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_elixir), compact(all.elixir), null, R.drawable.road_elixir))
-            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_dark_elixir), compact(all.darkElixir), null, R.drawable.road_dark_elixir))
+            if (bb) {
+                rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_builder_gold), compact(all.gold), null, R.drawable.bb_gold))
+                rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_builder_elixir), compact(all.elixir), null, R.drawable.bb_elixir))
+            } else {
+                rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_gold), compact(all.gold), null, R.drawable.road_gold))
+                rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_elixir), compact(all.elixir), null, R.drawable.road_elixir))
+                rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_dark_elixir), compact(all.darkElixir), null, R.drawable.road_dark_elixir))
+            }
         } else {
             rv.setViewVisibility(R.id.col_res, View.GONE)
         }
@@ -189,11 +210,11 @@ object RoadWidgetUpdater {
     private const val GREY = 0xFF8A8A8A.toInt()
 
     /** Minimal style: black card, Doto text drawn as pictures (launchers ignore layout fonts), no icons. */
-    private fun renderMinimal(context: Context, road: RoadToMax?, wide: Boolean, name: String?, builders: Int): RemoteViews {
+    private fun renderMinimal(context: Context, road: RoadToMax?, wide: Boolean, name: String?, builders: Int, bb: Boolean): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val rv = RemoteViews(context.packageName, R.layout.widget_road_minimal)
         val title = if (road == null) listOfNotNull(name, ctx.getString(R.string.road_widget_title)).joinToString(" · ")
-        else listOfNotNull(name, ctx.getString(R.string.road_title, road.townHall)).joinToString(" · ")
+        else listOfNotNull(name, ctx.getString(if (bb) R.string.road_title_bb else R.string.road_title, road.townHall)).joinToString(" · ")
         rv.setTextViewText(R.id.who, title)
         WidgetTextImage.applyDoto(context, rv, R.id.who, R.id.who_img, title, 12f, GREY, 280f)
         if (road == null) {
@@ -219,15 +240,25 @@ object RoadWidgetUpdater {
         val day = ctx.getString(R.string.time_day_short)
         val all = road.builderWork + road.lab + road.pets
         rv.removeAllViews(R.id.col_time)
-        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_widget_builders), duration(road.builderSeconds(builders), day), true))
-        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_lab), duration(road.lab.seconds, day), false))
-        rv.addView(R.id.col_time, row(ctx.getString(R.string.road_pets), duration(road.pets.seconds, day), false))
+        if (bb) {
+            rv.addView(R.id.col_time, row(ctx.getString(R.string.road_widget_builders), duration(road.builderSeconds(2), day), true))
+            rv.addView(R.id.col_time, row(ctx.getString(R.string.stat_star_lab), duration(road.lab.seconds, day), false))
+        } else {
+            rv.addView(R.id.col_time, row(ctx.getString(R.string.road_widget_builders), duration(road.builderSeconds(builders), day), true))
+            rv.addView(R.id.col_time, row(ctx.getString(R.string.road_lab), duration(road.lab.seconds, day), false))
+            rv.addView(R.id.col_time, row(ctx.getString(R.string.road_pets), duration(road.pets.seconds, day), false))
+        }
         rv.removeAllViews(R.id.col_res)
         if (wide) {
             rv.setViewVisibility(R.id.col_res, View.VISIBLE)
-            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_gold), compact(all.gold), false))
-            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_elixir), compact(all.elixir), false))
-            rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_dark_elixir), compact(all.darkElixir), false))
+            if (bb) {
+                rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_builder_gold), compact(all.gold), false))
+                rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_builder_elixir), compact(all.elixir), false))
+            } else {
+                rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_gold), compact(all.gold), false))
+                rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_elixir), compact(all.elixir), false))
+                rv.addView(R.id.col_res, row(ctx.getString(R.string.resource_dark_elixir), compact(all.darkElixir), false))
+            }
         } else {
             rv.setViewVisibility(R.id.col_res, View.GONE)
         }
@@ -267,6 +298,10 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
     protected open val chooseAll: Boolean = false
     protected open fun loadAll(id: Int): Boolean = false
     protected open fun saveAll(id: Int, all: Boolean) {}
+    /** Offers Home Village / Builder Base (used by Road to max). */
+    protected open val chooseVillage: Boolean = false
+    protected open fun loadVillage(id: Int): Boolean = false
+    protected open fun saveVillage(id: Int, builderBase: Boolean) {}
     protected open suspend fun redraw(context: Context) { RoadWidgetUpdater.updateAll(context, force = true) }
 
     override fun attachBaseContext(newBase: Context) {
@@ -300,7 +335,17 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                     var minimal by rememberSaveable { mutableStateOf(false) }
                     var sources by rememberSaveable { mutableStateOf(emptyList<String>()) }
                     var all by rememberSaveable { mutableStateOf(false) }
+                    var builderBase by rememberSaveable { mutableStateOf(false) }
+                    // Levels of the chosen account, so the two village buttons can show its Town Hall and Builder Hall.
+                    var thLevel by remember { mutableStateOf(16) }
+                    var bhLevel by remember { mutableStateOf(9) }
+                    androidx.compose.runtime.LaunchedEffect(tag) {
+                        val export = tag?.let { repo.getAccountState(it).export }
+                        export?.townHallLevel?.let { thLevel = it }
+                        export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) }?.let { bhLevel = it }
+                    }
                     androidx.compose.runtime.LaunchedEffect(appWidgetId) {
+                        if (chooseVillage) builderBase = loadVillage(appWidgetId)
                         theme = repo.getWidgetTheme(appWidgetId)
                         minimal = repo.getWidgetStyle(appWidgetId) == StateRepository.WIDGET_STYLE_MINIMAL
                         if (chooseSources) sources = loadSources(appWidgetId).toList()
@@ -342,6 +387,25 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                            if (chooseVillage) {
+                                Text(stringResource(R.string.road_widget_village), style = MaterialTheme.typography.titleMedium)
+                                val icons = WidgetIcons.get(this@RoadWidgetConfigActivity)
+                                val px = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.roundToPx() }
+                                val thPic = remember(thLevel) { icons.townHall(thLevel, px)?.asImageBitmap() }
+                                val bhPic = remember(bhLevel, MaxDataStore.version) { icons.bitmapForLevel(1000034, bhLevel, px)?.asImageBitmap() }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilterChip(
+                                        selected = !builderBase, onClick = { builderBase = false },
+                                        label = { Text(stringResource(R.string.road_home_village)) },
+                                        leadingIcon = if (thPic != null) { { androidx.compose.foundation.Image(thPic, contentDescription = null, modifier = Modifier.size(24.dp)) } } else null,
+                                    )
+                                    FilterChip(
+                                        selected = builderBase, onClick = { builderBase = true },
+                                        label = { Text(stringResource(R.string.filter_bb)) },
+                                        leadingIcon = if (bhPic != null) { { androidx.compose.foundation.Image(bhPic, contentDescription = null, modifier = Modifier.size(24.dp)) } } else null,
+                                    )
+                                }
+                            }
                             if (chooseSources) {
                                 Text(stringResource(R.string.next_widget_follow), style = MaterialTheme.typography.titleMedium)
                                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -375,6 +439,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                 scope.launch {
                                     tag?.let { repo.setWidgetAccount(appWidgetId, it) }
                                     repo.setWidgetTheme(appWidgetId, theme ?: "material_you")
+                                    if (chooseVillage) saveVillage(appWidgetId, builderBase)
                                     if (chooseSources) saveSources(appWidgetId, sources.toSet())
                                     if (chooseAll) saveAll(appWidgetId, all && accounts.size > 1)
                                     if (chooseStyle) repo.setWidgetStyle(
@@ -392,4 +457,11 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
             }
         }
     }
+}
+
+/** The Road to max widget's own setup screen: the shared one plus the Home Village / Builder Base choice. */
+class RoadWidgetSetupActivity : RoadWidgetConfigActivity() {
+    override val chooseVillage = true
+    override fun loadVillage(id: Int) = RoadWidgetVillage.builderBase(this, id)
+    override fun saveVillage(id: Int, builderBase: Boolean) = RoadWidgetVillage.setBuilderBase(this, id, builderBase)
 }
