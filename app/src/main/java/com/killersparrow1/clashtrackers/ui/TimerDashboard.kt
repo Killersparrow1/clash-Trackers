@@ -853,15 +853,19 @@ private fun StatTiles(model: WidgetModel) {
 }
 
 @Composable
-internal fun StatTile(label: String, value: String, accent: androidx.compose.ui.graphics.Color, modifier: Modifier) {
+internal fun StatTile(label: String, value: String, accent: androidx.compose.ui.graphics.Color, modifier: Modifier, compact: Boolean = false) {
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large,
     ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // The compact size is for cards that already carry a lot (the Builder Base card), so it is no taller than the home card.
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = if (compact) 8.dp else 14.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp),
+        ) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            Text(value, style = MaterialTheme.typography.titleLarge, color = accent, maxLines = 1)
+            Text(value, style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, color = accent, maxLines = 1)
         }
     }
 }

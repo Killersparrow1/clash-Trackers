@@ -175,9 +175,9 @@ internal fun BuilderBaseCard(
                 )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile(stringResource(R.string.stat_builders), "$builderBusy / $builderTotal", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
-                StatTile(stringResource(R.string.stat_next_free), builderNext, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f))
-                StatTile(stringResource(R.string.stat_star_lab), starLabText, MaterialTheme.colorScheme.secondary, Modifier.weight(1f))
+                StatTile(stringResource(R.string.stat_builders), "$builderBusy / $builderTotal", MaterialTheme.colorScheme.primary, Modifier.weight(1f), compact = true)
+                StatTile(stringResource(R.string.stat_next_free), builderNext, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), compact = true)
+                StatTile(stringResource(R.string.stat_star_lab_short), starLabText, MaterialTheme.colorScheme.secondary, Modifier.weight(1f), compact = true)
             }
             online?.let { BuilderProfileTiles(it) }
             if (failed || !autoSync || last != null) SyncFooter(last, busy, onSync)

@@ -669,6 +669,7 @@
     <string name="profile_donated">Donated</string>
     <string name="profile_versus_wins">Versus wins</string>
     <string name="bb_hall">Builder Hall %1$d</string>
+    <string name="stat_star_lab_short">Star Lab</string>
     <string name="stat_star_lab">Star Laboratory</string>
     <string name="profile_received">Received</string>
     <string name="profile_no_league">Unranked</string>
