@@ -7,6 +7,7 @@ import com.killersparrow1.clashtrackers.core.formatTimestamp
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -326,7 +327,7 @@ internal fun AccountSwitcherBar(
             Modifier.size(HeaderIconSize).clip(buttonShape)
                 .border(1.dp, MaterialTheme.colorScheme.outline, buttonShape)
                 .pointerInput(accounts, selectedAccount?.tag) {
-                    androidx.compose.foundation.gestures.detectVerticalDragGestures(
+                    detectVerticalDragGestures(
                         onDragStart = { dragged = 0f },
                         onDragEnd = { dragged = 0f },
                         onDragCancel = { dragged = 0f },
