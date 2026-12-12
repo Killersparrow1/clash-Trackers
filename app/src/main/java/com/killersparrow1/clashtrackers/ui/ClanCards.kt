@@ -56,7 +56,7 @@ internal fun ClanCard(clan: ClanResponse, log: List<WarLogEntry>, logPrivate: Bo
                     Stat(clan.warWins, stringResource(R.string.clan_wins), R.drawable.game_war_star)
                     Stat(clan.warLosses, stringResource(R.string.clan_losses), R.drawable.game_broken_sword)
                     Stat(clan.warTies, stringResource(R.string.clan_ties), R.drawable.game_sword)
-                    Stat(clan.warWinStreak, stringResource(R.string.clan_streak), R.drawable.game_flag)
+                    Stat(clan.warWinStreak, stringResource(R.string.clan_streak), R.drawable.game_streak, iconSize = 26.dp)
                 }
             }
             if (logPrivate) {
@@ -71,9 +71,12 @@ internal fun ClanCard(clan: ClanResponse, log: List<WarLogEntry>, logPrivate: Bo
 }
 
 @Composable
-private fun Stat(value: Int, label: String, icon: Int? = null) {
+private fun Stat(value: Int, label: String, icon: Int? = null, iconSize: androidx.compose.ui.unit.Dp = 20.dp) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (icon != null) Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
+        // Every icon sits in the same 26 dp slot so the figures line up, whatever the size of the picture.
+        if (icon != null) androidx.compose.foundation.layout.Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
+            Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(iconSize))
+        }
         Text("$value", style = MaterialTheme.typography.titleLarge)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
