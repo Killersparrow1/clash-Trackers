@@ -70,6 +70,8 @@
     <string name="plan_pick_time">Set time</string>
     <string name="account_mute">Mute alerts for this account</string>
     <string name="account_unmute">Turn alerts back on for this account</string>
+    <string name="account_change_picture">Picture</string>
+    <string name="account_choose_picture">Choose a picture</string>
     <string name="accounts_title">Accounts</string>
     <string name="accounts_count">%1$d saved</string>
     <string name="accounts_add">+ Add account</string>

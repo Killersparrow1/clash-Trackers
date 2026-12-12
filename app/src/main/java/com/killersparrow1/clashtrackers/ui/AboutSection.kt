@@ -249,6 +249,10 @@ Thank you to the ClashKing team.
   https://github.com/ClashKingInc/ClashKingAssets
   https://api.clashk.ing/swagger/index.html
 
+SUPERCELL FAN KIT
+The profile pictures are emotes from the Supercell Fan Kit, used under the Fan Content Policy.
+  https://fankit.supercell.com
+
 ROYALEAPI PROXY
 Connects the app to the official Clash of Clans API.
 Thank you to the RoyaleAPI team.

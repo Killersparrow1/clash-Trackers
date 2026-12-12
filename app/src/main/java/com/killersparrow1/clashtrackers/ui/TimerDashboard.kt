@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.height
@@ -270,18 +271,25 @@ private val AccountBarHeight = 48.dp
  * are deleted by that step, so no new files are needed.)
  */
 @Composable
-private fun AccountPicture(townHall: Int?, size: androidx.compose.ui.unit.Dp = 28.dp) {
+private fun AccountPicture(
+    townHall: Int?,
+    size: androidx.compose.ui.unit.Dp = 28.dp,
+    avatar: String? = null,
+    shape: androidx.compose.ui.graphics.Shape = CircleShape,
+) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val bitmap = remember(townHall, size) {
+    val bitmap = remember(townHall, size, avatar) {
         val px = with(density) { size.roundToPx() }
-        WidgetIcons.get(context).townHall(townHall, px)?.asImageBitmap()
+        (avatar?.let { AccountAvatar.bitmap(context, it, px * 2) } ?: WidgetIcons.get(context).townHall(townHall, px))?.asImageBitmap()
     }
     if (bitmap != null) {
         Image(
             bitmap = bitmap,
             contentDescription = null,
-            modifier = Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(2.dp),
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+            modifier = Modifier.size(size).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .padding(if (avatar != null) 4.dp else 2.dp),
         )
     }
 }
@@ -301,12 +309,27 @@ private fun AccountSwitcherBar(
     var sheetOpen by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     var muted by remember { mutableStateOf(com.killersparrow1.clashtrackers.notify.AccountMute.all(context)) }
-    // One compact button; tapping it opens the Accounts sheet (every account, Rename / Delete for the current one, how to add another).
-    Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        AssistChip(
-            onClick = { sheetOpen = true },
-            label = { Text("${selectedAccount?.displayName ?: ""}${selectedAccount?.townHall?.let { " \u00B7 TH$it" } ?: ""} \u25BE") },
-            leadingIcon = { AccountPicture(selectedAccount?.townHall) },
+    val avatars = remember { mutableStateOf(accounts.associate { it.tag to AccountAvatar.get(context, it.tag) }) }
+    var pickerOpen by remember { mutableStateOf(false) }
+    val buttonShape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    // One profile button on the left: the account's picture in a rounded square. Tapping it opens the Accounts sheet
+    // (every account, change picture / Rename / Delete for the current one, how to add another).
+    Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Box(
+            Modifier.size(40.dp).clip(buttonShape)
+                .border(1.dp, MaterialTheme.colorScheme.outline, buttonShape)
+                .clickable { sheetOpen = true }
+                .semantics { contentDescription = selectedAccount?.displayName ?: "" },
+            contentAlignment = Alignment.Center,
+        ) {
+            AccountPicture(selectedAccount?.townHall, 36.dp, avatars.value[selectedAccount?.tag], buttonShape)
+        }
+        Icon(
+            painterResource(R.drawable.ic_dropdown),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 2.dp).size(16.dp)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape).padding(2.dp),
         )
     }
 
@@ -336,7 +359,7 @@ private fun AccountSwitcherBar(
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                 .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier),
                             contentAlignment = Alignment.Center,
-                        ) { AccountPicture(acct.townHall, 44.dp) }
+                        ) { AccountPicture(acct.townHall, 44.dp, avatars.value[acct.tag]) }
                         Column(Modifier.weight(1f)) {
                             Text(acct.displayName, style = MaterialTheme.typography.titleMedium)
                             Text(
@@ -352,6 +375,9 @@ private fun AccountSwitcherBar(
                     }
                     if (selected) {
                         Row(Modifier.padding(start = 66.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (AccountAvatar.choices(context).isNotEmpty()) {
+                                TextButton(onClick = { pickerOpen = true }) { Text(stringResource(R.string.account_change_picture)) }
+                            }
                             TextButton(onClick = { sheetOpen = false; showRenameDialog = true }) { Text(stringResource(R.string.action_rename)) }
                             if (accounts.size > 1) {
                                 TextButton(onClick = { sheetOpen = false; showDeleteConfirm = true }) {
@@ -370,6 +396,39 @@ private fun AccountSwitcherBar(
                 )
             }
         }
+    }
+
+    if (pickerOpen && selectedAccount != null) {
+        val choices = remember { AccountAvatar.choices(context) }
+        AlertDialog(
+            onDismissRequest = { pickerOpen = false },
+            title = { Text(stringResource(R.string.account_choose_picture)) },
+            text = {
+                androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                    columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(64.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // The first choice brings back the Town Hall picture.
+                    item {
+                        PickerTile(selected = avatars.value[selectedAccount.tag] == null, onClick = {
+                            AccountAvatar.set(context, selectedAccount.tag, null)
+                            avatars.value = avatars.value + (selectedAccount.tag to null)
+                            pickerOpen = false
+                        }) { AccountPicture(selectedAccount.townHall, 56.dp, null, androidx.compose.foundation.shape.RoundedCornerShape(14.dp)) }
+                    }
+                    items(choices.size) { i ->
+                        val name = choices[i]
+                        PickerTile(selected = avatars.value[selectedAccount.tag] == name, onClick = {
+                            AccountAvatar.set(context, selectedAccount.tag, name)
+                            avatars.value = avatars.value + (selectedAccount.tag to name)
+                            pickerOpen = false
+                        }) { AccountPicture(selectedAccount.townHall, 56.dp, name, androidx.compose.foundation.shape.RoundedCornerShape(14.dp)) }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { pickerOpen = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
 
     if (showRenameDialog && selectedAccount != null) {
@@ -958,4 +1017,15 @@ private fun BellToggle(muted: Boolean, onToggle: () -> Unit) {
             )
         }
     }
+}
+
+@Composable
+private fun PickerTile(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    Box(
+        Modifier.size(64.dp).clip(shape)
+            .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { content() }
 }
