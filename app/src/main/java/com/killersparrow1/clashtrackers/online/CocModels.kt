@@ -45,6 +45,12 @@ data class PlayerResponse(
     val donations: Int = 0,
     val donationsReceived: Int = 0,
     val leagueTier: LeagueTier? = null,
+    /** Builder Base figures; zero or null for a player without a Builder Hall. */
+    val builderHallLevel: Int = 0,
+    val builderBaseTrophies: Int = 0,
+    val bestBuilderBaseTrophies: Int = 0,
+    val versusBattleWins: Int = 0,
+    val builderBaseLeague: LeagueRef? = null,
     val clan: ClanRef? = null,
     /** Role in the clan: leader, coLeader, admin (elder) or member. */
     val role: String? = null,

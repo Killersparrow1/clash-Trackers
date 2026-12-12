@@ -102,6 +102,30 @@ internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerRespo
     }
 }
 
+/** Builder Base figures as icon tiles (trophies, best, versus wins); nothing is shown while the profile is off or a figure is zero. */
+@Composable
+internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse) {
+    val nf = NumberFormat.getIntegerInstance()
+    val tiles = buildList {
+        if (p.builderBaseTrophies > 0) add(Triple(R.drawable.game_trophy, R.string.profile_trophies, nf.format(p.builderBaseTrophies)))
+        if (p.bestBuilderBaseTrophies > 0) add(Triple(R.drawable.game_trophy_best, R.string.profile_best, nf.format(p.bestBuilderBaseTrophies)))
+        if (p.versusBattleWins > 0) add(Triple(R.drawable.game_sword, R.string.profile_versus_wins, nf.format(p.versusBattleWins)))
+    }
+    if (tiles.isNotEmpty()) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            maxItemsInEachRow = 3,
+        ) {
+            tiles.forEach { (icon, label, value) -> Tile(icon, stringResource(label), value, Modifier.weight(1f)) }
+        }
+    }
+    if (OnlineData.offline) {
+        Text(stringResource(R.string.online_offline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+}
+
 /** The profile on its own, for a village that has no timers yet (otherwise it lives inside the village card). */
 @Composable
 internal fun PlayerProfileCard(selectedTag: String?) {
@@ -129,7 +153,7 @@ internal fun PlayerProfileCard(selectedTag: String?) {
 }
 
 @Composable
-private fun Tile(icon: Int, label: String, value: String, modifier: Modifier) {
+internal fun Tile(icon: Int, label: String, value: String, modifier: Modifier) {
     Surface(modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

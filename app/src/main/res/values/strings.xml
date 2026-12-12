@@ -660,6 +660,9 @@
     <string name="profile_best">Best</string>
     <string name="profile_war_stars">War stars</string>
     <string name="profile_donated">Donated</string>
+    <string name="profile_versus_wins">Versus wins</string>
+    <string name="bb_hall">Builder Hall %1$d</string>
+    <string name="stat_star_lab">Star Laboratory</string>
     <string name="profile_received">Received</string>
     <string name="profile_no_league">Unranked</string>
     <string name="profile_no_clan">Not in a clan</string>

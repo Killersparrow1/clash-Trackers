@@ -177,7 +177,12 @@ fun TimerDashboard(
                 item(key = "profile", span = { GridItemSpan(maxLineSpan) }) { PlayerProfileCard(selectedTag) }
             }
             if (shown.hasData) {
-                item(key = "village", span = { GridItemSpan(maxLineSpan) }) { VillageOverviewCard(shown, lastSync, busy, onSync, onPickTheme, selectedTag) }
+                item(key = "village", span = { GridItemSpan(maxLineSpan) }) {
+                    VillagePager(
+                        shown, lastSync, busy, onSync, onPickTheme, selectedTag,
+                        export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) },
+                    ) { bb -> filter = if (bb) TimerFilter.BUILDER_BASE else TimerFilter.ALL }
+                }
             } else {
                 item(key = "welcome", span = { GridItemSpan(maxLineSpan) }) {
                     SectionCard(stringResource(R.string.welcome_title)) {
@@ -499,9 +504,61 @@ private fun AccountSwitcherBar(
     }
 }
 
+/** The sync failure text, the retry button (failed or auto-sync off) and the last-sync line; shared by the village cards. */
+@Composable
+internal fun SyncFooter(last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit) {
+    val context = LocalContext.current
+    val autoSync = remember { com.killersparrow1.clashtrackers.sync.ClipboardAutoSync.enabled(context) }
+    val failed = last?.ok == false
+    var showDetails by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (failed) {
+            Text(stringResource(R.string.sync_failed), style = MaterialTheme.typography.titleMedium)
+            last?.let { SelectionContainer { Text(SyncRunner.plainText(it.message), style = MaterialTheme.typography.bodyMedium) } }
+            Text(stringResource(R.string.sync_retry_hint), style = MaterialTheme.typography.bodyMedium)
+        }
+        // The village is read from the clipboard automatically, so the button is only for a failed sync or when auto-sync is off.
+        if (failed || !autoSync) {
+            Button(
+                onClick = onSync,
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
+                shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
+                contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
+            ) {
+                if (busy) {
+                    LoadingIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Icon(painterResource(R.drawable.ic_sync), contentDescription = null, modifier = Modifier.size(ButtonDefaults.MediumIconSize))
+                }
+                Spacer(Modifier.size(8.dp))
+                Text(
+                    stringResource(if (busy) R.string.syncing else if (failed) R.string.sync_retry else R.string.sync_from_clipboard),
+                    style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
+                )
+            }
+        }
+        if (last != null && !failed) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.sync_last), style = MaterialTheme.typography.labelLarge)
+                    Text(formatTimestamp(last.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = { showDetails = !showDetails }) {
+                    Text(stringResource(if (showDetails) R.string.hide_details else R.string.sync_details))
+                }
+            }
+            if (showDetails) {
+                SelectionContainer { Text(SyncRunner.plainText(last.message), style = MaterialTheme.typography.bodyMedium) }
+                Text(stringResource(R.string.sync_copy_hint), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
 /** One card for the village: name, Town Hall (with its picture), the next finish, the sync button and when it last ran. */
 @Composable
-private fun VillageOverviewCard(
+internal fun VillageOverviewCard(
     model: WidgetModel, last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit, onPickTheme: (String) -> Unit,
     selectedTag: String? = null,
 ) {
@@ -509,7 +566,6 @@ private fun VillageOverviewCard(
     val online = rememberOnlineProfile(selectedTag)
     var pickTheme by rememberSaveable { mutableStateOf(false) }
     val failed = last?.ok == false
-    var showDetails by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val autoSync = remember { com.killersparrow1.clashtrackers.sync.ClipboardAutoSync.enabled(context) }
     val density = LocalDensity.current
@@ -594,47 +650,7 @@ private fun VillageOverviewCard(
                 }
             }
             online?.let { ProfileTiles(it) }
-            if (failed) {
-                Text(stringResource(R.string.sync_failed), style = MaterialTheme.typography.titleMedium)
-                last?.let { SelectionContainer { Text(SyncRunner.plainText(it.message), style = MaterialTheme.typography.bodyMedium) } }
-                Text(stringResource(R.string.sync_retry_hint), style = MaterialTheme.typography.bodyMedium)
-            }
-            // The village is read from the clipboard automatically, so the button is only for a failed sync or when auto-sync is off.
-            if (failed || !autoSync) {
-                Button(
-                    onClick = onSync,
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
-                    shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
-                    contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
-                ) {
-                    if (busy) {
-                        LoadingIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    } else {
-                        Icon(painterResource(R.drawable.ic_sync), contentDescription = null, modifier = Modifier.size(ButtonDefaults.MediumIconSize))
-                    }
-                    Spacer(Modifier.size(8.dp))
-                    Text(
-                        stringResource(if (busy) R.string.syncing else if (failed) R.string.sync_retry else R.string.sync_from_clipboard),
-                        style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
-                    )
-                }
-            }
-            if (last != null && !failed) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.sync_last), style = MaterialTheme.typography.labelLarge)
-                        Text(formatTimestamp(last.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    TextButton(onClick = { showDetails = !showDetails }) {
-                        Text(stringResource(if (showDetails) R.string.hide_details else R.string.sync_details))
-                    }
-                }
-                if (showDetails) {
-                    SelectionContainer { Text(SyncRunner.plainText(last.message), style = MaterialTheme.typography.bodyMedium) }
-                    Text(stringResource(R.string.sync_copy_hint), style = MaterialTheme.typography.bodySmall)
-                }
-            }
+            if (failed || !autoSync || last != null) SyncFooter(last, busy, onSync)
         }
     }
 }
@@ -836,7 +852,7 @@ private fun StatTiles(model: WidgetModel) {
 }
 
 @Composable
-private fun StatTile(label: String, value: String, accent: androidx.compose.ui.graphics.Color, modifier: Modifier) {
+internal fun StatTile(label: String, value: String, accent: androidx.compose.ui.graphics.Color, modifier: Modifier) {
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
