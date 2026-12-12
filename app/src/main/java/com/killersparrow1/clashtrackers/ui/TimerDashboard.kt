@@ -356,7 +356,6 @@ private fun AccountSwitcherBar(
                                 tint = if (isMuted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
                             )
                         }
-                        if (selected) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     }
                     if (selected) {
                         Row(Modifier.padding(start = 66.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
