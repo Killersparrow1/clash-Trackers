@@ -26,6 +26,11 @@ import androidx.compose.runtime.setValue
 import com.killersparrow1.clashtrackers.core.RoadItem
 import com.killersparrow1.clashtrackers.core.RoadToMax
 import androidx.compose.foundation.Image
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -78,8 +83,7 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
     // The calculation walks every item of the game data, so it runs off the main thread instead of stalling a swipe to this page.
     // A village with a Builder Hall can switch between its two villages; the Builder Base is measured against the Builder Hall.
     val hasBb = remember(export) { export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) } != null }
-    var bbChoice by rememberSaveable { mutableStateOf(false) }
-    val bb = bbChoice && hasBb
+    val bb = RoadVillage.builderBase && hasBb
     val roadState by produceState<RoadToMax?>(null, export, data, bb) {
         value = export?.let { e -> withContext(Dispatchers.Default) { RoadToMaxCalc.compute(data, e, bb) } }
     }
@@ -96,12 +100,6 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
     val openGroup = rememberSaveable { mutableStateOf<String?>(null) }
     androidx.compose.runtime.CompositionLocalProvider(LocalRoadOpenGroup provides openGroup, LocalRoadBb provides bb) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (hasBb) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.FilterChip(selected = !bb, onClick = { bbChoice = false }, label = { Text(stringResource(R.string.road_home_village)) })
-                androidx.compose.material3.FilterChip(selected = bb, onClick = { bbChoice = true }, label = { Text(stringResource(R.string.filter_bb)) })
-            }
-        }
         CollapsibleCard(
             if (bb) stringResource(R.string.road_title_bb, road.townHall) else stringResource(R.string.road_title, road.townHall),
             "road_summary", alwaysOpen = true,
@@ -531,4 +529,73 @@ private fun oreText(t: RoadTotals): String {
     val starry = stringResource(R.string.ore_starry)
     return listOf(shiny to t.shinyOre, glowy to t.glowyOre, starry to t.starryOre)
         .filter { it.second > 0 }.joinToString("  ") { "${it.first} ${compact(it.second)}" }
+}
+
+/** Which village Road to max shows; set by the switch in the app header and read by the page. */
+object RoadVillage {
+    var builderBase by androidx.compose.runtime.mutableStateOf(false)
+}
+
+/**
+ * The Home Village / Builder Base switch for the header of the Road to max tab: a Material 3 segmented toggle whose two
+ * segments are the Town Hall and the Builder Hall pictures at the account's levels. Tap a segment, or swipe sideways on the
+ * switch (left for the Builder Base, right for the Home Village). Nothing is drawn unless there is [visible] reason and the
+ * account has a Builder Hall.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun RoadVillageSwitch(export: VillageExport?, visible: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val townHall = export?.townHallLevel
+    val builderHall = remember(export) { export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) } }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible && builderHall != null,
+        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(initialScale = 0.9f),
+        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.scaleOut(targetScale = 0.9f),
+    ) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val px = with(density) { 24.dp.roundToPx() }
+        val icons = remember { com.killersparrow1.clashtrackers.widget.WidgetIcons.get(context) }
+        val homePicture = remember(townHall) { icons.townHall(townHall, px)?.asImageBitmap() }
+        val builderPicture = remember(builderHall, MaxDataStore.version) { icons.bitmapForLevel(1000034, builderHall, px)?.asImageBitmap() }
+        val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+        fun choose(bb: Boolean) {
+            if (RoadVillage.builderBase == bb) return
+            RoadVillage.builderBase = bb
+            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+        }
+        var dragged by remember { mutableFloatStateOf(0f) }
+        val stepPx = with(density) { 20.dp.toPx() }
+        androidx.compose.material3.SingleChoiceSegmentedButtonRow(
+            Modifier.width(128.dp).pointerInput(Unit) {
+                detectHorizontalDragGestures(
+                    onDragStart = { dragged = 0f },
+                    onDragEnd = { dragged = 0f },
+                    onDragCancel = { dragged = 0f },
+                ) { change, amount ->
+                    change.consume()
+                    dragged += amount
+                    if (kotlin.math.abs(dragged) >= stepPx) {
+                        choose(dragged < 0)
+                        dragged = 0f
+                    }
+                }
+            },
+        ) {
+            listOf(false to homePicture, true to builderPicture).forEachIndexed { index, (bb, picture) ->
+                androidx.compose.material3.SegmentedButton(
+                    selected = RoadVillage.builderBase == bb,
+                    onClick = { choose(bb) },
+                    shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index, 2),
+                    icon = {},
+                    label = {
+                        if (picture != null) Image(picture, contentDescription = null, modifier = Modifier.size(24.dp))
+                    },
+                    modifier = Modifier.weight(1f).semantics {
+                        contentDescription = context.getString(if (bb) R.string.filter_bb else R.string.road_home_village)
+                    },
+                )
+            }
+        }
+    }
 }

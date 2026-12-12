@@ -334,11 +334,15 @@ fun ClashTrackersContent(
                     }
                 }, actions = {
                     // A fixed-width slot, so the bar never re-lays out when the controls come and go: the Timers page shows the
-                    // village controls (Gold Pass, B.O.B., account) here, right-aligned; the other pages leave it empty.
+                    // village controls (Gold Pass, B.O.B., account) here, right-aligned; Road to max shows its village switch; the rest leave it empty.
                     Box(Modifier.width(152.dp).padding(end = 12.dp), contentAlignment = Alignment.CenterEnd) {
                         SlideSwitcher(index = destination.ordinal, reduced = reduced) { i ->
                             if (Destination.entries[i] == Destination.TIMERS && accounts.isNotEmpty()) {
                                 HeaderVillageActions(accounts, selectedTag, state.export, onSelectAccount, onRenameAccount, onDeleteAccount)
+                            }
+                            // The Road to max tab only: the Home Village / Builder Base switch.
+                            if (Destination.entries[i] == Destination.PLAN) {
+                                RoadVillageSwitch(state.export, visible = pages[pager.currentPage.coerceIn(0, pages.size - 1)] == Page.PLAN_ROAD)
                             }
                         }
                     }
