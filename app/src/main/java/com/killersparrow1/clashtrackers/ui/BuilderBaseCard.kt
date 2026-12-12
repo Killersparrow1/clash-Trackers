@@ -155,17 +155,7 @@ internal fun BuilderBaseCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    online?.let { p ->
-                        Text(
-                            listOfNotNull(
-                                p.builderBaseLeague?.name?.takeIf { it.isNotBlank() } ?: stringResource(R.string.profile_no_league),
-                                p.clan?.name?.takeIf { it.isNotBlank() },
-                            ).joinToString(" · "),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                        )
-                    }
+                    online?.let { BuilderProfileLine(it) }
                 }
                 if (picture != null) {
                     Spacer12()
@@ -197,3 +187,29 @@ internal fun BuilderBaseCard(
 
 @Composable
 private fun Spacer12() = androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
+
+/** Builder Base league badge and name, then the clan badge and name; the badge is simply left out if its picture is not available. */
+@Composable
+private fun BuilderProfileLine(p: com.killersparrow1.clashtrackers.online.PlayerResponse) {
+    val league = p.builderBaseLeague?.name?.takeIf { it.isNotBlank() }
+    val slug = league?.lowercase()?.replace(Regex("[^a-z0-9]+"), "_")?.trim('_')
+    // ClashKing's art is tried under its likely folder names; the first one that loads is kept on the phone.
+    val badge = rememberRemoteImage(
+        *listOf("builder-base-league", "builder_base_league", "builder-base").map { dir ->
+            slug?.let { "https://assets.clashk.ing/leagues/$dir/$it.png" }
+        }.toTypedArray(),
+    )
+    val clanBadge = rememberRemoteImage(p.clan?.badgeUrls?.small, p.clan?.badgeUrls?.medium, p.clan?.badgeUrls?.large)
+    val grey = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        badge?.let { Image(it, contentDescription = null, modifier = Modifier.size(24.dp)) }
+        Text(league ?: stringResource(R.string.profile_no_league), style = MaterialTheme.typography.bodyMedium, color = grey)
+        Text("·", style = MaterialTheme.typography.bodyMedium, color = grey)
+        if (p.clan != null) {
+            clanBadge?.let { Image(it, contentDescription = null, modifier = Modifier.size(24.dp)) }
+            Text(p.clan.name, style = MaterialTheme.typography.bodyMedium, color = grey, maxLines = 1)
+        } else {
+            Text(stringResource(R.string.profile_no_clan), style = MaterialTheme.typography.bodyMedium, color = grey)
+        }
+    }
+}
