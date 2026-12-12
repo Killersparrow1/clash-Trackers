@@ -34,7 +34,9 @@ internal fun rememberOnlineProfile(selectedTag: String?): com.killersparrow1.cla
     val context = LocalContext.current
     LaunchedEffect(selectedTag, OnlineData.on) {
         OnlineData.load(context)
-        // Switching to another account always fetches its profile fresh; the other cards asking at the same moment share that one fetch.
+        // Switching to another account fetches its profile fresh, but only once you stay on it: tapping through accounts
+        // quickly cancels this wait for each one passed over, so nothing is fetched for them. Cards asking together share one fetch.
+        if (selectedTag != null && lastForcedTag != selectedTag) kotlinx.coroutines.delay(1_500)
         val switched = selectedTag != null && lastForcedTag != selectedTag
         if (switched) lastForcedTag = selectedTag
         if (OnlineData.on && selectedTag != null) OnlineData.refreshPlayer(context, selectedTag, force = switched)
