@@ -205,6 +205,24 @@ fun ClashTrackersContent(
             )
         }
     }
+    // On Road to max a sideways swipe changes the village (Home <-> Builder Base) before it changes the page.
+    val roadSwipeExport by androidx.compose.runtime.rememberUpdatedState(state.export)
+    val roadSwipeDensity = androidx.compose.ui.platform.LocalDensity.current
+    val roadSwipe = remember(pager) {
+        RoadSwipe(
+            active = {
+                pagesNow.getOrNull(pager.currentPage) == Page.PLAN_ROAD && kotlin.math.abs(pager.currentPageOffsetFraction) < 0.001f &&
+                    roadSwipeExport?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) } != null
+            },
+            thresholdPx = with(roadSwipeDensity) { 56.dp.toPx() },
+            onSwitched = {
+                hapticView.performHapticFeedback(
+                    if (android.os.Build.VERSION.SDK_INT >= 34) android.view.HapticFeedbackConstants.SEGMENT_TICK
+                    else android.view.HapticFeedbackConstants.CLOCK_TICK,
+                )
+            },
+        )
+    }
     var adviceTest by remember { mutableStateOf(false) }
     if (ScrollBlurAdvice.suggest || adviceTest) {
         val adviceContext = LocalContext.current
@@ -421,7 +439,7 @@ fun ClashTrackersContent(
                         ) {
                         androidx.compose.foundation.pager.HorizontalPager(
                             state = pager,
-                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerFade.value }.scrollBlur(pagerBlur),
+                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerFade.value }.scrollBlur(pagerBlur).nestedScroll(roadSwipe),
                             // The page you are on plus one each side stay composed, so a swipe or a skip never shows a blank page.
                             beyondViewportPageCount = 1,
                             flingBehavior = PagerDefaults.flingBehavior(
