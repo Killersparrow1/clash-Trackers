@@ -34,6 +34,7 @@ internal fun StatsPage(selectedTag: String?) {
     val context = LocalContext.current
     LaunchedEffect(selectedTag) {
         OnlineData.load(context)
+        if (OnlineData.on) selectedTag?.let { OnlineData.useCached(context, it) }
         selectedTag?.let { runCatching { OnlineData.refreshPlayer(context, it, force = OnlineData.player?.achievements.isNullOrEmpty() || OnlineData.player?.expLevel == 0) } }
     }
     val player = OnlineData.player?.takeIf { OnlineData.on }

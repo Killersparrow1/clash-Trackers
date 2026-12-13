@@ -34,6 +34,8 @@ internal fun rememberOnlineProfile(selectedTag: String?): com.killersparrow1.cla
     val context = LocalContext.current
     LaunchedEffect(selectedTag, OnlineData.on) {
         OnlineData.load(context)
+        // The saved copy of this account shows at once; the fresh answer replaces it when it arrives.
+        if (OnlineData.on && selectedTag != null) OnlineData.useCached(context, selectedTag)
         // Switching to another account fetches its profile fresh, but only once you stay on it: tapping through accounts
         // quickly cancels this wait for each one passed over, so nothing is fetched for them. Cards asking together share one fetch.
         if (selectedTag != null && lastForcedTag != selectedTag) kotlinx.coroutines.delay(10_000)

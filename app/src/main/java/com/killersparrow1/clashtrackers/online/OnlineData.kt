@@ -98,6 +98,29 @@ object OnlineData {
         clan = null; warLog = emptyList(); warLogPrivate = false; raid = null
     }
 
+    private fun key(tag: String?) = CocApi.normaliseTag(tag ?: "")
+
+    /**
+     * Shows the saved copy of [tag]'s profile (and its clan, raid and war log) at once, so switching accounts never
+     * blanks the cards while the fresh answer is on its way. Returns whether a saved copy was found.
+     */
+    fun useCached(c: Context, tag: String): Boolean {
+        load(c)
+        if (playerTag == tag && player != null) return true
+        val sp = p(c)
+        val saved = sp.getString("player_" + key(tag), null)
+            ?.let { runCatching { json.decodeFromString<PlayerResponse>(it) }.getOrNull() } ?: return false
+        player = saved; playerTag = tag
+        val ct = saved.clan?.tag?.let { key(it) }
+        if (ct == null) { clan = null; warLog = emptyList(); raid = null; return true }
+        if (clan?.tag != ct) {
+            clan = sp.getString("clan_$ct", null)?.let { runCatching { json.decodeFromString<ClanResponse>(it) }.getOrNull() }
+            warLog = sp.getString("war_log_$ct", null)?.let { runCatching { json.decodeFromString<List<WarLogEntry>>(it) }.getOrNull() } ?: emptyList()
+            raid = sp.getString("raid_$ct", null)?.let { runCatching { json.decodeFromString<RaidSeason>(it) }.getOrNull() }
+        }
+        return true
+    }
+
     private fun stale(c: Context, key: String, hours: Long, minutes: Long = 0) =
         System.currentTimeMillis() - p(c).getLong(key, 0L) >= (hours * 60L + minutes) * 60_000L - 60_000L
 
@@ -105,7 +128,7 @@ object OnlineData {
     suspend fun refreshPlayer(c: Context, tag: String, force: Boolean = false): CocClient.Result.Failed? {
         load(c)
         if (!OnlineKeyStore.enabled(c)) return null
-        if (!force && playerTag == tag && !stale(c, "player_at", 12)) return null
+        if (!force && playerTag == tag && !stale(c, "player_at_" + key(tag), 12)) return null
         return when (val r = CocClient.playerFull(c, tag)) {
             is CocClient.Result.Ok -> {
                 player = r.value; playerTag = tag; offline = false
@@ -114,7 +137,9 @@ object OnlineData {
                 leaderMode = OnlineKeyStore.leaderMode(c)
                 if (r.value.clan == null) { clan = null; warLog = emptyList(); raid = null }
                 p(c).edit().putString("player", json.encodeToString(r.value)).putString("player_tag", tag)
-                    .putLong("player_at", System.currentTimeMillis()).apply()
+                    .putLong("player_at", System.currentTimeMillis())
+                    .putString("player_" + key(tag), json.encodeToString(r.value))
+                    .putLong("player_at_" + key(tag), System.currentTimeMillis()).apply()
                 null
             }
             is CocClient.Result.Failed -> { offline = true; r }
@@ -144,17 +169,19 @@ object OnlineData {
         load(c)
         if (!OnlineKeyStore.enabled(c)) return null
         val tag = OnlineKeyStore.warClan(c) ?: return null
-        val sameClan = clan?.tag == CocApi.normaliseTag(tag)
+        val ck = key(tag)
+        val sameClan = clan?.tag == ck
         val wantLog = if (leaderMode) 50 else 6
         val logTooShort = leaderMode && warLog.size < 50 && !warLogPrivate && p(c).getInt("war_log_limit", 0) < 50
-        val clanDue = force || !sameClan || stale(c, "clan_at", 0, 30)
-        val raidDue = force || !sameClan || stale(c, "raid_at", if (raid?.state == "ongoing") 0 else 24, if (raid?.state == "ongoing") 30 else 0)
-        val logDue = force || !sameClan || logTooShort || stale(c, "war_log_at", 6, 0)
+        val clanDue = force || !sameClan || stale(c, "clan_at_$ck", 0, 30)
+        val raidDue = force || !sameClan || stale(c, "raid_at_$ck", if (raid?.state == "ongoing") 0 else 24, if (raid?.state == "ongoing") 30 else 0)
+        val logDue = force || !sameClan || logTooShort || stale(c, "war_log_at_$ck", 6, 0)
         if (!clanDue && !raidDue && !logDue) return null
         val edit = p(c).edit()
         var failure: CocClient.Result.Failed? = null
         if (clanDue) when (val r = CocClient.clan(c, tag)) {
-            is CocClient.Result.Ok -> { clan = r.value; edit.putString("clan", json.encodeToString(r.value)).putLong("clan_at", System.currentTimeMillis()) }
+            is CocClient.Result.Ok -> { clan = r.value; edit.putString("clan", json.encodeToString(r.value)).putLong("clan_at", System.currentTimeMillis())
+                edit.putString("clan_$ck", json.encodeToString(r.value)).putLong("clan_at_$ck", System.currentTimeMillis()) }
             is CocClient.Result.Failed -> failure = r
         }
         if (logDue) when (val r = CocClient.warLog(c, tag, wantLog)) {
@@ -162,17 +189,20 @@ object OnlineData {
                 warLog = r.value.items; warLogPrivate = false
                 edit.putString("war_log", json.encodeToString(r.value.items)).putBoolean("war_log_private", false)
                     .putInt("war_log_limit", wantLog).putLong("war_log_at", System.currentTimeMillis())
+                    .putString("war_log_$ck", json.encodeToString(r.value.items)).putLong("war_log_at_$ck", System.currentTimeMillis())
             }
             is CocClient.Result.Failed -> if (r.error == CocApi.Error.PrivateLog) {
                 warLog = emptyList(); warLogPrivate = true
                 edit.putBoolean("war_log_private", true).remove("war_log").putLong("war_log_at", System.currentTimeMillis())
+                    .remove("war_log_$ck").putLong("war_log_at_$ck", System.currentTimeMillis())
             } else if (failure == null) failure = r
         }
         if (raidDue) when (val r = CocClient.raid(c, tag)) {
             is CocClient.Result.Ok -> {
                 raid = r.value
-                if (r.value != null) edit.putString("raid", json.encodeToString(r.value)) else edit.remove("raid")
-                edit.putLong("raid_at", System.currentTimeMillis())
+                if (r.value != null) edit.putString("raid", json.encodeToString(r.value)).putString("raid_$ck", json.encodeToString(r.value))
+                else edit.remove("raid").remove("raid_$ck")
+                edit.putLong("raid_at", System.currentTimeMillis()).putLong("raid_at_$ck", System.currentTimeMillis())
             }
             is CocClient.Result.Failed -> if (failure == null) failure = r
         }
