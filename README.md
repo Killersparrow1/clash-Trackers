@@ -76,10 +76,14 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 - **Stat tiles and totals**: builders busy, next free builder, next lab, and the total builder and lab time left.
 - **Sync on open**: copy your village in Clash of Clans (**Settings > Data Export > Copy**) and open the app. Only a real village export is used, and each export once.
 - **Multiple accounts**: every export carries a player tag, so each tag becomes its own account with a switcher, rename and delete. Different widgets can show different accounts.
+- **Account button** at the top right: a picture of your choice (with a background colour, or one picked automatically from the picture). Tap it for the account list, or swipe it up or down to change account. The list has a bell per account to mute that account's alerts.
+- **Header icons** next to it: the Gold Pass (tap to set it) and B.O.B.'s Hut, which is hidden once you have the sixth builder.
+- **Builder Base card**: the first card on Timers is a pager. Swipe sideways between the **Home Village** and **Builder Base** cards (Builder Hall picture, builders busy, next free, Star Laboratory, Builder Base trophies, best trophies, versus wins, league and clan badges); the list below follows the village you are on.
+- **Sixth builder guide**: the B.O.B. card lists what is left to unlock the sixth builder (gear-ups, a Star Laboratory troop at level 18, a Builder Base defence, Battle Machine and Copter, B.O.B Control) and picks the quickest troop and defence.
 - **Gold Pass** (set once a month) for the things the export cannot tell, such as a job's full length for its progress bar.
 - **Calendar view**: a switch next to *Village upgrades* turns the cards into a timeline of every builder, lab and pet slot, with what Bedtime level up would start next after each running upgrade (up to 12 per slot, 3 weeks ahead). Pinch, or use **+ / −**, to zoom; zoomed in, hour labels appear.
 - **Max level on every card**: a line such as "Level 21 of 21 at Town Hall 16" shows the highest level the item can reach at your Town Hall, and when this upgrade gets it there.
-- **Open game** button and launcher shortcuts for Sync and Open game.
+- Launcher shortcuts for Sync and Open game.
 
 ### Boosts and potions
 - Home Village Builder Potion, Builder Bites, Study Soup, Research and Pet potions with the game's stacking rules, read straight from the export.
@@ -90,7 +94,8 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 ### Progress tab
 - **Road to max**: time and resources still needed to max your Town Hall, with a card for **Buildings, Defences, Crafted Defenses, Traps, Walls, Heroes, Troops, Spells, Siege Machines, Equipment and Pets**. Tap a card to open a grid of every item with its level, tap an item for its details (levels of each copy, time and cost left), or use the search box to find an item by name. An estimate from your export plus ClashKing's game data; potions, helpers, events and the Gold Pass are not counted.
 - **Bedtime level up**: set when you sleep and it lists what to start in each free builder, lab, pet, Builder Base builder or Star Laboratory slot so upgrades run through the night and finish after you wake.
-- A **Road to max widget** shows the same numbers on the home screen.
+- **Builder Base**: a Home Village / Builder Base switch in the top bar of Road to max (tap it, or swipe sideways; on that page a swipe changes the village before it changes the sub-tab) shows the same cards for the Builder Base, in Builder Gold and Builder Elixir.
+- A **Road to max widget** shows the same numbers on the home screen, for the Home Village or the Builder Base (chosen in its setup).
 - Bedtime level up and the Timers calendar include the Builder Base (builders, Battle Machine / Copter, Star Laboratory).
 
 ### How Road to max is calculated
@@ -109,7 +114,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 
 ### Online data (optional)
 - Off until you save your own key from the [Clash of Clans developer site](https://developer.clashofclans.com) in **Settings > Online data** (the screen lists the address to allow for the key). The key stays on the phone, is excluded from backups and is never logged.
-- With it on, the app reads your public profile and clan from the official game servers: a **profile card** on Timers (name, Town Hall, league, clan and a few key numbers), a **Stats** page under Progress, and on the Clash tab a **clan war** card, **Your war** (attacks left, stars, best destruction), the clan card with **recent wars**, and the **raid weekend** card. An optional **war reminder** warns before a war ends with attacks left.
+- With it on, the app reads your public profile and clan from the official game servers: a **profile card** on Timers (name, Town Hall, league, clan and a few key numbers; it refreshes when you change account, after a short pause), a **Stats** page under Progress, and on the Clash tab a **clan war** card, **Your war** (attacks left, stars, best destruction), the clan card with **recent wars**, and the **raid weekend** card. An optional **war reminder** warns before a war ends with attacks left.
 - **Stats** is one scrolling list: your experience level at the top, then Home Village, Builder Base and Clan Capital achievements with their stars, a tick when completed and a progress bar when not.
 - **Pull down to refresh** the online data on any of these screens. For a new install, a short transparent guide shows the gesture a few times at random, then never again.
 - If the servers cannot be reached (or the game is in maintenance) the app shows the last saved data and says so. Nothing here changes how timers are calculated; village data still comes from the export.
@@ -123,7 +128,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 ### Widgets
 - **Three styles** per widget: **List** (a progress bar per timer), **Grid** (progress rings with the building icon) and **Minimal** (black, dot-matrix, one red accent).
 - **Five widgets**: **Timers** (the full list or grid), **Next up**, **Road to max**, **Clan war** and **Trophies and league** (the last two need Online data). The picker shows a preview of each.
-- **Next up** shows the job that finishes first, with a live countdown and the time it ends, for one account or, with **Multi**, one row per registered account in a scrolling list. Choose what it follows (builders, Laboratory, pets, Builder Base). Its width stops at about four columns.
+- **Next up** shows the job that finishes first, with a live countdown and the time it ends, for one account or, with **Multi**, one row per registered account in a scrolling list, with a progress ring around the icon. Choose what it follows (builders, Laboratory, pets, Builder Base). Its width stops at about four columns.
 - **Five themes**: Material You, Classic, Dark, Material dark and Light, set as a default in Settings and overridable per widget (Minimal keeps its own look).
 - Live per-second countdowns, scrolling at any size, goblin badges, helper assignment (Builder's Apprentice and Lab Assistant) with predicted finish times, and exact alarms for re-rendering at completion edges.
 - A picker asks which account each widget should show. The Grid style shows idle slots too, like the List.
