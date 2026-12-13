@@ -6,16 +6,58 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+Changes on `dev` since 4.2.0.
+
+### Added
+
+- **Builder Base card:** the first card on the Timers tab is now a pager with the Home Village and a Builder Base card (Builder Hall picture and level, builders busy, next free, Star Laboratory, Builder Base trophies, best trophies and versus wins, league badge and clan badge). Swipe between them; the list below filters to the village you are on, with a light click-and-tick haptic when a card settles.
+- **Road to max for the Builder Base:** the same cards, percentages and item sheets for the Builder Base (Builder Gold and Builder Elixir with their own pictures). A Material 3 switch in the header, with the Town Hall and Builder Hall pictures, changes village by tap or sideways swipe; on that page a swipe changes the village first and only then moves to the next or previous sub-tab.
+- **Road to max widget:** the setup screen chooses Home Village or Builder Base.
+- **Account profile button:** a choice of pictures, a background colour (or automatic from the picture), and a per-account alert bell in the account list.
+- Next up widget: a progress ring around the icon, and Multi rows use the List progress bar.
+- **Header:** the account button replaces the game button, with the Gold Pass and B.O.B. icons beside it at the same size. Swipe the account button up or down to change account (with a haptic tick), or tap it for the list.
+- The profile refreshes by itself when you change account, after a 10 second pause so quick flicking through accounts does not fetch each time.
+- Clan Streak uses the game's flaming shield picture.
+
+### Changed
+
+- Bedtime level up shows Builder Gold and Builder Elixir pictures for Builder Base and Star Laboratory costs.
+
+### Fixed
+
+- The sixth builder guide skipped troops whose game data lists fewer than 18 levels (so it suggested Barbarian 13/18 over a nearly maxed Night Witch). It now prices the missing levels like the last known one.
+- O.T.T.O.'s Outpost (and other items with an apostrophe in their name) showed no picture.
+- The profile button's picture no longer leaves a gap inside its outline.
+
+## [4.2.0] - 2026-12-11
+
 ### Added
 
 - **Next up widget, Multi:** one scrolling row per registered account, each with its next job, a live countdown and when it ends. Set it when you place the widget; its width stops at about four columns.
 - **Alert tap setting:** Settings > Notifications decides whether tapping a finish alert opens Clash of Clans or this app (the alert's button opens the other one).
-- **Online data (optional, your own API key):** profile card, Stats page (achievements per village, with the profile level), clan war, Your war, recent wars, raid weekend, an optional war reminder, and the Clan war and Trophies and league widgets. Pull down to refresh; a short guide shows the gesture a few times on a new install. Uses the official game API through the RoyaleAPI proxy, which is now credited in About.
-- Widget picker previews for Next up, Clan war and Trophies; new default sizes for the widgets.
 - The Grid widget shows idle slots like the List.
 - Support diagnostics report: device state, alert sound details (channels, Do Not Disturb, volumes), widget drawing and icon checks, the Shizuku watcher and the game install. No player tag, name or clipboard text.
 - Release versions are Major.Minor.Patch, chosen with `[major]` or `[minor]` in the merge commit.
 - The "Sync" shortcut on the app icon is now created by the app itself.
+
+### Changed
+
+- Stats shows completed achievements with the widget's green tick and three stars; the "Your war" card follows the app look.
+- Shizuku auto-import text now says it needs wireless debugging (not root); the watcher stops counting as running if its clipboard calls keep failing.
+
+## [4.1] - 2026-12-09
+
+### Added
+
+- **Online data (optional, your own API key):** profile card, Stats page (achievements per village, with the profile level), clan war, Your war, recent wars, raid weekend, an optional war reminder, and the Clan war and Trophies and league widgets. Pull down to refresh; a short guide shows the gesture a few times on a new install. Uses the official game API through the RoyaleAPI proxy, which is now credited in About.
+- Widget picker previews for Next up, Clan war and Trophies; new default sizes for the widgets.
+
+## [4.0] - 2026-12-07
+
+Also covers the 2.x and 3.x releases, which were not logged one by one.
+
+### Added
+
 
 - Sub-tab and bottom-bar labels shrink to fit instead of breaking a word across two lines (large system text, large display size, wide fonts).
 
@@ -153,11 +195,6 @@ All notable changes to this project are listed here. The format is based on [Kee
 - The start-up screen no longer flashes a white icon before the animation.
 - The notification icon is the new stopwatch image.
 
-### Changed
-
-- Stats shows completed achievements with the widget's green tick and three stars; the "Your war" card follows the app look.
-- Shizuku auto-import text now says it needs wireless debugging (not root); the watcher stops counting as running if its clipboard calls keep failing.
-
 ## [1.0.2] - 2026-11-03
 
 ### Fixed
@@ -188,4 +225,8 @@ First release.
 - Notifications when a builder, the lab or the pet house is free.
 - Settings for boost strength, helper savings, helper interval and builder count.
 
+[Unreleased]: https://github.com/Killersparrow1/clash-Trackers/compare/CT4.2.0...dev
+[4.2.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.2.0
+[4.1]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.1
+[4.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.0
 [1.0.2]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/v1.0.2
