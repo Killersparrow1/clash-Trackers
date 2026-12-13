@@ -375,7 +375,7 @@ fun ClashTrackersContent(
                             ShortNavigationBarItem(
                                 selected = destination == entry,
                                 onClick = { navigate(entry) },
-                                icon = { Icon(painterResource(entry.icon), contentDescription = null) },
+                                icon = { Icon(painterResource(entry.icon), contentDescription = null, modifier = Modifier.size(28.dp)) },
                                 label = { Text(stringResource(entry.labelRes)) },
                             )
                         }
@@ -395,7 +395,7 @@ fun ClashTrackersContent(
                             NavigationRailItem(
                                 selected = destination == entry,
                                 onClick = { navigate(entry) },
-                                icon = { Icon(painterResource(entry.icon), contentDescription = null) },
+                                icon = { Icon(painterResource(entry.icon), contentDescription = null, modifier = Modifier.size(28.dp)) },
                                 label = { Text(stringResource(entry.labelRes)) },
                             )
                         }
