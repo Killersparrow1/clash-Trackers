@@ -5,6 +5,8 @@ package com.killersparrow1.clashtrackers.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -583,10 +585,10 @@ fun RoadVillageSwitch(export: VillageExport?, visible: Boolean) {
             },
         ) {
             listOf(false to homePicture, true to builderPicture).forEachIndexed { index, (bb, picture) ->
-                androidx.compose.material3.SegmentedButton(
+                SegmentedButton(
                     selected = RoadVillage.builderBase == bb,
                     onClick = { choose(bb) },
-                    shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index, 2),
+                    shape = SegmentedButtonDefaults.itemShape(index, 2),
                     icon = {},
                     label = {
                         if (picture != null) Image(picture, contentDescription = null, modifier = Modifier.size(24.dp))
