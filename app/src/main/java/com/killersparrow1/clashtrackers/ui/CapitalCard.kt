@@ -30,6 +30,15 @@ internal fun capitalContribution(p: PlayerResponse): Int =
         ?: p.achievements.firstOrNull { it.village == "clanCapital" && it.name.equals("Most Valuable Clanmate", ignoreCase = true) }?.value
         ?: 0
 
+/** ClashKing names the files leagues/capital-leagues/<name>.png, the game's roman numerals written as digits ("bronze_league_3", "legend_league"). */
+internal fun capitalLeagueUrl(name: String?): String? {
+    val parts = name?.trim()?.lowercase()?.split(Regex("\\s+"))?.takeIf { it.isNotEmpty() && it[0].isNotBlank() } ?: return null
+    val roman = mapOf("i" to "1", "ii" to "2", "iii" to "3")
+    val tier = roman[parts.last()]
+    val slug = (if (tier != null) parts.dropLast(1) + tier else parts).joinToString("_").replace(Regex("[^a-z0-9]+"), "_").trim('_')
+    return "https://assets.clashk.ing/leagues/capital-leagues/$slug.png"
+}
+
 /**
  * The third card of the first-card pager, like the game's Clan Capital tab: the clan, its Capital league, the Capital Hall level and
  * what the player has given to the Capital. It needs Online data and a clan; without them the pager has no such page.
@@ -41,6 +50,8 @@ internal fun CapitalCard(p: PlayerResponse, modifier: Modifier = Modifier) {
     LaunchedEffect(p.clan?.tag) { runCatching { OnlineData.refreshClan(context) } }
     val clan = OnlineData.clan?.takeIf { it.tag.equals(p.clan?.tag, ignoreCase = true) }
     val clanBadge = rememberRemoteImage(p.clan?.badgeUrls?.small, p.clan?.badgeUrls?.medium, p.clan?.badgeUrls?.large)
+    val leagueName = clan?.capitalLeague?.name?.takeIf { it.isNotBlank() }
+    val leagueBadge = rememberRemoteImage(capitalLeagueUrl(leagueName))
     val hall = clan?.clanCapital?.capitalHallLevel?.takeIf { it > 0 }
     val grey = MaterialTheme.colorScheme.onSurfaceVariant
     Card(
@@ -59,16 +70,15 @@ internal fun CapitalCard(p: PlayerResponse, modifier: Modifier = Modifier) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         clanBadge?.let { Image(it, contentDescription = null, modifier = Modifier.size(24.dp)) }
                         Text(p.clan?.name.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = grey, maxLines = 1)
-                        clan?.capitalLeague?.name?.takeIf { it.isNotBlank() }?.let {
+                        leagueName?.let {
                             Text("·", style = MaterialTheme.typography.bodyMedium, color = grey)
                             Text(it, style = MaterialTheme.typography.bodyMedium, color = grey, maxLines = 1)
                         }
                     }
                 }
-                Image(
-                    androidx.compose.ui.res.painterResource(R.drawable.game_capital_trophy), contentDescription = null,
-                    modifier = Modifier.size(64.dp),
-                )
+                // The clan's Capital league picture from ClashKing, or the Capital trophy while it loads or is missing.
+                if (leagueBadge != null) Image(leagueBadge, contentDescription = null, modifier = Modifier.size(72.dp))
+                else Image(androidx.compose.ui.res.painterResource(R.drawable.game_capital_trophy), contentDescription = null, modifier = Modifier.size(64.dp))
             }
             val contributed = capitalContribution(p)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
