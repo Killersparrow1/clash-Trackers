@@ -145,7 +145,7 @@ internal fun BuilderBaseCard(
     val starLabText = starLab?.let { Countdown.text(it.remaining, dayUnit) } ?: stringResource(R.string.stat_free_now)
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(
             containerColor = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
