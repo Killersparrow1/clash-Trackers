@@ -14,6 +14,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import com.killersparrow1.clashtrackers.core.Bedtime
+import com.killersparrow1.clashtrackers.online.CocApi
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -85,10 +90,41 @@ internal fun CapitalCard(p: PlayerResponse, modifier: Modifier = Modifier) {
                 else if (leagueBadge != null) Image(leagueBadge, contentDescription = null, modifier = Modifier.size(72.dp))
                 else Image(androidx.compose.ui.res.painterResource(R.drawable.game_capital_trophy), contentDescription = null, modifier = Modifier.size(64.dp))
             }
+            // The raid weekend (the same data as the Clash tab's raid card): where it stands, then your share and the clan's.
+            val raid = OnlineData.raid
+            val now = remember { System.currentTimeMillis() }
+            val end = raid?.let { CocApi.parseTime(it.endTime) }
+            val ongoing = raid != null && raid.state == "ongoing" && end != null && end > now
+            if (raid != null) {
+                Text(
+                    if (ongoing && end != null) stringResource(R.string.raid_ongoing) + " · " + stringResource(R.string.war_ends_in, Bedtime.durationLabel((end - now).coerceAtLeast(0)))
+                    else stringResource(R.string.raid_finished),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 14.dp, vertical = 10.dp),
+                )
+            }
             val contributed = capitalContribution(p)
+            val looted = p.achievements.firstOrNull { it.village == "clanCapital" && it.name.equals("Aggressive Capitalism", ignoreCase = true) }?.value ?: 0
+            val clanHouse = rememberRemoteImage("https://assets.clashk.ing/capital-base/clan-houses/Building_CC_Clan_House.png")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (contributed > 0) Tile(R.drawable.game_capital_gold, stringResource(R.string.capital_contribution), nf.format(contributed), Modifier.weight(1f))
-                hall?.let { Tile(R.drawable.game_clan_castle, stringResource(R.string.capital_hall_tile), it.toString(), Modifier.weight(1f)) }
+                if (contributed > 0) PictureTile(clanHouse, R.drawable.game_capital_gold, stringResource(R.string.capital_contribution), nf.format(contributed), Modifier.weight(1f))
+                if (looted > 0) Tile(R.drawable.game_capital_gold, stringResource(R.string.capital_looted_total), nf.format(looted), Modifier.weight(1f))
+            }
+            val mine = raid?.members?.firstOrNull { it.name == p.name }
+            if (mine != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Tile(R.drawable.game_raid_attack, stringResource(R.string.capital_your_attacks), "${mine.attacks} / ${mine.attackLimit + mine.bonusAttackLimit}", Modifier.weight(1f))
+                    Tile(R.drawable.game_capital_gold, stringResource(R.string.capital_your_loot), nf.format(mine.capitalResourcesLooted), Modifier.weight(1f))
+                }
+            }
+            if (raid != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Tile(R.drawable.game_capital_gold, stringResource(R.string.capital_clan_loot), nf.format(raid.capitalTotalLoot), Modifier.weight(1f))
+                    Tile(R.drawable.game_raid_attack, stringResource(R.string.raid_raids), nf.format(raid.raidsCompleted), Modifier.weight(1f))
+                    Tile(R.drawable.game_capital_trophy, stringResource(R.string.raid_districts), nf.format(raid.enemyDistrictsDestroyed), Modifier.weight(1f))
+                }
             }
         }
     }

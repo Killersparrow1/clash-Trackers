@@ -18,8 +18,8 @@ Changes on `dev` since 4.2.0.
 - **Header:** the account button replaces the game button, with the Gold Pass and B.O.B. icons beside it at the same size. Swipe the account button up or down to change account (with a haptic tick), or tap it for the list.
 - The profile refreshes by itself when you change account, after a 10 second pause so quick flicking through accounts does not fetch each time.
 - Builders busy, next free builder and next lab moved from under the first card into the Home Village card (as on the Builder Base card), and the Home, Builder Base and Clan Capital cards are now the same height.
-- Builder Base trophies use the game's hammer picture instead of the cup.
-- **Clan Capital card:** a third card in the Timers pager (with Online data and a clan): Capital Hall level, the clan's Capital league (with its badge), the Capital Hall picture and what you have contributed.
+- Builder Base trophies use the game's hammer picture instead of the cup, and a League tile with the league medal sits beside them, as in the game.
+- **Clan Capital card:** a third card in the Timers pager (with Online data and a clan): Capital Hall level, the clan's Capital league (with its badge), the Capital Hall picture, what you have contributed (with the Clan House picture), what you have looted in total, and the raid weekend: its state and time left, your attacks and loot, and the clan's loot, raids and districts.
 - Clan Streak uses the game's flaming shield picture.
 
 ### Changed

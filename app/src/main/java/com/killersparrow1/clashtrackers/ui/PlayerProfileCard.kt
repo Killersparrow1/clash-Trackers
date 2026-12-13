@@ -112,18 +112,22 @@ internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerRespo
 @Composable
 internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse) {
     val nf = NumberFormat.getIntegerInstance()
+    // As in the game: the league medal, then the trophies and the all-time best with the Builder Base hammer.
+    val leagueName = p.builderBaseLeague?.name?.takeIf { it.isNotBlank() }
+    val medal = rememberRemoteImage(builderLeagueUrl(leagueName))
     val tiles = buildList {
         if (p.builderBaseTrophies > 0) add(Triple(R.drawable.game_builder_trophy, R.string.profile_trophies, nf.format(p.builderBaseTrophies)))
         if (p.bestBuilderBaseTrophies > 0) add(Triple(R.drawable.game_builder_trophy, R.string.profile_best, nf.format(p.bestBuilderBaseTrophies)))
         if (p.versusBattleWins > 0) add(Triple(R.drawable.game_sword, R.string.profile_versus_wins, nf.format(p.versusBattleWins)))
     }
-    if (tiles.isNotEmpty()) {
+    if (tiles.isNotEmpty() || leagueName != null) {
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             maxItemsInEachRow = 3,
         ) {
+            leagueName?.let { PictureTile(medal, null, stringResource(R.string.profile_league), it, Modifier.weight(1f)) }
             tiles.forEach { (icon, label, value) -> Tile(icon, stringResource(label), value, Modifier.weight(1f)) }
         }
     }
@@ -155,6 +159,21 @@ internal fun PlayerProfileCard(selectedTag: String?) {
             }
         }
         ProfileTiles(p)
+    }
+}
+
+/** A tile whose icon is a picture loaded from the web; [fallback] (a drawable) stands in until it arrives or if it is missing. */
+@Composable
+internal fun PictureTile(picture: androidx.compose.ui.graphics.ImageBitmap?, fallback: Int?, label: String, value: String, modifier: Modifier) {
+    Surface(modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (picture != null) Image(picture, contentDescription = null, modifier = Modifier.size(20.dp))
+                else if (fallback != null) Image(painterResource(fallback), contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
+            Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        }
     }
 }
 

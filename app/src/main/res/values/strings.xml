@@ -792,4 +792,9 @@
     <string name="capital_hall">Capital Hall %1$d</string>
     <string name="capital_contribution">Contributed</string>
     <string name="capital_hall_tile">Capital Hall</string>
+    <string name="profile_league">League</string>
+    <string name="capital_looted_total">Looted in total</string>
+    <string name="capital_your_attacks">Your attacks</string>
+    <string name="capital_your_loot">Your loot</string>
+    <string name="capital_clan_loot">Clan loot</string>
 </resources>
