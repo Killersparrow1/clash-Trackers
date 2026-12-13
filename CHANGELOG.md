@@ -22,6 +22,7 @@ Changes on `dev` since 4.2.0.
 
 ### Changed
 
+- The start-up animation is cut to about 1.2 seconds (it was about 3).
 - Bedtime level up shows Builder Gold and Builder Elixir pictures for Builder Base and Star Laboratory costs.
 
 ### Fixed
