@@ -214,7 +214,7 @@ internal fun FloatingTabBar(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Icon(painterResource(item.icon), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+                        Icon(painterResource(item.icon), contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
                         FitText(stringResource(item.label), style = MaterialTheme.typography.labelSmall, color = tint)
                     }
                 }
