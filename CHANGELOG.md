@@ -21,6 +21,7 @@ Changes on `dev` since 4.2.0.
 
 ### Changed
 
+- New bottom-bar icons (home with a stopwatch, bar chart with a trend arrow, crossed swords, gear with a hammer).
 - The start-up animation is cut to about 1.2 seconds (it was about 3).
 - Bedtime level up shows Builder Gold and Builder Elixir pictures for Builder Base and Star Laboratory costs.
 
