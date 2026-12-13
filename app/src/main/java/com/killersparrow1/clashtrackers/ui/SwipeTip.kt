@@ -56,7 +56,10 @@ private class BubbleShape(private val tailFromEnd: Dp, private val tailHeight: D
         val th = with(density) { tailHeight.toPx() }
         val tw = th * 1.6f
         val r = with(density) { corner.toPx() }
-        val cx = (size.width - with(density) { tailFromEnd.toPx() }).coerceIn(r + tw / 2, size.width - r - tw / 2)
+        // The first frame can be measured at zero width, where the range below would be empty (that crashed).
+        val lo = r + tw / 2
+        val hi = maxOf(lo, size.width - r - tw / 2)
+        val cx = (size.width - with(density) { tailFromEnd.toPx() }).coerceIn(lo, hi)
         val path = Path().apply {
             addRoundRect(androidx.compose.ui.geometry.RoundRect(Rect(0f, th, size.width, size.height), CornerRadius(r)))
             moveTo(cx - tw / 2, th + 1f)
