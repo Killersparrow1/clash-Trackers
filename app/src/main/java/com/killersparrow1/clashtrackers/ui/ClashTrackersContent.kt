@@ -302,6 +302,27 @@ fun ClashTrackersContent(
         RefreshHintStore.shown(refreshContext)
         hintOn = true
     }
+    // One-time note about the swipe gestures, on a calm moment of the Timers page, once the pull-down guide is not on screen.
+    var swipeTipOn by remember { mutableStateOf(false) }
+    var swipeTipTest by remember { mutableStateOf(false) }
+    var swipeTipChecked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (swipeTipChecked) return@LaunchedEffect
+        swipeTipChecked = true
+        if (!SwipeTipStore.shouldShow(refreshContext)) return@LaunchedEffect
+        kotlinx.coroutines.delay(6000)
+        snapshotFlow {
+            pages.getOrNull(pager.currentPage)?.dest == Destination.TIMERS && !setupOpen && !developerOpen && !passwordAsk &&
+                !ScrollBlurAdvice.suggest && !pullRefreshing && !hintOn && !maxedTest
+        }.first { it }
+        swipeTipOn = true
+    }
+    if (swipeTipOn || swipeTipTest) {
+        SwipeTipDialog {
+            if (swipeTipOn) SwipeTipStore.seen(refreshContext)
+            swipeTipOn = false; swipeTipTest = false
+        }
+    }
     // Tap the Settings tab 11 times within 4 seconds to open the hidden developer options.
     fun navigate(entry: Destination) {
         barState.show()
@@ -568,6 +589,6 @@ fun ClashTrackersContent(
             val who = accounts.firstOrNull { it.tag == selectedTag }?.displayName?.takeIf { it.isNotBlank() } ?: "Chief"
             VillageMaxedSheet(who, state.export?.townHallLevel ?: 1) { maxedTest = false }
         }
-        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true }, onTestWinterOffer = { winterOfferTest = true }, onTestRefreshHint = { developerOpen = false; navigate(Destination.TIMERS); hintTest = true })
+        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true }, onTestWinterOffer = { winterOfferTest = true }, onTestRefreshHint = { developerOpen = false; navigate(Destination.TIMERS); hintTest = true }, onTestSwipeTip = { swipeTipTest = true })
     }
 }

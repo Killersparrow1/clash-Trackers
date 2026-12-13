@@ -18,6 +18,7 @@ Changes on `dev` since 4.2.0.
 - **Header:** the account button replaces the game button, with the Gold Pass and B.O.B. icons beside it at the same size. Swipe the account button up or down to change account (with a haptic tick), or tap it for the list.
 - The profile refreshes by itself when you change account, after a 10 second pause so quick flicking through accounts does not fetch each time.
 - Clan Streak uses the game's flaming shield picture.
+- A one-time note about the swipe shortcuts (account button, and the village on Road to max).
 
 ### Changed
 
