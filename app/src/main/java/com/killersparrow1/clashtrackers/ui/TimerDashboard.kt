@@ -102,6 +102,9 @@ import com.killersparrow1.clashtrackers.core.WidgetModel
 import com.killersparrow1.clashtrackers.sync.SyncRunner
 import com.killersparrow1.clashtrackers.widget.WidgetIcons
 
+/** Grid items before the first timer card: connect banner, village pager, Gold Pass banner and the heading. */
+private const val LIST_START_ITEM = 4
+
 @Composable
 fun TimerDashboard(
     model: WidgetModel,
@@ -140,6 +143,13 @@ fun TimerDashboard(
     val shown = if (scrolling) settled.first else model
     val shownNow = if (scrolling) settled.second else now
     val timers = remember(shown, filter) { shown.timers(filter) }
+    // Tapping the "Next finish" bar of a card scrolls the list to that upgrade (the filter is set first, so it is in the list).
+    var jumpTo by remember { mutableStateOf<com.killersparrow1.clashtrackers.core.WidgetRow?>(null) }
+    LaunchedEffect(jumpTo, timers) {
+        val row = jumpTo ?: return@LaunchedEffect
+        val index = timers.indexOfFirst { it.row.name == row.name && it.row.finishAt == row.finishAt && it.row.jobKey == row.jobKey }
+        if (index >= 0) { jumpTo = null; gridState.animateScrollToItem(LIST_START_ITEM + index) }
+    }
 
     // Filters collapse when the list is pushed up and come back when it is pulled down (or at the very top).
     var filtersVisible by remember { mutableStateOf(true) }
@@ -182,6 +192,7 @@ fun TimerDashboard(
                         export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) },
                         onPage = { bb -> filter = if (bb) TimerFilter.BUILDER_BASE else TimerFilter.ALL },
                         export = export,
+                        onJump = { row, bb -> calendar = false; filter = if (bb) TimerFilter.BUILDER_BASE else TimerFilter.ALL; jumpTo = row },
                     )
                 }
             } else {
@@ -572,7 +583,8 @@ internal fun SyncFooter(last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit) 
 @Composable
 internal fun VillageOverviewCard(
     model: WidgetModel, last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit, onPickTheme: (String) -> Unit,
-    selectedTag: String? = null, modifier: Modifier = Modifier,
+    selectedTag: String? = null, modifier: Modifier = Modifier, export: VillageExport? = null,
+    onJump: (com.killersparrow1.clashtrackers.core.WidgetRow) -> Unit = {},
 ) {
     // With the online features on, the official profile is folded into this card (league, clan and the figures).
     val online = rememberOnlineProfile(selectedTag)
@@ -657,13 +669,15 @@ internal fun VillageOverviewCard(
                             .fillMaxWidth()
                             .clip(MaterialTheme.shapes.large)
                             .background(MaterialTheme.colorScheme.primaryContainer)
+                            .clickable { onJump(next.row) }
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                     )
                 }
             }
             // Builders busy, next free builder and next lab live in the card, as on the Builder Base card.
             StatTiles(model, compact = true)
-            online?.let { ProfileTiles(it) }
+            val roadText = rememberRoadPercent(export, false)
+            online?.let { ProfileTiles(it, roadText) }
             if (failed || !autoSync || last != null) SyncFooter(last, busy, onSync)
         }
     }

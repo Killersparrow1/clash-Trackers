@@ -87,7 +87,7 @@ internal fun LeagueBadge(p: com.killersparrow1.clashtrackers.online.PlayerRespon
 
 /** The figures as icon tiles; a figure that is zero or missing is left out. Also the "old data" line when the servers could not be reached. */
 @Composable
-internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse) {
+internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse, roadToMax: String? = null) {
     val nf = NumberFormat.getIntegerInstance()
     // As in the game: the current ranked league with its medal first.
     val leagueName = p.leagueTier?.name?.takeIf { it.isNotBlank() }
@@ -98,6 +98,8 @@ internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerRespo
         if (p.warStars > 0) add(Triple(R.drawable.game_war_star, R.string.profile_war_stars, nf.format(p.warStars)))
         if (p.donations > 0) add(Triple(R.drawable.game_donated, R.string.profile_donated, nf.format(p.donations)))
         if (p.donationsReceived > 0) add(Triple(R.drawable.game_received, R.string.profile_received, nf.format(p.donationsReceived)))
+        if (p.expLevel > 0) add(Triple(R.drawable.game_xp, R.string.profile_xp_level, p.expLevel.toString()))
+        roadToMax?.let { add(Triple(R.drawable.road_builders, R.string.profile_road_to_max, it)) }
     }
     if (tiles.isNotEmpty() || leagueName != null) {
         FlowRow(

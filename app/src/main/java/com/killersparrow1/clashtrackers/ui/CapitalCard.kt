@@ -92,7 +92,7 @@ internal fun CapitalCard(p: PlayerResponse, modifier: Modifier = Modifier) {
             }
             // The raid weekend (the same data as the Clash tab's raid card): where it stands, then your share and the clan's.
             val raid = OnlineData.raid
-            val now = remember { System.currentTimeMillis() }
+            val now = remember { System.currentTimeMillis() / 1000 } // the game times are epoch seconds
             val end = raid?.let { CocApi.parseTime(it.endTime) }
             val ongoing = raid != null && raid.state == "ongoing" && end != null && end > now
             if (raid != null) {
@@ -119,6 +119,17 @@ internal fun CapitalCard(p: PlayerResponse, modifier: Modifier = Modifier) {
                     Tile(R.drawable.game_capital_gold, stringResource(R.string.capital_your_loot), nf.format(mine.capitalResourcesLooted), Modifier.weight(1f))
                 }
             }
+            // The clan's Capital: its points and built districts, and when the next raid weekend opens.
+            val points = clan?.clanCapitalPoints ?: 0
+            val districts = clan?.clanCapital?.districts?.size ?: 0
+            val nextRaid = if (ongoing) null else nextRaidWeekendStart(now)
+            if (points > 0 || districts > 0 || nextRaid != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (points > 0) Tile(R.drawable.game_capital_trophy, stringResource(R.string.capital_points), nf.format(points), Modifier.weight(1f))
+                    if (districts > 0) PictureTile(hallPicture, R.drawable.game_capital_trophy, stringResource(R.string.capital_districts_built), districts.toString(), Modifier.weight(1f))
+                    nextRaid?.let { Tile(R.drawable.game_raid_attack, stringResource(R.string.capital_next_raid), Bedtime.durationLabel((it - now).coerceAtLeast(0)), Modifier.weight(1f)) }
+                }
+            }
             if (raid != null) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Tile(R.drawable.game_capital_gold, stringResource(R.string.capital_clan_loot), nf.format(raid.capitalTotalLoot), Modifier.weight(1f))
@@ -128,4 +139,14 @@ internal fun CapitalCard(p: PlayerResponse, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/** Raid weekends open on Friday 07:00 UTC; the next start as epoch seconds (now is epoch seconds too). */
+internal fun nextRaidWeekendStart(now: Long): Long {
+    val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = now * 1000 }
+    c.set(java.util.Calendar.HOUR_OF_DAY, 7); c.set(java.util.Calendar.MINUTE, 0); c.set(java.util.Calendar.SECOND, 0); c.set(java.util.Calendar.MILLISECOND, 0)
+    val daysAhead = (java.util.Calendar.FRIDAY - c.get(java.util.Calendar.DAY_OF_WEEK) + 7) % 7
+    c.add(java.util.Calendar.DAY_OF_MONTH, daysAhead)
+    if (c.timeInMillis <= now * 1000) c.add(java.util.Calendar.DAY_OF_MONTH, 7)
+    return c.timeInMillis / 1000
 }

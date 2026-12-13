@@ -132,7 +132,11 @@ data class ClanMember(
 
 /** The `clanCapital` part of a clan: the Capital Hall level. */
 @Serializable
-data class ClanCapitalInfo(val capitalHallLevel: Int = 0)
+data class ClanCapitalInfo(val capitalHallLevel: Int = 0, val districts: List<CapitalDistrict> = emptyList())
+
+/** One built district of the Clan Capital (the Capital Peak is one of them). */
+@Serializable
+data class CapitalDistrict(val id: Int = 0, val name: String = "", val districtHallLevel: Int = 0)
 
 @Serializable
 data class ClanResponse(
@@ -140,6 +144,7 @@ data class ClanResponse(
     val name: String = "",
     val badgeUrls: IconUrls? = null,
     val clanLevel: Int = 0,
+    val clanCapitalPoints: Int = 0,
     val members: Int = 0,
     val warWins: Int = 0,
     val warLosses: Int = 0,

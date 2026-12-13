@@ -10,6 +10,7 @@ Changes on `dev` since 4.2.0.
 
 ### Added
 
+- **Cards:** XP level and Road to max tiles on the Home Village card; Capital points, districts built and a next raid countdown on the Clan Capital card; tapping the Next finish bar scrolls the list to that upgrade.
 - **Builder Base card:** Battle Machine and Battle Copter levels (with their pictures) and the Builder Base Road to max progress as tiles.
 - **Account cache:** every account keeps its last loaded profile, clan, war log and raid weekend, so switching accounts shows them at once and refreshes in the background.
 - **Builder Base card:** the first card on the Timers tab is now a pager with the Home Village and a Builder Base card (Builder Hall picture and level, builders busy, next free, Star Laboratory, Builder Base trophies, best trophies and versus wins, league badge and clan badge). Swipe between them; the list below filters to the village you are on, with a light click-and-tick haptic when a card settles.
@@ -33,6 +34,7 @@ Changes on `dev` since 4.2.0.
 
 ### Fixed
 
+- The Clan Capital card always said "Last raid weekend", even while a raid weekend was running; it now shows the countdown.
 - The sixth builder guide skipped troops whose game data lists fewer than 18 levels (so it suggested Barbarian 13/18 over a nearly maxed Night Witch). It now prices the missing levels like the last known one.
 - O.T.T.O.'s Outpost (and other items with an apostrophe in their name) showed no picture.
 - The profile button's picture no longer leaves a gap inside its outline.
