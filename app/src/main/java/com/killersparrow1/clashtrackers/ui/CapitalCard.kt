@@ -53,6 +53,8 @@ internal fun CapitalCard(p: PlayerResponse, modifier: Modifier = Modifier) {
     val leagueName = clan?.capitalLeague?.name?.takeIf { it.isNotBlank() }
     val leagueBadge = rememberRemoteImage(capitalLeagueUrl(leagueName))
     val hall = clan?.clanCapital?.capitalHallLevel?.takeIf { it > 0 }
+    // The Capital Hall picture of this level (ClashKing: capital-base/capital-hall-pics/Building_CC_Capital_Hall_level_<n>.png).
+    val hallPicture = rememberRemoteImage(hall?.let { "https://assets.clashk.ing/capital-base/capital-hall-pics/Building_CC_Capital_Hall_level_$it.png" })
     val grey = MaterialTheme.colorScheme.onSurfaceVariant
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -72,12 +74,15 @@ internal fun CapitalCard(p: PlayerResponse, modifier: Modifier = Modifier) {
                         Text(p.clan?.name.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = grey, maxLines = 1)
                         leagueName?.let {
                             Text("·", style = MaterialTheme.typography.bodyMedium, color = grey)
+                            leagueBadge?.let { b -> Image(b, contentDescription = null, modifier = Modifier.size(24.dp)) }
                             Text(it, style = MaterialTheme.typography.bodyMedium, color = grey, maxLines = 1)
                         }
                     }
                 }
-                // The clan's Capital league picture from ClashKing, or the Capital trophy while it loads or is missing.
-                if (leagueBadge != null) Image(leagueBadge, contentDescription = null, modifier = Modifier.size(72.dp))
+                // The Capital Hall picture, like the Town Hall and Builder Hall pictures on the other cards; until it loads (or if it is
+                // missing) the league badge or the Capital trophy stands in.
+                if (hallPicture != null) Image(hallPicture, contentDescription = null, modifier = Modifier.iconTile(96.dp))
+                else if (leagueBadge != null) Image(leagueBadge, contentDescription = null, modifier = Modifier.size(72.dp))
                 else Image(androidx.compose.ui.res.painterResource(R.drawable.game_capital_trophy), contentDescription = null, modifier = Modifier.size(64.dp))
             }
             val contributed = capitalContribution(p)
