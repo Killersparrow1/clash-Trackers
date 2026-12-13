@@ -180,7 +180,9 @@ fun TimerDashboard(
                     VillagePager(
                         shown, lastSync, busy, onSync, onPickTheme, selectedTag,
                         export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) },
-                    ) { bb -> filter = if (bb) TimerFilter.BUILDER_BASE else TimerFilter.ALL }
+                        onPage = { bb -> filter = if (bb) TimerFilter.BUILDER_BASE else TimerFilter.ALL },
+                        export = export,
+                    )
                 }
             } else {
                 item(key = "welcome", span = { GridItemSpan(maxLineSpan) }) {

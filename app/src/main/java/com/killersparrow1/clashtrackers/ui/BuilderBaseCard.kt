@@ -53,7 +53,7 @@ private const val BUILDER_HALL_ID = 1000034
 @Composable
 internal fun VillagePager(
     model: WidgetModel, last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit, onPickTheme: (String) -> Unit,
-    selectedTag: String?, builderHall: Int?, onPage: (Boolean) -> Unit,
+    selectedTag: String?, builderHall: Int?, onPage: (Boolean) -> Unit, export: com.killersparrow1.clashtrackers.core.VillageExport? = null,
 ) {
     val online = rememberOnlineProfile(selectedTag)
     val hasBb = builderHall != null || model.bbRows.isNotEmpty() || model.starLabRow != null || (online?.builderHallLevel ?: 0) > 0
@@ -101,7 +101,7 @@ internal fun VillagePager(
                 val sized = Modifier.heightIn(min = minHeight)
                 when (pageKinds.getOrNull(page)) {
                     0 -> VillageOverviewCard(model, last, busy, onSync, onPickTheme, selectedTag, sized)
-                    1 -> BuilderBaseCard(model, builderHall ?: online?.builderHallLevel?.takeIf { it > 0 }, last, busy, onSync, selectedTag, sized)
+                    1 -> BuilderBaseCard(model, builderHall ?: online?.builderHallLevel?.takeIf { it > 0 }, last, busy, onSync, selectedTag, sized, export)
                     else -> online?.let { CapitalCard(it, sized) }
                 }
             }
@@ -122,7 +122,7 @@ internal fun VillagePager(
 @Composable
 internal fun BuilderBaseCard(
     model: WidgetModel, builderHall: Int?, last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit,
-    selectedTag: String?, modifier: Modifier = Modifier,
+    selectedTag: String?, modifier: Modifier = Modifier, export: com.killersparrow1.clashtrackers.core.VillageExport? = null,
 ) {
     val online = rememberOnlineProfile(selectedTag)
     val context = LocalContext.current
@@ -141,6 +141,12 @@ internal fun BuilderBaseCard(
     val builderBusy = model.bbRows.count { it.kind == RowKind.RUNNING }
     val builderNext = if (builderBusy < builderTotal) stringResource(R.string.stat_free_now)
     else model.bbRows.filter { it.kind == RowKind.RUNNING }.minOfOrNull { it.remaining }?.let { Countdown.text(it, dayUnit) } ?: "—"
+    // Builder Base progress to max, worked out the same way as on the Road to max page.
+    val maxData = remember(MaxDataStore.version) { MaxDataStore.get(context) }
+    val roadDone by androidx.compose.runtime.produceState<Double?>(null, export, maxData) {
+        value = export?.let { e -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.killersparrow1.clashtrackers.core.RoadToMaxCalc.compute(maxData, e, true)?.overallDone } }
+    }
+    val roadText = roadDone?.let { "${(it * 100).toInt().coerceIn(0, 100)}%" }
     val starLab = model.starLabRow?.takeIf { it.kind == RowKind.RUNNING }
     val starLabText = starLab?.let { Countdown.text(it.remaining, dayUnit) } ?: stringResource(R.string.stat_free_now)
 
@@ -187,7 +193,7 @@ internal fun BuilderBaseCard(
                 StatTile(stringResource(R.string.stat_next_free), builderNext, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), compact = true)
                 StatTile(stringResource(R.string.stat_star_lab_short), starLabText, MaterialTheme.colorScheme.secondary, Modifier.weight(1f), compact = true)
             }
-            online?.let { BuilderProfileTiles(it, next?.let { n -> Countdown.text(n.remaining, dayUnit) }) }
+            online?.let { BuilderProfileTiles(it, roadText) }
             if (failed || !autoSync || last != null) SyncFooter(last, busy, onSync)
         }
     }

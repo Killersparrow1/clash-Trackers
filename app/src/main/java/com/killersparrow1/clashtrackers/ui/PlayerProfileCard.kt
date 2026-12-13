@@ -117,7 +117,7 @@ internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerRespo
 
 /** Builder Base figures as icon tiles (trophies, best, versus wins); nothing is shown while the profile is off or a figure is zero. */
 @Composable
-internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse, nextUpgrade: String? = null) {
+internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse, roadToMax: String? = null) {
     val nf = NumberFormat.getIntegerInstance()
     // As in the game: the league medal, then the trophies and the all-time best with the Builder Base hammer.
     val leagueName = p.builderBaseLeague?.name?.takeIf { it.isNotBlank() }
@@ -142,7 +142,7 @@ internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.Play
             tiles.forEach { (icon, label, value) -> Tile(icon, stringResource(label), value, Modifier.weight(1f)) }
             machine?.let { PictureTile(machineIcon, R.drawable.game_builder_base, stringResource(R.string.profile_battle_machine), "${it.level} / ${it.maxLevel}", Modifier.weight(1f)) }
             copter?.let { PictureTile(copterIcon, R.drawable.game_builder_base, stringResource(R.string.profile_battle_copter), "${it.level} / ${it.maxLevel}", Modifier.weight(1f)) }
-            nextUpgrade?.let { Tile(R.drawable.game_builder_base, stringResource(R.string.profile_next_upgrade), it, Modifier.weight(1f)) }
+            roadToMax?.let { Tile(R.drawable.game_builder_base, stringResource(R.string.profile_road_to_max), it, Modifier.weight(1f)) }
         }
     }
     if (OnlineData.offline) {

@@ -668,9 +668,9 @@
     <string name="profile_war_stars">War stars</string>
     <string name="profile_donated">Donated</string>
     <string name="profile_versus_wins">Versus wins</string>
-    <string name="profile_battle_machine">Battle Machine</string>
-    <string name="profile_battle_copter">Battle Copter</string>
-    <string name="profile_next_upgrade">Next upgrade</string>
+    <string name="profile_battle_machine">Machine</string>
+    <string name="profile_battle_copter">Copter</string>
+    <string name="profile_road_to_max">Road to max</string>
     <string name="bb_hall">Builder Hall %1$d</string>
     <string name="stat_star_lab_short">Star Lab</string>
     <string name="stat_star_lab">Star Laboratory</string>
