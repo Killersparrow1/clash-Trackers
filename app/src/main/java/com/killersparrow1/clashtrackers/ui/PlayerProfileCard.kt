@@ -117,7 +117,7 @@ internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerRespo
 
 /** Builder Base figures as icon tiles (trophies, best, versus wins); nothing is shown while the profile is off or a figure is zero. */
 @Composable
-internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse) {
+internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse, nextUpgrade: String? = null) {
     val nf = NumberFormat.getIntegerInstance()
     // As in the game: the league medal, then the trophies and the all-time best with the Builder Base hammer.
     val leagueName = p.builderBaseLeague?.name?.takeIf { it.isNotBlank() }
@@ -127,6 +127,10 @@ internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.Play
         if (p.bestBuilderBaseTrophies > 0) add(Triple(R.drawable.game_builder_trophy, R.string.profile_best, nf.format(p.bestBuilderBaseTrophies)))
         if (p.versusBattleWins > 0) add(Triple(R.drawable.game_sword, R.string.profile_versus_wins, nf.format(p.versusBattleWins)))
     }
+    val machine = p.heroes.firstOrNull { it.name == "Battle Machine" && it.level > 0 }
+    val copter = p.heroes.firstOrNull { it.name == "Battle Copter" && it.level > 0 }
+    val machineIcon = rememberRemoteImage("https://assets.clashk.ing/heroes/battle_machine/icon.webp")
+    val copterIcon = rememberRemoteImage("https://assets.clashk.ing/heroes/battle_copter/icon.webp")
     if (tiles.isNotEmpty() || leagueName != null) {
         FlowRow(
             Modifier.fillMaxWidth(),
@@ -136,6 +140,9 @@ internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.Play
         ) {
             leagueName?.let { PictureTile(medal, null, stringResource(R.string.profile_league), it, Modifier.weight(1f)) }
             tiles.forEach { (icon, label, value) -> Tile(icon, stringResource(label), value, Modifier.weight(1f)) }
+            machine?.let { PictureTile(machineIcon, R.drawable.game_builder_base, stringResource(R.string.profile_battle_machine), "${it.level} / ${it.maxLevel}", Modifier.weight(1f)) }
+            copter?.let { PictureTile(copterIcon, R.drawable.game_builder_base, stringResource(R.string.profile_battle_copter), "${it.level} / ${it.maxLevel}", Modifier.weight(1f)) }
+            nextUpgrade?.let { Tile(R.drawable.game_builder_base, stringResource(R.string.profile_next_upgrade), it, Modifier.weight(1f)) }
         }
     }
     if (OnlineData.offline) {
