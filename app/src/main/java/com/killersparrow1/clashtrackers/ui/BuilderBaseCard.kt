@@ -81,27 +81,28 @@ internal fun VillagePager(
         }
     }
     val density = LocalDensity.current
-    var homeHeight by remember { mutableIntStateOf(0) }
+    // Every card is at least as tall as the tallest one, so the pager never changes height as you swipe. All pages are laid out
+    // up front so the tallest is known at once.
+    var tallest by remember(pageKinds.size, selectedTag) { mutableIntStateOf(0) }
+    val minHeight = with(density) { tallest.toDp() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        HorizontalPager(state = state, pageSpacing = 12.dp, verticalAlignment = Alignment.Top) { page ->
+        HorizontalPager(state = state, pageSpacing = 12.dp, verticalAlignment = Alignment.Top, beyondViewportPageCount = pageKinds.size) { page ->
             Box(
-                Modifier.graphicsLayer {
-                    // The page leaving shrinks and fades while the next one grows in.
-                    val away = ((state.currentPage - page) + state.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
-                    val scale = 1f - 0.08f * away
-                    scaleX = scale; scaleY = scale
-                    alpha = 1f - 0.5f * away
-                },
+                Modifier
+                    .onSizeChanged { if (it.height > tallest) tallest = it.height }
+                    .graphicsLayer {
+                        // The page leaving shrinks and fades while the next one grows in.
+                        val away = ((state.currentPage - page) + state.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
+                        val scale = 1f - 0.08f * away
+                        scaleX = scale; scaleY = scale
+                        alpha = 1f - 0.5f * away
+                    },
             ) {
+                val sized = Modifier.heightIn(min = minHeight)
                 when (pageKinds.getOrNull(page)) {
-                    0 -> Box(Modifier.onSizeChanged { homeHeight = it.height }) {
-                        VillageOverviewCard(model, last, busy, onSync, onPickTheme, selectedTag)
-                    }
-                    1 -> BuilderBaseCard(
-                        model, builderHall ?: online?.builderHallLevel?.takeIf { it > 0 }, last, busy, onSync, selectedTag,
-                        Modifier.heightIn(min = with(density) { homeHeight.toDp() }),
-                    )
-                    else -> online?.let { CapitalCard(it, Modifier.heightIn(min = with(density) { homeHeight.toDp() })) }
+                    0 -> VillageOverviewCard(model, last, busy, onSync, onPickTheme, selectedTag, sized)
+                    1 -> BuilderBaseCard(model, builderHall ?: online?.builderHallLevel?.takeIf { it > 0 }, last, busy, onSync, selectedTag, sized)
+                    else -> online?.let { CapitalCard(it, sized) }
                 }
             }
         }

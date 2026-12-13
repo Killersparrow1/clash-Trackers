@@ -209,10 +209,6 @@ fun TimerDashboard(
             item(key = "gold_pass_banner", span = { GridItemSpan(maxLineSpan) }) { GoldPassBanner(selectedTag, shownNow) }
 
             if (shown.hasData) {
-                item(key = "stats", span = { GridItemSpan(maxLineSpan) }) { StatTiles(shown) }
-            }
-
-            if (shown.hasData) {
                 item(key = "heading", span = { GridItemSpan(maxLineSpan) }) {
                     UpgradesHeader(filter, { filter = it }, calendar, { calendar = it })
                 }
@@ -574,7 +570,7 @@ internal fun SyncFooter(last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit) 
 @Composable
 internal fun VillageOverviewCard(
     model: WidgetModel, last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit, onPickTheme: (String) -> Unit,
-    selectedTag: String? = null,
+    selectedTag: String? = null, modifier: Modifier = Modifier,
 ) {
     // With the online features on, the official profile is folded into this card (league, clan and the figures).
     val online = rememberOnlineProfile(selectedTag)
@@ -592,7 +588,7 @@ internal fun VillageOverviewCard(
     fun closeHint() { hint = false; ThemeHint.markSeen(context) }
     LaunchedEffect(hint) { if (hint) { kotlinx.coroutines.delay(9_000); closeHint() } }
     Card(
-        modifier = Modifier.fillMaxWidth().wiggleOnTap(),
+        modifier = modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(
             containerColor = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
@@ -663,6 +659,8 @@ internal fun VillageOverviewCard(
                     )
                 }
             }
+            // Builders busy, next free builder and next lab live in the card, as on the Builder Base card.
+            StatTiles(model, compact = true)
             online?.let { ProfileTiles(it) }
             if (failed || !autoSync || last != null) SyncFooter(last, busy, onSync)
         }
@@ -850,7 +848,7 @@ private fun TimerCard(timer: DashboardTimer, townHall: Int?, builderHall: Int? =
 
 /** Three quick numbers under the village card: builders busy, when a builder frees up, when the lab is free. */
 @Composable
-private fun StatTiles(model: WidgetModel) {
+internal fun StatTiles(model: WidgetModel, compact: Boolean = false) {
     val dayUnit = stringResource(R.string.time_day_short)
     val nextFree = if (model.buildersBusy < model.buildersTotal) stringResource(R.string.stat_free_now)
     else model.builderRows.filter { it.kind == RowKind.RUNNING && !it.goblin }.minOfOrNull { it.remaining }
@@ -859,9 +857,9 @@ private fun StatTiles(model: WidgetModel) {
     val nextLab = if (labRunning.isEmpty()) stringResource(R.string.stat_free_now)
     else Countdown.text(labRunning.minOf { it.remaining }, dayUnit)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatTile(stringResource(R.string.stat_builders), "${model.buildersBusy} / ${model.buildersTotal}", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
-        StatTile(stringResource(R.string.stat_next_free), nextFree, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f))
-        StatTile(stringResource(R.string.stat_next_lab), nextLab, MaterialTheme.colorScheme.secondary, Modifier.weight(1f))
+        StatTile(stringResource(R.string.stat_builders), "${model.buildersBusy} / ${model.buildersTotal}", MaterialTheme.colorScheme.primary, Modifier.weight(1f), compact)
+        StatTile(stringResource(R.string.stat_next_free), nextFree, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), compact)
+        StatTile(stringResource(R.string.stat_next_lab), nextLab, MaterialTheme.colorScheme.secondary, Modifier.weight(1f), compact)
     }
 }
 
