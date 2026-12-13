@@ -87,19 +87,24 @@ internal fun LeagueBadge(p: com.killersparrow1.clashtrackers.online.PlayerRespon
 @Composable
 internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse) {
     val nf = NumberFormat.getIntegerInstance()
+    // As in the game: the current ranked league with its medal first.
+    val leagueName = p.leagueTier?.name?.takeIf { it.isNotBlank() }
+    val ck = leagueName?.lowercase()?.replace(Regex("[^a-z0-9]+"), "_")?.trim('_')?.let { "https://assets.clashk.ing/leagues/league-tier/$it.png" }
+    val medal = rememberRemoteImage(ck, p.leagueTier?.iconUrls?.large, p.leagueTier?.iconUrls?.small)
     val tiles = buildList {
         // The Home Village no longer plays for trophies (the game shows the ranked league instead), so no trophy tiles here.
         if (p.warStars > 0) add(Triple(R.drawable.game_war_star, R.string.profile_war_stars, nf.format(p.warStars)))
         if (p.donations > 0) add(Triple(R.drawable.game_donated, R.string.profile_donated, nf.format(p.donations)))
         if (p.donationsReceived > 0) add(Triple(R.drawable.game_received, R.string.profile_received, nf.format(p.donationsReceived)))
     }
-    if (tiles.isNotEmpty()) {
+    if (tiles.isNotEmpty() || leagueName != null) {
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             maxItemsInEachRow = 3,
         ) {
+            leagueName?.let { PictureTile(medal, null, stringResource(R.string.profile_league), it, Modifier.weight(1f)) }
             tiles.forEach { (icon, label, value) -> Tile(icon, stringResource(label), value, Modifier.weight(1f)) }
         }
     }
