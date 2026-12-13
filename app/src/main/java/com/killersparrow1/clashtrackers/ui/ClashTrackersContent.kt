@@ -304,18 +304,21 @@ fun ClashTrackersContent(
         hintOn = true
     }
     // One-time tip bubbles under the header for the swipe shortcuts: the account button (on Timers) and the village switch
-    // (on Road to max). Each shows once, on a calm moment, and goes after a few seconds or on a tap.
+    // (on Road to max). The account one needs two or more accounts. Each shows once, on a calm moment, and goes after a few seconds or on a tap.
     var accountTipOn by remember { mutableStateOf(false) }
     var accountTipTest by remember { mutableStateOf(false) }
     var villageTipOn by remember { mutableStateOf(false) }
     var villageTipTest by remember { mutableStateOf(false) }
     val calm by androidx.compose.runtime.rememberUpdatedState(!setupOpen && !developerOpen && !passwordAsk && !ScrollBlurAdvice.suggest && !pullRefreshing && !hintOn && !maxedTest)
     val hasBuilderBase by androidx.compose.runtime.rememberUpdatedState(state.export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) } != null)
-    val hasAccounts by androidx.compose.runtime.rememberUpdatedState(accounts.isNotEmpty())
+    val hasSeveralAccounts by androidx.compose.runtime.rememberUpdatedState(accounts.size > 1)
     LaunchedEffect(Unit) {
         if (!SwipeTipStore.shouldShow(refreshContext, SwipeTipStore.ACCOUNT)) return@LaunchedEffect
+        // Only with two or more accounts (there is nothing to switch to otherwise); a second account added later starts it then.
+        val ready = { pagesNow.getOrNull(pager.currentPage)?.dest == Destination.TIMERS && !pager.isScrollInProgress && calm && hasSeveralAccounts }
+        snapshotFlow { hasSeveralAccounts }.first { it }
         kotlinx.coroutines.delay(5000)
-        snapshotFlow { pagesNow.getOrNull(pager.currentPage)?.dest == Destination.TIMERS && !pager.isScrollInProgress && calm && hasAccounts }.first { it }
+        snapshotFlow { ready() }.first { it }
         SwipeTipStore.seen(refreshContext, SwipeTipStore.ACCOUNT)
         accountTipOn = true
     }
