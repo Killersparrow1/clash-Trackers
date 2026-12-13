@@ -50,6 +50,8 @@ data class PlayerResponse(
     val builderBaseTrophies: Int = 0,
     val bestBuilderBaseTrophies: Int = 0,
     val versusBattleWins: Int = 0,
+    /** Gold given to the Clan Capital over time. */
+    val clanCapitalContributions: Int = 0,
     val builderBaseLeague: LeagueRef? = null,
     val clan: ClanRef? = null,
     /** Role in the clan: leader, coLeader, admin (elder) or member. */
@@ -123,6 +125,10 @@ data class ClanMember(
     val leagueTier: LeagueTier? = null,
 )
 
+/** The `clanCapital` part of a clan: the Capital Hall level. */
+@Serializable
+data class ClanCapitalInfo(val capitalHallLevel: Int = 0)
+
 @Serializable
 data class ClanResponse(
     val tag: String = "",
@@ -137,6 +143,7 @@ data class ClanResponse(
     val isWarLogPublic: Boolean = true,
     val warLeague: LeagueRef? = null,
     val capitalLeague: LeagueRef? = null,
+    val clanCapital: ClanCapitalInfo? = null,
     val memberList: List<ClanMember> = emptyList(),
 )
 

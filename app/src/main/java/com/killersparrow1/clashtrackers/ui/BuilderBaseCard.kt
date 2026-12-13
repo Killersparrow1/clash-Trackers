@@ -57,11 +57,14 @@ internal fun VillagePager(
 ) {
     val online = rememberOnlineProfile(selectedTag)
     val hasBb = builderHall != null || model.bbRows.isNotEmpty() || model.starLabRow != null || (online?.builderHallLevel ?: 0) > 0
-    if (!hasBb) {
+    // The pages in order: Home Village, then the Builder Base and the Clan Capital where they exist (the Capital needs Online data and a clan).
+    val hasCapital = online?.clan != null
+    val pageKinds = buildList { add(0); if (hasBb) add(1); if (hasCapital) add(2) }
+    if (pageKinds.size == 1) {
         VillageOverviewCard(model, last, busy, onSync, onPickTheme, selectedTag)
         return
     }
-    val state = rememberPagerState { 2 }
+    val state = rememberPagerState { pageKinds.size }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val context = LocalContext.current
     LaunchedEffect(state) {
@@ -73,7 +76,7 @@ internal fun VillagePager(
                     haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
                 }
                 previous = page
-                onPage(page == 1)
+                onPage(pageKinds.getOrNull(page) == 1)
             }
         }
     }
@@ -90,20 +93,20 @@ internal fun VillagePager(
                     alpha = 1f - 0.5f * away
                 },
             ) {
-                if (page == 0) {
-                    Box(Modifier.onSizeChanged { homeHeight = it.height }) {
+                when (pageKinds.getOrNull(page)) {
+                    0 -> Box(Modifier.onSizeChanged { homeHeight = it.height }) {
                         VillageOverviewCard(model, last, busy, onSync, onPickTheme, selectedTag)
                     }
-                } else {
-                    BuilderBaseCard(
+                    1 -> BuilderBaseCard(
                         model, builderHall ?: online?.builderHallLevel?.takeIf { it > 0 }, last, busy, onSync, selectedTag,
                         Modifier.heightIn(min = with(density) { homeHeight.toDp() }),
                     )
+                    else -> online?.let { CapitalCard(it, Modifier.heightIn(min = with(density) { homeHeight.toDp() })) }
                 }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            repeat(2) { i ->
+            repeat(pageKinds.size) { i ->
                 val active = state.currentPage == i
                 Box(
                     Modifier.size(if (active) 8.dp else 6.dp).clip(CircleShape)

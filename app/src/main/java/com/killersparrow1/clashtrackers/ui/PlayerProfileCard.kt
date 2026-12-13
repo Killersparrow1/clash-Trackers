@@ -88,8 +88,7 @@ internal fun LeagueBadge(p: com.killersparrow1.clashtrackers.online.PlayerRespon
 internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse) {
     val nf = NumberFormat.getIntegerInstance()
     val tiles = buildList {
-        if (p.trophies > 0) add(Triple(R.drawable.game_trophy, R.string.profile_trophies, nf.format(p.trophies)))
-        if (p.bestTrophies > 0) add(Triple(R.drawable.game_trophy_best, R.string.profile_best, nf.format(p.bestTrophies)))
+        // The Home Village no longer plays for trophies (the game shows the ranked league instead), so no trophy tiles here.
         if (p.warStars > 0) add(Triple(R.drawable.game_war_star, R.string.profile_war_stars, nf.format(p.warStars)))
         if (p.donations > 0) add(Triple(R.drawable.game_donated, R.string.profile_donated, nf.format(p.donations)))
         if (p.donationsReceived > 0) add(Triple(R.drawable.game_received, R.string.profile_received, nf.format(p.donationsReceived)))

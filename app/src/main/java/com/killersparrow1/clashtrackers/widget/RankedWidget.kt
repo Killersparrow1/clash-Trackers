@@ -62,9 +62,9 @@ object RankedWidgetUpdater {
 
     private fun lines(ctx: Context, player: com.killersparrow1.clashtrackers.online.PlayerResponse?, leagueName: String?): Triple<String, String, String> {
         if (player == null) return Triple(ctx.getString(R.string.ranked_widget_name), ctx.getString(R.string.ranked_widget_off), "")
-        val trophies = String.format(Locale.US, "%,d", player.trophies)
-        val sub = ctx.getString(R.string.ranked_widget_sub, String.format(Locale.US, "%,d", player.bestTrophies), String.format(Locale.US, "%,d", player.warStars))
-        return Triple(leagueName ?: ctx.getString(R.string.profile_no_league), trophies, sub)
+        // The Home Village is played in ranked leagues now, not for trophies: the league is the headline.
+        val sub = ctx.getString(R.string.ranked_widget_sub_league, String.format(Locale.US, "%,d", player.warStars), String.format(Locale.US, "%,d", player.donations))
+        return Triple(ctx.getString(R.string.ranked_widget_title), leagueName ?: ctx.getString(R.string.profile_no_league), sub)
     }
 
     private fun render(

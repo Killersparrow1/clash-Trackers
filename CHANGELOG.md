@@ -17,6 +17,7 @@ Changes on `dev` since 4.2.0.
 - Next up widget: a progress ring around the icon, and Multi rows use the List progress bar.
 - **Header:** the account button replaces the game button, with the Gold Pass and B.O.B. icons beside it at the same size. Swipe the account button up or down to change account (with a haptic tick), or tap it for the list.
 - The profile refreshes by itself when you change account, after a 10 second pause so quick flicking through accounts does not fetch each time.
+- **Clan Capital card:** a third card in the Timers pager (with Online data and a clan): Capital Hall level, the clan's Capital league and what you have contributed.
 - Clan Streak uses the game's flaming shield picture.
 
 ### Changed

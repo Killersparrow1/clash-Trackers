@@ -721,10 +721,12 @@
     <string name="raid_raids">Raids</string>
     <string name="raid_districts">Districts</string>
     <string name="raid_attacks_used">%1$d of %2$d attacks used</string>
-    <string name="ranked_widget_name">Trophies and league</string>
-    <string name="ranked_widget_description">League, trophies and war stars</string>
+    <string name="ranked_widget_name">League and war stars</string>
+    <string name="ranked_widget_description">Ranked league, war stars and donations</string>
     <string name="ranked_widget_off">Turn on Online data in Settings</string>
     <string name="ranked_widget_sub">Best %1$s · War stars %2$s</string>
+    <string name="ranked_widget_title">Ranked league</string>
+    <string name="ranked_widget_sub_league">War stars %1$s · Donated %2$s</string>
     <string name="leader_section">Clan management</string>
     <string name="leader_mode">Leader mode</string>
     <string name="leader_mode_desc">Adds Roster, War log and Capital to the Clash tab. On by default for leaders and co-leaders.</string>
@@ -786,4 +788,8 @@
     <string name="stats_village_home">Home Village</string>
     <string name="stats_village_builder">Builder Base</string>
     <string name="stats_village_capital">Clan Capital</string>
+    <string name="capital_title">Clan Capital</string>
+    <string name="capital_hall">Capital Hall %1$d</string>
+    <string name="capital_contribution">Contributed</string>
+    <string name="capital_hall_tile">Capital Hall</string>
 </resources>
