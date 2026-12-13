@@ -347,6 +347,8 @@ private fun CandidateRow(name: String, item: PlanCandidate, doneText: String, da
 private fun resourceIcon(resource: Int): Int = when (resource) {
     1 -> R.drawable.road_elixir
     2 -> R.drawable.road_dark_elixir
+    4 -> R.drawable.bb_gold
+    5 -> R.drawable.bb_elixir
     else -> R.drawable.road_gold
 }
 
