@@ -49,7 +49,7 @@ import com.killersparrow1.clashtrackers.sync.GoldPassStore
 
 /** Hidden developer options. Opened by tapping the Support tab 11 times in 4 seconds; leaving the page hides it again. */
 @Composable
-fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Unit, onTestCommunity: () -> Unit = {}, onTestBlurAdvice: () -> Unit = {}, onTestVillageMaxed: () -> Unit = {}, onTestWinterOffer: () -> Unit = {}, onTestRefreshHint: () -> Unit = {}, onTestSwipeTip: () -> Unit = {}) {
+fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Unit, onTestCommunity: () -> Unit = {}, onTestBlurAdvice: () -> Unit = {}, onTestVillageMaxed: () -> Unit = {}, onTestWinterOffer: () -> Unit = {}, onTestRefreshHint: () -> Unit = {}, onTestSwipeTip: () -> Unit = {}, onTestVillageTip: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     BackHandler(onBack = onClose)
@@ -81,7 +81,8 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                     OutlinedButton(onClick = onTestVillageMaxed, modifier = Modifier.fillMaxWidth()) { Text("Village Maxed celebration") }
                     OutlinedButton(onClick = onTestWinterOffer, modifier = Modifier.fillMaxWidth()) { Text("Holiday theme offer (Yes applies the theme)") }
                     OutlinedButton(onClick = onTestRefreshHint, modifier = Modifier.fillMaxWidth()) { Text("Pull-down refresh guide (runs one real refresh)") }
-                    OutlinedButton(onClick = onTestSwipeTip, modifier = Modifier.fillMaxWidth()) { Text("Swipe shortcuts tip") }
+                    OutlinedButton(onClick = onTestSwipeTip, modifier = Modifier.fillMaxWidth()) { Text("Account swipe tip bubble") }
+                    OutlinedButton(onClick = onTestVillageTip, modifier = Modifier.fillMaxWidth()) { Text("Village swipe tip bubble") }
                 }
 
                 CollapsibleCard("Sample alerts", "dev_alerts") {

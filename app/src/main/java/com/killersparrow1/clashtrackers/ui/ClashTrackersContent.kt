@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -302,26 +303,32 @@ fun ClashTrackersContent(
         RefreshHintStore.shown(refreshContext)
         hintOn = true
     }
-    // One-time note about the swipe gestures, on a calm moment of the Timers page, once the pull-down guide is not on screen.
-    var swipeTipOn by remember { mutableStateOf(false) }
-    var swipeTipTest by remember { mutableStateOf(false) }
-    var swipeTipChecked by rememberSaveable { mutableStateOf(false) }
+    // One-time tip bubbles under the header for the swipe shortcuts: the account button (on Timers) and the village switch
+    // (on Road to max). Each shows once, on a calm moment, and goes after a few seconds or on a tap.
+    var accountTipOn by remember { mutableStateOf(false) }
+    var accountTipTest by remember { mutableStateOf(false) }
+    var villageTipOn by remember { mutableStateOf(false) }
+    var villageTipTest by remember { mutableStateOf(false) }
+    val calm by androidx.compose.runtime.rememberUpdatedState(!setupOpen && !developerOpen && !passwordAsk && !ScrollBlurAdvice.suggest && !pullRefreshing && !hintOn && !maxedTest)
+    val hasBuilderBase by androidx.compose.runtime.rememberUpdatedState(state.export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) } != null)
+    val hasAccounts by androidx.compose.runtime.rememberUpdatedState(accounts.isNotEmpty())
     LaunchedEffect(Unit) {
-        if (swipeTipChecked) return@LaunchedEffect
-        swipeTipChecked = true
-        if (!SwipeTipStore.shouldShow(refreshContext)) return@LaunchedEffect
-        kotlinx.coroutines.delay(6000)
-        snapshotFlow {
-            pages.getOrNull(pager.currentPage)?.dest == Destination.TIMERS && !setupOpen && !developerOpen && !passwordAsk &&
-                !ScrollBlurAdvice.suggest && !pullRefreshing && !hintOn && !maxedTest
-        }.first { it }
-        swipeTipOn = true
+        if (!SwipeTipStore.shouldShow(refreshContext, SwipeTipStore.ACCOUNT)) return@LaunchedEffect
+        kotlinx.coroutines.delay(5000)
+        snapshotFlow { pagesNow.getOrNull(pager.currentPage)?.dest == Destination.TIMERS && !pager.isScrollInProgress && calm && hasAccounts }.first { it }
+        SwipeTipStore.seen(refreshContext, SwipeTipStore.ACCOUNT)
+        accountTipOn = true
     }
-    if (swipeTipOn || swipeTipTest) {
-        SwipeTipDialog {
-            if (swipeTipOn) SwipeTipStore.seen(refreshContext)
-            swipeTipOn = false; swipeTipTest = false
-        }
+    LaunchedEffect(Unit) {
+        if (!SwipeTipStore.shouldShow(refreshContext, SwipeTipStore.VILLAGE)) return@LaunchedEffect
+        snapshotFlow { pagesNow.getOrNull(pager.currentPage) == Page.PLAN_ROAD && !pager.isScrollInProgress && calm && hasBuilderBase && !accountTipOn }.first { it }
+        kotlinx.coroutines.delay(900)
+        SwipeTipStore.seen(refreshContext, SwipeTipStore.VILLAGE)
+        villageTipOn = true
+    }
+    // Leaving the page ends the tip.
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.currentPage }.collect { accountTipOn = false; villageTipOn = false }
     }
     // Tap the Settings tab 11 times within 4 seconds to open the hidden developer options.
     fun navigate(entry: Destination) {
@@ -584,11 +591,28 @@ fun ClashTrackersContent(
             },
             onCancel = { passwordAsk = false },
         )
+        val tipTop = 52.dp
+        SwipeTipBubble(
+            visible = accountTipOn || accountTipTest,
+            text = stringResource(R.string.swipe_tip_account),
+            tailFromEnd = 32.dp,
+            vertical = true,
+            onDismiss = { accountTipOn = false; accountTipTest = false },
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = tipTop, end = 12.dp),
+        )
+        SwipeTipBubble(
+            visible = villageTipOn || villageTipTest,
+            text = stringResource(R.string.swipe_tip_village),
+            tailFromEnd = 76.dp,
+            vertical = false,
+            onDismiss = { villageTipOn = false; villageTipTest = false },
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = tipTop, end = 12.dp),
+        )
         if (maxedTest) {
             // Test with the selected account's own name and Town Hall (a sample name only if none is set up yet).
             val who = accounts.firstOrNull { it.tag == selectedTag }?.displayName?.takeIf { it.isNotBlank() } ?: "Chief"
             VillageMaxedSheet(who, state.export?.townHallLevel ?: 1) { maxedTest = false }
         }
-        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true }, onTestWinterOffer = { winterOfferTest = true }, onTestRefreshHint = { developerOpen = false; navigate(Destination.TIMERS); hintTest = true }, onTestSwipeTip = { swipeTipTest = true })
+        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true }, onTestWinterOffer = { winterOfferTest = true }, onTestRefreshHint = { developerOpen = false; navigate(Destination.TIMERS); hintTest = true }, onTestSwipeTip = { developerOpen = false; navigate(Destination.TIMERS); accountTipTest = true }, onTestVillageTip = { developerOpen = false; navigate(Destination.PLAN); villageTipTest = true })
     }
 }

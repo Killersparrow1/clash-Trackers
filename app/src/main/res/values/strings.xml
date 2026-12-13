@@ -786,7 +786,6 @@
     <string name="stats_village_home">Home Village</string>
     <string name="stats_village_builder">Builder Base</string>
     <string name="stats_village_capital">Clan Capital</string>
-    <string name="swipe_tip_title">Swipe shortcuts</string>
-    <string name="swipe_tip_text">Swipe the account button at the top right up or down to change account.\n\nOn Road to max, swipe sideways to switch between the Home Village and the Builder Base before moving to the next sub-tab.</string>
-    <string name="swipe_tip_ok">Got it</string>
+    <string name="swipe_tip_account">Swipe this button up or down to change account</string>
+    <string name="swipe_tip_village">Swipe sideways here to switch village</string>
 </resources>
