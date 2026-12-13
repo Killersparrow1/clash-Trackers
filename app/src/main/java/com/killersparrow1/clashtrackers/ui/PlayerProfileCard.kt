@@ -126,11 +126,6 @@ internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.Play
         if (p.builderBaseTrophies > 0) add(Triple(R.drawable.game_builder_trophy, R.string.profile_trophies, nf.format(p.builderBaseTrophies)))
         if (p.bestBuilderBaseTrophies > 0) add(Triple(R.drawable.game_builder_trophy, R.string.profile_best, nf.format(p.bestBuilderBaseTrophies)))
         if (p.versusBattleWins > 0) add(Triple(R.drawable.game_sword, R.string.profile_versus_wins, nf.format(p.versusBattleWins)))
-        val bbAch = p.achievements.filter { it.village == "builderBase" && it.name.isNotBlank() }
-        if (bbAch.isNotEmpty()) {
-            add(Triple(R.drawable.game_builder_base, R.string.profile_bb_stars, nf.format(bbAch.sumOf { it.stars })))
-            add(Triple(R.drawable.game_builder_base, R.string.profile_bb_done, "${bbAch.count { it.completed }} / ${bbAch.size}"))
-        }
     }
     if (tiles.isNotEmpty() || leagueName != null) {
         FlowRow(
