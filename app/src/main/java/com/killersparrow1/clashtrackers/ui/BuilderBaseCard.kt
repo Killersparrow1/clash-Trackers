@@ -85,13 +85,15 @@ internal fun VillagePager(
     val density = LocalDensity.current
     // Every card is at least as tall as the tallest one, so the pager never changes height as you swipe. All pages are laid out
     // up front so the tallest is known at once.
-    var tallest by remember(pageKinds.size, selectedTag) { mutableIntStateOf(0) }
+    // Remembered outside the list item too: when the card scrolls back in it starts at the right height instead of measuring twice.
+    val heightKey = "${selectedTag}|${pageKinds.joinToString(",")}"
+    var tallest by remember(heightKey) { mutableIntStateOf(pagerHeights[heightKey] ?: 0) }
     val minHeight = with(density) { tallest.toDp() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         HorizontalPager(state = state, pageSpacing = 12.dp, verticalAlignment = Alignment.Top, beyondViewportPageCount = pageKinds.size) { page ->
             Box(
                 Modifier
-                    .onSizeChanged { if (it.height > tallest) tallest = it.height }
+                    .onSizeChanged { if (it.height > tallest) { tallest = it.height; pagerHeights[heightKey] = it.height } }
                     .graphicsLayer {
                         // The page leaving shrinks and fades while the next one grows in.
                         val away = ((state.currentPage - page) + state.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
@@ -232,13 +234,21 @@ internal fun builderLeagueUrl(league: String?): String? {
 }
 
 
+private val roadCache = HashMap<String, Double>()
+private val pagerHeights = HashMap<String, Int>()
+
 /** "62%": how far the village is on the Road to max (the Builder Base against its Builder Hall), worked out off the main thread; null until ready. */
 @Composable
 internal fun rememberRoadPercent(export: com.killersparrow1.clashtrackers.core.VillageExport?, builderBase: Boolean): String? {
     val context = LocalContext.current
     val maxData = remember(MaxDataStore.version) { MaxDataStore.get(context) }
-    val done by androidx.compose.runtime.produceState<Double?>(null, export, maxData, builderBase) {
-        value = export?.let { e -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.killersparrow1.clashtrackers.core.RoadToMaxCalc.compute(maxData, e, builderBase)?.overallDone } }
+    val cacheKey = export?.let { "${it.tag}|${it.timestamp}|$builderBase|${System.identityHashCode(maxData)}" }
+    val done by androidx.compose.runtime.produceState<Double?>(cacheKey?.let { roadCache[it] }, cacheKey) {
+        if (cacheKey == null || export == null) { value = null; return@produceState }
+        roadCache[cacheKey]?.let { value = it; return@produceState }
+        val d = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.killersparrow1.clashtrackers.core.RoadToMaxCalc.compute(maxData, export, builderBase)?.overallDone }
+        if (d != null) roadCache[cacheKey] = d
+        value = d
     }
     return done?.let { "${(it * 100).toInt().coerceIn(0, 100)}%" }
 }
