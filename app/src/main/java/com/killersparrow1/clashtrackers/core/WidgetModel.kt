@@ -290,23 +290,18 @@ object WidgetModelBuilder {
             HelperState.WORKING -> maxOf(st.until ?: now, export.timestamp + (export.helper(st.dataId)?.cooldown ?: 0L))
             HelperState.LEVEL_ONLY -> null
         }
-        // Shown while a helper works, or while the footer still lists both linked upgrades (an old sync whose hours are over).
-        val bothLinked = runningJob(state.links.apprenticeJobKey, export, ::running) != null &&
-            runningJob(state.links.labAssistantJobKey, export, ::running) != null
-        val nextHelperFree = if (apprenticeSt != null && assistantSt != null &&
-            (apprenticeEndsAt != null || assistantEndsAt != null || bothLinked) &&
-            apprenticeSt.state != HelperState.READY && assistantSt.state != HelperState.READY)
-            listOfNotNull(freeAt(apprenticeSt), freeAt(assistantSt)).minOrNull()?.takeIf { it > now } else null
+        // The time after each name is when that helper can work again (its hour plus its cooldown).
+        fun freeIn(st: HelperStatus?): String? = st?.let { freeAt(it) }?.takeIf { it > now }?.let { " - " + text.formatPill(it - now) }
         val footerLeft = if (state.syncFailed) {
             listOf(FooterPart(text.syncFailed, FooterTone.ERROR))
         } else {
             helperStatus(
-                apprentice = runningJob(state.links.apprenticeJobKey, export, ::running)?.let { shortName(it, names) + (apprenticeEndsAt?.let { e -> " - " + text.formatPill(e - now) } ?: "") },
-                assistant = runningJob(state.links.labAssistantJobKey, export, ::running)?.let { shortName(it, names) + (assistantEndsAt?.let { e -> " - " + text.formatPill(e - now) } ?: "") },
+                apprentice = runningJob(state.links.apprenticeJobKey, export, ::running)?.let { shortName(it, names) + (freeIn(apprenticeSt) ?: "") },
+                assistant = runningJob(state.links.labAssistantJobKey, export, ::running)?.let { shortName(it, names) + (freeIn(assistantSt) ?: "") },
                 text = text,
                 apprenticeReadyIn = apprenticeReadyAt?.let { it - now },
                 assistantReadyIn = assistantReadyAt?.let { it - now },
-            ) + listOfNotNull(nextHelperFree?.let { FooterPart("\n" + text.formatNextHelper(it - now)) })
+            )
         }
 
         // Edges after which the model itself changes (countdown text edges are added by WidgetSchedule).
@@ -336,7 +331,6 @@ object WidgetModelBuilder {
             assistantReadyAt?.let { add(it); add(now + pillEdgeIn(it - now)) }
             apprenticeEndsAt?.let { add(it); add(now + pillEdgeIn(it - now)) }
             assistantEndsAt?.let { add(it); add(now + pillEdgeIn(it - now)) }
-            nextHelperFree?.let { add(now + pillEdgeIn(it - now)) }
         }
 
         return WidgetModel(
