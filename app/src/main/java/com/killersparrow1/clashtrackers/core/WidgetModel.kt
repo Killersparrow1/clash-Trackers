@@ -290,8 +290,13 @@ object WidgetModelBuilder {
             HelperState.WORKING -> maxOf(st.until ?: now, export.timestamp + (export.helper(st.dataId)?.cooldown ?: 0L))
             HelperState.LEVEL_ONLY -> null
         }
-        val nextHelperFree = if (apprenticeSt != null && assistantSt != null && (apprenticeEndsAt != null || assistantEndsAt != null))
-            listOfNotNull(freeAt(apprenticeSt!!), freeAt(assistantSt!!)).minOrNull()?.takeIf { it > now } else null
+        // Shown while a helper works, or while the footer still lists both linked upgrades (an old sync whose hours are over).
+        val bothLinked = runningJob(state.links.apprenticeJobKey, export, ::running) != null &&
+            runningJob(state.links.labAssistantJobKey, export, ::running) != null
+        val nextHelperFree = if (apprenticeSt != null && assistantSt != null &&
+            (apprenticeEndsAt != null || assistantEndsAt != null || bothLinked) &&
+            apprenticeSt.state != HelperState.READY && assistantSt.state != HelperState.READY)
+            listOfNotNull(freeAt(apprenticeSt), freeAt(assistantSt)).minOrNull()?.takeIf { it > now } else null
         val footerLeft = if (state.syncFailed) {
             listOf(FooterPart(text.syncFailed, FooterTone.ERROR))
         } else {
