@@ -85,9 +85,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:singleLine="false"
                     android:fontFamily="@font/doto"
                     android:includeFontPadding="false"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:textColor="#8A8A8A"
                     android:textSize="10dp" />
 
