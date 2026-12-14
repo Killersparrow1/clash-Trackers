@@ -196,7 +196,7 @@ class Export3Test {
         assertEquals(listOf("IT", "WT", "BK", "S", "S", "RC", "L"), m.builderRows.map { it.initials })
         assertEquals(
             // Both helpers are resting (export cooldown 1331 s, shown rounded up to minutes).
-            listOf(FooterPart("Apprentice: Busy | Avl in : 23m"), FooterPart("\n"), FooterPart("Assistant: Busy | Avl in : 23m")),
+            listOf(FooterPart("Apprentice ready in 23m"), FooterPart("\n"), FooterPart("Assistant ready in 23m")),
             m.footerLeft,
         )
         assertEquals("synced just now", m.footerRight)

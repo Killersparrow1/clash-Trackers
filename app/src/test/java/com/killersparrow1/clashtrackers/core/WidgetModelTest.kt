@@ -54,7 +54,7 @@ class WidgetModelTest {
 
         // Both helper hours ended at T0 + 3600; the export cooldown of 72189 s leaves 68589 s (19h 4m rounded up).
         assertEquals(
-            listOf(FooterPart("Apprentice: Busy | Avl in : 19h 4m"), FooterPart("\n"), FooterPart("Assistant: Busy | Avl in : 19h 4m")),
+            listOf(FooterPart("Apprentice: Cake-A-Pult Damage | Avl in : 19h 4m\nAssistant: Dragon | Avl in : 19h 4m")),
             m.footerLeft,
         )
         assertEquals("synced 1h ago", m.footerRight)
@@ -94,9 +94,10 @@ class WidgetModelTest {
         assertEquals(COMPLETED, module.staticStatus)
         assertEquals(1f, module.progress)
         assertEquals(RowButton.NONE, module.button)
-        // The Apprentice is free again; the Assistant is still on its recurring job, so it has its own row.
-        assertEquals(FooterPart("Apprentice: Free", FooterTone.IDLE), m.footerLeft.first())
-        assertTrue(m.footerLeft.last().text.startsWith("Assistant: "))
+        assertEquals(
+            listOf(FooterPart("Apprentice idle", FooterTone.IDLE), FooterPart("\n"), FooterPart("Assistant: Dragon")),
+            m.footerLeft,
+        )
         assertEquals("synced 20h ago", m.footerRight)
         // Within Finish.GRACE_SEC (2 s) it is already done; 3 s before it is still running (FinishRedrawTest).
         val before = build(t0 + 74604)
@@ -111,7 +112,7 @@ class WidgetModelTest {
         // Everything that was running is done; the free Star Laboratory only has its idle row.
         assertTrue(m.allRows.filter { it.kind != RowKind.IDLE }.all { it.kind == RowKind.COMPLETED })
         assertEquals(RowKind.IDLE, m.starLabRow?.kind)
-        assertEquals("Apprentice: Free\nAssistant: Free", m.footerLeft.joinToString("") { it.text })
+        assertEquals("Apprentice idle\nAssistant idle", m.footerLeft.joinToString("") { it.text })
         assertEquals("synced 30d ago", m.footerRight)
         assertNull(m.nextChangeAt?.takeIf { it < t0 + 30L * 86400 })
     }
@@ -121,7 +122,7 @@ class WidgetModelTest {
             "heroes":[{"data":28000000,"lvl":98,"timer":5000,"helper_recurrent":true}],
             "units":[{"data":4000023,"lvl":11,"timer":9000,"helper_recurrent":true}]}"""
         val s = (SyncLogic.apply(AppState(), text) as SyncLogic.Outcome.Synced).state
-        assertEquals(listOf(FooterPart("Apprentice: Busy"), FooterPart("\n"), FooterPart("Assistant: Busy")), build(100, s).footerLeft)
+        assertEquals(listOf(FooterPart("Apprentice: King\nAssistant: Baby Dragon")), build(100, s).footerLeft)
     }
 
     @Test fun noLabOrPetJobShowsIdleRows() {
