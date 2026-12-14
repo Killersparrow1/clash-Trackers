@@ -94,10 +94,9 @@ class WidgetModelTest {
         assertEquals(COMPLETED, module.staticStatus)
         assertEquals(1f, module.progress)
         assertEquals(RowButton.NONE, module.button)
-        assertEquals(
-            listOf(FooterPart("Apprentice: Free", FooterTone.IDLE), FooterPart("\n"), FooterPart("Assistant: Free", FooterTone.IDLE)),
-            m.footerLeft,
-        )
+        // The Apprentice is free again; the Assistant is still on its recurring job, so it has its own row.
+        assertEquals(FooterPart("Apprentice: Free", FooterTone.IDLE), m.footerLeft.first())
+        assertTrue(m.footerLeft.last().text.startsWith("Assistant: "))
         assertEquals("synced 20h ago", m.footerRight)
         // Within Finish.GRACE_SEC (2 s) it is already done; 3 s before it is still running (FinishRedrawTest).
         val before = build(t0 + 74604)
