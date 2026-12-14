@@ -291,7 +291,7 @@ object WidgetModelBuilder {
             HelperState.LEVEL_ONLY -> null
         }
         // The time after each name is when that helper can work again (its hour plus its cooldown).
-        fun freeIn(st: HelperStatus?): String? = st?.let { freeAt(it) }?.takeIf { it > now }?.let { " - " + text.formatPill(it - now) }
+        fun freeIn(st: HelperStatus?): String? = st?.let { freeAt(it) }?.takeIf { it > now }?.let { " | Avl in : " + text.formatPill(it - now) }
         val footerLeft = if (state.syncFailed) {
             listOf(FooterPart(text.syncFailed, FooterTone.ERROR))
         } else {
@@ -384,7 +384,7 @@ object WidgetModelBuilder {
     }
 
     /**
-     * `Apprentice idle` / `Assistant idle`, one per line, or `Apprentice: King - 38m` / `Assistant: Baby Dragon - 45m`. Idle parts are drawn in orange.
+     * `Apprentice idle` / `Assistant idle`, one per line, or `Apprentice: King | Avl in : 38m` / `Assistant: Baby Dragon | Avl in : 45m`. Idle parts are drawn in orange.
      */
     fun helperStatus(
         apprentice: String?,

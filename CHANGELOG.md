@@ -10,7 +10,7 @@ Changes on `dev` since 4.2.0.
 
 ### Added
 
-- **Widget:** the helper footer has one row per helper, "Apprentice: Clan Castle - 1h" and "Assistant: Overgrowth Spell - 45m", where the time is when that helper can work again; a resting helper shows "ready in 4h 10m".
+- **Widget:** the helper footer has one row per helper, "Apprentice: Clan Castle | Avl in : 1h" and "Assistant: Overgrowth Spell | Avl in : 45m", where the time is when that helper can work again; a resting helper shows "ready in 4h 10m".
 - **Cards:** XP level and Road to max tiles on the Home Village card; Capital points, districts built and a next raid countdown on the Clan Capital card; tapping the Next finish bar scrolls the list to that upgrade.
 - **Builder Base card:** Battle Machine and Battle Copter levels (with their pictures) and the Builder Base progress to max as tiles (Builder Hall picture, best medal on the Best tile).
 - **Account cache:** every account keeps its last loaded profile, clan, war log and raid weekend, so switching accounts shows them at once and refreshes in the background.
