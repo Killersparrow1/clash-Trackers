@@ -246,6 +246,8 @@
     <string name="widget_apprentice_name">Apprentice: %1$s</string>
     <string name="widget_assistant_name">Assistant: %1$s</string>
     <string name="widget_apprentice_idle">Apprentice idle</string>
+    <string name="widget_apprentice_ready">Apprentice ready in %1$s</string>
+    <string name="widget_assistant_ready">Assistant ready in %1$s</string>
     <string name="widget_assistant_idle">Assistant idle</string>
     <string name="widget_laboratory">Laboratory</string>
     <string name="widget_pet_house">Pet House</string>

@@ -28,6 +28,8 @@ object WidgetTexts {
             assistantName = r.getString(R.string.widget_assistant_name),
             apprenticeIdle = r.getString(R.string.widget_apprentice_idle),
             assistantIdle = r.getString(R.string.widget_assistant_idle),
+            apprenticeReady = r.getString(R.string.widget_apprentice_ready),
+            assistantReady = r.getString(R.string.widget_assistant_ready),
             laboratory = r.getString(R.string.widget_laboratory),
             petHouse = r.getString(R.string.widget_pet_house),
             starLab = r.getString(R.string.plan_star_lab),

@@ -275,6 +275,10 @@ object WidgetModelBuilder {
         val starLabRow = sorted(export.starLabJobs).firstOrNull()?.let(::row)
             ?: if (export.hasStarLab) idleRow(text.starLab, GameIds.STAR_LABORATORY, text, export.starLabLevel) else null
 
+        // A helper that is resting after its hour shows when it is ready again, instead of "idle".
+        val cooldowns = HelperStatuses.compute(export, now).filter { it.state == HelperState.COOLDOWN && it.until != null }
+        val apprenticeReadyAt = cooldowns.firstOrNull { it.dataId == GameIds.HELPER_BUILDERS_APPRENTICE }?.until
+        val assistantReadyAt = cooldowns.firstOrNull { it.dataId == GameIds.HELPER_LAB_ASSISTANT }?.until
         val footerLeft = if (state.syncFailed) {
             listOf(FooterPart(text.syncFailed, FooterTone.ERROR))
         } else {
@@ -282,6 +286,8 @@ object WidgetModelBuilder {
                 apprentice = runningJob(state.links.apprenticeJobKey, export, ::running)?.let { shortName(it, names) },
                 assistant = runningJob(state.links.labAssistantJobKey, export, ::running)?.let { shortName(it, names) },
                 text = text,
+                apprenticeReadyIn = apprenticeReadyAt?.let { it - now },
+                assistantReadyIn = assistantReadyAt?.let { it - now },
             )
         }
 
@@ -308,6 +314,8 @@ object WidgetModelBuilder {
             state.boosts.filter { it.end > now }.forEach { add(if (it.start > now) it.start else it.end) }
             BoostType.entries.forEach { type -> boostLeft(state.boosts, type, now)?.let { add(now + pillEdgeIn(it)) } }
             add(export.timestamp + agoEdge(now - export.timestamp))
+            apprenticeReadyAt?.let { add(it); add(now + pillEdgeIn(it - now)) }
+            assistantReadyAt?.let { add(it); add(now + pillEdgeIn(it - now)) }
         }
 
         return WidgetModel(
@@ -368,14 +376,20 @@ object WidgetModelBuilder {
         apprentice: String?,
         assistant: String?,
         text: WidgetText = WidgetText.EN,
+        apprenticeReadyIn: Long? = null,
+        assistantReadyIn: Long? = null,
     ): List<FooterPart> =
         if (apprentice != null && assistant != null) {
             listOf(FooterPart(text.formatHelpers(apprentice, assistant)))
         } else {
             listOf(
-                apprentice?.let { FooterPart(text.formatApprentice(it)) } ?: FooterPart(text.apprenticeIdle, FooterTone.IDLE),
+                apprentice?.let { FooterPart(text.formatApprentice(it)) }
+                    ?: apprenticeReadyIn?.takeIf { it > 0 }?.let { FooterPart(text.formatApprenticeReady(it)) }
+                    ?: FooterPart(text.apprenticeIdle, FooterTone.IDLE),
                 FooterPart(" · "),
-                assistant?.let { FooterPart(text.formatAssistant(it)) } ?: FooterPart(text.assistantIdle, FooterTone.IDLE),
+                assistant?.let { FooterPart(text.formatAssistant(it)) }
+                    ?: assistantReadyIn?.takeIf { it > 0 }?.let { FooterPart(text.formatAssistantReady(it)) }
+                    ?: FooterPart(text.assistantIdle, FooterTone.IDLE),
             )
         }
 

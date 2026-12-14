@@ -10,6 +10,7 @@ Changes on `dev` since 4.2.0.
 
 ### Added
 
+- **Widget:** the helper line shows when a resting helper is ready again, such as "Apprentice ready in 4h 10m", instead of "idle".
 - **Cards:** XP level and Road to max tiles on the Home Village card; Capital points, districts built and a next raid countdown on the Clan Capital card; tapping the Next finish bar scrolls the list to that upgrade.
 - **Builder Base card:** Battle Machine and Battle Copter levels (with their pictures) and the Builder Base progress to max as tiles (Builder Hall picture, best medal on the Best tile).
 - **Account cache:** every account keeps its last loaded profile, clan, war log and raid weekend, so switching accounts shows them at once and refreshes in the background.
