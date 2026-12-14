@@ -11,7 +11,7 @@ Changes on `dev` since 4.2.0.
 ### Added
 
 - **Cards:** XP level and Road to max tiles on the Home Village card; Capital points, districts built and a next raid countdown on the Clan Capital card; tapping the Next finish bar scrolls the list to that upgrade.
-- **Builder Base card:** Battle Machine and Battle Copter levels (with their pictures) and the Builder Base Road to max progress as tiles.
+- **Builder Base card:** Battle Machine and Battle Copter levels (with their pictures) and the Builder Base progress to max as tiles (Builder Hall picture, best medal on the Best tile).
 - **Account cache:** every account keeps its last loaded profile, clan, war log and raid weekend, so switching accounts shows them at once and refreshes in the background.
 - **Builder Base card:** the first card on the Timers tab is now a pager with the Home Village and a Builder Base card (Builder Hall picture and level, builders busy, next free, Star Laboratory, Builder Base trophies, best trophies and versus wins, league badge and clan badge). Swipe between them; the list below filters to the village you are on, with a light click-and-tick haptic when a card settles.
 - **Road to max for the Builder Base:** the same cards, percentages and item sheets for the Builder Base (Builder Gold and Builder Elixir with their own pictures). A Material 3 switch in the header, with the Town Hall and Builder Hall pictures, changes village by tap or sideways swipe; on that page a swipe changes the village first and only then moves to the next or previous sub-tab.

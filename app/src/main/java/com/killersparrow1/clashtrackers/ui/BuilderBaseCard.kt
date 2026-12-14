@@ -192,7 +192,7 @@ internal fun BuilderBaseCard(
                 StatTile(stringResource(R.string.stat_next_free), builderNext, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), compact = true)
                 StatTile(stringResource(R.string.stat_star_lab_short), starLabText, MaterialTheme.colorScheme.secondary, Modifier.weight(1f), compact = true)
             }
-            online?.let { BuilderProfileTiles(it, roadText) }
+            online?.let { BuilderProfileTiles(it, roadText, picture) }
             if (failed || !autoSync || last != null) SyncFooter(last, busy, onSync)
         }
     }

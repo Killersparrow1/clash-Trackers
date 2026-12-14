@@ -119,14 +119,14 @@ internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerRespo
 
 /** Builder Base figures as icon tiles (trophies, best, versus wins); nothing is shown while the profile is off or a figure is zero. */
 @Composable
-internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse, roadToMax: String? = null) {
+internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse, roadToMax: String? = null, roadPicture: androidx.compose.ui.graphics.ImageBitmap? = null) {
     val nf = NumberFormat.getIntegerInstance()
     // As in the game: the league medal, then the trophies and the all-time best with the Builder Base hammer.
     val leagueName = p.builderBaseLeague?.name?.takeIf { it.isNotBlank() }
     val medal = rememberRemoteImage(builderLeagueUrl(leagueName))
     val tiles = buildList {
         if (p.builderBaseTrophies > 0) add(Triple(R.drawable.game_builder_trophy, R.string.profile_trophies, nf.format(p.builderBaseTrophies)))
-        if (p.bestBuilderBaseTrophies > 0) add(Triple(R.drawable.game_builder_trophy, R.string.profile_best, nf.format(p.bestBuilderBaseTrophies)))
+        if (p.bestBuilderBaseTrophies > 0) add(Triple(R.drawable.game_trophy_best, R.string.profile_best, nf.format(p.bestBuilderBaseTrophies)))
         if (p.versusBattleWins > 0) add(Triple(R.drawable.game_sword, R.string.profile_versus_wins, nf.format(p.versusBattleWins)))
     }
     val machine = p.heroes.firstOrNull { it.name == "Battle Machine" && it.level > 0 }
@@ -144,7 +144,7 @@ internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.Play
             tiles.forEach { (icon, label, value) -> Tile(icon, stringResource(label), value, Modifier.weight(1f)) }
             machine?.let { PictureTile(machineIcon, R.drawable.game_builder_base, stringResource(R.string.profile_battle_machine), "${it.level} / ${it.maxLevel}", Modifier.weight(1f)) }
             copter?.let { PictureTile(copterIcon, R.drawable.game_builder_base, stringResource(R.string.profile_battle_copter), "${it.level} / ${it.maxLevel}", Modifier.weight(1f)) }
-            roadToMax?.let { Tile(R.drawable.game_builder_base, stringResource(R.string.profile_road_to_max), it, Modifier.weight(1f)) }
+            roadToMax?.let { PictureTile(roadPicture, R.drawable.game_builder_base, stringResource(R.string.profile_road_to_max), it, Modifier.weight(1f)) }
         }
     }
     if (OnlineData.offline) {
