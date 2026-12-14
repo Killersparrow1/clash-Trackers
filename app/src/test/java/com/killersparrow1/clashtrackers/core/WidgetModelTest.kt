@@ -52,7 +52,11 @@ class WidgetModelTest {
         assertEquals(RowButton.LAB_ASSISTANT, m.labRow.button)
         assertEquals("Spirit Fox → 8" to "2d 17h", m.petRow.let { it.label to it.staticStatus })
 
-        assertEquals(listOf(FooterPart("Helpers: Cake-A-Pult Damage · Dragon")), m.footerLeft)
+        // Both helper hours ended at T0 + 3600; the export cooldown of 72189 s leaves 68589 s (19h 4m rounded up).
+        assertEquals(
+            listOf(FooterPart("Helpers: Cake-A-Pult Damage · Dragon"), FooterPart("\nNext helper free in 19h 4m")),
+            m.footerLeft,
+        )
         assertEquals("synced 1h ago", m.footerRight)
         assertFalse(m.syncFailed)
     }
