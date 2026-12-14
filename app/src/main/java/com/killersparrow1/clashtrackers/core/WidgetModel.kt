@@ -301,8 +301,8 @@ object WidgetModelBuilder {
             listOf(FooterPart(text.syncFailed, FooterTone.ERROR))
         } else {
             helperStatus(
-                apprentice = runningJob(state.links.apprenticeJobKey, export, ::running)?.let { shortName(it, names) + (apprenticeEndsAt?.let { e -> " " + text.formatPill(e - now) } ?: "") },
-                assistant = runningJob(state.links.labAssistantJobKey, export, ::running)?.let { shortName(it, names) + (assistantEndsAt?.let { e -> " " + text.formatPill(e - now) } ?: "") },
+                apprentice = runningJob(state.links.apprenticeJobKey, export, ::running)?.let { shortName(it, names) + (apprenticeEndsAt?.let { e -> " - " + text.formatPill(e - now) } ?: "") },
+                assistant = runningJob(state.links.labAssistantJobKey, export, ::running)?.let { shortName(it, names) + (assistantEndsAt?.let { e -> " - " + text.formatPill(e - now) } ?: "") },
                 text = text,
                 apprenticeReadyIn = apprenticeReadyAt?.let { it - now },
                 assistantReadyIn = assistantReadyAt?.let { it - now },
@@ -390,8 +390,7 @@ object WidgetModelBuilder {
     }
 
     /**
-     * `Apprentice idle · Assistant idle`, `Apprentice idle · Assistant: Baby Dragon`,
-     * `Apprentice: King · Assistant: Baby Dragon`. Idle parts are drawn in orange.
+     * `Apprentice idle` / `Assistant idle`, one per line, or `Apprentice: King - 38m` / `Assistant: Baby Dragon - 45m`. Idle parts are drawn in orange.
      */
     fun helperStatus(
         apprentice: String?,
@@ -401,13 +400,13 @@ object WidgetModelBuilder {
         assistantReadyIn: Long? = null,
     ): List<FooterPart> =
         if (apprentice != null && assistant != null) {
-            listOf(FooterPart(text.formatApprentice(apprentice) + " · " + text.formatAssistant(assistant)))
+            listOf(FooterPart(text.formatApprentice(apprentice) + "\n" + text.formatAssistant(assistant)))
         } else {
             listOf(
                 apprentice?.let { FooterPart(text.formatApprentice(it)) }
                     ?: apprenticeReadyIn?.takeIf { it > 0 }?.let { FooterPart(text.formatApprenticeReady(it)) }
                     ?: FooterPart(text.apprenticeIdle, FooterTone.IDLE),
-                FooterPart(" · "),
+                FooterPart("\n"),
                 assistant?.let { FooterPart(text.formatAssistant(it)) }
                     ?: assistantReadyIn?.takeIf { it > 0 }?.let { FooterPart(text.formatAssistantReady(it)) }
                     ?: FooterPart(text.assistantIdle, FooterTone.IDLE),
