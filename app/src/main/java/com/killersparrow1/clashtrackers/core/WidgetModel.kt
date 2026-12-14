@@ -391,7 +391,7 @@ object WidgetModelBuilder {
 
     /**
      * `Apprentice idle · Assistant idle`, `Apprentice idle · Assistant: Baby Dragon`,
-     * `Helpers: King · Baby Dragon`. Idle parts are drawn in orange.
+     * `Apprentice: King · Assistant: Baby Dragon`. Idle parts are drawn in orange.
      */
     fun helperStatus(
         apprentice: String?,
@@ -401,7 +401,7 @@ object WidgetModelBuilder {
         assistantReadyIn: Long? = null,
     ): List<FooterPart> =
         if (apprentice != null && assistant != null) {
-            listOf(FooterPart(text.formatHelpers(apprentice, assistant)))
+            listOf(FooterPart(text.formatApprentice(apprentice) + " · " + text.formatAssistant(assistant)))
         } else {
             listOf(
                 apprentice?.let { FooterPart(text.formatApprentice(it)) }

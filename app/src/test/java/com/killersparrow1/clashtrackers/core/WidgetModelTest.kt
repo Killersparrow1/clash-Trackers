@@ -54,7 +54,7 @@ class WidgetModelTest {
 
         // Both helper hours ended at T0 + 3600; the export cooldown of 72189 s leaves 68589 s (19h 4m rounded up).
         assertEquals(
-            listOf(FooterPart("Helpers: Cake-A-Pult Damage · Dragon"), FooterPart("\nNext helper free in 19h 4m")),
+            listOf(FooterPart("Apprentice: Cake-A-Pult Damage · Assistant: Dragon"), FooterPart("\nNext helper free in 19h 4m")),
             m.footerLeft,
         )
         assertEquals("synced 1h ago", m.footerRight)
@@ -122,7 +122,7 @@ class WidgetModelTest {
             "heroes":[{"data":28000000,"lvl":98,"timer":5000,"helper_recurrent":true}],
             "units":[{"data":4000023,"lvl":11,"timer":9000,"helper_recurrent":true}]}"""
         val s = (SyncLogic.apply(AppState(), text) as SyncLogic.Outcome.Synced).state
-        assertEquals(listOf(FooterPart("Helpers: King · Baby Dragon")), build(100, s).footerLeft)
+        assertEquals(listOf(FooterPart("Apprentice: King · Assistant: Baby Dragon")), build(100, s).footerLeft)
     }
 
     @Test fun noLabOrPetJobShowsIdleRows() {

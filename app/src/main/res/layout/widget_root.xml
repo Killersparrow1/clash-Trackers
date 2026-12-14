@@ -455,7 +455,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:singleLine="false"
-                    android:maxLines="2" />
+                    android:maxLines="3" />
 
                 <TextView
                     android:id="@+id/foot_right"
