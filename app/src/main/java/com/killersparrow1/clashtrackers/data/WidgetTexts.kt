@@ -28,6 +28,7 @@ object WidgetTexts {
             assistantName = r.getString(R.string.widget_assistant_name),
             apprenticeIdle = r.getString(R.string.widget_apprentice_idle),
             assistantIdle = r.getString(R.string.widget_assistant_idle),
+            nextHelperFree = r.getString(R.string.widget_next_helper_free),
             apprenticeReady = r.getString(R.string.widget_apprentice_ready),
             assistantReady = r.getString(R.string.widget_assistant_ready),
             laboratory = r.getString(R.string.widget_laboratory),

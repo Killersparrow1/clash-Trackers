@@ -276,19 +276,32 @@ object WidgetModelBuilder {
             ?: if (export.hasStarLab) idleRow(text.starLab, GameIds.STAR_LABORATORY, text, export.starLabLevel) else null
 
         // A helper that is resting after its hour shows when it is ready again, instead of "idle".
-        val cooldowns = HelperStatuses.compute(export, now).filter { it.state == HelperState.COOLDOWN && it.until != null }
-        val apprenticeReadyAt = cooldowns.firstOrNull { it.dataId == GameIds.HELPER_BUILDERS_APPRENTICE }?.until
-        val assistantReadyAt = cooldowns.firstOrNull { it.dataId == GameIds.HELPER_LAB_ASSISTANT }?.until
+        val helperStates = HelperStatuses.compute(export, now)
+        val apprenticeSt = helperStates.firstOrNull { it.dataId == GameIds.HELPER_BUILDERS_APPRENTICE }
+        val assistantSt = helperStates.firstOrNull { it.dataId == GameIds.HELPER_LAB_ASSISTANT }
+        val apprenticeReadyAt = apprenticeSt?.takeIf { it.state == HelperState.COOLDOWN }?.until
+        val assistantReadyAt = assistantSt?.takeIf { it.state == HelperState.COOLDOWN }?.until
+        val apprenticeEndsAt = apprenticeSt?.takeIf { it.state == HelperState.WORKING }?.until
+        val assistantEndsAt = assistantSt?.takeIf { it.state == HelperState.WORKING }?.until
+        // When the first helper can work again: a working helper is free after its hour and its cooldown (whichever the export says is later).
+        fun freeAt(st: HelperStatus): Long? = when (st.state) {
+            HelperState.READY -> now
+            HelperState.COOLDOWN -> st.until
+            HelperState.WORKING -> maxOf(st.until ?: now, export.timestamp + (export.helper(st.dataId)?.cooldown ?: 0L))
+            HelperState.LEVEL_ONLY -> null
+        }
+        val nextHelperFree = if (apprenticeSt != null && assistantSt != null && (apprenticeEndsAt != null || assistantEndsAt != null))
+            listOfNotNull(freeAt(apprenticeSt!!), freeAt(assistantSt!!)).minOrNull()?.takeIf { it > now } else null
         val footerLeft = if (state.syncFailed) {
             listOf(FooterPart(text.syncFailed, FooterTone.ERROR))
         } else {
             helperStatus(
-                apprentice = runningJob(state.links.apprenticeJobKey, export, ::running)?.let { shortName(it, names) },
-                assistant = runningJob(state.links.labAssistantJobKey, export, ::running)?.let { shortName(it, names) },
+                apprentice = runningJob(state.links.apprenticeJobKey, export, ::running)?.let { shortName(it, names) + (apprenticeEndsAt?.let { e -> " " + text.formatPill(e - now) } ?: "") },
+                assistant = runningJob(state.links.labAssistantJobKey, export, ::running)?.let { shortName(it, names) + (assistantEndsAt?.let { e -> " " + text.formatPill(e - now) } ?: "") },
                 text = text,
                 apprenticeReadyIn = apprenticeReadyAt?.let { it - now },
                 assistantReadyIn = assistantReadyAt?.let { it - now },
-            )
+            ) + listOfNotNull(nextHelperFree?.let { FooterPart("\n" + text.formatNextHelper(it - now)) })
         }
 
         // Edges after which the model itself changes (countdown text edges are added by WidgetSchedule).
@@ -316,6 +329,9 @@ object WidgetModelBuilder {
             add(export.timestamp + agoEdge(now - export.timestamp))
             apprenticeReadyAt?.let { add(it); add(now + pillEdgeIn(it - now)) }
             assistantReadyAt?.let { add(it); add(now + pillEdgeIn(it - now)) }
+            apprenticeEndsAt?.let { add(it); add(now + pillEdgeIn(it - now)) }
+            assistantEndsAt?.let { add(it); add(now + pillEdgeIn(it - now)) }
+            nextHelperFree?.let { add(now + pillEdgeIn(it - now)) }
         }
 
         return WidgetModel(
