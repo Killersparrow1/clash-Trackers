@@ -384,7 +384,7 @@ object WidgetModelBuilder {
     }
 
     /**
-     * One row per helper: `Builder Apprentice | Avl in : 1h` while it is working or resting, `Builder Apprentice | Free` (orange) when it can work now.
+     * One row per helper: `Builder Apprentice Avl in : 1h` while it is working or resting, `Builder Apprentice Free` (orange) when it can work now.
      * Without export timing a helper that is linked to an upgrade shows `Busy` alone.
      */
     fun helperStatus(
