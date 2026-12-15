@@ -290,17 +290,17 @@ object WidgetModelBuilder {
             HelperState.WORKING -> maxOf(st.until ?: now, export.timestamp + (export.helper(st.dataId)?.cooldown ?: 0L))
             HelperState.LEVEL_ONLY -> null
         }
-        // The time after each name is when that helper can work again (its hour plus its cooldown).
-        fun freeIn(st: HelperStatus?): String? = st?.let { freeAt(it) }?.takeIf { it > now }?.let { " | Avl in : " + text.formatPill(it - now) }
+        // Seconds until each helper can work again (its hour plus its cooldown), or null when it is free.
+        fun freeIn(st: HelperStatus?): Long? = st?.let { freeAt(it) }?.takeIf { it > now }?.let { it - now }
         val footerLeft = if (state.syncFailed) {
             listOf(FooterPart(text.syncFailed, FooterTone.ERROR))
         } else {
             helperStatus(
-                apprentice = runningJob(state.links.apprenticeJobKey, export, ::running)?.let { shortName(it, names) + (freeIn(apprenticeSt) ?: "") },
-                assistant = runningJob(state.links.labAssistantJobKey, export, ::running)?.let { shortName(it, names) + (freeIn(assistantSt) ?: "") },
+                apprenticeBusy = runningJob(state.links.apprenticeJobKey, export, ::running) != null,
+                assistantBusy = runningJob(state.links.labAssistantJobKey, export, ::running) != null,
+                apprenticeFreeIn = freeIn(apprenticeSt),
+                assistantFreeIn = freeIn(assistantSt),
                 text = text,
-                apprenticeReadyIn = apprenticeReadyAt?.let { it - now },
-                assistantReadyIn = assistantReadyAt?.let { it - now },
             )
         }
 
@@ -384,28 +384,27 @@ object WidgetModelBuilder {
     }
 
     /**
-     * `Apprentice idle` / `Assistant idle`, one per line, or `Apprentice: King | Avl in : 38m` / `Assistant: Baby Dragon | Avl in : 45m`. Idle parts are drawn in orange.
+     * One row per helper: `Apprentice: Busy | Avl in : 1h` while it is working or resting, `Apprentice: Free` (orange) when it can work now.
+     * Without export timing a helper that is linked to an upgrade shows `Busy` alone.
      */
     fun helperStatus(
-        apprentice: String?,
-        assistant: String?,
+        apprenticeBusy: Boolean,
+        assistantBusy: Boolean,
+        apprenticeFreeIn: Long?,
+        assistantFreeIn: Long?,
         text: WidgetText = WidgetText.EN,
-        apprenticeReadyIn: Long? = null,
-        assistantReadyIn: Long? = null,
-    ): List<FooterPart> =
-        if (apprentice != null && assistant != null) {
-            listOf(FooterPart(text.formatApprentice(apprentice) + "\n" + text.formatAssistant(assistant)))
-        } else {
-            listOf(
-                apprentice?.let { FooterPart(text.formatApprentice(it)) }
-                    ?: apprenticeReadyIn?.takeIf { it > 0 }?.let { FooterPart(text.formatApprenticeReady(it)) }
-                    ?: FooterPart(text.apprenticeIdle, FooterTone.IDLE),
-                FooterPart("\n"),
-                assistant?.let { FooterPart(text.formatAssistant(it)) }
-                    ?: assistantReadyIn?.takeIf { it > 0 }?.let { FooterPart(text.formatAssistantReady(it)) }
-                    ?: FooterPart(text.assistantIdle, FooterTone.IDLE),
-            )
+    ): List<FooterPart> {
+        fun row(busyText: String, freeText: String, busy: Boolean, freeIn: Long?): FooterPart = when {
+            freeIn != null -> FooterPart(busyText + text.formatAvailableIn(freeIn))
+            busy -> FooterPart(busyText)
+            else -> FooterPart(freeText, FooterTone.IDLE)
         }
+        return listOf(
+            row(text.apprenticeBusy, text.apprenticeFree, apprenticeBusy, apprenticeFreeIn),
+            FooterPart("\n"),
+            row(text.assistantBusy, text.assistantFree, assistantBusy, assistantFreeIn),
+        )
+    }
 
     /** `IT` for Inferno Tower, `S` for Scattershot (first letters of the first two words). */
     fun initials(name: String): String =
