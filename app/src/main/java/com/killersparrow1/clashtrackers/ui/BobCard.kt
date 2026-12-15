@@ -34,6 +34,7 @@ import com.killersparrow1.clashtrackers.core.BobKind
 import com.killersparrow1.clashtrackers.core.BobPlan
 import com.killersparrow1.clashtrackers.core.BobRow
 import com.killersparrow1.clashtrackers.core.Countdown
+import com.killersparrow1.clashtrackers.data.MaxDataStore
 import com.killersparrow1.clashtrackers.data.Names
 import com.killersparrow1.clashtrackers.widget.WidgetIcons
 import java.util.Locale
@@ -49,16 +50,15 @@ private fun duration(seconds: Long, dayUnit: String): String {
 internal fun BobChip(plan: BobPlan) {
     var open by remember { mutableStateOf(false) }
     val dayUnit = stringResource(R.string.time_day_short)
-    val names = Names.get(LocalContext.current)
-    AssistChip(
-        onClick = { open = true },
-        label = {
-            Text(
-                if (plan.unlocked) stringResource(R.string.bob_chip_unlocked)
-                else stringResource(R.string.bob_chip),
-            )
-        },
-    )
+    val context = LocalContext.current
+    val names = Names.get(context)
+    val picture = remember(MaxDataStore.version) { WidgetIcons.get(context).bitmapForLevel(1000064, null, 96)?.asImageBitmap() }
+    val label = if (plan.unlocked) stringResource(R.string.bob_chip_unlocked) else stringResource(R.string.bob_chip)
+    // The B.O.B's Hut picture as an icon button the size of the other header icons; the label stays for screen readers.
+    HeaderIconButton(label, { open = true }) {
+        if (picture != null) Image(picture, contentDescription = null, modifier = Modifier.size(28.dp))
+        else Text("B.O.B", style = MaterialTheme.typography.labelSmall)
+    }
     if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             // No stretch effect at the ends: it made the sheet jiggle when pulling it down to close. The scroll blur follows the content.

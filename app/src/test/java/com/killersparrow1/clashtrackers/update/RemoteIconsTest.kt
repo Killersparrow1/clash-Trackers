@@ -12,6 +12,15 @@ class RemoteIconsTest {
         assertTrue(RemoteIcons.safePath("buildings/home-village/spiky_tower/level_2.webp"))
         assertTrue(RemoteIcons.safePath("troops/barch_squad/icon.webp"))
         assertTrue(RemoteIcons.safePath("spells/heroic_spell.webp"))
+        assertTrue(RemoteIcons.safePath("buildings/builder-base/otto's_outpost/level_10.webp"))
+    }
+
+    @Test
+    fun encodesTheApostropheInTheAddress() {
+        assertEquals(
+            "https://assets.clashk.ing/buildings/builder-base/otto%27s_outpost/level_10.webp",
+            RemoteIcons.url("buildings/builder-base/otto's_outpost/level_10.webp"),
+        )
     }
 
     @Test

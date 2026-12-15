@@ -45,15 +45,20 @@ internal object RemoteImage {
     }
 }
 
+/** Decoded pictures kept in memory, so a card that scrolls back into view shows them in its first frame instead of decoding again. */
+private val memoryImages = android.util.LruCache<String, ImageBitmap>(64)
+
 /** The first of [urls] that loads, so a ClashKing picture can be tried before the game servers' own. */
 @Composable
 internal fun rememberRemoteImage(vararg urls: String?): ImageBitmap? {
     val context = LocalContext.current
     val key = urls.toList()
-    val image by produceState<ImageBitmap?>(null, key) {
+    val image by produceState<ImageBitmap?>(key.firstNotNullOfOrNull { u -> u?.let { memoryImages.get(it) } }, key) {
         for (u in key) {
+            if (u == null) continue
+            memoryImages.get(u)?.let { value = it; return@produceState }
             val bmp = RemoteImage.load(context, u)
-            if (bmp != null) { value = bmp.asImageBitmap(); break }
+            if (bmp != null) { val img = bmp.asImageBitmap(); memoryImages.put(u, img); value = img; break }
         }
     }
     return image

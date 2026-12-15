@@ -58,7 +58,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:ellipsize="end" />
+                    android:ellipsize="end"
+                    android:singleLine="false"
+                    android:maxLines="3" />
 
                 <TextView android:textSize="9.5dp"
                     android:id="@+id/foot_right"

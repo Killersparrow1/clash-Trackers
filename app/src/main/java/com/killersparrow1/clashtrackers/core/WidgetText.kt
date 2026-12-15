@@ -28,8 +28,11 @@ data class WidgetText(
     val helpers: String = "Helpers: %1\$s · %2\$s",
     val apprenticeName: String = "Apprentice: %1\$s",
     val assistantName: String = "Assistant: %1\$s",
-    val apprenticeIdle: String = "Apprentice idle",
-    val assistantIdle: String = "Assistant idle",
+    val apprenticeBusy: String = "Builder Apprentice",
+    val assistantBusy: String = "Lab Assistant",
+    val apprenticeFree: String = "Builder Apprentice Free",
+    val assistantFree: String = "Lab Assistant Free",
+    val availableIn: String = " Avl in : %1\$s",
     val laboratory: String = "Laboratory",
     val petHouse: String = "Pet House",
     val starLab: String = "Star Laboratory",
@@ -75,6 +78,8 @@ data class WidgetText(
 
     fun formatHelpers(apprentice: String, assistant: String): String =
         String.format(Locale.ROOT, helpers, apprentice, assistant)
+
+    fun formatAvailableIn(seconds: Long): String = String.format(Locale.ROOT, availableIn, formatPill(seconds))
 
     fun formatApprentice(name: String): String = String.format(Locale.ROOT, apprenticeName, name)
 

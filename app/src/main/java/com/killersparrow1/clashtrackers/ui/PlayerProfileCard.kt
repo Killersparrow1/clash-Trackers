@@ -26,13 +26,22 @@ import com.killersparrow1.clashtrackers.R
 import com.killersparrow1.clashtrackers.online.OnlineData
 import java.text.NumberFormat
 
+private var lastForcedTag: String? = null
+
 /** The profile for the selected village while the online features are on, refreshed when needed; null otherwise. */
 @Composable
 internal fun rememberOnlineProfile(selectedTag: String?): com.killersparrow1.clashtrackers.online.PlayerResponse? {
     val context = LocalContext.current
     LaunchedEffect(selectedTag, OnlineData.on) {
         OnlineData.load(context)
-        if (OnlineData.on && selectedTag != null) OnlineData.refreshPlayer(context, selectedTag)
+        // The saved copy of this account shows at once; the fresh answer replaces it when it arrives.
+        if (OnlineData.on && selectedTag != null) OnlineData.useCached(context, selectedTag)
+        // Switching to another account fetches its profile fresh, but only once you stay on it: tapping through accounts
+        // quickly cancels this wait for each one passed over, so nothing is fetched for them. Cards asking together share one fetch.
+        if (selectedTag != null && lastForcedTag != selectedTag) kotlinx.coroutines.delay(10_000)
+        val switched = selectedTag != null && lastForcedTag != selectedTag
+        if (switched) lastForcedTag = selectedTag
+        if (OnlineData.on && selectedTag != null) OnlineData.refreshPlayer(context, selectedTag, force = switched)
     }
     val p = OnlineData.player ?: return null
     if (!OnlineData.on || selectedTag == null || OnlineData.playerTag != selectedTag) return null
@@ -78,23 +87,64 @@ internal fun LeagueBadge(p: com.killersparrow1.clashtrackers.online.PlayerRespon
 
 /** The figures as icon tiles; a figure that is zero or missing is left out. Also the "old data" line when the servers could not be reached. */
 @Composable
-internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse) {
+internal fun ProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse, roadToMax: String? = null) {
     val nf = NumberFormat.getIntegerInstance()
+    // As in the game: the current ranked league with its medal first.
+    val leagueName = p.leagueTier?.name?.takeIf { it.isNotBlank() }
+    val ck = leagueName?.lowercase()?.replace(Regex("[^a-z0-9]+"), "_")?.trim('_')?.let { "https://assets.clashk.ing/leagues/league-tier/$it.png" }
+    val medal = rememberRemoteImage(ck, p.leagueTier?.iconUrls?.large, p.leagueTier?.iconUrls?.small)
     val tiles = buildList {
-        if (p.trophies > 0) add(Triple(R.drawable.game_trophy, R.string.profile_trophies, nf.format(p.trophies)))
-        if (p.bestTrophies > 0) add(Triple(R.drawable.game_trophy_best, R.string.profile_best, nf.format(p.bestTrophies)))
+        // The Home Village no longer plays for trophies (the game shows the ranked league instead), so no trophy tiles here.
         if (p.warStars > 0) add(Triple(R.drawable.game_war_star, R.string.profile_war_stars, nf.format(p.warStars)))
         if (p.donations > 0) add(Triple(R.drawable.game_donated, R.string.profile_donated, nf.format(p.donations)))
         if (p.donationsReceived > 0) add(Triple(R.drawable.game_received, R.string.profile_received, nf.format(p.donationsReceived)))
+        if (p.expLevel > 0) add(Triple(R.drawable.game_xp, R.string.profile_xp_level, p.expLevel.toString()))
+        roadToMax?.let { add(Triple(R.drawable.road_builders, R.string.profile_road_to_max, it)) }
     }
-    if (tiles.isNotEmpty()) {
+    if (tiles.isNotEmpty() || leagueName != null) {
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             maxItemsInEachRow = 3,
         ) {
+            leagueName?.let { PictureTile(medal, null, stringResource(R.string.profile_league), it, Modifier.weight(1f)) }
             tiles.forEach { (icon, label, value) -> Tile(icon, stringResource(label), value, Modifier.weight(1f)) }
+        }
+    }
+    if (OnlineData.offline) {
+        Text(stringResource(R.string.online_offline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+}
+
+/** Builder Base figures as icon tiles (trophies, best, versus wins); nothing is shown while the profile is off or a figure is zero. */
+@Composable
+internal fun BuilderProfileTiles(p: com.killersparrow1.clashtrackers.online.PlayerResponse, roadToMax: String? = null, roadPicture: androidx.compose.ui.graphics.ImageBitmap? = null) {
+    val nf = NumberFormat.getIntegerInstance()
+    // As in the game: the league medal, then the trophies and the all-time best with the Builder Base hammer.
+    val leagueName = p.builderBaseLeague?.name?.takeIf { it.isNotBlank() }
+    val medal = rememberRemoteImage(builderLeagueUrl(leagueName))
+    val tiles = buildList {
+        if (p.builderBaseTrophies > 0) add(Triple(R.drawable.game_builder_trophy, R.string.profile_trophies, nf.format(p.builderBaseTrophies)))
+        if (p.bestBuilderBaseTrophies > 0) add(Triple(R.drawable.game_trophy_best, R.string.profile_best, nf.format(p.bestBuilderBaseTrophies)))
+        if (p.versusBattleWins > 0) add(Triple(R.drawable.game_sword, R.string.profile_versus_wins, nf.format(p.versusBattleWins)))
+    }
+    val machine = p.heroes.firstOrNull { it.name == "Battle Machine" && it.level > 0 }
+    val copter = p.heroes.firstOrNull { it.name == "Battle Copter" && it.level > 0 }
+    val machineIcon = rememberRemoteImage("https://assets.clashk.ing/heroes/battle_machine/icon.webp")
+    val copterIcon = rememberRemoteImage("https://assets.clashk.ing/heroes/battle_copter/icon.webp")
+    if (tiles.isNotEmpty() || leagueName != null) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            maxItemsInEachRow = 3,
+        ) {
+            leagueName?.let { PictureTile(medal, null, stringResource(R.string.profile_league), it, Modifier.weight(1f)) }
+            tiles.forEach { (icon, label, value) -> Tile(icon, stringResource(label), value, Modifier.weight(1f)) }
+            machine?.let { PictureTile(machineIcon, R.drawable.game_builder_base, stringResource(R.string.profile_battle_machine), "${it.level} / ${it.maxLevel}", Modifier.weight(1f)) }
+            copter?.let { PictureTile(copterIcon, R.drawable.game_builder_base, stringResource(R.string.profile_battle_copter), "${it.level} / ${it.maxLevel}", Modifier.weight(1f)) }
+            roadToMax?.let { PictureTile(roadPicture, R.drawable.game_builder_base, stringResource(R.string.profile_road_to_max), it, Modifier.weight(1f)) }
         }
     }
     if (OnlineData.offline) {
@@ -128,8 +178,23 @@ internal fun PlayerProfileCard(selectedTag: String?) {
     }
 }
 
+/** A tile whose icon is a picture loaded from the web; [fallback] (a drawable) stands in until it arrives or if it is missing. */
 @Composable
-private fun Tile(icon: Int, label: String, value: String, modifier: Modifier) {
+internal fun PictureTile(picture: androidx.compose.ui.graphics.ImageBitmap?, fallback: Int?, label: String, value: String, modifier: Modifier) {
+    Surface(modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (picture != null) Image(picture, contentDescription = null, modifier = Modifier.size(20.dp))
+                else if (fallback != null) Image(painterResource(fallback), contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
+            Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+internal fun Tile(icon: Int, label: String, value: String, modifier: Modifier) {
     Surface(modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

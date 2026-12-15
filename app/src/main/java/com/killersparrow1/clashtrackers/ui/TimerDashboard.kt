@@ -7,6 +7,11 @@ import com.killersparrow1.clashtrackers.core.formatTimestamp
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
@@ -25,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.height
@@ -54,6 +60,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -95,6 +102,9 @@ import com.killersparrow1.clashtrackers.core.WidgetModel
 import com.killersparrow1.clashtrackers.sync.SyncRunner
 import com.killersparrow1.clashtrackers.widget.WidgetIcons
 
+/** Grid items before the first timer card: connect banner, village pager, Gold Pass banner and the heading. */
+private const val LIST_START_ITEM = 4
+
 @Composable
 fun TimerDashboard(
     model: WidgetModel,
@@ -133,6 +143,13 @@ fun TimerDashboard(
     val shown = if (scrolling) settled.first else model
     val shownNow = if (scrolling) settled.second else now
     val timers = remember(shown, filter) { shown.timers(filter) }
+    // Tapping the "Next finish" bar of a card scrolls the list to that upgrade (the filter is set first, so it is in the list).
+    var jumpTo by remember { mutableStateOf<com.killersparrow1.clashtrackers.core.WidgetRow?>(null) }
+    LaunchedEffect(jumpTo, timers) {
+        val row = jumpTo ?: return@LaunchedEffect
+        val index = timers.indexOfFirst { it.row.name == row.name && it.row.finishAt == row.finishAt && it.row.jobKey == row.jobKey }
+        if (index >= 0) { jumpTo = null; gridState.animateScrollToItem(LIST_START_ITEM + index) }
+    }
 
     // Filters collapse when the list is pushed up and come back when it is pulled down (or at the very top).
     var filtersVisible by remember { mutableStateOf(true) }
@@ -154,14 +171,8 @@ fun TimerDashboard(
     }
     val showFilters = filtersVisible || atTop
 
-    // The account switcher floats over the top of the list and hides with transform and opacity only, so the list is never
-    // re-measured while you scroll; the list leaves room for it in its own top padding.
-    val hasBar = accounts.isNotEmpty()
-    val bobContext = androidx.compose.ui.platform.LocalContext.current
-    val bobPlan = remember(export, MaxDataStore.version) { export?.let { com.killersparrow1.clashtrackers.core.BobPlanner.compute(MaxDataStore.get(bobContext), it) } }
-    val barHide by androidx.compose.animation.core.animateFloatAsState(if (showFilters) 0f else 1f, label = "accountBarHide")
     Box(modifier.fillMaxSize().nestedScroll(scrollConnection)) {
-      CompositionLocalProvider(LocalTopInset provides (LocalTopInset.current + if (hasBar) AccountBarHeight else 0.dp)) {
+      CompositionLocalProvider(LocalTopInset provides LocalTopInset.current) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(if (wide) 2 else 1),
             state = gridState,
@@ -175,7 +186,15 @@ fun TimerDashboard(
                 item(key = "profile", span = { GridItemSpan(maxLineSpan) }) { PlayerProfileCard(selectedTag) }
             }
             if (shown.hasData) {
-                item(key = "village", span = { GridItemSpan(maxLineSpan) }) { VillageOverviewCard(shown, lastSync, busy, onSync, onPickTheme, selectedTag) }
+                item(key = "village", span = { GridItemSpan(maxLineSpan) }) {
+                    VillagePager(
+                        shown, lastSync, busy, onSync, onPickTheme, selectedTag,
+                        export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) },
+                        onPage = { bb -> filter = if (bb) TimerFilter.BUILDER_BASE else TimerFilter.ALL },
+                        export = export,
+                        onJump = { row, bb -> calendar = false; filter = if (bb) TimerFilter.BUILDER_BASE else TimerFilter.ALL; jumpTo = row },
+                    )
+                }
             } else {
                 item(key = "welcome", span = { GridItemSpan(maxLineSpan) }) {
                     SectionCard(stringResource(R.string.welcome_title)) {
@@ -201,10 +220,6 @@ fun TimerDashboard(
             }
 
             item(key = "gold_pass_banner", span = { GridItemSpan(maxLineSpan) }) { GoldPassBanner(selectedTag, shownNow) }
-
-            if (shown.hasData) {
-                item(key = "stats", span = { GridItemSpan(maxLineSpan) }) { StatTiles(shown) }
-            }
 
             if (shown.hasData) {
                 item(key = "heading", span = { GridItemSpan(maxLineSpan) }) {
@@ -234,33 +249,9 @@ fun TimerDashboard(
             }
         }
       }
-      if (hasBar) {
-        Box(
-            Modifier.align(Alignment.TopStart).fillMaxWidth().height(AccountBarHeight)
-                .graphicsLayer {
-                    translationY = -AccountBarHeight.toPx() * barHide
-                    alpha = 1f - barHide
-                }
-                .background(MaterialTheme.colorScheme.background),
-        ) {
-            AccountSwitcherBar(accounts, selectedTag, onSelectAccount, onRenameAccount, onDeleteAccount)
-            // The 6th builder (B.O.B.) tracker sits opposite the account button.
-            Row(
-                Modifier.align(Alignment.CenterEnd).padding(end = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (selectedTag != null) GoldPassChip(selectedTag, now)
-                if (bobPlan != null && !bobPlan.unlocked) BobChip(bobPlan)
-            }
-        }
-      }
     }
     if (showHelp) HelpDialog(onDismiss = { showHelp = false })
 }
-
-/** Height of the floating account switcher: a 32 dp chip with 8 dp above and below. */
-private val AccountBarHeight = 48.dp
 
 /**
  * Round picture of an account's Town Hall at its level, like a profile photo.
@@ -269,24 +260,45 @@ private val AccountBarHeight = 48.dp
  * are deleted by that step, so no new files are needed.)
  */
 @Composable
-private fun AccountPicture(townHall: Int?, size: androidx.compose.ui.unit.Dp = 28.dp) {
+private fun AccountPicture(
+    townHall: Int?,
+    size: androidx.compose.ui.unit.Dp = 28.dp,
+    avatar: String? = null,
+    shape: androidx.compose.ui.graphics.Shape = CircleShape,
+    tint: Int? = null,
+) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val bitmap = remember(townHall, size) {
+    val raw = remember(townHall, size, avatar) {
         val px = with(density) { size.roundToPx() }
-        WidgetIcons.get(context).townHall(townHall, px)?.asImageBitmap()
+        avatar?.let { AccountAvatar.bitmap(context, it, px * 2) } ?: WidgetIcons.get(context).townHall(townHall, px)
     }
+    val bitmap = remember(raw) { raw?.asImageBitmap() }
+    // A chosen picture sits on a soft glow of the picked colour (or of its own main colour); the Town Hall keeps the plain backdrop.
+    val base = if (avatar != null && raw != null) androidx.compose.ui.graphics.Color(tint ?: remember(raw) { AccountAvatar.dominantColor(raw) }) else null
+    val backdrop: Modifier = if (base != null) {
+        Modifier.background(
+            androidx.compose.ui.graphics.Brush.radialGradient(
+                listOf(
+                    androidx.compose.ui.graphics.lerp(base, androidx.compose.ui.graphics.Color.White, 0.30f),
+                    base,
+                    androidx.compose.ui.graphics.lerp(base, androidx.compose.ui.graphics.Color.Black, 0.35f),
+                ),
+            ),
+        )
+    } else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)
     if (bitmap != null) {
         Image(
             bitmap = bitmap,
             contentDescription = null,
-            modifier = Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(2.dp),
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+            modifier = Modifier.size(size).clip(shape).then(backdrop).padding(if (avatar != null) 4.dp else 2.dp),
         )
     }
 }
 
 @Composable
-private fun AccountSwitcherBar(
+internal fun AccountSwitcherBar(
     accounts: List<AccountMeta>,
     selectedTag: String?,
     onSelect: (String) -> Unit,
@@ -298,12 +310,69 @@ private fun AccountSwitcherBar(
     val selectedAccount = accounts.firstOrNull { it.tag == selectedTag } ?: accounts.firstOrNull()
 
     var sheetOpen by remember { mutableStateOf(false) }
-    // One compact button; tapping it opens the Accounts sheet (every account, Rename / Delete for the current one, how to add another).
-    Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        AssistChip(
-            onClick = { sheetOpen = true },
-            label = { Text("${selectedAccount?.displayName ?: ""}${selectedAccount?.townHall?.let { " \u00B7 TH$it" } ?: ""} \u25BE") },
-            leadingIcon = { AccountPicture(selectedAccount?.townHall) },
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var muted by remember { mutableStateOf(com.killersparrow1.clashtrackers.notify.AccountMute.all(context)) }
+    val avatars = remember { mutableStateOf(accounts.associate { it.tag to AccountAvatar.get(context, it.tag) }) }
+    val colors = remember { mutableStateOf(accounts.associate { it.tag to AccountAvatar.color(context, it.tag) }) }
+    var pickerOpen by remember { mutableStateOf(false) }
+    val buttonShape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    // Swiping up on the button goes to the next account, down to the previous one (and round again at the ends); the picture
+    // slides the same way. Keeps going while the finger keeps travelling, one account per 36 dp.
+    var slide by remember { mutableIntStateOf(1) }
+    var dragged by remember { mutableFloatStateOf(0f) }
+    val stepPx = with(androidx.compose.ui.platform.LocalDensity.current) { 36.dp.toPx() }
+    fun step(by: Int) {
+        if (accounts.size < 2) return
+        val at = accounts.indexOfFirst { it.tag == selectedAccount?.tag }.coerceAtLeast(0)
+        slide = by
+        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+        onSelect(accounts[(at + by).mod(accounts.size)].tag)
+    }
+    // One profile button on the left: the account's picture in a rounded square. Tapping it opens the Accounts sheet
+    // (every account, change picture / Rename / Delete for the current one, how to add another).
+    Box {
+        Box(
+            Modifier.size(HeaderIconSize).clip(buttonShape)
+                .border(1.dp, MaterialTheme.colorScheme.outline, buttonShape)
+                .pointerInput(accounts, selectedAccount?.tag) {
+                    detectVerticalDragGestures(
+                        onDragStart = { dragged = 0f },
+                        onDragEnd = { dragged = 0f },
+                        onDragCancel = { dragged = 0f },
+                    ) { change, amount ->
+                        change.consume()
+                        dragged += amount
+                        if (kotlin.math.abs(dragged) >= stepPx) {
+                            step(if (dragged < 0) 1 else -1)
+                            dragged = 0f
+                        }
+                    }
+                }
+                .clickable { sheetOpen = true }
+                .semantics { contentDescription = selectedAccount?.displayName ?: "" },
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.animation.AnimatedContent(
+                targetState = selectedAccount?.tag,
+                transitionSpec = {
+                    val up = slide > 0
+                    (androidx.compose.animation.slideInVertically(androidx.compose.animation.core.spring(stiffness = 600f)) { if (up) it else -it } + fadeIn())
+                        .togetherWith(androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.spring(stiffness = 600f)) { if (up) -it else it } + fadeOut())
+                },
+                label = "accountSwipe",
+            ) { tag ->
+                val acct = accounts.firstOrNull { it.tag == tag }
+                // The button minus the 1 dp rim on each side, with a radius 1 dp smaller, so the picture fills right up to the rim.
+                AccountPicture(acct?.townHall, HeaderIconSize - 2.dp, avatars.value[tag], androidx.compose.foundation.shape.RoundedCornerShape(13.dp), colors.value[tag])
+            }
+        }
+        Icon(
+            painterResource(R.drawable.ic_dropdown),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp).size(16.dp)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape).padding(2.dp),
         )
     }
 
@@ -333,7 +402,7 @@ private fun AccountSwitcherBar(
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                 .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier),
                             contentAlignment = Alignment.Center,
-                        ) { AccountPicture(acct.townHall, 44.dp) }
+                        ) { AccountPicture(acct.townHall, 44.dp, avatars.value[acct.tag], tint = colors.value[acct.tag]) }
                         Column(Modifier.weight(1f)) {
                             Text(acct.displayName, style = MaterialTheme.typography.titleMedium)
                             Text(
@@ -342,10 +411,16 @@ private fun AccountSwitcherBar(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        if (selected) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        BellToggle(muted = acct.tag in muted) {
+                            com.killersparrow1.clashtrackers.notify.AccountMute.set(context, acct.tag, acct.tag !in muted)
+                            muted = com.killersparrow1.clashtrackers.notify.AccountMute.all(context)
+                        }
                     }
                     if (selected) {
                         Row(Modifier.padding(start = 66.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (AccountAvatar.choices(context).isNotEmpty()) {
+                                TextButton(onClick = { pickerOpen = true }) { Text(stringResource(R.string.account_change_picture)) }
+                            }
                             TextButton(onClick = { sheetOpen = false; showRenameDialog = true }) { Text(stringResource(R.string.action_rename)) }
                             if (accounts.size > 1) {
                                 TextButton(onClick = { sheetOpen = false; showDeleteConfirm = true }) {
@@ -364,6 +439,60 @@ private fun AccountSwitcherBar(
                 )
             }
         }
+    }
+
+    if (pickerOpen && selectedAccount != null) {
+        val choices = remember { AccountAvatar.choices(context) }
+        AlertDialog(
+            onDismissRequest = { pickerOpen = false },
+            title = { Text(stringResource(R.string.account_choose_picture)) },
+            text = {
+              Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                    modifier = Modifier.heightIn(max = 280.dp),
+                    columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(64.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // The first choice brings back the Town Hall picture.
+                    item {
+                        PickerTile(selected = avatars.value[selectedAccount.tag] == null, onClick = {
+                            AccountAvatar.set(context, selectedAccount.tag, null)
+                            avatars.value = avatars.value + (selectedAccount.tag to null)
+                            pickerOpen = false
+                        }) { AccountPicture(selectedAccount.townHall, 56.dp, null, androidx.compose.foundation.shape.RoundedCornerShape(14.dp)) }
+                    }
+                    items(choices.size) { i ->
+                        val name = choices[i]
+                        PickerTile(selected = avatars.value[selectedAccount.tag] == name, onClick = {
+                            AccountAvatar.set(context, selectedAccount.tag, name)
+                            avatars.value = avatars.value + (selectedAccount.tag to name)
+                            pickerOpen = false
+                        }) { AccountPicture(selectedAccount.townHall, 56.dp, name, androidx.compose.foundation.shape.RoundedCornerShape(14.dp), colors.value[selectedAccount.tag]) }
+                    }
+                }
+            
+                Text(stringResource(R.string.account_background), style = MaterialTheme.typography.labelLarge)
+                Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val current = colors.value[selectedAccount.tag]
+                    // First swatch = automatic (tinted from the picture).
+                    (listOf<Int?>(null) + AccountAvatar.SWATCHES).forEach { swatch ->
+                        Box(
+                            Modifier.size(32.dp).clip(CircleShape)
+                                .background(if (swatch == null) MaterialTheme.colorScheme.surfaceContainerHighest else androidx.compose.ui.graphics.Color(swatch))
+                                .then(if (current == swatch) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier)
+                                .clickable {
+                                    AccountAvatar.setColor(context, selectedAccount.tag, swatch)
+                                    colors.value = colors.value + (selectedAccount.tag to swatch)
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) { if (swatch == null) Text("A", style = MaterialTheme.typography.labelMedium) }
+                    }
+                }
+              }
+            },
+            confirmButton = { TextButton(onClick = { pickerOpen = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
 
     if (showRenameDialog && selectedAccount != null) {
@@ -398,17 +527,69 @@ private fun AccountSwitcherBar(
     }
 }
 
+/** The sync failure text, the retry button (failed or auto-sync off) and the last-sync line; shared by the village cards. */
+@Composable
+internal fun SyncFooter(last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit) {
+    val context = LocalContext.current
+    val autoSync = remember { com.killersparrow1.clashtrackers.sync.ClipboardAutoSync.enabled(context) }
+    val failed = last?.ok == false
+    var showDetails by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (failed) {
+            Text(stringResource(R.string.sync_failed), style = MaterialTheme.typography.titleMedium)
+            last?.let { SelectionContainer { Text(SyncRunner.plainText(it.message), style = MaterialTheme.typography.bodyMedium) } }
+            Text(stringResource(R.string.sync_retry_hint), style = MaterialTheme.typography.bodyMedium)
+        }
+        // The village is read from the clipboard automatically, so the button is only for a failed sync or when auto-sync is off.
+        if (failed || !autoSync) {
+            Button(
+                onClick = onSync,
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
+                shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
+                contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
+            ) {
+                if (busy) {
+                    LoadingIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Icon(painterResource(R.drawable.ic_sync), contentDescription = null, modifier = Modifier.size(ButtonDefaults.MediumIconSize))
+                }
+                Spacer(Modifier.size(8.dp))
+                Text(
+                    stringResource(if (busy) R.string.syncing else if (failed) R.string.sync_retry else R.string.sync_from_clipboard),
+                    style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
+                )
+            }
+        }
+        if (last != null && !failed) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.sync_last), style = MaterialTheme.typography.labelLarge)
+                    Text(formatTimestamp(last.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = { showDetails = !showDetails }) {
+                    Text(stringResource(if (showDetails) R.string.hide_details else R.string.sync_details))
+                }
+            }
+            if (showDetails) {
+                SelectionContainer { Text(SyncRunner.plainText(last.message), style = MaterialTheme.typography.bodyMedium) }
+                Text(stringResource(R.string.sync_copy_hint), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
 /** One card for the village: name, Town Hall (with its picture), the next finish, the sync button and when it last ran. */
 @Composable
-private fun VillageOverviewCard(
+internal fun VillageOverviewCard(
     model: WidgetModel, last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit, onPickTheme: (String) -> Unit,
-    selectedTag: String? = null,
+    selectedTag: String? = null, modifier: Modifier = Modifier, export: VillageExport? = null,
+    onJump: (com.killersparrow1.clashtrackers.core.WidgetRow) -> Unit = {},
 ) {
     // With the online features on, the official profile is folded into this card (league, clan and the figures).
     val online = rememberOnlineProfile(selectedTag)
     var pickTheme by rememberSaveable { mutableStateOf(false) }
     val failed = last?.ok == false
-    var showDetails by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val autoSync = remember { com.killersparrow1.clashtrackers.sync.ClipboardAutoSync.enabled(context) }
     val density = LocalDensity.current
@@ -421,7 +602,7 @@ private fun VillageOverviewCard(
     fun closeHint() { hint = false; ThemeHint.markSeen(context) }
     LaunchedEffect(hint) { if (hint) { kotlinx.coroutines.delay(9_000); closeHint() } }
     Card(
-        modifier = Modifier.fillMaxWidth().wiggleOnTap(),
+        modifier = modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(
             containerColor = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
@@ -488,52 +669,16 @@ private fun VillageOverviewCard(
                             .fillMaxWidth()
                             .clip(MaterialTheme.shapes.large)
                             .background(MaterialTheme.colorScheme.primaryContainer)
+                            .clickable { onJump(next.row) }
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                     )
                 }
             }
-            online?.let { ProfileTiles(it) }
-            if (failed) {
-                Text(stringResource(R.string.sync_failed), style = MaterialTheme.typography.titleMedium)
-                last?.let { SelectionContainer { Text(SyncRunner.plainText(it.message), style = MaterialTheme.typography.bodyMedium) } }
-                Text(stringResource(R.string.sync_retry_hint), style = MaterialTheme.typography.bodyMedium)
-            }
-            // The village is read from the clipboard automatically, so the button is only for a failed sync or when auto-sync is off.
-            if (failed || !autoSync) {
-                Button(
-                    onClick = onSync,
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
-                    shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
-                    contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
-                ) {
-                    if (busy) {
-                        LoadingIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    } else {
-                        Icon(painterResource(R.drawable.ic_sync), contentDescription = null, modifier = Modifier.size(ButtonDefaults.MediumIconSize))
-                    }
-                    Spacer(Modifier.size(8.dp))
-                    Text(
-                        stringResource(if (busy) R.string.syncing else if (failed) R.string.sync_retry else R.string.sync_from_clipboard),
-                        style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
-                    )
-                }
-            }
-            if (last != null && !failed) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.sync_last), style = MaterialTheme.typography.labelLarge)
-                        Text(formatTimestamp(last.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    TextButton(onClick = { showDetails = !showDetails }) {
-                        Text(stringResource(if (showDetails) R.string.hide_details else R.string.sync_details))
-                    }
-                }
-                if (showDetails) {
-                    SelectionContainer { Text(SyncRunner.plainText(last.message), style = MaterialTheme.typography.bodyMedium) }
-                    Text(stringResource(R.string.sync_copy_hint), style = MaterialTheme.typography.bodySmall)
-                }
-            }
+            // Builders busy, next free builder and next lab live in the card, as on the Builder Base card.
+            StatTiles(model, compact = true)
+            val roadText = rememberRoadPercent(export, false)
+            online?.let { ProfileTiles(it, roadText) }
+            if (failed || !autoSync || last != null) SyncFooter(last, busy, onSync)
         }
     }
 }
@@ -719,7 +864,7 @@ private fun TimerCard(timer: DashboardTimer, townHall: Int?, builderHall: Int? =
 
 /** Three quick numbers under the village card: builders busy, when a builder frees up, when the lab is free. */
 @Composable
-private fun StatTiles(model: WidgetModel) {
+internal fun StatTiles(model: WidgetModel, compact: Boolean = false) {
     val dayUnit = stringResource(R.string.time_day_short)
     val nextFree = if (model.buildersBusy < model.buildersTotal) stringResource(R.string.stat_free_now)
     else model.builderRows.filter { it.kind == RowKind.RUNNING && !it.goblin }.minOfOrNull { it.remaining }
@@ -728,53 +873,87 @@ private fun StatTiles(model: WidgetModel) {
     val nextLab = if (labRunning.isEmpty()) stringResource(R.string.stat_free_now)
     else Countdown.text(labRunning.minOf { it.remaining }, dayUnit)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatTile(stringResource(R.string.stat_builders), "${model.buildersBusy} / ${model.buildersTotal}", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
-        StatTile(stringResource(R.string.stat_next_free), nextFree, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f))
-        StatTile(stringResource(R.string.stat_next_lab), nextLab, MaterialTheme.colorScheme.secondary, Modifier.weight(1f))
+        StatTile(stringResource(R.string.stat_builders), "${model.buildersBusy} / ${model.buildersTotal}", MaterialTheme.colorScheme.primary, Modifier.weight(1f), compact)
+        StatTile(stringResource(R.string.stat_next_free), nextFree, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), compact)
+        StatTile(stringResource(R.string.stat_next_lab), nextLab, MaterialTheme.colorScheme.secondary, Modifier.weight(1f), compact)
     }
 }
 
 @Composable
-private fun StatTile(label: String, value: String, accent: androidx.compose.ui.graphics.Color, modifier: Modifier) {
+internal fun StatTile(label: String, value: String, accent: androidx.compose.ui.graphics.Color, modifier: Modifier, compact: Boolean = false) {
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large,
     ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // The compact size is for cards that already carry a lot (the Builder Base card), so it is no taller than the home card.
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = if (compact) 8.dp else 14.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp),
+        ) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            Text(value, style = MaterialTheme.typography.titleLarge, color = accent, maxLines = 1)
+            Text(value, style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, color = accent, maxLines = 1)
         }
     }
 }
 
-/** A dismissible nudge on Day 4 / Day 8 when a Gold Pass player may have unlocked a bigger builder boost. */
-/** A small chip that shows the Gold Pass answer and opens the same popup as the monthly question. */
+/** Side of every icon button in the header (account, pass, B.O.B.), so they match. */
+internal val HeaderIconSize = 40.dp
+
+/** A square rounded icon button with a thin outline, the common shape of the header icons. */
 @Composable
-private fun GoldPassChip(tag: String, now: Long) {
+internal fun HeaderIconButton(label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    Box(
+        Modifier.size(HeaderIconSize).clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+/** The header's village controls on the Timers page: Gold Pass, B.O.B. (until unlocked) and the account button, right-aligned and the same size. */
+@Composable
+internal fun HeaderVillageActions(
+    accounts: List<AccountMeta>,
+    selectedTag: String?,
+    export: VillageExport?,
+    onSelect: (String) -> Unit,
+    onRename: (String, String) -> Unit,
+    onDelete: (String) -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val bobPlan = remember(export, MaxDataStore.version) { export?.let { com.killersparrow1.clashtrackers.core.BobPlanner.compute(MaxDataStore.get(context), it) } }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (selectedTag != null) GoldPassChip(selectedTag)
+        if (bobPlan != null && !bobPlan.unlocked) BobChip(bobPlan)
+        AccountSwitcherBar(accounts, selectedTag, onSelect, onRename, onDelete)
+    }
+}
+
+/** The Gold Pass answer as an icon (silver for F2P, gold with the pass); it opens the same popup as the monthly question. */
+@Composable
+private fun GoldPassChip(tag: String) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var open by rememberSaveable { mutableStateOf(false) }
     val answer = remember(tag, com.killersparrow1.clashtrackers.sync.GoldPassStore.version) {
         com.killersparrow1.clashtrackers.sync.GoldPassStore.answer(context, tag)
     }
-    androidx.compose.material3.AssistChip(
-        onClick = { open = true },
-        label = { Text(stringResource(if (answer.gold) R.string.gold_pass_title_short else R.string.gold_pass_chip_f2p)) },
-        leadingIcon = {
-            androidx.compose.foundation.Image(
-                androidx.compose.ui.res.painterResource(if (answer.gold) R.drawable.gold_pass else R.drawable.silver_pass),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-        },
-    )
+    HeaderIconButton(stringResource(if (answer.gold) R.string.gold_pass_title_short else R.string.gold_pass_chip_f2p), { open = true }) {
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(if (answer.gold) R.drawable.gold_pass else R.drawable.silver_pass),
+            contentDescription = null,
+            modifier = Modifier.size(28.dp),
+        )
+    }
     if (open) {
         GoldPassDialog(
             initial = answer,
             onSave = { gold, b, r ->
                 com.killersparrow1.clashtrackers.sync.GoldPassStore.save(
-                    context, tag, com.killersparrow1.clashtrackers.core.GoldPassLogic.seasonKey(now, com.killersparrow1.clashtrackers.online.OnlineData.seasonStart, com.killersparrow1.clashtrackers.online.OnlineData.seasonEnd), gold, b, r,
+                    context, tag, com.killersparrow1.clashtrackers.core.GoldPassLogic.seasonKey(System.currentTimeMillis(), com.killersparrow1.clashtrackers.online.OnlineData.seasonStart, com.killersparrow1.clashtrackers.online.OnlineData.seasonEnd), gold, b, r,
                 )
                 open = false
                 scope.launch { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "app") }
@@ -911,4 +1090,56 @@ private fun ConnectBanner(onOpenSettings: () -> Unit) {
             }
         }
     }
+}
+
+/** The per-account alert switch: the bell swings when alerts come back on and dips when they are muted, with a soft tick. */
+@Composable
+private fun BellToggle(muted: Boolean, onToggle: () -> Unit) {
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val swing = remember { androidx.compose.animation.core.Animatable(0f) }
+    val dip = remember { androidx.compose.animation.core.Animatable(1f) }
+    IconButton(onClick = {
+        val turningOn = muted
+        haptics.performHapticFeedback(
+            if (turningOn) androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOn
+            else androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOff,
+        )
+        onToggle()
+        scope.launch {
+            if (turningOn) {
+                for (angle in floatArrayOf(22f, -16f, 10f, -5f, 0f)) {
+                    swing.animateTo(angle, androidx.compose.animation.core.tween(90))
+                }
+            } else {
+                dip.animateTo(0.65f, androidx.compose.animation.core.tween(90))
+                dip.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 500f))
+            }
+        }
+    }) {
+        androidx.compose.animation.Crossfade(targetState = muted, animationSpec = androidx.compose.animation.core.tween(160), label = "bell") { off ->
+            Icon(
+                painterResource(if (off) R.drawable.ic_bell_off else R.drawable.ic_bell),
+                contentDescription = stringResource(if (off) R.string.account_unmute else R.string.account_mute),
+                tint = if (off) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.graphicsLayer {
+                    rotationZ = swing.value
+                    scaleX = dip.value
+                    scaleY = dip.value
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.1f)
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PickerTile(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    Box(
+        Modifier.size(64.dp).clip(shape)
+            .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { content() }
 }

@@ -25,19 +25,22 @@ import com.killersparrow1.clashtrackers.R
 import kotlinx.coroutines.delay
 
 /**
- * The start-up animation: a transparent animated WebP (res/raw/splash_anim.webp, ~3 s) played once over
- * the theme's own background, so it follows light, dark and Material You. Tap to skip. Phones below
+ * The start-up animation: a transparent animated WebP (res/raw/splash_anim.webp, ~3 s) played over
+ * the theme's own background, so it follows light, dark and Material You, for the first 1.2 s. Tap to skip. Phones below
  * Android 9 cannot play animated WebP, so they skip it.
  */
+private const val SHOWN_MS = 1200L
+
 @Composable
 fun SplashOverlay(onFinished: () -> Unit) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
         LaunchedEffect(Unit) { onFinished() }
         return
     }
-    // Safety net: never keep the app hidden if the animation fails to report its end.
+    // The icon is fully drawn after about a second and then only holds still, so the overlay leaves after 1.2 s (it fades out)
+    // instead of waiting for the end of the ~3 s file. This also covers an animation that never reports its end.
     LaunchedEffect(Unit) {
-        delay(4500)
+        delay(SHOWN_MS)
         onFinished()
     }
     Box(

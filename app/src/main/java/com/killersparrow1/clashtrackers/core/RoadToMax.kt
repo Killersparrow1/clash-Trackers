@@ -210,8 +210,12 @@ object RoadToMaxCalc {
     /** The Workshop's machines: the laboratory item ids that are siege machines, not troops. */
     private val SIEGE_MACHINES = setOf(4000051, 4000052, 4000062, 4000075, 4000087, 4000091, 4000092, 4000135, 4000188)
     /** Null when the export has no Town Hall, no owned items, or the bundled data is empty. */
-    fun compute(data: MaxData, export: VillageExport): RoadToMax? {
-        val townHall = export.townHallLevel?.coerceIn(1, data.maxTownHall.coerceAtLeast(1)) ?: return null
+    fun compute(data: MaxData, export: VillageExport, builderBase: Boolean = false): RoadToMax? {
+        // The Builder Base is measured against the Builder Hall: its items use capital kinds (B building/defence/trap, S troop, M hero),
+        // the "Town Hall" in their steps is the Builder Hall level, and costs are Builder Base gold (resource 4) and elixir (5).
+        val maxBuilderHall = data.items.values.filter { it.kind in "BSM" }.maxOfOrNull { st -> st.steps.maxOfOrNull { it.townHall } ?: 0 } ?: 0
+        val townHall = if (builderBase) Bedtime.builderHall(export)?.coerceIn(1, maxBuilderHall.coerceAtLeast(1)) ?: return null
+            else export.townHallLevel?.coerceIn(1, data.maxTownHall.coerceAtLeast(1)) ?: return null
         if (data.items.isEmpty() || export.ownedLevels.isEmpty()) return null
         var buildings = RoadTotals(); var heroes = RoadTotals(); var lab = RoadTotals(); var pets = RoadTotals(); var walls = RoadTotals()
         var defences = RoadTotals(); var lDefences = LevelShare(); var crafted = RoadTotals(); var lCrafted = LevelShare(); val rows = mutableListOf<RoadItem>()
@@ -223,11 +227,14 @@ object RoadToMaxCalc {
         var lTroops = LevelShare(); var lSpells = LevelShare(); var lSiege = LevelShare(); var lEquip = LevelShare()
         var wLT = WorkShare(); var wTroops = WorkShare(); var wSpells = WorkShare(); var wSiege = WorkShare(); var wEquip = WorkShare()
         for ((id, item) in data.items) {
-            if (item.kind !in "bhlpwe") continue // Builder Base items (capital letters) are planned in Bedtime level up only
+            if (item.kind !in (if (builderBase) "BSM" else "bhlpwe")) continue // Builder Base items (capital letters) only count in the Builder Base view
+            // The Builder Base kinds behave like their home village twins from here on.
+            val kind = when (item.kind) { 'B' -> 'b'; 'S' -> 'l'; 'M' -> 'h'; else -> item.kind }
+            val steps = if (builderBase) item.steps.map { it.copy(resource = it.resource - 4) } else item.steps
             val maxLevel = item.steps.indexOfLast { it.townHall <= townHall } + 1
             if (maxLevel == 0) continue
             // Crafting Station modules only count once the Crafting Station is in the village.
-            if (item.kind == 'b' && item.category == 'c' && !export.ownedLevels.containsKey(CRAFTING_STATION)) continue
+            if (kind == 'b' && item.category == 'c' && !export.ownedLevels.containsKey(CRAFTING_STATION)) continue
             val count = if (item.counts == null) 1 else item.counts.getOrElse(townHall) { item.counts.lastOrNull() ?: 0 }
             if (count == 0) continue
             // The best copies first: if the export lists more than allowed, the extra low ones are ignored.
@@ -236,7 +243,7 @@ object RoadToMaxCalc {
             for (real in export.upgradingLevels[id].orEmpty()) { val at = base.indexOf(real + 1); if (at >= 0) base[at] = real }
             val owned = base.sortedDescending().take(count).toMutableList()
             // Missing copies: unbuilt buildings start from nothing; troops and spells are unlocked at level 1 (free).
-            val missingLevel = if (item.kind == 'l' || item.kind == 'e') 1 else 0
+            val missingLevel = if (kind == 'l' || kind == 'e') 1 else 0
             // For the share done, a copy or a troop you do not have yet counts as level 0.
             val ownedSum = owned.sumOf { it.coerceAtMost(maxLevel).toLong() } // levels above this Town Hall's cap are not counted
             val shown = owned.toList() + List((count - owned.size).coerceAtLeast(0)) { 0 }
@@ -244,27 +251,27 @@ object RoadToMaxCalc {
             var total = RoadTotals()
             for (level in owned) {
                 var chain = 0L
-                for (i in level until maxLevel) { total = total.add(item.steps[i]); chain += item.steps[i].seconds }
-                if (item.kind == 'h') longestHero = maxOf(longestHero, chain)
+                for (i in level until maxLevel) { total = total.add(steps[i]); chain += steps[i].seconds }
+                if (kind == 'h') longestHero = maxOf(longestHero, chain)
             }
             val share = LevelShare(ownedSum, owned.size.toLong() * maxLevel)
             // Work for the time share: every step of every copy, and what is left of it. Walls have no timer, so they count resources.
-            fun weight(st: MaxStep) = if (item.kind == 'w' || item.kind == 'e') st.cost else st.seconds
-            fun levelWeight(st: MaxStep) = if (item.kind == 'h' || item.kind == 'l' || item.kind == 'e') 1L else weight(st)
+            fun weight(st: MaxStep) = if (kind == 'w' || kind == 'e') st.cost else st.seconds
+            fun levelWeight(st: MaxStep) = if (kind == 'h' || kind == 'l' || kind == 'e') 1L else weight(st)
             var full = 0L; var fullLv = 0L
-            for (i in missingLevel until maxLevel) { full += weight(item.steps[i]); fullLv += levelWeight(item.steps[i]) }
+            for (i in missingLevel until maxLevel) { full += weight(steps[i]); fullLv += levelWeight(steps[i]) }
             full *= count; fullLv *= count
             var left = 0L; var leftLv = 0L
-            for (level in owned) for (i in level until maxLevel) { left += weight(item.steps[i]); leftLv += levelWeight(item.steps[i]) }
+            for (level in owned) for (i in level until maxLevel) { left += weight(steps[i]); leftLv += levelWeight(steps[i]) }
             // Heroes, troops, spells, siege machines and equipment show the levels done (an item you do not have counts as level 0), as ClashKing does.
-            val work = if (item.kind == 'h' || item.kind == 'l' || item.kind == 'e') WorkShare(share.max, share.max - share.have) else WorkShare(fullLv, leftLv.coerceAtMost(fullLv))
+            val work = if (kind == 'h' || kind == 'l' || kind == 'e') WorkShare(share.max, share.max - share.have) else WorkShare(fullLv, leftLv.coerceAtMost(fullLv))
             val timeWork = WorkShare(full, left.coerceAtMost(full))
             // Traps (ids from 12,000,000) are a group of their own, as in ClashKing.
-            val group = if (item.kind == 'b' && item.category in "dc") item.category
-                else if (item.kind == 'b' && item.category == 'p' && id >= 12_000_000) 't'
-                else if (item.kind == 'l' && id >= 26_000_000) 'x' // spells
-                else if (item.kind == 'l' && id in SIEGE_MACHINES) 'm'
-                else item.kind
+            val group = if (kind == 'b' && item.category in "dc") item.category
+                else if (kind == 'b' && item.category == 'p' && id >= 12_000_000) 't'
+                else if (kind == 'l' && id >= 26_000_000) 'x' // spells
+                else if (kind == 'l' && id in SIEGE_MACHINES) 'm'
+                else kind
             rows += RoadItem(id, group, shown, maxLevel, item.name)
             when (group) {
                 'c' -> { crafted += total; lCrafted += share; wC += work }

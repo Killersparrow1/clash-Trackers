@@ -45,11 +45,24 @@ data class PlayerResponse(
     val donations: Int = 0,
     val donationsReceived: Int = 0,
     val leagueTier: LeagueTier? = null,
+    /** Builder Base figures; zero or null for a player without a Builder Hall. */
+    val builderHallLevel: Int = 0,
+    val builderBaseTrophies: Int = 0,
+    val bestBuilderBaseTrophies: Int = 0,
+    val versusBattleWins: Int = 0,
+    /** Gold given to the Clan Capital over time. */
+    val clanCapitalContributions: Int = 0,
+    val builderBaseLeague: LeagueRef? = null,
     val clan: ClanRef? = null,
     /** Role in the clan: leader, coLeader, admin (elder) or member. */
     val role: String? = null,
     val achievements: List<Achievement> = emptyList(),
+    val heroes: List<HeroLevel> = emptyList(),
 )
+
+/** One entry of the player's `heroes` list; the Battle Machine and Battle Copter come with village `builderBase`. */
+@Serializable
+data class HeroLevel(val name: String = "", val level: Int = 0, val maxLevel: Int = 0, val village: String = "home")
 
 @Serializable
 data class WarAttack(val stars: Int = 0, val destructionPercentage: Double = 0.0)
@@ -117,12 +130,21 @@ data class ClanMember(
     val leagueTier: LeagueTier? = null,
 )
 
+/** The `clanCapital` part of a clan: the Capital Hall level. */
+@Serializable
+data class ClanCapitalInfo(val capitalHallLevel: Int = 0, val districts: List<CapitalDistrict> = emptyList())
+
+/** One built district of the Clan Capital (the Capital Peak is one of them). */
+@Serializable
+data class CapitalDistrict(val id: Int = 0, val name: String = "", val districtHallLevel: Int = 0)
+
 @Serializable
 data class ClanResponse(
     val tag: String = "",
     val name: String = "",
     val badgeUrls: IconUrls? = null,
     val clanLevel: Int = 0,
+    val clanCapitalPoints: Int = 0,
     val members: Int = 0,
     val warWins: Int = 0,
     val warLosses: Int = 0,
@@ -131,6 +153,7 @@ data class ClanResponse(
     val isWarLogPublic: Boolean = true,
     val warLeague: LeagueRef? = null,
     val capitalLeague: LeagueRef? = null,
+    val clanCapital: ClanCapitalInfo? = null,
     val memberList: List<ClanMember> = emptyList(),
 )
 

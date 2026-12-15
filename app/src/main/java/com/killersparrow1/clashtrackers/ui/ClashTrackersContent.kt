@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -204,6 +205,24 @@ fun ClashTrackersContent(
             )
         }
     }
+    // On Road to max a sideways swipe changes the village (Home <-> Builder Base) before it changes the page.
+    val roadSwipeExport by androidx.compose.runtime.rememberUpdatedState(state.export)
+    val roadSwipeDensity = androidx.compose.ui.platform.LocalDensity.current
+    val roadSwipe = remember(pager) {
+        RoadSwipe(
+            active = {
+                pagesNow.getOrNull(pager.currentPage) == Page.PLAN_ROAD && kotlin.math.abs(pager.currentPageOffsetFraction) < 0.001f &&
+                    roadSwipeExport?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) } != null
+            },
+            thresholdPx = with(roadSwipeDensity) { 56.dp.toPx() },
+            onSwitched = {
+                hapticView.performHapticFeedback(
+                    if (android.os.Build.VERSION.SDK_INT >= 34) android.view.HapticFeedbackConstants.SEGMENT_TICK
+                    else android.view.HapticFeedbackConstants.CLOCK_TICK,
+                )
+            },
+        )
+    }
     var adviceTest by remember { mutableStateOf(false) }
     if (ScrollBlurAdvice.suggest || adviceTest) {
         val adviceContext = LocalContext.current
@@ -332,17 +351,16 @@ fun ClashTrackersContent(
                         }
                     }
                 }, actions = {
-                    // A fixed-size slot, so the bar never re-lays out when the button comes and goes.
-                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    // A fixed-width slot, so the bar never re-lays out when the controls come and go: the Timers page shows the
+                    // village controls (Gold Pass, B.O.B., account) here, right-aligned; Road to max shows its village switch; the rest leave it empty.
+                    Box(Modifier.width(152.dp).padding(end = 12.dp), contentAlignment = Alignment.CenterEnd) {
                         SlideSwitcher(index = destination.ordinal, reduced = reduced) { i ->
-                            if (Destination.entries[i] == Destination.TIMERS) {
-                                val openContext = androidx.compose.ui.platform.LocalContext.current
-                                val failed = stringResource(R.string.open_game_failed)
-                                OpenGameButton(onClick = {
-                                    if (!openGameLink(openContext, CLASH_MORE_SETTINGS_LINK)) {
-                                        tapScope.launch { snackbarHost.showSnackbar(failed) }
-                                    }
-                                })
+                            if (Destination.entries[i] == Destination.TIMERS && accounts.isNotEmpty()) {
+                                HeaderVillageActions(accounts, selectedTag, state.export, onSelectAccount, onRenameAccount, onDeleteAccount)
+                            }
+                            // The Road to max tab only: the Home Village / Builder Base switch.
+                            if (Destination.entries[i] == Destination.PLAN) {
+                                RoadVillageSwitch(state.export, visible = pages[pager.currentPage.coerceIn(0, pages.size - 1)] == Page.PLAN_ROAD)
                             }
                         }
                     }
@@ -357,7 +375,7 @@ fun ClashTrackersContent(
                             ShortNavigationBarItem(
                                 selected = destination == entry,
                                 onClick = { navigate(entry) },
-                                icon = { Icon(painterResource(entry.icon), contentDescription = null) },
+                                icon = { Icon(painterResource(entry.icon), contentDescription = null, modifier = Modifier.size(28.dp)) },
                                 label = { Text(stringResource(entry.labelRes)) },
                             )
                         }
@@ -377,7 +395,7 @@ fun ClashTrackersContent(
                             NavigationRailItem(
                                 selected = destination == entry,
                                 onClick = { navigate(entry) },
-                                icon = { Icon(painterResource(entry.icon), contentDescription = null) },
+                                icon = { Icon(painterResource(entry.icon), contentDescription = null, modifier = Modifier.size(28.dp)) },
                                 label = { Text(stringResource(entry.labelRes)) },
                             )
                         }
@@ -421,7 +439,7 @@ fun ClashTrackersContent(
                         ) {
                         androidx.compose.foundation.pager.HorizontalPager(
                             state = pager,
-                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerFade.value }.scrollBlur(pagerBlur),
+                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerFade.value }.scrollBlur(pagerBlur).nestedScroll(roadSwipe),
                             // The page you are on plus one each side stay composed, so a swipe or a skip never shows a blank page.
                             beyondViewportPageCount = 1,
                             flingBehavior = PagerDefaults.flingBehavior(

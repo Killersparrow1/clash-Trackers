@@ -5,6 +5,8 @@ package com.killersparrow1.clashtrackers.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -26,6 +28,11 @@ import androidx.compose.runtime.setValue
 import com.killersparrow1.clashtrackers.core.RoadItem
 import com.killersparrow1.clashtrackers.core.RoadToMax
 import androidx.compose.foundation.Image
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -76,12 +83,16 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
     val context = LocalContext.current
     val data = remember(MaxDataStore.version) { MaxDataStore.get(context) }
     // The calculation walks every item of the game data, so it runs off the main thread instead of stalling a swipe to this page.
-    val roadState by produceState<RoadToMax?>(null, export, data) {
-        value = export?.let { e -> withContext(Dispatchers.Default) { RoadToMaxCalc.compute(data, e) } }
+    // A village with a Builder Hall can switch between its two villages; the Builder Base is measured against the Builder Hall.
+    val hasBb = remember(export) { export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) } != null }
+    val bb = RoadVillage.builderBase && hasBb
+    val roadState by produceState<RoadToMax?>(null, export, data, bb) {
+        value = export?.let { e -> withContext(Dispatchers.Default) { RoadToMaxCalc.compute(data, e, bb) } }
     }
     val road = roadState ?: return
     val dayUnit = stringResource(R.string.time_day_short)
-    val n = builders.coerceAtLeast(1)
+    // The Builder Base always has two builders.
+    val n = if (bb) 2 else builders.coerceAtLeast(1)
     val timed = road.builderWork + road.lab + road.pets
     var query by rememberSaveable { mutableStateOf("") }
     var selectedId by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -89,9 +100,12 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
 
     // Only one group is open at a time: opening one closes the other.
     val openGroup = rememberSaveable { mutableStateOf<String?>(null) }
-    androidx.compose.runtime.CompositionLocalProvider(LocalRoadOpenGroup provides openGroup) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalRoadOpenGroup provides openGroup, LocalRoadBb provides bb) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CollapsibleCard(stringResource(R.string.road_title, road.townHall), "road_summary", alwaysOpen = true) {
+        CollapsibleCard(
+            if (bb) stringResource(R.string.road_title_bb, road.townHall) else stringResource(R.string.road_title, road.townHall),
+            "road_summary", alwaysOpen = true,
+        ) {
             ProgressLine(road.overallDone, large = true)
         }
 
@@ -129,16 +143,26 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
                 detail = if (n > 1 && road.builderWork.seconds > 0)
                     stringResource(R.string.road_builders_work, n, formatDuration(road.builderWork.seconds, dayUnit))
                 else null,
-                buildingId = 1000015,
+                buildingId = if (bb) 1000034 else 1000015,
             )
-            RoadRow(stringResource(R.string.road_lab), formatDuration(road.lab.seconds, dayUnit), buildingId = 1000007)
-            RoadRow(stringResource(R.string.road_pets), formatDuration(road.pets.seconds, dayUnit), buildingId = 1000068)
+            if (bb) {
+                if (road.lab.seconds > 0) RoadRow(stringResource(R.string.stat_star_lab), formatDuration(road.lab.seconds, dayUnit), buildingId = 1000046)
+            } else {
+                RoadRow(stringResource(R.string.road_lab), formatDuration(road.lab.seconds, dayUnit), buildingId = 1000007)
+                RoadRow(stringResource(R.string.road_pets), formatDuration(road.pets.seconds, dayUnit), buildingId = 1000068)
+            }
         }
 
         CollapsibleCard(stringResource(R.string.road_resources_left), "road_resources_left", alwaysOpen = true) {
-            RoadRow(stringResource(R.string.resource_gold), compact(timed.gold), iconRes = R.drawable.road_gold)
-            RoadRow(stringResource(R.string.resource_elixir), compact(timed.elixir), iconRes = R.drawable.road_elixir)
-            RoadRow(stringResource(R.string.resource_dark_elixir), compact(timed.darkElixir), iconRes = R.drawable.road_dark_elixir)
+            if (bb) {
+                // The Builder Base has its own Gold and Elixir, with their own pictures.
+                RoadRow(stringResource(R.string.resource_builder_gold), compact(timed.gold), iconRes = R.drawable.bb_gold)
+                RoadRow(stringResource(R.string.resource_builder_elixir), compact(timed.elixir), iconRes = R.drawable.bb_elixir)
+            } else {
+                RoadRow(stringResource(R.string.resource_gold), compact(timed.gold), iconRes = R.drawable.road_gold)
+                RoadRow(stringResource(R.string.resource_elixir), compact(timed.elixir), iconRes = R.drawable.road_elixir)
+            }
+            if (!bb) RoadRow(stringResource(R.string.resource_dark_elixir), compact(timed.darkElixir), iconRes = R.drawable.road_dark_elixir)
             if (road.walls.goldOrElixir > 0) {
                 RoadRow(stringResource(R.string.road_gold_or_elixir), compact(road.walls.goldOrElixir), iconRes = R.drawable.road_gold)
             }
@@ -146,26 +170,26 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
 
         fun items(group: Char) = road.items.filter { it.group == group }
         CategoryCard(
-            title = stringResource(R.string.road_buildings), buildingId = 1000015,
+            title = stringResource(R.string.road_buildings), buildingId = if (bb) 1000034 else 1000015,
             done = road.work.buildings.done,
             seconds = road.buildings.seconds / n, remaining = road.buildings, dayUnit = dayUnit, items = items('b'), onItem = { selectedId = it.id },
         )
         CategoryCard(
-            title = stringResource(R.string.road_defences), buildingId = 1000008,
+            title = stringResource(R.string.road_defences), buildingId = if (bb) 1000044 else 1000008,
             done = road.work.defences.done,
             seconds = road.defences.seconds / n, remaining = road.defences, dayUnit = dayUnit, items = items('d'), onItem = { selectedId = it.id },
         )
-        if (road.items.any { it.group == 'c' }) CategoryCard(
+        if (!bb && road.items.any { it.group == 'c' }) CategoryCard(
             title = stringResource(R.string.road_crafted), buildingId = 1000097,
             done = road.work.crafted.done,
             seconds = road.crafted.seconds / n, remaining = road.crafted, dayUnit = dayUnit, items = items('c'), onItem = { selectedId = it.id },
         )
         if (road.items.any { it.group == 't' }) CategoryCard(
-            title = stringResource(R.string.road_traps), buildingId = 12000002,
+            title = stringResource(R.string.road_traps), buildingId = if (bb) 12000013 else 12000002,
             done = road.work.traps.done,
             seconds = road.traps.seconds / n, remaining = road.traps, dayUnit = dayUnit, items = items('t'), onItem = { selectedId = it.id },
         )
-        CategoryCard(
+        if (!bb) CategoryCard(
             title = stringResource(R.string.road_walls), buildingId = 1000010,
             done = road.work.walls.done,
             seconds = null, remaining = road.walls, dayUnit = dayUnit, items = items('w'), onItem = { selectedId = it.id },
@@ -176,32 +200,32 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
             seconds = road.heroSeconds(n), remaining = road.heroes, dayUnit = dayUnit, items = items('h'), onItem = { selectedId = it.id },
         )
         CategoryCard(
-            title = stringResource(R.string.road_troops), buildingId = 1000007,
+            title = stringResource(R.string.road_troops), buildingId = if (bb) 1000046 else 1000007,
             done = road.work.troops.done,
             seconds = road.troops.seconds, remaining = road.troops, dayUnit = dayUnit, items = items('l'), onItem = { selectedId = it.id },
         )
-        CategoryCard(
+        if (!bb) CategoryCard(
             title = stringResource(R.string.road_spells), buildingId = 1000020,
             done = road.work.spells.done,
             seconds = road.spells.seconds, remaining = road.spells, dayUnit = dayUnit, items = items('x'), onItem = { selectedId = it.id },
         )
-        CategoryCard(
+        if (!bb) CategoryCard(
             title = stringResource(R.string.road_siege), buildingId = 1000059,
             done = road.work.siege.done,
             seconds = road.siege.seconds, remaining = road.siege, dayUnit = dayUnit, items = items('m'), onItem = { selectedId = it.id },
         )
-        CategoryCard(
+        if (!bb) CategoryCard(
             title = stringResource(R.string.road_equipment), buildingId = 1000070,
             done = road.work.equipment.done,
             seconds = null, remaining = road.equipment, dayUnit = dayUnit, items = items('e'), onItem = { selectedId = it.id },
         )
-        CategoryCard(
+        if (!bb) CategoryCard(
             title = stringResource(R.string.road_pets), buildingId = 1000068,
             done = road.work.pets.done,
             seconds = road.pets.seconds, remaining = road.pets, dayUnit = dayUnit, items = items('p'), onItem = { selectedId = it.id },
         )
 
-        if (selected != null) ItemSheet(selected, data, road.townHall, dayUnit) { selectedId = null }
+        if (selected != null) ItemSheet(selected, data, road.townHall, dayUnit, bb) { selectedId = null }
 
         Text(
             stringResource(R.string.road_note),
@@ -211,6 +235,9 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
     }
     }
 }
+
+/** True while the Builder Base view is shown, so costs use the Builder Base gold and elixir pictures. */
+private val LocalRoadBb = androidx.compose.runtime.compositionLocalOf { false }
 
 private val LocalRoadOpenGroup = androidx.compose.runtime.compositionLocalOf<androidx.compose.runtime.MutableState<String?>?> { null }
 
@@ -274,8 +301,9 @@ private fun CategoryCard(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.road_cost_label), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(48.dp))
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CostChip(R.drawable.road_gold, remaining.gold)
-                    CostChip(R.drawable.road_elixir, remaining.elixir)
+                    val bbView = LocalRoadBb.current
+                    CostChip(if (bbView) R.drawable.bb_gold else R.drawable.road_gold, remaining.gold)
+                    CostChip(if (bbView) R.drawable.bb_elixir else R.drawable.road_elixir, remaining.elixir)
                     CostChip(R.drawable.road_dark_elixir, remaining.darkElixir)
                     if (remaining.goldOrElixir > 0) {
                         // Walls: Gold or Elixir, shown as the two drops together.
@@ -443,10 +471,11 @@ internal fun compact(n: Long): String = when {
 /** What is left for one item: its picture, the level you have, the copies and the time and cost still to pay. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: String, onClose: () -> Unit) {
+private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: String, builderBase: Boolean, onClose: () -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val steps = data.items[item.id]?.steps.orEmpty()
+    // Builder Base costs are stored as resource 4 (gold) and 5 (elixir); shown here as gold and elixir.
+    val steps = data.items[item.id]?.steps.orEmpty().map { if (builderBase) it.copy(resource = it.resource - 4) else it }
     val left = remember(item, data) {
         var t = RoadTotals()
         for (level in item.levels) for (i in level.coerceAtLeast(if (item.group == 'l' || item.group == 'x' || item.group == 'm' || item.group == 'e') 1 else 0) until item.maxLevel) {
@@ -464,7 +493,10 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
                 Column(Modifier.weight(1f)) {
                     Text(item.name ?: "#${item.id}", style = MaterialTheme.typography.titleLarge)
                     Text(
-                        if (item.maxed) stringResource(R.string.road_item_maxed, item.maxLevel, townHall)
+                        if (builderBase) {
+                            if (item.maxed) stringResource(R.string.road_item_maxed_bb, item.maxLevel, townHall)
+                            else stringResource(R.string.road_item_level_bb, item.lowest, item.maxLevel, townHall)
+                        } else if (item.maxed) stringResource(R.string.road_item_maxed, item.maxLevel, townHall)
                         else stringResource(R.string.road_item_level, item.lowest, item.maxLevel, townHall),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -481,8 +513,8 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
             Text(stringResource(R.string.road_levels_left, item.levelsLeft), style = MaterialTheme.typography.bodyMedium)
             if (left.seconds > 0) Text(stringResource(R.string.road_item_time, formatDuration(left.seconds, dayUnit)), style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                CostChip(R.drawable.road_gold, left.gold)
-                CostChip(R.drawable.road_elixir, left.elixir)
+                CostChip(if (builderBase) R.drawable.bb_gold else R.drawable.road_gold, left.gold)
+                CostChip(if (builderBase) R.drawable.bb_elixir else R.drawable.road_elixir, left.elixir)
                 CostChip(R.drawable.road_dark_elixir, left.darkElixir)
                 if (left.goldOrElixir > 0) Text(compact(left.goldOrElixir), style = MaterialTheme.typography.titleSmall)
                 if (left.shinyOre + left.glowyOre + left.starryOre > 0) Text(oreText(left), style = MaterialTheme.typography.titleSmall)
@@ -499,4 +531,73 @@ private fun oreText(t: RoadTotals): String {
     val starry = stringResource(R.string.ore_starry)
     return listOf(shiny to t.shinyOre, glowy to t.glowyOre, starry to t.starryOre)
         .filter { it.second > 0 }.joinToString("  ") { "${it.first} ${compact(it.second)}" }
+}
+
+/** Which village Road to max shows; set by the switch in the app header and read by the page. */
+object RoadVillage {
+    var builderBase by androidx.compose.runtime.mutableStateOf(false)
+}
+
+/**
+ * The Home Village / Builder Base switch for the header of the Road to max tab: a Material 3 segmented toggle whose two
+ * segments are the Town Hall and the Builder Hall pictures at the account's levels. Tap a segment, or swipe sideways on the
+ * switch (left for the Builder Base, right for the Home Village). Nothing is drawn unless there is [visible] reason and the
+ * account has a Builder Hall.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun RoadVillageSwitch(export: VillageExport?, visible: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val townHall = export?.townHallLevel
+    val builderHall = remember(export) { export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) } }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible && builderHall != null,
+        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(initialScale = 0.9f),
+        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.scaleOut(targetScale = 0.9f),
+    ) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val px = with(density) { 24.dp.roundToPx() }
+        val icons = remember { com.killersparrow1.clashtrackers.widget.WidgetIcons.get(context) }
+        val homePicture = remember(townHall) { icons.townHall(townHall, px)?.asImageBitmap() }
+        val builderPicture = remember(builderHall, MaxDataStore.version) { icons.bitmapForLevel(1000034, builderHall, px)?.asImageBitmap() }
+        val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+        fun choose(bb: Boolean) {
+            if (RoadVillage.builderBase == bb) return
+            RoadVillage.builderBase = bb
+            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+        }
+        var dragged by remember { mutableFloatStateOf(0f) }
+        val stepPx = with(density) { 20.dp.toPx() }
+        androidx.compose.material3.SingleChoiceSegmentedButtonRow(
+            Modifier.width(128.dp).pointerInput(Unit) {
+                detectHorizontalDragGestures(
+                    onDragStart = { dragged = 0f },
+                    onDragEnd = { dragged = 0f },
+                    onDragCancel = { dragged = 0f },
+                ) { change, amount ->
+                    change.consume()
+                    dragged += amount
+                    if (kotlin.math.abs(dragged) >= stepPx) {
+                        choose(dragged < 0)
+                        dragged = 0f
+                    }
+                }
+            },
+        ) {
+            listOf(false to homePicture, true to builderPicture).forEachIndexed { index, (bb, picture) ->
+                SegmentedButton(
+                    selected = RoadVillage.builderBase == bb,
+                    onClick = { choose(bb) },
+                    shape = SegmentedButtonDefaults.itemShape(index, 2),
+                    icon = {},
+                    label = {
+                        if (picture != null) Image(picture, contentDescription = null, modifier = Modifier.size(24.dp))
+                    },
+                    modifier = Modifier.weight(1f).semantics {
+                        contentDescription = context.getString(if (bb) R.string.filter_bb else R.string.road_home_village)
+                    },
+                )
+            }
+        }
+    }
 }

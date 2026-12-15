@@ -42,6 +42,7 @@ internal fun OnlineCard(selectedTag: String?) {
     var status by remember { mutableStateOf<String?>(null) }
     var isError by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var enabled by remember { mutableStateOf(OnlineKeyStore.enabled(context)) }
 
     SectionCard(stringResource(R.string.online_title)) {
         // The setup steps and the two helper buttons are only needed until a key is saved.
@@ -85,25 +86,7 @@ internal fun OnlineCard(selectedTag: String?) {
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(stringResource(R.string.online_save)) }
         } else {
-            Text(stringResource(R.string.online_saved), style = MaterialTheme.typography.titleSmall)
-            var remind by remember { mutableStateOf(OnlineKeyStore.warReminder(context)) }
-            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text(stringResource(R.string.war_reminder_setting), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                androidx.compose.material3.Switch(checked = remind, onCheckedChange = { remind = it; OnlineKeyStore.setWarReminder(context, it) })
-            }
-            Text(stringResource(R.string.leader_section), style = MaterialTheme.typography.titleSmall)
-            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
-                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_clan_castle), contentDescription = null, modifier = Modifier.size(32.dp))
-                androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.leader_mode), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.leader_mode_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                androidx.compose.material3.Switch(checked = OnlineData.leaderMode, onCheckedChange = {
-                    OnlineKeyStore.setLeaderOverride(context, it)
-                    OnlineData.syncLeader(context)
-                })
-            }
-            var enabled by remember { mutableStateOf(OnlineKeyStore.enabled(context)) }
+            // Switched off: only this switch stays, the rest of the card is hidden.
             androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(stringResource(R.string.online_enable), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 androidx.compose.material3.Switch(checked = enabled, onCheckedChange = {
@@ -112,56 +95,76 @@ internal fun OnlineCard(selectedTag: String?) {
                     OnlineData.syncEnabled(context)
                 })
             }
-            Button(
-                onClick = {
-                    val tag = selectedTag
-                    if (tag == null) {
-                        isError = true; status = context.getString(R.string.online_no_account); return@Button
+            if (enabled) {
+                Text(stringResource(R.string.online_saved), style = MaterialTheme.typography.titleSmall)
+                var remind by remember { mutableStateOf(OnlineKeyStore.warReminder(context)) }
+                androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(stringResource(R.string.war_reminder_setting), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    androidx.compose.material3.Switch(checked = remind, onCheckedChange = { remind = it; OnlineKeyStore.setWarReminder(context, it) })
+                }
+                Text(stringResource(R.string.leader_section), style = MaterialTheme.typography.titleSmall)
+                androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.game_clan_castle), contentDescription = null, modifier = Modifier.size(32.dp))
+                    androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.leader_mode), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.leader_mode_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    busy = true; status = null
-                    scope.launch {
-                        when (val r = CocClient.player(context, tag)) {
-                            is CocClient.Result.Ok -> {
-                                isError = false
-                                val p = r.value
-                                OnlineKeyStore.setClanTag(context, p.clanTag)
-                                status = context.getString(
-                                    R.string.online_ok, p.name, p.townHall?.toString() ?: "?", p.clanName ?: context.getString(R.string.online_no_clan),
-                                )
-                            }
-                            is CocClient.Result.Failed -> {
-                                isError = true
-                                status = when (r.error) {
-                                    CocApi.Error.InvalidKey -> context.getString(R.string.online_err_key, CocApi.PROXY_IP)
-                                    CocApi.Error.NotFound -> context.getString(R.string.online_err_notfound)
-                                    CocApi.Error.Busy -> context.getString(R.string.online_err_busy)
-                                    CocApi.Error.Maintenance -> context.getString(R.string.online_err_maint)
-                                    else -> context.getString(R.string.online_err_other, r.message)
+                    androidx.compose.material3.Switch(checked = OnlineData.leaderMode, onCheckedChange = {
+                        OnlineKeyStore.setLeaderOverride(context, it)
+                        OnlineData.syncLeader(context)
+                    })
+                }
+                Button(
+                    onClick = {
+                        val tag = selectedTag
+                        if (tag == null) {
+                            isError = true; status = context.getString(R.string.online_no_account); return@Button
+                        }
+                        busy = true; status = null
+                        scope.launch {
+                            when (val r = CocClient.player(context, tag)) {
+                                is CocClient.Result.Ok -> {
+                                    isError = false
+                                    val p = r.value
+                                    OnlineKeyStore.setClanTag(context, p.clanTag)
+                                    status = context.getString(
+                                        R.string.online_ok, p.name, p.townHall?.toString() ?: "?", p.clanName ?: context.getString(R.string.online_no_clan),
+                                    )
+                                }
+                                is CocClient.Result.Failed -> {
+                                    isError = true
+                                    status = when (r.error) {
+                                        CocApi.Error.InvalidKey -> context.getString(R.string.online_err_key, CocApi.PROXY_IP)
+                                        CocApi.Error.NotFound -> context.getString(R.string.online_err_notfound)
+                                        CocApi.Error.Busy -> context.getString(R.string.online_err_busy)
+                                        CocApi.Error.Maintenance -> context.getString(R.string.online_err_maint)
+                                        else -> context.getString(R.string.online_err_other, r.message)
+                                    }
                                 }
                             }
+                            busy = false
                         }
-                        busy = false
-                    }
-                },
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text(stringResource(if (busy) R.string.update_checking else R.string.online_test)) }
-            OutlinedButton(
-                onClick = {
-                    OnlineKeyStore.remove(context); OnlineData.clear(context); OnlineData.syncEnabled(context)
-                    saved = false; status = null
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.online_remove)) }
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) { Text(stringResource(if (busy) R.string.update_checking else R.string.online_test)) }
+                OutlinedButton(
+                    onClick = {
+                        OnlineKeyStore.remove(context); OnlineData.clear(context); OnlineData.syncEnabled(context)
+                        saved = false; status = null
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.online_remove)) }
+            }
         }
-        status?.let {
+        if (!saved || enabled) status?.let {
             Text(
                 it,
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
             )
         }
-        Text(
+        if (!saved || enabled) Text(
             stringResource(R.string.online_privacy),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

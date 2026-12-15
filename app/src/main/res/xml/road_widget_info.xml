@@ -14,5 +14,5 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
-    android:configure="com.killersparrow1.clashtrackers.widget.RoadWidgetConfigActivity"
+    android:configure="com.killersparrow1.clashtrackers.widget.RoadWidgetSetupActivity"
     android:widgetFeatures="reconfigurable" />

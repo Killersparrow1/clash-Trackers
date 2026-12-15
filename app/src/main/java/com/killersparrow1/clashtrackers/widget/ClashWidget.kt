@@ -184,7 +184,7 @@ object WidgetUpdater {
                         st.copy(notified = r.notified)
                     }
                     if (fresh.isNotEmpty()) {
-                        if (globalSettings.notificationsEnabled) {
+                        if (globalSettings.notificationsEnabled && !com.killersparrow1.clashtrackers.notify.AccountMute.isMuted(app, acct.tag)) {
                             val posted = Notifier.post(
                                 app, fresh, acct.displayName, acct.tag, accounts.size > 1,
                                 labLevel = state.export?.labLevel,
@@ -193,7 +193,7 @@ object WidgetUpdater {
                             repo.log(source, null, if (posted) "Notified (${acct.tag}): " + fresh.joinToString("; ") { it.title }
                                 else "Not notified (notifications are blocked for the app): " + fresh.joinToString("; ") { it.title })
                         } else {
-                            repo.log(source, null, "Finished (${acct.tag}, notifications off): " + fresh.joinToString("; ") { it.title })
+                            repo.log(source, null, "Finished (${acct.tag}, notifications off or account muted): " + fresh.joinToString("; ") { it.title })
                         }
                     }
                 } catch (t: Throwable) {
@@ -201,7 +201,7 @@ object WidgetUpdater {
                 }
 
                 FinishNotices.alarmAt(state, settings, now, ctAlert, idleAfter)?.let { allFinishTimes.add(it) }
-                helperReady += com.killersparrow1.clashtrackers.notify.HelperAlerts.upcoming(state.export, acct.tag, acct.displayName, now)
+                if (!com.killersparrow1.clashtrackers.notify.AccountMute.isMuted(app, acct.tag)) helperReady += com.killersparrow1.clashtrackers.notify.HelperAlerts.upcoming(state.export, acct.tag, acct.displayName, now)
             }
             runCatching { com.killersparrow1.clashtrackers.notify.HelperAlerts.plan(app, helperReady) }
 

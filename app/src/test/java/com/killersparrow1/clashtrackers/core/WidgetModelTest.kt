@@ -52,7 +52,11 @@ class WidgetModelTest {
         assertEquals(RowButton.LAB_ASSISTANT, m.labRow.button)
         assertEquals("Spirit Fox → 8" to "2d 17h", m.petRow.let { it.label to it.staticStatus })
 
-        assertEquals(listOf(FooterPart("Helpers: Cake-A-Pult Damage · Dragon")), m.footerLeft)
+        // Both helper hours ended at T0 + 3600; the export cooldown of 72189 s leaves 68589 s (19h 4m rounded up).
+        assertEquals(
+            listOf(FooterPart("Builder Apprentice Avl in : 19h 4m"), FooterPart("\n"), FooterPart("Lab Assistant Avl in : 19h 4m")),
+            m.footerLeft,
+        )
         assertEquals("synced 1h ago", m.footerRight)
         assertFalse(m.syncFailed)
     }
@@ -90,10 +94,9 @@ class WidgetModelTest {
         assertEquals(COMPLETED, module.staticStatus)
         assertEquals(1f, module.progress)
         assertEquals(RowButton.NONE, module.button)
-        assertEquals(
-            listOf(FooterPart("Apprentice idle", FooterTone.IDLE), FooterPart(" · "), FooterPart("Assistant: Dragon")),
-            m.footerLeft,
-        )
+        // The Apprentice is free again; the Assistant is still on its recurring job, so it has its own row.
+        assertEquals(FooterPart("Builder Apprentice Free", FooterTone.IDLE), m.footerLeft.first())
+        assertTrue(m.footerLeft.last().text.startsWith("Lab Assistant"))
         assertEquals("synced 20h ago", m.footerRight)
         // Within Finish.GRACE_SEC (2 s) it is already done; 3 s before it is still running (FinishRedrawTest).
         val before = build(t0 + 74604)
@@ -108,7 +111,7 @@ class WidgetModelTest {
         // Everything that was running is done; the free Star Laboratory only has its idle row.
         assertTrue(m.allRows.filter { it.kind != RowKind.IDLE }.all { it.kind == RowKind.COMPLETED })
         assertEquals(RowKind.IDLE, m.starLabRow?.kind)
-        assertEquals("Apprentice idle · Assistant idle", m.footerLeft.joinToString("") { it.text })
+        assertEquals("Builder Apprentice Free\nLab Assistant Free", m.footerLeft.joinToString("") { it.text })
         assertEquals("synced 30d ago", m.footerRight)
         assertNull(m.nextChangeAt?.takeIf { it < t0 + 30L * 86400 })
     }
@@ -118,7 +121,7 @@ class WidgetModelTest {
             "heroes":[{"data":28000000,"lvl":98,"timer":5000,"helper_recurrent":true}],
             "units":[{"data":4000023,"lvl":11,"timer":9000,"helper_recurrent":true}]}"""
         val s = (SyncLogic.apply(AppState(), text) as SyncLogic.Outcome.Synced).state
-        assertEquals(listOf(FooterPart("Helpers: King · Baby Dragon")), build(100, s).footerLeft)
+        assertEquals(listOf(FooterPart("Builder Apprentice"), FooterPart("\n"), FooterPart("Lab Assistant")), build(100, s).footerLeft)
     }
 
     @Test fun noLabOrPetJobShowsIdleRows() {
