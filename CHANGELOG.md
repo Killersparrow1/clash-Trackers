@@ -38,7 +38,7 @@ Changes on `dev` since 4.2.0.
 
 - Stats: achievements the game shows with three stars, such as Dragon Slayer and Ungrateful Child, showed one star and an empty bar; a value at or past the target now counts as complete.
 - **Road to max:** a maxed item's sheet says "Congratulations, you maxed this!" instead of "0 levels left".
-- **Road to max:** a maxed item's level now has an amber badge with a small flame on top, in the style of the game, instead of the plain coloured pill.
+- **Road to max:** a maxed item's level sits on a gold flaming badge, as in the game, instead of the plain coloured pill.
 - Builder Base card: the third builder showed only while three jobs were running; from Builder Hall 10 it now always counts three.
 - Scrolling back up to the village cards on the Timers tab is smoother: their pictures, height and Road to max percentage are kept instead of being worked out again each time.
 - **Widget:** a finished timer could keep counting past zero (for example "-44:22") when the phone had been idle for hours; the redraw alarm now also runs while the phone is in Doze.
