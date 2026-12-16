@@ -59,6 +59,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -373,17 +374,65 @@ private fun ItemGrid(items: List<RoadItem>, onItem: (RoadItem) -> Unit) {
                     "×${item.count}", style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 2.dp),
                 )
-                Text(
+                if (item.maxed) MaxedLevelBadge(
+                    item.lowest.toString(),
+                    Modifier.align(Alignment.BottomEnd).padding(3.dp),
+                ) else Text(
                     item.lowest.toString(), style = MaterialTheme.typography.labelMedium,
-                    color = if (item.maxed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp)
-                        .background(if (item.maxed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(6.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(6.dp))
                         .padding(horizontal = 5.dp, vertical = 1.dp),
                 )
             }
         }
     }
     }
+}
+
+/** A maxed level: amber badge, white outlined number and a small flame tip on top, drawn here (no picture needed). */
+@Composable
+private fun MaxedLevelBadge(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium.copy(
+            color = androidx.compose.ui.graphics.Color.White,
+            shadow = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color(0xFF3A1A00), androidx.compose.ui.geometry.Offset(0f, 0f), 5f),
+        ),
+        modifier = modifier
+            .maxedBadgeBackground()
+            .padding(horizontal = 5.dp, vertical = 1.dp),
+    )
+}
+
+private fun Modifier.maxedBadgeBackground(): Modifier = this.drawBehind {
+    val radius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())
+    // The flame: a taller outer tongue in orange and a shorter inner one in yellow, rising from the top edge.
+    val cx = size.width / 2f
+    val tall = 6.dp.toPx()
+    val wide = 4.dp.toPx()
+    val outer = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx - wide, 1.dp.toPx())
+        quadraticBezierTo(cx - wide * 0.2f, -tall * 0.2f, cx, -tall)
+        quadraticBezierTo(cx + wide * 0.2f, -tall * 0.2f, cx + wide, 1.dp.toPx())
+        close()
+    }
+    drawPath(outer, androidx.compose.ui.graphics.Color(0xFFF08A1C))
+    val inner = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx - wide * 0.5f, 1.dp.toPx())
+        quadraticBezierTo(cx - wide * 0.1f, -tall * 0.1f, cx, -tall * 0.55f)
+        quadraticBezierTo(cx + wide * 0.1f, -tall * 0.1f, cx + wide * 0.5f, 1.dp.toPx())
+        close()
+    }
+    drawPath(inner, androidx.compose.ui.graphics.Color(0xFFFFE08A))
+    drawRoundRect(
+        androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFFFFC857), androidx.compose.ui.graphics.Color(0xFFF08A1C))),
+        cornerRadius = radius,
+    )
+    drawRoundRect(
+        androidx.compose.ui.graphics.Color(0xFFFFE9B0), cornerRadius = radius,
+        style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()),
+    )
 }
 
 /** Icon and amount, shown only when there is something to pay. */
