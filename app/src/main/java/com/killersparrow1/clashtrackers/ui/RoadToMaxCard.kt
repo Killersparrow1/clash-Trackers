@@ -559,7 +559,10 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            Text(stringResource(R.string.road_levels_left, item.levelsLeft), style = MaterialTheme.typography.bodyMedium)
+            if (item.maxed) Text(
+                stringResource(R.string.road_item_congrats),
+                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+            ) else Text(stringResource(R.string.road_levels_left, item.levelsLeft), style = MaterialTheme.typography.bodyMedium)
             if (left.seconds > 0) Text(stringResource(R.string.road_item_time, formatDuration(left.seconds, dayUnit)), style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 CostChip(if (builderBase) R.drawable.bb_gold else R.drawable.road_gold, left.gold)

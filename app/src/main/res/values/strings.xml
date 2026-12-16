@@ -400,6 +400,7 @@
     <string name="timer_reaches_max_bb">Level %1$d is the max at Builder Hall %3$d</string>
     <string name="timer_reaches_max">Level %1$d is the max at Town Hall %3$d</string>
     <string name="road_levels_left">%1$d levels left</string>
+    <string name="road_item_congrats">Congratulations, you maxed this!</string>
     <string name="road_heroes">Heroes</string>
     <string name="road_builders">Builders (buildings and heroes)</string>
     <string name="road_builders_work">Split across %1$d builders (%2$s of work in total)</string>

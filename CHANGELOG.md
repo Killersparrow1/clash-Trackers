@@ -37,6 +37,7 @@ Changes on `dev` since 4.2.0.
 ### Fixed
 
 - Stats: achievements the game shows with three stars, such as Dragon Slayer and Ungrateful Child, showed one star and an empty bar; a value at or past the target now counts as complete.
+- **Road to max:** a maxed item's sheet says "Congratulations, you maxed this!" instead of "0 levels left".
 - **Road to max:** a maxed item's level now has an amber badge with a small flame on top, in the style of the game, instead of the plain coloured pill.
 - Builder Base card: the third builder showed only while three jobs were running; from Builder Hall 10 it now always counts three.
 - Scrolling back up to the village cards on the Timers tab is smoother: their pictures, height and Road to max percentage are kept instead of being worked out again each time.
