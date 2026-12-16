@@ -38,6 +38,7 @@ Changes on `dev` since 4.2.0.
 
 - Stats: achievements the game shows with three stars, such as Dragon Slayer and Ungrateful Child, showed one star and an empty bar; a value at or past the target now counts as complete.
 - Scrolling back up to the village cards on the Timers tab is smoother: their pictures, height and Road to max percentage are kept instead of being worked out again each time.
+- **Widget:** a finished timer could keep counting past zero (for example "-44:22") when the phone had been idle for hours; the redraw alarm now also runs while the phone is in Doze.
 - The Clan Capital card always said "Last raid weekend", even while a raid weekend was running; it now shows the countdown.
 - The sixth builder guide skipped troops whose game data lists fewer than 18 levels (so it suggested Barbarian 13/18 over a nearly maxed Night Witch). It now prices the missing levels like the last known one.
 - O.T.T.O.'s Outpost (and other items with an apostrophe in their name) showed no picture.
