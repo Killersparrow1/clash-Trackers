@@ -392,7 +392,7 @@ private fun ItemGrid(items: List<RoadItem>, onItem: (RoadItem) -> Unit) {
 /** A maxed level: the flaming gold frame picture with the level in white, outlined, in the middle of its body. */
 @Composable
 private fun MaxedLevelBadge(text: String, modifier: Modifier = Modifier) {
-    Box(modifier.size(width = 26.dp, height = 36.dp)) {
+    Box(modifier.size(width = 21.dp, height = 29.dp)) {
         Image(
             painterResource(R.drawable.road_maxed_badge), contentDescription = null,
             modifier = Modifier.fillMaxSize(),
@@ -402,9 +402,9 @@ private fun MaxedLevelBadge(text: String, modifier: Modifier = Modifier) {
             text,
             style = MaterialTheme.typography.labelMedium.copy(
                 color = androidx.compose.ui.graphics.Color.White,
-                shadow = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color(0xFF3A1A00), androidx.compose.ui.geometry.Offset(0f, 0f), 6f),
+                shadow = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color(0xFF3A1A00), androidx.compose.ui.geometry.Offset(0f, 0f), 5f),
             ),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp),
         )
     }
 }
