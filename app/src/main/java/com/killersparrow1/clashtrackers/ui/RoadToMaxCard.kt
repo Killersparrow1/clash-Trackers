@@ -373,16 +373,39 @@ private fun ItemGrid(items: List<RoadItem>, onItem: (RoadItem) -> Unit) {
                     "×${item.count}", style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 2.dp),
                 )
-                Text(
+                if (item.maxed) MaxedLevelBadge(
+                    item.lowest.toString(),
+                    Modifier.align(Alignment.BottomStart).padding(3.dp),
+                ) else Text(
                     item.lowest.toString(), style = MaterialTheme.typography.labelMedium,
-                    color = if (item.maxed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp)
-                        .background(if (item.maxed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(6.dp))
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(3.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(6.dp))
                         .padding(horizontal = 5.dp, vertical = 1.dp),
                 )
             }
         }
     }
+    }
+}
+
+/** A maxed level: the flaming gold frame picture with the level in white, outlined, in the middle of its body. */
+@Composable
+private fun MaxedLevelBadge(text: String, modifier: Modifier = Modifier) {
+    Box(modifier.size(width = 21.dp, height = 29.dp)) {
+        Image(
+            painterResource(R.drawable.road_maxed_badge), contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
+        )
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium.copy(
+                color = androidx.compose.ui.graphics.Color.White,
+                shadow = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color(0xFF3A1A00), androidx.compose.ui.geometry.Offset(0f, 0f), 5f),
+            ),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp),
+        )
     }
 }
 
@@ -510,7 +533,10 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            Text(stringResource(R.string.road_levels_left, item.levelsLeft), style = MaterialTheme.typography.bodyMedium)
+            if (item.maxed) Text(
+                stringResource(R.string.road_item_congrats),
+                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+            ) else Text(stringResource(R.string.road_levels_left, item.levelsLeft), style = MaterialTheme.typography.bodyMedium)
             if (left.seconds > 0) Text(stringResource(R.string.road_item_time, formatDuration(left.seconds, dayUnit)), style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 CostChip(if (builderBase) R.drawable.bb_gold else R.drawable.road_gold, left.gold)

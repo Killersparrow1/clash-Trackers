@@ -142,7 +142,8 @@ internal fun BuilderBaseCard(
     val rows = model.bbRows + listOfNotNull(model.starLabRow)
     val running = rows.filter { it.kind == RowKind.RUNNING && it.finishAt != null }
     val next = running.minByOrNull { it.remaining }
-    val builderTotal = maxOf(2, model.bbRows.size)
+    // The export has no Builder Base builder count: a third builder is assumed from Builder Hall 10, and any extra running job raises it.
+    val builderTotal = maxOf(if ((builderHall ?: 0) >= 10) 3 else 2, model.bbRows.size)
     val builderBusy = model.bbRows.count { it.kind == RowKind.RUNNING }
     val builderNext = if (builderBusy < builderTotal) stringResource(R.string.stat_free_now)
     else model.bbRows.filter { it.kind == RowKind.RUNNING }.minOfOrNull { it.remaining }?.let { Countdown.text(it, dayUnit) } ?: "—"

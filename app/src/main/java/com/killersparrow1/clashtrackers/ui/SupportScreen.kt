@@ -171,6 +171,7 @@ fun SupportScreen(state: AppState, model: WidgetModel, log: SyncLog, timesCount:
           }
         }
         item { SectionCard(stringResource(R.string.support_about)) { AboutSection(reportProvider = { DiagnosticReport.build(context, state, model, log, now) }) } }
+        item { SupportCat() }
     }
     if (showHelp) HelpDialog(onDismiss = { showHelp = false })
 }

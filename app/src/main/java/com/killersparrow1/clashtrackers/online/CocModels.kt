@@ -24,8 +24,9 @@ data class Achievement(
     val completionInfo: String? = null,
     val village: String = "home",
 ) {
-    /** All three stars earned, or the servers say so in words (single-step achievements come with 0 stars and "Completed!"). */
-    val completed: Boolean get() = stars >= 3 || completionInfo?.trim()?.equals("Completed!", ignoreCase = true) == true
+    /** All three stars earned, or the servers say so in words (single-step achievements come with 0 or 1 stars and "Completed!", or a value at or past the target, such as Dragon Slayer 2 / 1). */
+    val completed: Boolean get() = stars >= 3 || (target > 0 && value >= target) ||
+        completionInfo?.trim()?.equals("Completed!", ignoreCase = true) == true
     /** The stars to light: a finished achievement always shows all three, as in the game. */
     val shownStars: Int get() = if (completed) 3 else stars.coerceIn(0, 3)
     /** 0..1 progress to the next star's target (the target the servers give is already the next one). */

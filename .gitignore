@@ -40,3 +40,6 @@ releases/
 /tools/icons_missing.txt
 # Intentionally committed: fixed public debug key so updates install over old builds
 !app/debug-signing.keystore
+
+# Written by the generateAltIcons task (app/build.gradle.kts) from the PNGs in app/icons.
+app/src/main/res/**/ic_alt_*

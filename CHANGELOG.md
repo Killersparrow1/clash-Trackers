@@ -36,7 +36,14 @@ Changes on `dev` since 4.2.0.
 
 ### Fixed
 
+- Stats: achievements the game shows with three stars, such as Dragon Slayer and Ungrateful Child, showed one star and an empty bar; a value at or past the target now counts as complete.
+- Support page: a small animated pixel cat with a thank-you line at the bottom; tap the cat and it hops and tilts.
+- App icon card in Settings > Personalization (above Language): swipe through the launcher icons and tap one to use it. New icons: Flat, Hand drawn, Neon, Claymorphism and Neumorphism; later icons are added by dropping a PNG in `app/icons`.
+- **Road to max:** a maxed item's sheet says "Congratulations, you maxed this!" instead of "0 levels left".
+- **Road to max:** a maxed item's level sits on a gold flaming badge, as in the game, instead of the plain coloured pill.
+- Builder Base card: the third builder showed only while three jobs were running; from Builder Hall 10 it now always counts three.
 - Scrolling back up to the village cards on the Timers tab is smoother: their pictures, height and Road to max percentage are kept instead of being worked out again each time.
+- **Widget:** a finished timer could keep counting past zero (for example "-44:22") when the phone had been idle for hours; the redraw alarm now also runs while the phone is in Doze.
 - The Clan Capital card always said "Last raid weekend", even while a raid weekend was running; it now shows the countdown.
 - The sixth builder guide skipped troops whose game data lists fewer than 18 levels (so it suggested Barbarian 13/18 over a nearly maxed Night Witch). It now prices the missing levels like the last known one.
 - O.T.T.O.'s Outpost (and other items with an apostrophe in their name) showed no picture.

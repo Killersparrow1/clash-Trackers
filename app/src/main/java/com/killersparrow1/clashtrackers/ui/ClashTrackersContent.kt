@@ -145,6 +145,11 @@ fun ClashTrackersContent(
     if (setupOpen) QuickSetup(onDone = { setupOpen = false })
     EventsAutoRefresh()
     GameDataAutoRefresh()
+    val iconContext = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(3000) // let the app settle first
+        runCatching { com.killersparrow1.clashtrackers.sync.AppIcon.syncSeason(iconContext) }
+    }
     var developerOpen by rememberSaveable { mutableStateOf(false) }
     var communityTest by remember { mutableStateOf(false) }
     var maxedTest by remember { mutableStateOf(false) }
