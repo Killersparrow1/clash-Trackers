@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.annotation.DrawableRes
 import com.killersparrow1.clashtrackers.R
+import com.killersparrow1.clashtrackers.widget.WinterVillageGate
+import java.time.LocalDate
 
 /**
  * Which launcher icon the app shows. "Default" (themed) lets the phone's themed-icons setting tint it; "Colour"
@@ -16,11 +18,16 @@ object AppIcon {
     private const val PKG = "com.killersparrow1.clashtrackers"
     private const val THEMED = "$PKG.IconThemed"
     private const val COLOUR = "$PKG.IconColour"
+    /** The Winter icon (app/icons/Winter.png): only offered while the winter window is open (WinterVillageGate), and chosen on its own then. */
+    private const val WINTER = "$PKG.IconAltWinter"
 
     class Choice(val component: String, val label: String, @DrawableRes val icon: Int)
 
     /** What the Settings card shows: Default, then the extra icons from app/icons in file-name order. */
-    fun choices(context: Context): List<Choice> = all(context).filter { it.component != COLOUR }
+    fun choices(context: Context): List<Choice> {
+        val inSeason = WinterVillageGate.active(context)
+        return all(context).filter { it.component != COLOUR && (inSeason || it.component != WINTER) }
+    }
 
     /** Every launcher entry. Colour is the same picture as Default (only the themed-icons tint differs), so the card leaves it out. */
     private fun all(context: Context): List<Choice> {
@@ -67,4 +74,21 @@ object AppIcon {
     fun themed(context: Context): Boolean = active(context) == THEMED
 
     fun setThemed(context: Context, themed: Boolean) = select(context, if (themed) THEMED else COLOUR)
+
+    /**
+     * Run when the app opens. When the winter window opens, the Winter icon becomes the icon once a year, but only if the
+     * Default one is in use (a picked icon stays). When the window is over, the Winter icon goes back to Default.
+     */
+    fun syncSeason(context: Context) {
+        if (all(context).none { it.component == WINTER }) return // no Winter.png in this build
+        val prefs = context.applicationContext.getSharedPreferences("winter_village", Context.MODE_PRIVATE)
+        val key = "icon_${LocalDate.now().year}"
+        val now = active(context)
+        if (WinterVillageGate.active(context)) {
+            if (!prefs.getBoolean(key, false) && (now == THEMED || now == COLOUR)) select(context, WINTER)
+            prefs.edit().putBoolean(key, true).apply()
+        } else if (now == WINTER) {
+            select(context, THEMED)
+        }
+    }
 }
