@@ -175,6 +175,9 @@ fun PersonalizationSection(settings: AppSettings, onChange: ((AppSettings) -> Ap
                 }
             }
         }
+        SectionCard(stringResource(R.string.icon_card_title)) {
+            AppIconPicker()
+        }
         SectionCard(stringResource(R.string.settings_language)) {
             LanguageSetting()
         }

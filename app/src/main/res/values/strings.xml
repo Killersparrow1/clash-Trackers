@@ -400,6 +400,10 @@
     <string name="timer_reaches_max_bb">Level %1$d is the max at Builder Hall %3$d</string>
     <string name="timer_reaches_max">Level %1$d is the max at Town Hall %3$d</string>
     <string name="road_levels_left">%1$d levels left</string>
+    <string name="icon_card_title">App icon</string>
+    <string name="icon_default">Default</string>
+    <string name="icon_colour">Colour</string>
+    <string name="icon_card_note">Swipe to see them all, tap one to use it. It changes on your home screen in a moment; some launchers close the app when that happens.</string>
     <string name="road_item_congrats">Congratulations, you maxed this!</string>
     <string name="road_heroes">Heroes</string>
     <string name="road_builders">Builders (buildings and heroes)</string>

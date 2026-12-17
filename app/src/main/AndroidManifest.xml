@@ -88,6 +88,10 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity-alias>
+        <!-- More launcher entries: one per PNG in app/icons, written by the generateAltIcons task in app/build.gradle.kts
+             on every build. Do not edit between the markers. -->
+        <!-- ALT-ICONS:BEGIN -->
+        <!-- ALT-ICONS:END -->
 
         <!-- R8 on/off for this build (app/build.gradle.kts), shown in crash reports. -->
         <meta-data

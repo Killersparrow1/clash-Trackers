@@ -166,3 +166,106 @@ tasks.register<ArchiveReleaseTask>("archiveRelease") {
     apk.set(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
     apkOut.set(rootProject.layout.projectDirectory.file("ClashTimers-$releaseVersion.apk"))
 }
+
+/**
+ * App icon choices (Settings > Personalization). Every PNG in app/icons becomes one more launcher icon: this task copies
+ * the picture into the resources, writes its adaptive icon and its launcher entry (between the ALT-ICONS markers in
+ * AndroidManifest.xml) and the lists the Settings card reads. Drop a PNG in, push, build. The generated files are
+ * not committed (see .gitignore); the file name is the label, so "Hand drawn.png" shows as "Hand drawn".
+ */
+abstract class GenerateAltIconsTask : DefaultTask() {
+    @get:Internal abstract val iconsDir: DirectoryProperty
+    @get:Internal abstract val resDir: DirectoryProperty
+    @get:Internal abstract val manifest: RegularFileProperty
+
+    private fun xml(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "\\'").replace("\"", "\\\"")
+
+    @TaskAction
+    fun generate() {
+        val res = resDir.get().asFile
+        val pngs = (iconsDir.get().asFile.listFiles { f -> f.isFile && f.extension.equals("png", ignoreCase = true) } ?: emptyArray())
+            .sortedBy { it.name.lowercase() }
+        res.walkTopDown().filter { it.isFile && it.name.startsWith("ic_alt_") }.forEach { it.delete() }
+
+        class Icon(val slug: String, val key: String, val label: String)
+        val icons = pngs.map { f ->
+            val base = f.nameWithoutExtension
+            val slug = base.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+            val key = "IconAlt" + slug.split('_').joinToString("") { part -> part.replaceFirstChar { it.uppercase() } }
+            Icon(slug, key, base.replace('_', ' ').replace('-', ' ').trim())
+        }.distinctBy { it.slug }
+
+        val byFile = pngs.associateBy { f -> f.nameWithoutExtension.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_') }
+        for (icon in icons) {
+            val drawables = File(res, "drawable-nodpi").apply { mkdirs() }
+            byFile.getValue(icon.slug).copyTo(File(drawables, "ic_alt_${icon.slug}_art.png"), overwrite = true)
+            val mipmaps = File(res, "mipmap-anydpi").apply { mkdirs() }
+            // The picture is a full square with its own rounded corners, so it is enlarged a little: the launcher's
+            // mask then cuts away the corners and any margin around the artwork.
+            File(mipmaps, "ic_alt_${icon.slug}.xml").writeText(
+                """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@android:color/black" />
+    <foreground>
+        <inset android:drawable="@drawable/ic_alt_${icon.slug}_art" android:inset="11%" />
+    </foreground>
+</adaptive-icon>
+""",
+            )
+        }
+
+        val values = File(res, "values").apply { mkdirs() }
+        File(values, "ic_alt_generated.xml").writeText(
+            buildString {
+                appendLine("""<?xml version="1.0" encoding="utf-8"?>""")
+                appendLine("<resources>")
+                appendLine("""    <string-array name="alt_icon_keys" translatable="false">""")
+                icons.forEach { appendLine("        <item>${it.key}</item>") }
+                appendLine("    </string-array>")
+                appendLine("""    <string-array name="alt_icon_labels" translatable="false">""")
+                icons.forEach { appendLine("        <item>${xml(it.label)}</item>") }
+                appendLine("    </string-array>")
+                appendLine("""    <array name="alt_icon_res">""")
+                icons.forEach { appendLine("        <item>@mipmap/ic_alt_${it.slug}</item>") }
+                appendLine("    </array>")
+                appendLine("</resources>")
+            },
+        )
+
+        val entries = icons.joinToString("\n") { icon ->
+            """        <activity-alias
+            android:name=".${icon.key}"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_alt_${icon.slug}"
+            android:roundIcon="@mipmap/ic_alt_${icon.slug}"
+            android:label="${'$'}{appLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>"""
+        }
+        val file = manifest.get().asFile
+        val text = file.readText()
+        val region = Regex("(?s)<!-- ALT-ICONS:BEGIN -->.*?<!-- ALT-ICONS:END -->")
+        require(region.containsMatchIn(text)) { "AndroidManifest.xml lost its ALT-ICONS markers" }
+        val updated = region.replace(text, Regex.escapeReplacement("<!-- ALT-ICONS:BEGIN -->\n" + (if (entries.isEmpty()) "" else entries + "\n") + "        <!-- ALT-ICONS:END -->"))
+        if (updated != text) file.writeText(updated)
+        logger.lifecycle("App icons: ${icons.size} extra (${icons.joinToString { it.label }})")
+    }
+}
+
+val generateAltIcons = tasks.register<GenerateAltIconsTask>("generateAltIcons") {
+    iconsDir.set(layout.projectDirectory.dir("icons"))
+    resDir.set(layout.projectDirectory.dir("src/main/res"))
+    manifest.set(layout.projectDirectory.file("src/main/AndroidManifest.xml"))
+}
+// Before anything reads the manifest or the resources.
+tasks.configureEach {
+    if (name == "preBuild" || Regex("process.*Manifest|merge.*Resources|generate.*RFile").matches(name)) dependsOn(generateAltIcons)
+}
