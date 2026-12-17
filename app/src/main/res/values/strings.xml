@@ -404,7 +404,7 @@
     <string name="icon_card_title">App icon</string>
     <string name="icon_default">Default</string>
     <string name="icon_colour">Colour</string>
-    <string name="icon_card_note">Swipe to see them all, tap one to use it. It changes on your home screen in a moment; some launchers close the app when that happens.</string>
+    <string name="icon_card_note">Some launchers close the app when the icon changes.</string>
     <string name="road_item_congrats">Congratulations, you maxed this!</string>
     <string name="road_heroes">Heroes</string>
     <string name="road_builders">Builders (buildings and heroes)</string>
