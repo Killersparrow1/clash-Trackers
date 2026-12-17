@@ -37,7 +37,7 @@ Changes on `dev` since 4.2.0.
 ### Fixed
 
 - Stats: achievements the game shows with three stars, such as Dragon Slayer and Ungrateful Child, showed one star and an empty bar; a value at or past the target now counts as complete.
-- App icon card in Settings > Personalization (above Language): swipe through the launcher icons and tap one to use it. New icons: Flat, Hand drawn and Pixel; later icons are added by dropping a PNG in `app/icons`.
+- App icon card in Settings > Personalization (above Language): swipe through the launcher icons and tap one to use it. New icons: Flat, Hand drawn, Pixel and Glass; later icons are added by dropping a PNG in `app/icons`.
 - **Road to max:** a maxed item's sheet says "Congratulations, you maxed this!" instead of "0 levels left".
 - **Road to max:** a maxed item's level sits on a gold flaming badge, as in the game, instead of the plain coloured pill.
 - Builder Base card: the third builder showed only while three jobs were running; from Builder Hall 10 it now always counts three.
