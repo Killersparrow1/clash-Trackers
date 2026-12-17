@@ -22,7 +22,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -40,8 +45,16 @@ fun AppIconPicker() {
     val choices = remember { AppIcon.choices(context) }
     var current by remember { mutableStateOf(AppIcon.current(context)) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // The Settings tab is a pager: whatever this row cannot scroll any further (or a fling at its ends) must not
+        // reach the pager, or swiping through the icons changes the tab.
+        val keepFromPager = remember {
+            object : NestedScrollConnection {
+                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = Offset(available.x, 0f)
+                override suspend fun onPostFling(consumed: Velocity, available: Velocity) = Velocity(available.x, 0f)
+            }
+        }
         Row(
-            Modifier.horizontalScroll(rememberScrollState()),
+            Modifier.nestedScroll(keepFromPager).horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             choices.forEach { choice ->
