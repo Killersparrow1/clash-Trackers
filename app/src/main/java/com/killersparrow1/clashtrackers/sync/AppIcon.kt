@@ -19,8 +19,11 @@ object AppIcon {
 
     class Choice(val component: String, val label: String, @DrawableRes val icon: Int)
 
-    /** Default, Colour, then the extra icons from app/icons in file-name order. */
-    fun choices(context: Context): List<Choice> {
+    /** What the Settings card shows: Default, then the extra icons from app/icons in file-name order. */
+    fun choices(context: Context): List<Choice> = all(context).filter { it.component != COLOUR }
+
+    /** Every launcher entry. Colour is the same picture as Default (only the themed-icons tint differs), so the card leaves it out. */
+    private fun all(context: Context): List<Choice> {
         val r = context.resources
         val list = mutableListOf(
             Choice(THEMED, r.getString(R.string.icon_default), R.mipmap.ic_launcher),
@@ -45,20 +48,23 @@ object AppIcon {
         }
 
     /** The component of the icon in use (the default one if none is clearly on). */
-    fun current(context: Context): String =
-        choices(context).firstOrNull { enabled(context, it.component) }?.component ?: THEMED
+    private fun active(context: Context): String =
+        all(context).firstOrNull { enabled(context, it.component) }?.component ?: THEMED
+
+    /** The icon to highlight in the card: Colour counts as Default, as it looks the same. */
+    fun current(context: Context): String = active(context).let { if (it == COLOUR) THEMED else it }
 
     fun select(context: Context, component: String) {
         val pm = context.packageManager
         // Enable the new entry first so the app never has no launcher icon.
         pm.setComponentEnabledSetting(ComponentName(context, component), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
-        choices(context).filter { it.component != component }.forEach {
+        all(context).filter { it.component != component }.forEach {
             pm.setComponentEnabledSetting(ComponentName(context, it.component), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
         }
     }
 
     /** True unless an icon other than the themed one is on (Developer options switch). */
-    fun themed(context: Context): Boolean = current(context) == THEMED
+    fun themed(context: Context): Boolean = active(context) == THEMED
 
     fun setThemed(context: Context, themed: Boolean) = select(context, if (themed) THEMED else COLOUR)
 }
