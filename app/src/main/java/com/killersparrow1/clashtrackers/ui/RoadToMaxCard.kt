@@ -375,11 +375,11 @@ private fun ItemGrid(items: List<RoadItem>, onItem: (RoadItem) -> Unit) {
                 )
                 if (item.maxed) MaxedLevelBadge(
                     item.lowest.toString(),
-                    Modifier.align(Alignment.BottomEnd).padding(3.dp),
+                    Modifier.align(Alignment.BottomStart).padding(3.dp),
                 ) else Text(
                     item.lowest.toString(), style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp)
+                    modifier = Modifier.align(Alignment.BottomStart).padding(3.dp)
                         .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(6.dp))
                         .padding(horizontal = 5.dp, vertical = 1.dp),
                 )
