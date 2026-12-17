@@ -400,6 +400,7 @@
     <string name="timer_reaches_max_bb">Level %1$d is the max at Builder Hall %3$d</string>
     <string name="timer_reaches_max">Level %1$d is the max at Town Hall %3$d</string>
     <string name="road_levels_left">%1$d levels left</string>
+    <string name="support_cat_thanks">Thanks for using Clash Trackers</string>
     <string name="icon_card_title">App icon</string>
     <string name="icon_default">Default</string>
     <string name="icon_colour">Colour</string>
