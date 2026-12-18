@@ -24,8 +24,8 @@
         android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true" android:text="Us vs Them"
         android:textColor="@color/w_sub" android:textSize="11dp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="4dp" android:orientation="horizontal">
-        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="53" android:background="@color/w_gold" />
-        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="47" android:background="@color/w_sub" />
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="53" android:background="@color/w_gold" />
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="47" android:background="@color/w_sub" />
     </LinearLayout>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
         android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true"
