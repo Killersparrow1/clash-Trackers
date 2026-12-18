@@ -85,6 +85,14 @@ fun AboutSection(reportProvider: () -> String = { "" }) {
         }
     }
 
+    var tipsOpen by remember { mutableStateOf(false) }
+    if (tipsOpen) {
+        TryFirstSheet(
+            onReport = { tipsOpen = false; reportIssue(context, reportProvider()) },
+            onDismiss = { tipsOpen = false },
+        )
+    }
+
     // Every group starts at the card's left edge: same heading style, 4dp inside a group, 20dp between groups.
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Card(
@@ -131,7 +139,7 @@ fun AboutSection(reportProvider: () -> String = { "" }) {
         AboutGroup(stringResource(R.string.about_feedback_title)) {
             Text(stringResource(R.string.about_feedback_note), style = MaterialTheme.typography.bodyMedium)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = { reportIssue(context, reportProvider()) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                FilledTonalButton(onClick = { tipsOpen = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.about_report_issue))
                 }
                 FilledTonalButton(onClick = { openUrl(context, FEATURE_URL) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {

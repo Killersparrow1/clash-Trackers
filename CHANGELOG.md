@@ -9,6 +9,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 Changes on `dev` since 4.2.0.
 
 ### Added
+- "Report an issue" first shows a short "Try these first" sheet with quick fixes; the GitHub bug form now requires the diagnostic report and a screenshot
 
 - **Settings:** turning off "Use the official game data" collapses the Online data card to just that switch.
 - **Widget:** the helper footer has one row per helper, "Builder Apprentice Avl in : 1h" and "Lab Assistant Avl in : 45m", where the time is when that helper can work again; a free helper shows "Free".
