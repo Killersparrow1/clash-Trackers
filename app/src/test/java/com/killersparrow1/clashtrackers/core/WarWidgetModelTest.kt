@@ -15,19 +15,19 @@ class WarWidgetModelTest {
         clan = WarClan(
             name = "Us", stars = 6, attacks = 4,
             members = listOf(
-                WarMember("#AAA", "Amal", 1, listOf(WarAttack(3, 100.0), WarAttack(2, 80.0))),
-                WarMember("#BBB", "Ben", 2, listOf(WarAttack(1, 40.0))),
-                WarMember("#CCC", "Cara", 3, null),
+                WarMember("#PPP", "Amal", 1, listOf(WarAttack(3, 100.0), WarAttack(2, 80.0))),
+                WarMember("#YYY", "Ben", 2, listOf(WarAttack(1, 40.0))),
+                WarMember("#LLL", "Cara", 3, null),
             ),
         ),
         opponent = WarClan(name = "Them", stars = 3, attacks = 2),
     )
 
     @Test fun myAttacksAndBest() {
-        val i = WarWidgetLogic.build(war(), "#bbb")
+        val i = WarWidgetLogic.build(war(), "#yyy")
         assertTrue(i.hasMe)
         assertEquals(1, i.myUsed); assertEquals(1, i.myLeft); assertEquals(1, i.myBestStars); assertEquals(40, i.myBestPercent)
-        val a = WarWidgetLogic.build(war(), "#AAA")
+        val a = WarWidgetLogic.build(war(), "#PPP")
         assertEquals(0, a.myLeft); assertEquals(3, a.myBestStars); assertEquals(100, a.myBestPercent)
     }
 
@@ -46,7 +46,7 @@ class WarWidgetModelTest {
     }
 
     @Test fun leagueRoundHasOneAttack() {
-        val i = WarWidgetLogic.build(war().copy(attacksPerMember = 0, cwl = true), "#CCC")
+        val i = WarWidgetLogic.build(war().copy(attacksPerMember = 0, cwl = true), "#LLL")
         assertEquals(1, i.myAllowed); assertEquals(1, i.myLeft)
     }
 
