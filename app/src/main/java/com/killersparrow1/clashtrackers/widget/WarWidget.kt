@@ -88,10 +88,10 @@ object WarWidgetUpdater {
         val h = if (heightDp <= 0) 260 else heightDp
         return WarLayout(
             detail = h >= 130,
-            attackBars = h >= 205,
-            historyRows = if (h < 205) 0 else ((h - 205) / 26).coerceIn(0, 6),
-            unused = h >= 240,
-            footer = h >= 205,
+            attackBars = h >= 225,
+            historyRows = if (h < 225) 0 else ((h - 225) / 26).coerceIn(0, 6),
+            unused = h >= 250,
+            footer = true,
         )
     }
 
