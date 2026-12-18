@@ -9,6 +9,16 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -85,11 +95,48 @@ internal fun SupportCat() {
                 }
             },
         )
-        Text(
-            stringResource(R.string.support_cat_thanks),
-            style = MaterialTheme.typography.titleSmall.copy(fontFamily = LilitaOne),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 20.dp),
-        )
+        Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
+                Text(
+                    buildAnnotatedString {
+                        append(stringResource(R.string.support_cat_thanks_lead))
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)) {
+                            append(stringResource(R.string.support_cat_thanks_name))
+                        }
+                    },
+                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = LilitaOne),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Heart(Modifier.padding(bottom = 3.dp).size(15.dp))
+            }
+            val uri = LocalUriHandler.current
+            Text(
+                stringResource(R.string.support_cat_credit),
+                style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clickable { runCatching { uri.openUri(CAT_ART_URL) } },
+            )
+        }
+    }
+}
+
+private const val CAT_ART_URL = "https://tofupixel.tumblr.com/post/812982186032726016/heart-eyes-cat-2024"
+
+/** A small red heart, drawn here (no picture or emoji needed). */
+@Composable
+private fun Heart(modifier: Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val path = Path().apply {
+            moveTo(0.5f * w, 0.92f * h)
+            cubicTo(0.0f * w, 0.55f * h, 0.0f * w, 0.12f * h, 0.25f * w, 0.12f * h)
+            cubicTo(0.4f * w, 0.12f * h, 0.5f * w, 0.25f * h, 0.5f * w, 0.32f * h)
+            cubicTo(0.5f * w, 0.25f * h, 0.6f * w, 0.12f * h, 0.75f * w, 0.12f * h)
+            cubicTo(1.0f * w, 0.12f * h, 1.0f * w, 0.55f * h, 0.5f * w, 0.92f * h)
+            close()
+        }
+        drawPath(path, Color(0xFFE53935))
     }
 }

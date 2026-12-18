@@ -37,7 +37,7 @@ Changes on `dev` since 4.2.0.
 ### Fixed
 
 - Stats: achievements the game shows with three stars, such as Dragon Slayer and Ungrateful Child, showed one star and an empty bar; a value at or past the target now counts as complete.
-- Support page: a small animated pixel cat with a thank-you line at the bottom; tap the cat and it hops and tilts.
+- Support page: a small animated pixel cat with a thank-you line at the bottom; tap the cat and it hops and tilts. The art is credited to its artist, with a link.
 - **B.O.B. tracker:** a finished task shows the green tick instead of "Done", and unfinished tasks are listed first, finished ones after.
 - App icon card in Settings > Personalization (above Language): swipe through the launcher icons and tap one to use it. New icons: Flat, Hand drawn, Neon, Claymorphism and Neumorphism; later icons are added by dropping a PNG in `app/icons`.
 - **Road to max:** a maxed item's sheet says "Congratulations, you maxed this!" instead of "0 levels left".
