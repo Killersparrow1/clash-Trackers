@@ -1,22 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher widget-picker preview of the clan war widget with a sample score. -->
+<!-- Launcher widget-picker preview of the clan war widget with a sample war. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_panel" android:gravity="center_vertical"
-    android:orientation="vertical" android:padding="12dp">
+    android:orientation="vertical" android:padding="10dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="6dp"
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="6dp"
             android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_clan_war" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end"
-            android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="Battle day"
+            android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="War: battle day"
             android:textColor="@color/w_white" android:textSize="13sp" />
+        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null"
+            android:padding="5dp" android:scaleType="fitCenter" android:src="@drawable/ic_sync" />
     </LinearLayout>
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
         android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true" android:text="31 - 27"
         android:textColor="@color/w_white" android:textSize="24sp" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/lilita_family"
-        android:gravity="center" android:text="11:42:08" android:textColor="@color/w_sub" android:textSize="14sp" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
-        android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true" android:text="12 attacks left"
+        android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true" android:text="Us vs Them"
+        android:textColor="@color/w_sub" android:textSize="11sp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="4dp" android:orientation="horizontal">
+        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="53" android:background="@color/w_gold" />
+        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="47" android:background="@color/w_sub" />
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+        android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true"
+        android:text="11h 42m left · ends 6:30 PM" android:textColor="@color/w_sub" android:textSize="12sp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:contentDescription="@null"
+            android:scaleType="fitCenter" android:src="@drawable/game_sword" />
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="2dp"
+            android:alpha="0.3" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1"
+            android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="1 of 2 attacks left"
+            android:textColor="@color/w_gold" android:textSize="12sp" />
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+        android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="Us 36/80  ·  Them 41/80"
         android:textColor="@color/w_sub" android:textSize="11sp" />
 </LinearLayout>
