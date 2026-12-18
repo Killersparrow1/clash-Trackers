@@ -10,11 +10,9 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Column
@@ -110,18 +108,9 @@ internal fun SupportCat() {
                 )
                 Heart(Modifier.padding(bottom = 3.dp).size(15.dp))
             }
-            val uri = LocalUriHandler.current
-            Text(
-                stringResource(R.string.support_cat_credit),
-                style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable { runCatching { uri.openUri(CAT_ART_URL) } },
-            )
         }
     }
 }
-
-private const val CAT_ART_URL = "https://tofupixel.tumblr.com/post/812982186032726016/heart-eyes-cat-2024"
 
 /** A small red heart, drawn here (no picture or emoji needed). */
 @Composable

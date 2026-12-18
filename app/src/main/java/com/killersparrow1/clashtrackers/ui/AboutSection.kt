@@ -274,6 +274,10 @@ comes from Clash Timers by memehammad (GPL-3.0).
 No code from it is used.
   https://github.com/memehammad/clash-timers
 
+SUPPORT PAGE CAT
+Heart-eyes cat animation by tofupixel.
+  https://tofupixel.tumblr.com/post/812982186032726016/heart-eyes-cat-2024
+
 FONTS
 Lilita One by Juan Montoreano and Doto by The Doto
 Project Authors (SIL Open Font License 1.1).
