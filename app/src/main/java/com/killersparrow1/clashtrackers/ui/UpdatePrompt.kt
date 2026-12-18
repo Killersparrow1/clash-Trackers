@@ -53,6 +53,10 @@ fun UpdatePrompt() {
         text = {
             Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
                 Text("Version ${info.version} is ready to download.", style = MaterialTheme.typography.bodyMedium)
+                if (info.notes.isNotBlank()) {
+                    val notesBlocks = remember(info.notes) { runCatching { com.killersparrow1.clashtrackers.core.MiniMarkdown.parse(info.notes) }.getOrDefault(emptyList()) }
+                    MarkdownBlocks(notesBlocks, info.notes)
+                }
                 progress?.let {
                     LinearProgressIndicator(progress = { it.coerceAtLeast(0f) }, modifier = Modifier.fillMaxWidth())
                 }
