@@ -224,9 +224,8 @@ private fun openUrl(context: Context, url: String) {
  */
 private fun reportIssue(context: Context, report: String) {
     if (report.isNotEmpty()) copyReport(context, report)
-    val body = "**What happened?**\n\n\n**Diagnostic report** (it is on your clipboard, paste it here)\n\n" +
-        "App: ${appVersion(context)} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n"
-    openUrl(context, ISSUES_URL + "?body=" + Uri.encode(body))
+    val device = "${appVersion(context)} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}"
+    openUrl(context, ISSUES_URL + "?template=bug_report.yml&device=" + Uri.encode(device))
 }
 
 private const val RELEASES_URL = "https://github.com/Killersparrow1/clash-trackers/releases/latest"
