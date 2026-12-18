@@ -721,7 +721,9 @@
     <string name="gold_pass_estimated">Estimated date</string>
     <string name="war_widget_name">Clan war</string>
     <string name="war_widget_description">Current clan war: stars, time left and attacks left</string>
-    <string name="war_widget_refresh">Refresh</string>
+    <string name="war_widget_syncing">Syncing...</string>
+    <string name="war_widget_sync_failed">Could not sync, showing saved data</string>
+    <string name="war_widget_attacks">Attacks</string>
     <string name="war_widget_ends">Ends %1$s</string>
     <string name="war_widget_starts">Battle day starts %1$s</string>
     <string name="war_widget_over">War over</string>

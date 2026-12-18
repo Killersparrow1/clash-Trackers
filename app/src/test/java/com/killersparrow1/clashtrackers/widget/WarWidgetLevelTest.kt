@@ -1,13 +1,19 @@
 package com.killersparrow1.clashtrackers.widget
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WarWidgetLevelTest {
     @Test fun heightDecidesHowMuchIsShown() {
-        assertEquals(1, WarWidgetUpdater.level(0))
-        assertEquals(0, WarWidgetUpdater.level(80))
-        assertEquals(1, WarWidgetUpdater.level(150))
-        assertEquals(2, WarWidgetUpdater.level(260))
+        val short = WarWidgetUpdater.layoutFor(100)
+        assertFalse(short.detail); assertEquals(0, short.historyRows)
+        val mid = WarWidgetUpdater.layoutFor(150)
+        assertTrue(mid.detail); assertFalse(mid.attackBars); assertEquals(0, mid.historyRows)
+        val tall = WarWidgetUpdater.layoutFor(300)
+        assertTrue(tall.attackBars); assertTrue(tall.unused); assertEquals(3, tall.historyRows)
+        assertEquals(6, WarWidgetUpdater.layoutFor(600).historyRows)
+        assertEquals(2, WarWidgetUpdater.layoutFor(0).historyRows) // size unknown: assume a tall widget
     }
 }

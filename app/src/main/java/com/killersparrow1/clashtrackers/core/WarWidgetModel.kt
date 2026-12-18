@@ -20,7 +20,12 @@ data class WarWidgetInfo(
     val starShare: Float,
     /** Clan mates with attacks left, in roster order (only while the war is on). */
     val unused: List<String>,
+    /** Every attack of the war, newest first, from both clans. */
+    val history: List<WarAttackLine>,
 )
+
+/** One attack in the war: [ours] is true when our clan made it, false when it was made against us. */
+data class WarAttackLine(val attacker: String, val defender: String, val stars: Int, val percent: Int, val ours: Boolean, val order: Int)
 
 object WarWidgetLogic {
     fun build(war: CurrentWarResponse, playerTag: String?): WarWidgetInfo {
@@ -38,6 +43,12 @@ object WarWidgetLogic {
                 .sortedBy { it.mapPosition }
                 .map { it.name }
         } else emptyList()
+        val names = (war.clan?.members.orEmpty() + war.opponent?.members.orEmpty()).associate { it.tag to it.name }
+        fun lines(members: List<com.killersparrow1.clashtrackers.online.WarMember>, ours: Boolean) = members.flatMap { m ->
+            m.attacks.orEmpty().map { WarAttackLine(m.name, names[it.defenderTag].orEmpty(), it.stars, it.destructionPercentage.toInt(), ours, it.order) }
+        }
+        val history = (lines(war.clan?.members.orEmpty(), true) + lines(war.opponent?.members.orEmpty(), false))
+            .sortedByDescending { it.order }
         val best = attacks.maxWithOrNull(compareBy({ it.stars }, { it.destructionPercentage }))
         return WarWidgetInfo(
             hasMe = mine != null,
@@ -52,6 +63,7 @@ object WarWidgetLogic {
             theirTotal = total,
             starShare = if (sum == 0) 0.5f else ourStars.toFloat() / sum,
             unused = unused,
+            history = history,
         )
     }
 

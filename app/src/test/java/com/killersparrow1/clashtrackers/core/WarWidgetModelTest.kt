@@ -55,4 +55,26 @@ class WarWidgetModelTest {
         assertEquals("A, B", WarWidgetLogic.unusedLine(listOf("A", "B")))
         assertEquals("A, B, C +2", WarWidgetLogic.unusedLine(listOf("A", "B", "C", "D", "E")))
     }
+
+    @Test fun historyIsNewestFirstWithDefenderNames() {
+        val w = war().copy(
+            clan = war().clan!!.copy(
+                members = listOf(
+                    WarMember("#PPP", "Amal", 1, listOf(WarAttack(3, 100.0, "#PPP", "#QQQ", 2))),
+                    WarMember("#YYY", "Ben", 2, listOf(WarAttack(1, 40.0, "#YYY", "#RRR", 4))),
+                ),
+            ),
+            opponent = WarClan(
+                name = "Them", stars = 3, attacks = 1,
+                members = listOf(
+                    WarMember("#QQQ", "Quin", 1, listOf(WarAttack(2, 70.0, "#QQQ", "#PPP", 3))),
+                    WarMember("#RRR", "Rex", 2, null),
+                ),
+            ),
+        )
+        val h = WarWidgetLogic.build(w, null).history
+        assertEquals(listOf(4, 3, 2), h.map { it.order })
+        assertEquals("Ben", h[0].attacker); assertEquals("Rex", h[0].defender); assertTrue(h[0].ours)
+        assertEquals("Quin", h[1].attacker); assertEquals("Amal", h[1].defender); assertFalse(h[1].ours)
+    }
 }

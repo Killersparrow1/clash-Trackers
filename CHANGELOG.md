@@ -11,7 +11,7 @@ Changes on `dev` since 4.2.0.
 ### Added
 
 - **Support:** "Report an issue" first shows a short "Try these first" sheet with quick fixes; the GitHub bug form now requires the diagnostic report and a screenshot.
-- **Widget:** the Clan war widget also shows when the war ends, your own attacks left (swords), how many attacks each clan has used, a star-share bar and, when tall, who still has attacks left; a refresh button asks the game servers again. All themes and Minimal.
+- **Widget:** the Clan war widget shows the clan name with the war state, a Sync pill that fetches the war, your profile and the clan from the game servers, when the war ends, your own attacks left (swords), a star-share bar, the latest attacks of the war (who hit whom, stars and %), who still has attacks left and how many attacks each clan has used. Taller widgets show more rows. All themes and Minimal.
 - **Settings:** turning off "Use the official game data" collapses the Online data card to just that switch.
 - **Widget:** the helper footer has one row per helper, "Builder Apprentice Avl in : 1h" and "Lab Assistant Avl in : 45m", where the time is when that helper can work again; a free helper shows "Free".
 - **Cards:** XP level and Road to max tiles on the Home Village card; Capital points, districts built and a next raid countdown on the Clan Capital card; tapping the Next finish bar scrolls the list to that upgrade.

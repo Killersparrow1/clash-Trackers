@@ -66,7 +66,13 @@ data class PlayerResponse(
 data class HeroLevel(val name: String = "", val level: Int = 0, val maxLevel: Int = 0, val village: String = "home")
 
 @Serializable
-data class WarAttack(val stars: Int = 0, val destructionPercentage: Double = 0.0)
+data class WarAttack(
+    val stars: Int = 0,
+    val destructionPercentage: Double = 0.0,
+    val attackerTag: String = "",
+    val defenderTag: String = "",
+    val order: Int = 0,
+)
 
 @Serializable
 data class WarMember(

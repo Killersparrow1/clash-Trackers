@@ -23,12 +23,13 @@ import com.killersparrow1.clashtrackers.online.OnlineKeyStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * The clan war widget: both clans' stars, the time left and when the war ends, your own attacks, how many attacks
- * each clan has used, and (in a tall widget) who still has attacks left. It draws from what the online refresh last
- * saved; the refresh button asks the game servers again.
+ * The clan war widget: both clans' stars, the time left and when the war ends, your own attacks, the latest attacks
+ * of the war, who still has attacks left and how many attacks each clan has used. It draws from what the online
+ * refresh last saved; the Sync pill asks the game servers again (war, your profile and the clan).
  */
 class WarWidgetReceiver : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -49,12 +50,7 @@ class WarWidgetReceiver : AppWidgetProvider() {
         if (intent.action == WarWidgetUpdater.ACTION_REFRESH) {
             val pending = goAsync()
             scope.launch {
-                try {
-                    val app = context.applicationContext
-                    OnlineData.load(app)
-                    if (OnlineKeyStore.enabled(app)) runCatching { OnlineData.refreshWar(app) }
-                    WarWidgetUpdater.updateAll(app)
-                } finally { pending.finish() }
+                try { WarWidgetUpdater.sync(context.applicationContext) } finally { pending.finish() }
             }
         } else {
             super.onReceive(context, intent)
@@ -64,18 +60,59 @@ class WarWidgetReceiver : AppWidgetProvider() {
     private companion object { val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 }
 
+/** How much of the widget fits at a given height. */
+internal data class WarLayout(val detail: Boolean, val attackBars: Boolean, val historyRows: Int, val unused: Boolean, val footer: Boolean)
+
+private class HistRow(val row: Int, val icon: Int, val text: Int, val textImg: Int, val s1: Int, val s2: Int, val s3: Int, val pct: Int, val pctImg: Int)
+
 object WarWidgetUpdater {
     const val ACTION_REFRESH = "com.killersparrow1.clashtrackers.WAR_WIDGET_REFRESH"
+
+    @Volatile private var syncing = false
+    @Volatile private var lastFailed = false
+
+    private val HIST = listOf(
+        HistRow(R.id.h1_row, R.id.h1_icon, R.id.h1_text, R.id.h1_text_img, R.id.h1_s1, R.id.h1_s2, R.id.h1_s3, R.id.h1_pct, R.id.h1_pct_img),
+        HistRow(R.id.h2_row, R.id.h2_icon, R.id.h2_text, R.id.h2_text_img, R.id.h2_s1, R.id.h2_s2, R.id.h2_s3, R.id.h2_pct, R.id.h2_pct_img),
+        HistRow(R.id.h3_row, R.id.h3_icon, R.id.h3_text, R.id.h3_text_img, R.id.h3_s1, R.id.h3_s2, R.id.h3_s3, R.id.h3_pct, R.id.h3_pct_img),
+        HistRow(R.id.h4_row, R.id.h4_icon, R.id.h4_text, R.id.h4_text_img, R.id.h4_s1, R.id.h4_s2, R.id.h4_s3, R.id.h4_pct, R.id.h4_pct_img),
+        HistRow(R.id.h5_row, R.id.h5_icon, R.id.h5_text, R.id.h5_text_img, R.id.h5_s1, R.id.h5_s2, R.id.h5_s3, R.id.h5_pct, R.id.h5_pct_img),
+        HistRow(R.id.h6_row, R.id.h6_icon, R.id.h6_text, R.id.h6_text_img, R.id.h6_s1, R.id.h6_s2, R.id.h6_s3, R.id.h6_pct, R.id.h6_pct_img),
+    )
 
     fun ids(context: Context): IntArray =
         AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, WarWidgetReceiver::class.java))
 
-    /** How much fits: 0 = score and time only, 1 = plus your attacks and the clans' progress, 2 = plus who is left to attack. */
-    internal fun level(heightDp: Int): Int = when {
-        heightDp <= 0 -> 1
-        heightDp < 120 -> 0
-        heightDp < 210 -> 1
-        else -> 2
+    /** What fits in [heightDp]: a short widget shows the score and time, taller ones add more, up to six attacks. */
+    internal fun layoutFor(heightDp: Int): WarLayout {
+        val h = if (heightDp <= 0) 260 else heightDp
+        return WarLayout(
+            detail = h >= 130,
+            attackBars = h >= 205,
+            historyRows = if (h < 205) 0 else ((h - 205) / 26).coerceIn(0, 6),
+            unused = h >= 240,
+            footer = h >= 205,
+        )
+    }
+
+    /** The Sync pill: shows "Syncing...", fetches the war, your profile and the clan from the game servers, and redraws. */
+    suspend fun sync(app: Context) {
+        OnlineData.load(app)
+        if (!OnlineKeyStore.enabled(app)) { updateAll(app); return }
+        syncing = true
+        updateAll(app)
+        try {
+            val tag = com.killersparrow1.clashtrackers.data.StateRepository(app).selectedAccountTag.first()
+            val failures = listOfNotNull(
+                tag?.let { runCatching { OnlineData.refreshPlayer(app, it, force = true) }.getOrNull() },
+                runCatching { OnlineData.refreshWar(app) }.getOrNull(),
+                runCatching { OnlineData.refreshClan(app, force = true) }.getOrNull(),
+            )
+            lastFailed = failures.isNotEmpty()
+        } finally {
+            syncing = false
+            updateAll(app)
+        }
     }
 
     suspend fun updateAll(context: Context): Int {
@@ -97,18 +134,19 @@ object WarWidgetUpdater {
                 val model = WidgetUpdater.modelFor(app, id).first
                 val minimal = repo.getWidgetStyle(id) == com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
                 val options = manager.getAppWidgetOptions(id)
-                val lvl = level(options.getInt(OPTION_APPWIDGET_MAX_HEIGHT, 0))
+                val layout = layoutFor(options.getInt(OPTION_APPWIDGET_MAX_HEIGHT, 0))
                 val maxW = (options.getInt(OPTION_APPWIDGET_MIN_WIDTH, 250) - 24).coerceAtLeast(80).toFloat()
-                val rv = if (minimal) renderMinimal(app, war, info, savedAt, lvl, maxW)
-                else render(app, renderer, model, war, info, badgeOurs, badgeTheirs, savedAt, lvl, maxW)
+                val rv = if (minimal) renderMinimal(app, war, info, savedAt, layout, maxW)
+                else render(app, renderer, model, war, info, badgeOurs, badgeTheirs, savedAt, layout, maxW)
                 manager.updateAppWidget(id, rv)
             }
         }
         return ids.size
     }
 
-    private fun stateTitle(ctx: Context, war: com.killersparrow1.clashtrackers.online.CurrentWarResponse): String {
+    private fun stateTag(ctx: Context, war: com.killersparrow1.clashtrackers.online.CurrentWarResponse): String {
         val state = ctx.getString(when (war.state) { "preparation" -> R.string.war_preparation; "inWar" -> R.string.war_battle; else -> R.string.war_ended })
+            .substringAfter(": ")
         return if (war.cwl) ctx.getString(R.string.war_cwl_prefix) + " · " + state else state
     }
 
@@ -140,8 +178,11 @@ object WarWidgetUpdater {
         else -> ctx.getString(R.string.war_widget_mine_done, info.myBestStars, info.myBestPercent)
     }
 
-    private fun updatedText(ctx: Context, savedAt: Long): String =
-        if (savedAt <= 0L) "" else ctx.getString(R.string.war_widget_updated, DateFormat.getTimeFormat(ctx).format(Date(savedAt)))
+    private fun footText(ctx: Context, savedAt: Long): String = when {
+        lastFailed -> ctx.getString(R.string.war_widget_sync_failed)
+        savedAt <= 0L -> ""
+        else -> ctx.getString(R.string.war_widget_updated, DateFormat.getTimeFormat(ctx).format(Date(savedAt)))
+    }
 
     private fun setText(ctx: Context, rv: RemoteViews, id: Int, imgId: Int, value: String, size: Float, color: Int, maxW: Float, minimal: Boolean) {
         if (value.isEmpty()) {
@@ -156,30 +197,34 @@ object WarWidgetUpdater {
         else WidgetTextImage.apply(ctx, rv, id, imgId, listOf(WidgetTextImage.Part(v, size, color)), maxW)
     }
 
-    private fun refreshIntent(context: Context): PendingIntent =
+    private fun syncIntent(context: Context): PendingIntent =
         PendingIntent.getBroadcast(
             context, 14, Intent(context, WarWidgetReceiver::class.java).setAction(ACTION_REFRESH),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
     /** Shows the groups that fit the widget's height. */
-    private fun setLevel(rv: RemoteViews, lvl: Int, hasMine: Boolean, hasAttacks: Boolean, hasUnused: Boolean) {
+    private fun setLevel(rv: RemoteViews, l: WarLayout, hasMine: Boolean, hasHistory: Boolean, hasUnused: Boolean, hasAttacks: Boolean) {
         fun vis(on: Boolean) = if (on) View.VISIBLE else View.GONE
-        rv.setViewVisibility(R.id.group_detail, vis(lvl >= 1))
-        rv.setViewVisibility(R.id.group_mine, vis(lvl >= 1 && hasMine))
-        rv.setViewVisibility(R.id.group_att, vis(lvl >= 1 && hasAttacks))
-        rv.setViewVisibility(R.id.group_unused, vis(lvl >= 2 && hasUnused))
-        rv.setViewVisibility(R.id.foot, vis(lvl >= 2))
-        rv.setViewVisibility(R.id.foot_img, vis(lvl >= 2))
+        rv.setViewVisibility(R.id.group_detail, vis(l.detail))
+        rv.setViewVisibility(R.id.group_mine, vis(l.detail && hasMine))
+        rv.setViewVisibility(R.id.group_hist, vis(l.historyRows > 0 && hasHistory))
+        rv.setViewVisibility(R.id.group_unused, vis(l.unused && hasUnused))
+        rv.setViewVisibility(R.id.group_att, vis(l.attackBars && hasAttacks))
+        rv.setViewVisibility(R.id.foot, vis(l.footer))
+        rv.setViewVisibility(R.id.foot_img, vis(l.footer))
     }
 
-    private fun setBars(
-        rv: RemoteViews, info: WarWidgetInfo, ours: Int, theirs: Int, track: Int, starTrack: Int,
-    ) {
-        rv.setImageViewBitmap(R.id.star_bar, WarWidgetBars.bar(info.starShare, ours, starTrack))
+    private fun setBars(rv: RemoteViews, info: WarWidgetInfo, ours: Int, theirs: Int, track: Int) {
+        rv.setImageViewBitmap(R.id.star_bar, WarWidgetBars.bar(info.starShare, ours, track))
         rv.setImageViewBitmap(R.id.att_ours_bar, WarWidgetBars.bar(if (info.ourTotal > 0) info.ourUsed.toFloat() / info.ourTotal else 0f, ours, track))
         rv.setImageViewBitmap(R.id.att_theirs_bar, WarWidgetBars.bar(if (info.theirTotal > 0) info.theirUsed.toFloat() / info.theirTotal else 0f, theirs, track))
     }
+
+    private fun syncLabel(ctx: Context) = ctx.getString(if (syncing) R.string.war_widget_syncing else R.string.widget_sync)
+
+    private fun historyName(line: com.killersparrow1.clashtrackers.core.WarAttackLine, ctx: Context) =
+        if (line.defender.isBlank()) line.attacker else line.attacker + " " + ctx.getString(R.string.war_vs) + " " + line.defender
 
     private fun render(
         context: Context,
@@ -190,7 +235,7 @@ object WarWidgetUpdater {
         badgeOurs: android.graphics.Bitmap?,
         badgeTheirs: android.graphics.Bitmap?,
         savedAt: Long,
-        lvl: Int,
+        layout: WarLayout,
         maxW: Float,
     ): RemoteViews {
         val ctx = LanguageManager.wrap(context)
@@ -198,15 +243,18 @@ object WarWidgetUpdater {
         val rv = RemoteViews(context.packageName, R.layout.widget_war)
         rv.setInt(R.id.panel, "setBackgroundResource", t.panel)
         rv.setOnClickPendingIntent(R.id.panel, openApp(context))
-        rv.setOnClickPendingIntent(R.id.refresh, refreshIntent(context))
-        rv.setInt(R.id.refresh, "setColorFilter", t.sub)
+        rv.setInt(R.id.sync_button, "setBackgroundResource", t.syncButton)
+        rv.setOnClickPendingIntent(R.id.sync_button, syncIntent(context))
+        rv.setTextViewText(R.id.lbl_sync, syncLabel(ctx))
+        rv.setTextColor(R.id.lbl_sync, t.syncText)
         rv.setTextColor(R.id.chrono, t.sub)
         fun text(id: Int, imgId: Int, value: String, sp: Float, color: Int, w: Float = maxW) = setText(ctx, rv, id, imgId, value, sp, color, w, false)
         if (war == null || info == null) {
             rv.setViewVisibility(R.id.chrono, View.GONE)
             rv.setViewVisibility(R.id.badge_ours, View.GONE); rv.setViewVisibility(R.id.badge_theirs, View.GONE)
-            setLevel(rv, 0, false, false, false)
-            text(R.id.title, R.id.title_img, ctx.getString(R.string.war_widget_name), 13f, t.text)
+            setLevel(rv, layout, false, false, false, false)
+            text(R.id.title, R.id.title_img, ctx.getString(R.string.war_widget_name), 16f, t.text, maxW - 90f)
+            text(R.id.state, R.id.state_img, "", 10f, t.sub)
             text(R.id.score, R.id.score_img, ctx.getString(if (OnlineKeyStore.enabled(context)) R.string.war_widget_none else R.string.war_widget_off), 14f, t.text)
             text(R.id.sub, R.id.sub_img, "", 11f, t.sub)
             text(R.id.end, R.id.end_img, "", 11f, t.sub)
@@ -214,7 +262,8 @@ object WarWidgetUpdater {
             return rv
         }
         val ours = war.clan; val theirs = war.opponent
-        text(R.id.title, R.id.title_img, stateTitle(ctx, war), 13f, t.text, maxW - 56f)
+        text(R.id.title, R.id.title_img, ours?.name ?: ctx.getString(R.string.war_widget_name), 16f, t.text, maxW - 170f)
+        text(R.id.state, R.id.state_img, stateTag(ctx, war).uppercase(), 10f, t.sub, 110f)
         text(R.id.score, R.id.score_img, "${ours?.stars ?: 0} - ${theirs?.stars ?: 0}", 24f, t.text, maxW - 80f)
         text(R.id.sub, R.id.sub_img, "${ours?.name ?: ""} vs ${theirs?.name ?: ""}", 11f, t.sub)
         for ((viewId, bmp) in listOf(R.id.badge_ours to badgeOurs, R.id.badge_theirs to badgeTheirs)) {
@@ -226,10 +275,11 @@ object WarWidgetUpdater {
         val battle = war.state == "inWar"
         val hasMine = info.hasMe
         val hasAttacks = war.state != "preparation"
+        val hasHistory = info.history.isNotEmpty()
         val hasUnused = battle && info.unused.isNotEmpty()
-        setLevel(rv, lvl, hasMine, hasAttacks, hasUnused)
+        setLevel(rv, layout, hasMine, hasHistory, hasUnused, hasAttacks)
         val faint = (t.sub and 0x00FFFFFF) or 0x55000000
-        setBars(rv, info, t.gold, t.sub, faint, faint)
+        setBars(rv, info, t.gold, t.sub, faint)
         if (hasMine) {
             val showLeft = if (battle) info.myLeft else 0
             for ((i, id) in listOf(R.id.sword_1, R.id.sword_2).withIndex()) {
@@ -238,10 +288,24 @@ object WarWidgetUpdater {
             }
             text(R.id.mine, R.id.mine_img, mineText(ctx, war, info), 12f, if (battle && info.myLeft > 0) t.gold else t.text, maxW - 60f)
         }
-        text(R.id.att_ours, R.id.att_ours_img, ctx.getString(R.string.war_widget_us) + " ${info.ourUsed}/${info.ourTotal}", 11f, t.sub, 60f)
-        text(R.id.att_theirs, R.id.att_theirs_img, ctx.getString(R.string.war_widget_them) + " ${info.theirUsed}/${info.theirTotal}", 11f, t.sub, 60f)
+        text(R.id.hist_title, R.id.hist_title_img, ctx.getString(R.string.war_widget_attacks).uppercase(), 10f, t.sub)
+        for ((i, h) in HIST.withIndex()) {
+            val line = info.history.getOrNull(i)
+            if (line == null || i >= layout.historyRows) { rv.setViewVisibility(h.row, View.GONE); continue }
+            rv.setViewVisibility(h.row, View.VISIBLE)
+            rv.setInt(h.row, "setBackgroundResource", t.rowSlot)
+            // A sword in full colour is our attack; a dimmed one is an attack on us.
+            rv.setInt(h.icon, "setImageAlpha", if (line.ours) 255 else 90)
+            text(h.text, h.textImg, historyName(line, ctx), 11f, if (line.ours) t.text else t.sub, maxW - 120f)
+            for ((n, sid) in listOf(h.s1, h.s2, h.s3).withIndex()) {
+                rv.setImageViewResource(sid, if (n < line.stars) R.drawable.game_war_star else R.drawable.game_no_star)
+            }
+            text(h.pct, h.pctImg, "${line.percent}%", 11f, if (line.percent >= 100) t.gold else t.text, 38f)
+        }
+        text(R.id.att_ours, R.id.att_ours_img, ctx.getString(R.string.war_widget_us) + " ${info.ourUsed}/${info.ourTotal}", 10f, t.sub, 86f)
+        text(R.id.att_theirs, R.id.att_theirs_img, ctx.getString(R.string.war_widget_them) + " ${info.theirUsed}/${info.theirTotal}", 10f, t.sub, 86f)
         text(R.id.unused, R.id.unused_img, if (hasUnused) ctx.getString(R.string.war_widget_to_attack, WarWidgetLogic.unusedLine(info.unused)) else "", 11f, t.sub)
-        text(R.id.foot, R.id.foot_img, if (lvl >= 2) updatedText(ctx, savedAt) else "", 10f, t.sub)
+        text(R.id.foot, R.id.foot_img, if (layout.footer) footText(ctx, savedAt) else "", 10f, t.sub)
         return rv
     }
 
@@ -251,43 +315,53 @@ object WarWidgetUpdater {
         war: com.killersparrow1.clashtrackers.online.CurrentWarResponse?,
         info: WarWidgetInfo?,
         savedAt: Long,
-        lvl: Int,
+        layout: WarLayout,
         maxW: Float,
     ): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val rv = RemoteViews(context.packageName, R.layout.widget_war_minimal)
         rv.setOnClickPendingIntent(R.id.panel, openApp(context))
-        rv.setOnClickPendingIntent(R.id.refresh, refreshIntent(context))
+        rv.setOnClickPendingIntent(R.id.sync_button, syncIntent(context))
+        rv.setTextViewText(R.id.lbl_sync, syncLabel(ctx).uppercase())
         val white = 0xFFFFFFFF.toInt(); val grey = 0xFF8A8A8A.toInt(); val red = 0xFFD71921.toInt(); val dim = 0xFF3A3A3A.toInt()
-        rv.setInt(R.id.refresh, "setColorFilter", grey)
         fun text(id: Int, imgId: Int, value: String, sp: Float, color: Int, w: Float = maxW) = setText(ctx, rv, id, imgId, value, sp, color, w, true)
         if (war == null || info == null) {
             rv.setViewVisibility(R.id.chrono, View.GONE)
-            setLevel(rv, 0, false, false, false)
-            text(R.id.title, R.id.title_img, ctx.getString(R.string.war_widget_name), 12f, grey)
+            setLevel(rv, layout, false, false, false, false)
+            text(R.id.title, R.id.title_img, ctx.getString(R.string.war_widget_name), 14f, white, maxW - 90f)
+            text(R.id.state, R.id.state_img, "", 10f, grey)
             text(R.id.score, R.id.score_img, ctx.getString(if (OnlineKeyStore.enabled(context)) R.string.war_widget_none else R.string.war_widget_off), 14f, white)
             text(R.id.sub, R.id.sub_img, "", 11f, grey)
             text(R.id.end, R.id.end_img, "", 11f, grey)
             text(R.id.foot, R.id.foot_img, "", 10f, grey)
             return rv
         }
-        text(R.id.title, R.id.title_img, stateTitle(ctx, war), 12f, grey, maxW - 40f)
+        text(R.id.title, R.id.title_img, war.clan?.name ?: ctx.getString(R.string.war_widget_name), 14f, white, maxW - 170f)
+        text(R.id.state, R.id.state_img, stateTag(ctx, war), 10f, grey, 110f)
         text(R.id.score, R.id.score_img, "${war.clan?.stars ?: 0} - ${war.opponent?.stars ?: 0}", 30f, white)
         text(R.id.sub, R.id.sub_img, "${war.clan?.name ?: ""} vs ${war.opponent?.name ?: ""}", 11f, grey)
         setCountdown(rv, war)
         text(R.id.end, R.id.end_img, endText(ctx, war), 11f, grey, 150f)
 
         val battle = war.state == "inWar"
-        val hasMine = info.hasMe
         val hasAttacks = war.state != "preparation"
+        val hasHistory = info.history.isNotEmpty()
         val hasUnused = battle && info.unused.isNotEmpty()
-        setLevel(rv, lvl, hasMine, hasAttacks, hasUnused)
-        setBars(rv, info, white, grey, dim, dim)
-        if (hasMine) text(R.id.mine, R.id.mine_img, mineText(ctx, war, info), 12f, if (battle && info.myLeft > 0) red else white)
-        text(R.id.att_ours, R.id.att_ours_img, ctx.getString(R.string.war_widget_us) + " ${info.ourUsed}/${info.ourTotal}", 11f, grey, 60f)
-        text(R.id.att_theirs, R.id.att_theirs_img, ctx.getString(R.string.war_widget_them) + " ${info.theirUsed}/${info.theirTotal}", 11f, grey, 60f)
+        setLevel(rv, layout, info.hasMe, hasHistory, hasUnused, hasAttacks)
+        setBars(rv, info, white, grey, dim)
+        if (info.hasMe) text(R.id.mine, R.id.mine_img, mineText(ctx, war, info), 12f, if (battle && info.myLeft > 0) red else white)
+        text(R.id.hist_title, R.id.hist_title_img, ctx.getString(R.string.war_widget_attacks), 10f, grey)
+        for ((i, h) in HIST.withIndex()) {
+            val line = info.history.getOrNull(i)
+            if (line == null || i >= layout.historyRows) { rv.setViewVisibility(h.row, View.GONE); continue }
+            rv.setViewVisibility(h.row, View.VISIBLE)
+            text(h.text, h.textImg, historyName(line, ctx), 11f, if (line.ours) white else grey, maxW - 90f)
+            text(h.pct, h.pctImg, "${line.stars}* ${line.percent}%", 11f, if (line.percent >= 100) red else grey, 70f)
+        }
+        text(R.id.att_ours, R.id.att_ours_img, ctx.getString(R.string.war_widget_us) + " ${info.ourUsed}/${info.ourTotal}", 10f, grey, 86f)
+        text(R.id.att_theirs, R.id.att_theirs_img, ctx.getString(R.string.war_widget_them) + " ${info.theirUsed}/${info.theirTotal}", 10f, grey, 86f)
         text(R.id.unused, R.id.unused_img, if (hasUnused) ctx.getString(R.string.war_widget_to_attack, WarWidgetLogic.unusedLine(info.unused)) else "", 11f, grey)
-        text(R.id.foot, R.id.foot_img, if (lvl >= 2) updatedText(ctx, savedAt) else "", 10f, grey)
+        text(R.id.foot, R.id.foot_img, if (layout.footer) footText(ctx, savedAt) else "", 10f, grey)
         return rv
     }
 
