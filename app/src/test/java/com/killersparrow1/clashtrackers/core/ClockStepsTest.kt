@@ -9,7 +9,7 @@ class ClockStepsTest {
         assertEquals(1, ClockSteps.step(0f))
         assertEquals(1, ClockSteps.step(0.08f))
         assertEquals(2, ClockSteps.step(0.09f))
-        assertEquals(6, ClockSteps.step(0.5f))
+        assertEquals(7, ClockSteps.step(0.5f)) // exactly half way is the start of the seventh twelfth
         assertEquals(12, ClockSteps.step(0.95f))
         assertEquals(12, ClockSteps.step(1f))
         assertEquals(1, ClockSteps.step(-1f))
