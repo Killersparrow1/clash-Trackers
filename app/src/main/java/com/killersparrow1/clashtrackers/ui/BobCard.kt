@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.killersparrow1.clashtrackers.R
@@ -81,7 +82,10 @@ internal fun BobChip(plan: BobPlan) {
                     )
                 }
                 val first = plan.next
-                plan.rows.forEach { BobRowView(it, highlight = !plan.unlocked && it == first, dimmed = !plan.unlocked && first != null && !it.done && it != first, names::name, dayUnit) }
+                // Tasks still to do first, finished ones (green tick) after them; each group keeps the game's order.
+                plan.rows.sortedBy { it.done || plan.unlocked }.forEach {
+                    BobRowView(it, done = it.done || plan.unlocked, highlight = !plan.unlocked && it == first, dimmed = !plan.unlocked && first != null && !it.done && it != first, names::name, dayUnit)
+                }
                 Text(stringResource(R.string.bob_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             }
@@ -99,7 +103,7 @@ private fun rowTitle(row: BobRow, name: (Int) -> String): String = when (row.kin
 }
 
 @Composable
-private fun BobRowView(row: BobRow, highlight: Boolean, dimmed: Boolean, name: (Int) -> String, dayUnit: String) {
+private fun BobRowView(row: BobRow, done: Boolean, highlight: Boolean, dimmed: Boolean, name: (Int) -> String, dayUnit: String) {
     val context = LocalContext.current
     val picture = remember(row.itemId) {
         if (row.itemId == 0) null else WidgetIcons.get(context).bitmapForLevel(row.itemId, null, 96)?.asImageBitmap()
@@ -121,17 +125,17 @@ private fun BobRowView(row: BobRow, highlight: Boolean, dimmed: Boolean, name: (
                 val muted = if (dimmed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
                 Text(rowTitle(row, name), style = MaterialTheme.typography.titleMedium, color = muted)
                 val detail = when {
-                    row.done -> stringResource(R.string.bob_done)
+                    done -> null
                     row.kind == BobKind.GEAR_UP -> stringResource(R.string.bob_gear_up_left, duration(row.seconds, dayUnit), compact(row.cost))
                     row.kind == BobKind.HEROES -> stringResource(R.string.bob_row_levels, row.have, row.need) +
                         (if (row.machineTarget > 0) " · " + stringResource(R.string.bob_hero_split, row.machineTarget, row.copterTarget) else "")
                     else -> stringResource(R.string.bob_row_levels, row.have, row.need)
                 }
-                Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (!row.done && (row.kind == BobKind.TROOP || row.kind == BobKind.DEFENCE) && row.itemId != 0) {
+                detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                if (!done && (row.kind == BobKind.TROOP || row.kind == BobKind.DEFENCE) && row.itemId != 0) {
                     Text(stringResource(R.string.bob_quickest, name(row.itemId)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (!row.done && row.kind != BobKind.GEAR_UP && (row.seconds > 0 || row.cost > 0)) {
+                if (!done && row.kind != BobKind.GEAR_UP && (row.seconds > 0 || row.cost > 0)) {
                     Text(
                         listOfNotNull(
                             row.seconds.takeIf { it > 0 }?.let { duration(it, dayUnit) },
@@ -140,10 +144,11 @@ private fun BobRowView(row: BobRow, highlight: Boolean, dimmed: Boolean, name: (
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                row.needsBuilderHall?.takeIf { !row.done }?.let {
+                row.needsBuilderHall?.takeIf { !done }?.let {
                     Text(stringResource(R.string.bob_needs_bh, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
             }
+            if (done) Image(painterResource(R.drawable.widget_tick), contentDescription = null, modifier = Modifier.size(28.dp))
         }
     }
 }
