@@ -184,7 +184,8 @@ object WarWidgetUpdater {
         else -> ctx.getString(R.string.war_widget_updated, DateFormat.getTimeFormat(ctx).format(Date(savedAt)))
     }
 
-    private fun setText(ctx: Context, rv: RemoteViews, id: Int, imgId: Int, value: String, size: Float, color: Int, maxW: Float, minimal: Boolean) {
+    /** [system]: plain text in the phone's own font, like the labels of the main widget (the rest is drawn in the chosen font). */
+    private fun setText(ctx: Context, rv: RemoteViews, id: Int, imgId: Int, value: String, size: Float, color: Int, maxW: Float, minimal: Boolean, system: Boolean = false) {
         if (value.isEmpty()) {
             rv.setViewVisibility(id, View.GONE); rv.setViewVisibility(imgId, View.GONE)
             return
@@ -193,6 +194,7 @@ object WarWidgetUpdater {
         rv.setViewVisibility(id, View.VISIBLE)
         rv.setTextViewText(id, v)
         rv.setTextColor(id, color)
+        if (system) { rv.setViewVisibility(imgId, View.GONE); return }
         if (minimal) WidgetTextImage.applyDoto(ctx, rv, id, imgId, v, size, color, maxW)
         else WidgetTextImage.apply(ctx, rv, id, imgId, listOf(WidgetTextImage.Part(v, size, color)), maxW)
     }
@@ -248,7 +250,7 @@ object WarWidgetUpdater {
         rv.setTextViewText(R.id.lbl_sync, syncLabel(ctx))
         rv.setTextColor(R.id.lbl_sync, t.syncText)
         rv.setTextColor(R.id.chrono, t.sub)
-        fun text(id: Int, imgId: Int, value: String, sp: Float, color: Int, w: Float = maxW) = setText(ctx, rv, id, imgId, value, sp, color, w, false)
+        fun text(id: Int, imgId: Int, value: String, sp: Float, color: Int, w: Float = maxW, sys: Boolean = false) = setText(ctx, rv, id, imgId, value, sp, color, w, false, sys)
         if (war == null || info == null) {
             rv.setViewVisibility(R.id.chrono, View.GONE)
             rv.setViewVisibility(R.id.badge_ours, View.GONE); rv.setViewVisibility(R.id.badge_theirs, View.GONE)
@@ -270,7 +272,7 @@ object WarWidgetUpdater {
             if (bmp != null) { rv.setImageViewBitmap(viewId, bmp); rv.setViewVisibility(viewId, View.VISIBLE) } else rv.setViewVisibility(viewId, View.GONE)
         }
         setCountdown(rv, war)
-        text(R.id.end, R.id.end_img, endText(ctx, war), 11f, t.sub, 150f)
+        text(R.id.end, R.id.end_img, endText(ctx, war), 11f, t.sub, 150f, sys = true)
 
         val battle = war.state == "inWar"
         val hasMine = info.hasMe
@@ -286,9 +288,9 @@ object WarWidgetUpdater {
                 rv.setViewVisibility(id, if (i < info.myAllowed) View.VISIBLE else View.GONE)
                 rv.setInt(id, "setImageAlpha", if (i < showLeft) 255 else 70)
             }
-            text(R.id.mine, R.id.mine_img, mineText(ctx, war, info), 12f, if (battle && info.myLeft > 0) t.gold else t.text, maxW - 60f)
+            text(R.id.mine, R.id.mine_img, mineText(ctx, war, info), 12f, if (battle && info.myLeft > 0) t.gold else t.text, maxW - 60f, sys = true)
         }
-        text(R.id.hist_title, R.id.hist_title_img, ctx.getString(R.string.war_widget_attacks).uppercase(), 10f, t.sub)
+        text(R.id.hist_title, R.id.hist_title_img, ctx.getString(R.string.war_widget_attacks).uppercase(), 10f, t.sub, sys = true)
         for ((i, h) in HIST.withIndex()) {
             val line = info.history.getOrNull(i)
             if (line == null || i >= layout.historyRows) { rv.setViewVisibility(h.row, View.GONE); continue }
@@ -300,12 +302,12 @@ object WarWidgetUpdater {
             for ((n, sid) in listOf(h.s1, h.s2, h.s3).withIndex()) {
                 rv.setImageViewResource(sid, if (n < line.stars) R.drawable.game_war_star else R.drawable.game_no_star)
             }
-            text(h.pct, h.pctImg, "${line.percent}%", 11f, if (line.percent >= 100) t.gold else t.text, 38f)
+            text(h.pct, h.pctImg, "${line.percent}%", 11f, if (line.percent >= 100) t.gold else t.text, 38f, sys = true)
         }
-        text(R.id.att_ours, R.id.att_ours_img, ctx.getString(R.string.war_widget_us) + " ${info.ourUsed}/${info.ourTotal}", 10f, t.sub, 86f)
-        text(R.id.att_theirs, R.id.att_theirs_img, ctx.getString(R.string.war_widget_them) + " ${info.theirUsed}/${info.theirTotal}", 10f, t.sub, 86f)
-        text(R.id.unused, R.id.unused_img, if (hasUnused) ctx.getString(R.string.war_widget_to_attack, WarWidgetLogic.unusedLine(info.unused)) else "", 11f, t.sub)
-        text(R.id.foot, R.id.foot_img, if (layout.footer) footText(ctx, savedAt) else "", 10f, t.sub)
+        text(R.id.att_ours, R.id.att_ours_img, ctx.getString(R.string.war_widget_us) + " ${info.ourUsed}/${info.ourTotal}", 10f, t.sub, 86f, sys = true)
+        text(R.id.att_theirs, R.id.att_theirs_img, ctx.getString(R.string.war_widget_them) + " ${info.theirUsed}/${info.theirTotal}", 10f, t.sub, 86f, sys = true)
+        text(R.id.unused, R.id.unused_img, if (hasUnused) ctx.getString(R.string.war_widget_to_attack, WarWidgetLogic.unusedLine(info.unused)) else "", 11f, t.sub, sys = true)
+        text(R.id.foot, R.id.foot_img, if (layout.footer) footText(ctx, savedAt) else "", 10f, t.sub, sys = true)
         return rv
     }
 

@@ -218,7 +218,7 @@
 
     <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" >
             <TextView android:id="@+id/foot" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"  android:textColor="#8A8A8A" android:textSize="10dp" />
+                android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"  android:gravity="end" android:textColor="#8A8A8A" android:textSize="10dp" />
             <ImageView android:id="@+id/foot_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>

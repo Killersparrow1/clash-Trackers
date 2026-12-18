@@ -10,18 +10,19 @@
     android:padding="10dp">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center_vertical" android:orientation="horizontal">
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="4dp" android:paddingTop="2dp" android:paddingEnd="4dp" android:paddingBottom="6dp">
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
             android:gravity="bottom" android:orientation="horizontal">
             <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" >
             <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="16sp" />
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="16dp" />
             <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
             <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp">
             <TextView android:id="@+id/state" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_sub" android:textSize="10sp" />
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_sub" android:textSize="10dp" />
             <ImageView android:id="@+id/state_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -30,7 +31,7 @@
                 android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingTop="4dp" android:paddingEnd="10dp" android:paddingBottom="6dp">
                 <ImageView android:id="@+id/sync_icon" android:layout_width="13dp" android:layout_height="13dp" android:layout_marginEnd="5dp" android:contentDescription="@null" android:src="@drawable/ic_sync" />
                 <TextView android:id="@+id/lbl_sync" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:fontFamily="@font/lilita_family" android:text="@string/widget_sync" android:textColor="@color/w_sync_text" android:textSize="13sp" />
+                    android:fontFamily="@font/lilita_family" android:includeFontPadding="false" android:shadowDy="0" android:shadowRadius="0" android:text="@string/widget_sync" android:textColor="@color/w_sync_text" android:textSize="13dp" />
             </LinearLayout>
     </LinearLayout>
 
@@ -41,7 +42,7 @@
         <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
             <TextView android:id="@+id/score" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:fontFamily="@font/lilita_family" android:singleLine="true" android:gravity="center"
-                android:textColor="@color/w_white" android:textSize="24sp" />
+                android:textColor="@color/w_white" android:textSize="24dp" />
             <ImageView android:id="@+id/score_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="center" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -51,28 +52,28 @@
 
     <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" >
             <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true" android:gravity="center" android:textColor="@color/w_sub" android:textSize="11sp" />
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true" android:gravity="center" android:textColor="@color/w_sub" android:textSize="11dp" />
             <ImageView android:id="@+id/sub_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="center" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
 
-    <LinearLayout android:id="@+id/group_detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout android:id="@+id/group_detail" android:paddingStart="4dp" android:paddingEnd="4dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
         <ImageView android:id="@+id/star_bar" android:layout_width="match_parent" android:layout_height="6dp"
             android:layout_marginTop="4dp" android:contentDescription="@null" android:scaleType="fitXY" />
     </LinearLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
         android:gravity="center_horizontal" android:orientation="horizontal">
-        <Chronometer android:id="@+id/chrono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:countDown="true" android:fontFamily="@font/lilita_family" android:textColor="@color/w_sub" android:textSize="14sp" />
+        <Chronometer android:id="@+id/chrono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:countDown="true" android:fontFamily="@font/lilita_family" android:textColor="@color/w_sub" android:textSize="13dp" />
         <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp">
             <TextView android:id="@+id/end" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_sub" android:textSize="11sp" />
+                android:ellipsize="end" android:singleLine="true"  android:textColor="@color/w_sub" android:textSize="12dp" />
             <ImageView android:id="@+id/end_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/group_mine" android:layout_width="match_parent" android:layout_height="wrap_content"
+    <LinearLayout android:id="@+id/group_mine" android:paddingStart="4dp" android:paddingEnd="4dp" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
         <ImageView android:id="@+id/sword_1" android:layout_width="18dp" android:layout_height="18dp"
                 android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
@@ -80,7 +81,7 @@
                 android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
         <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" >
             <TextView android:id="@+id/mine" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="12sp" />
+                android:ellipsize="end" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="12dp" />
             <ImageView android:id="@+id/mine_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -88,9 +89,9 @@
 
     <LinearLayout android:id="@+id/group_hist" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="4dp" android:orientation="vertical">
-        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" >
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" >
             <TextView android:id="@+id/hist_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_sub" android:textSize="10sp" />
+                android:ellipsize="end" android:singleLine="true"  android:textColor="@color/w_sub" android:textSize="13dp" />
             <ImageView android:id="@+id/hist_title_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -101,7 +102,7 @@
                 android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
             <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp">
             <TextView android:id="@+id/h1_text" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11dp" />
             <ImageView android:id="@+id/h1_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -110,7 +111,7 @@
             <ImageView android:id="@+id/h1_s3" android:layout_width="12dp" android:layout_height="12dp" android:contentDescription="@null" android:scaleType="fitCenter" />
             <FrameLayout android:layout_width="38dp" android:layout_height="wrap_content" android:layout_marginStart="2dp">
             <TextView android:id="@+id/h1_pct" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="12dp" />
             <ImageView android:id="@+id/h1_pct_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="end" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -122,7 +123,7 @@
                 android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
             <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp">
             <TextView android:id="@+id/h2_text" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11dp" />
             <ImageView android:id="@+id/h2_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -131,7 +132,7 @@
             <ImageView android:id="@+id/h2_s3" android:layout_width="12dp" android:layout_height="12dp" android:contentDescription="@null" android:scaleType="fitCenter" />
             <FrameLayout android:layout_width="38dp" android:layout_height="wrap_content" android:layout_marginStart="2dp">
             <TextView android:id="@+id/h2_pct" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="12dp" />
             <ImageView android:id="@+id/h2_pct_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="end" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -143,7 +144,7 @@
                 android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
             <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp">
             <TextView android:id="@+id/h3_text" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11dp" />
             <ImageView android:id="@+id/h3_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -152,7 +153,7 @@
             <ImageView android:id="@+id/h3_s3" android:layout_width="12dp" android:layout_height="12dp" android:contentDescription="@null" android:scaleType="fitCenter" />
             <FrameLayout android:layout_width="38dp" android:layout_height="wrap_content" android:layout_marginStart="2dp">
             <TextView android:id="@+id/h3_pct" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="12dp" />
             <ImageView android:id="@+id/h3_pct_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="end" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -164,7 +165,7 @@
                 android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
             <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp">
             <TextView android:id="@+id/h4_text" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11dp" />
             <ImageView android:id="@+id/h4_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -173,7 +174,7 @@
             <ImageView android:id="@+id/h4_s3" android:layout_width="12dp" android:layout_height="12dp" android:contentDescription="@null" android:scaleType="fitCenter" />
             <FrameLayout android:layout_width="38dp" android:layout_height="wrap_content" android:layout_marginStart="2dp">
             <TextView android:id="@+id/h4_pct" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="12dp" />
             <ImageView android:id="@+id/h4_pct_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="end" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -185,7 +186,7 @@
                 android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
             <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp">
             <TextView android:id="@+id/h5_text" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11dp" />
             <ImageView android:id="@+id/h5_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -194,7 +195,7 @@
             <ImageView android:id="@+id/h5_s3" android:layout_width="12dp" android:layout_height="12dp" android:contentDescription="@null" android:scaleType="fitCenter" />
             <FrameLayout android:layout_width="38dp" android:layout_height="wrap_content" android:layout_marginStart="2dp">
             <TextView android:id="@+id/h5_pct" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="12dp" />
             <ImageView android:id="@+id/h5_pct_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="end" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -206,7 +207,7 @@
                 android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
             <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp">
             <TextView android:id="@+id/h6_text" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_white" android:textSize="11dp" />
             <ImageView android:id="@+id/h6_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
@@ -215,30 +216,30 @@
             <ImageView android:id="@+id/h6_s3" android:layout_width="12dp" android:layout_height="12dp" android:contentDescription="@null" android:scaleType="fitCenter" />
             <FrameLayout android:layout_width="38dp" android:layout_height="wrap_content" android:layout_marginStart="2dp">
             <TextView android:id="@+id/h6_pct" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="11sp" />
+                android:ellipsize="end" android:singleLine="true" android:gravity="end" android:textColor="@color/w_white" android:textSize="12dp" />
             <ImageView android:id="@+id/h6_pct_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="end" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/group_unused" android:layout_width="match_parent" android:layout_height="wrap_content"
+    <LinearLayout android:id="@+id/group_unused" android:paddingStart="4dp" android:paddingEnd="4dp" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="4dp" android:orientation="vertical">
         <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" >
             <TextView android:id="@+id/unused" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_sub" android:textSize="11sp" />
+                android:ellipsize="end" android:singleLine="true"  android:textColor="@color/w_sub" android:textSize="12dp" />
             <ImageView android:id="@+id/unused_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/group_att" android:layout_width="match_parent" android:layout_height="wrap_content"
+    <LinearLayout android:id="@+id/group_att" android:paddingStart="4dp" android:paddingEnd="4dp" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="2dp" android:orientation="vertical">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
                 android:gravity="center_vertical" android:orientation="horizontal">
                 <FrameLayout android:layout_width="86dp" android:layout_height="wrap_content">
                     <TextView android:id="@+id/att_ours" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true" android:textColor="@color/w_sub" android:textSize="10sp" />
+                        android:ellipsize="end" android:singleLine="true" android:textColor="@color/w_sub" android:textSize="11dp" />
                     <ImageView android:id="@+id/att_ours_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
                 </FrameLayout>
@@ -249,7 +250,7 @@
                 android:gravity="center_vertical" android:orientation="horizontal">
                 <FrameLayout android:layout_width="86dp" android:layout_height="wrap_content">
                     <TextView android:id="@+id/att_theirs" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true" android:textColor="@color/w_sub" android:textSize="10sp" />
+                        android:ellipsize="end" android:singleLine="true" android:textColor="@color/w_sub" android:textSize="11dp" />
                     <ImageView android:id="@+id/att_theirs_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
                 </FrameLayout>
@@ -258,9 +259,9 @@
             </LinearLayout>
     </LinearLayout>
 
-    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" >
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:layout_marginTop="3dp" >
             <TextView android:id="@+id/foot" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:fontFamily="@font/lilita_family" android:singleLine="true"  android:textColor="@color/w_sub" android:textSize="10sp" />
+                android:ellipsize="end" android:singleLine="true" android:gravity="end" android:textColor="@color/w_sub" android:textSize="12dp" />
             <ImageView android:id="@+id/foot_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
                  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </FrameLayout>

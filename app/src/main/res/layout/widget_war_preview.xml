@@ -6,30 +6,30 @@
     android:orientation="vertical" android:padding="10dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/lilita_family"
-            android:singleLine="true" android:text="Us" android:textColor="@color/w_white" android:textSize="16sp" />
+            android:singleLine="true" android:text="Us" android:textColor="@color/w_white" android:textSize="16dp" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1"
             android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="BATTLE DAY"
-            android:textColor="@color/w_sub" android:textSize="10sp" />
+            android:textColor="@color/w_sub" android:textSize="10dp" />
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/btn_sync"
             android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingTop="4dp" android:paddingEnd="10dp" android:paddingBottom="6dp">
             <ImageView android:layout_width="13dp" android:layout_height="13dp" android:layout_marginEnd="5dp" android:contentDescription="@null" android:src="@drawable/ic_sync" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/lilita_family"
-                android:text="@string/widget_sync" android:textColor="@color/w_sync_text" android:textSize="13sp" />
+                android:text="@string/widget_sync" android:textColor="@color/w_sync_text" android:textSize="13dp" />
         </LinearLayout>
     </LinearLayout>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
         android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true" android:text="31 - 27"
-        android:textColor="@color/w_white" android:textSize="24sp" />
+        android:textColor="@color/w_white" android:textSize="24dp" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
         android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true" android:text="Us vs Them"
-        android:textColor="@color/w_sub" android:textSize="11sp" />
+        android:textColor="@color/w_sub" android:textSize="11dp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="4dp" android:orientation="horizontal">
         <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="53" android:background="@color/w_gold" />
         <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="47" android:background="@color/w_sub" />
     </LinearLayout>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
         android:fontFamily="@font/lilita_family" android:gravity="center" android:singleLine="true"
-        android:text="11h 42m left · ends 6:30 PM" android:textColor="@color/w_sub" android:textSize="12sp" />
+        android:text="11h 42m left · ends 6:30 PM" android:textColor="@color/w_sub" android:textSize="12dp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
         android:gravity="center_vertical" android:orientation="horizontal">
         <ImageView android:layout_width="18dp" android:layout_height="18dp" android:contentDescription="@null"
@@ -38,27 +38,27 @@
             android:alpha="0.3" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1"
             android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="1 of 2 attacks left"
-            android:textColor="@color/w_gold" android:textSize="12sp" />
+            android:textColor="@color/w_gold" android:textSize="12dp" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
         android:background="@drawable/row_slot" android:gravity="center_vertical" android:orientation="horizontal"
         android:paddingStart="6dp" android:paddingTop="3dp" android:paddingEnd="8dp" android:paddingBottom="3dp">
         <ImageView android:layout_width="16dp" android:layout_height="16dp" android:alpha="1" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1"
-            android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="rambo vs sanji" android:textColor="@color/w_white" android:textSize="11sp" />
+            android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="rambo vs sanji" android:textColor="@color/w_white" android:textSize="11dp" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/lilita_family"
-            android:text="3 stars 100%" android:textColor="@color/w_sub" android:textSize="11sp" />
+            android:text="3 stars 100%" android:textColor="@color/w_sub" android:textSize="11dp" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
         android:background="@drawable/row_slot" android:gravity="center_vertical" android:orientation="horizontal"
         android:paddingStart="6dp" android:paddingTop="3dp" android:paddingEnd="8dp" android:paddingBottom="3dp">
         <ImageView android:layout_width="16dp" android:layout_height="16dp" android:alpha="0.4" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/game_sword" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1"
-            android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="Dadzki vs Joker" android:textColor="@color/w_white" android:textSize="11sp" />
+            android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="Dadzki vs Joker" android:textColor="@color/w_white" android:textSize="11dp" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/lilita_family"
-            android:text="2 stars 83%" android:textColor="@color/w_sub" android:textSize="11sp" />
+            android:text="2 stars 83%" android:textColor="@color/w_sub" android:textSize="11dp" />
     </LinearLayout>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
         android:fontFamily="@font/lilita_family" android:singleLine="true" android:text="Us 36/80  ·  Them 41/80"
-        android:textColor="@color/w_sub" android:textSize="11sp" />
+        android:textColor="@color/w_sub" android:textSize="11dp" />
 </LinearLayout>
