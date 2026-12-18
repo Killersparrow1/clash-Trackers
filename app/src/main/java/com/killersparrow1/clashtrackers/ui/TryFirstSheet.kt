@@ -11,6 +11,9 @@ import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -37,33 +40,40 @@ internal fun TryFirstSheet(onReport: () -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.try_first_title), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.try_first_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TipRow(R.string.try_first_export)
-            TipRow(R.string.try_first_alarms, R.string.try_first_alarms_button) { openAlarmSettings(context) }
-            TipRow(R.string.try_first_battery, R.string.try_first_battery_button) { openAppDetails(context) }
-            TipRow(R.string.try_first_notifications, R.string.try_first_notifications_button) { openNotificationSettings(context) }
-            TipRow(R.string.try_first_update)
-            TipRow(R.string.try_first_reinstall)
-            Button(onClick = onReport, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.try_first_report))
+            Text(stringResource(R.string.try_first_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 4.dp))
+            CheckRow(R.string.try_first_export_title, R.string.try_first_export)
+            CheckRow(R.string.try_first_alarms_title, R.string.try_first_alarms, R.string.try_first_alarms_button) { openAlarmSettings(context) }
+            CheckRow(R.string.try_first_battery_title, R.string.try_first_battery, R.string.try_first_battery_button) { openAppDetails(context) }
+            CheckRow(R.string.try_first_notifications_title, R.string.try_first_notifications, R.string.try_first_notifications_button) { openNotificationSettings(context) }
+            CheckRow(R.string.try_first_update_title, R.string.try_first_update)
+            // The last resort stands out from the quick checks.
+            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.try_first_reinstall_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(stringResource(R.string.try_first_reinstall), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
             }
-            OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.try_first_close))
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.try_first_close)) }
+                Button(onClick = onReport, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.try_first_report)) }
             }
         }
     }
 }
 
+/** One quick check: a title and a short line on the left, an optional button that opens the right settings page on the right. */
 @Composable
-private fun TipRow(text: Int, button: Int? = null, onClick: () -> Unit = {}) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
-        if (button != null) {
-            Row {
-                FilledTonalButton(onClick = onClick, modifier = Modifier.heightIn(min = 40.dp)) { Text(stringResource(button)) }
+private fun CheckRow(title: Int, text: Int, button: Int? = null, onClick: () -> Unit = {}) {
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (button != null) {
+                FilledTonalButton(onClick = onClick, modifier = Modifier.padding(start = 12.dp).heightIn(min = 40.dp)) { Text(stringResource(button)) }
             }
         }
     }
