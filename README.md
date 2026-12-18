@@ -165,6 +165,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 ### Updates, support and diagnostics
 - **Update notification**: a background check (about every 12 hours, online only) posts one notification when a new release is out, even if the app is closed.
 - **In-app update**: **Settings > Support > About > Check for updates** looks up the latest GitHub release, shows what is new, downloads the APK and hands it to Android's installer. Builds use a fixed signing key, so updates install over the old version. [Obtainium](https://github.com/ImranR98/Obtainium) also works: add `https://github.com/Killersparrow1/clash-Trackers`.
+- **Troubleshooting and FAQ**: see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 - **Issues and feature requests** open [GitHub Issues](https://github.com/Killersparrow1/clash-Trackers/issues/); *Report an issue* copies a diagnostic report first. **Settings > Support** also links to the [Telegram group](https://t.me/clashtrackers).
 - **Diagnostics**: a health checklist (saved village, notifications, exact alarms, battery restriction, icons) and a copyable report with app, Android, launcher and widget info (including how each widget last drew), device state (memory, storage, battery saver, standby bucket, network), what decides alert sounds (channels, Do Not Disturb, volumes), the Shizuku watcher, whether the game is installed, recent activity and the last crash. It never includes your player tag, name or clipboard text.
 - A short toast on launch asks you to connect when there is no internet.
