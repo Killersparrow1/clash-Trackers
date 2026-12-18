@@ -38,6 +38,7 @@ Changes on `dev` since 4.2.0.
 
 - Stats: achievements the game shows with three stars, such as Dragon Slayer and Ungrateful Child, showed one star and an empty bar; a value at or past the target now counts as complete.
 - Support page: a small animated pixel cat with a thank-you line at the bottom; tap the cat and it hops and tilts. The art is credited to its artist, with a link.
+- **Widget:** the clock beside each running upgrade's time now turns its hand, one position for every twelfth (8.33%) of the upgrade.
 - **What's new:** after an update, a sheet with the release notes of that version (read from the GitHub release) opens short with "See more" to expand it. The update dialog shows the notes too.
 - **B.O.B. tracker:** a finished task shows the green tick instead of "Done", and unfinished tasks are listed first, finished ones after.
 - App icon card in Settings > Personalization (above Language): swipe through the launcher icons and tap one to use it. New icons: Flat, Hand drawn, Neon, Claymorphism and Neumorphism; later icons are added by dropping a PNG in `app/icons`.

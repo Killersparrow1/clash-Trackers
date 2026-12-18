@@ -537,7 +537,10 @@ class WidgetRenderer(private val context: Context) {
         when (row.kind) {
             RowKind.RUNNING -> {
                 v.setProgressBar(fillId, 1000, (row.progress * 1000).roundToInt(), false)
-                icons.bitmap("clock", (12 * density).roundToInt())?.let { v.setImageViewBitmap(R.id.row_clock, it) }
+                // The clock's hand follows the upgrade, one position for every twelfth of its time (core/ClockSteps.kt).
+                val clockPx = (12 * density).roundToInt()
+                (icons.bitmap(com.killersparrow1.clashtrackers.core.ClockSteps.assetName(row.progress), clockPx) ?: icons.bitmap("clock", clockPx))
+                    ?.let { v.setImageViewBitmap(R.id.row_clock, it) }
                 val segment = if (live) row.finishAt?.let { Countdown.segment(it, nowMs, model.text.day) } else null
                 if (segment != null) {
                     v.setChronometer(R.id.row_chrono, elapsed + segment.chronometerMs, segment.format, true)
