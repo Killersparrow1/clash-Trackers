@@ -11,7 +11,8 @@ Changes on `dev` since 4.2.0.
 ### Added
 
 - **Support:** "Report an issue" first shows a short "Try these first" sheet with quick fixes; the GitHub bug form now requires the diagnostic report and a screenshot.
-- **Widget:** the Clan war widget scrolls, so all of the war fits at any size. A fixed header shows the clan, the war state, the account being shown and a Sync pill that fetches the war, your profile and the clan from the game servers. Below it: the score with a star between the totals, time left and end time, Clan Attacks and Clan Defense side by side, each of your own attacks (stars and destruction), the other attacks of the war and who still has attacks left. All themes and Minimal.
+- **Widget:** new Next up stack widget: one swipeable card per account, each showing that account's next job. All themes and Minimal.
+- **Widget:** the Clan war widget scrolls, so all of the war fits at any size. A fixed header shows the clan, the war state, the account being shown and a Sync pill that fetches the war, your profile and the clan from the game servers. Below it: the score with a star between the totals, time left and end time, Clan Attacks and Clan Defense side by side, your attacks in one row (a tile each, with stars and destruction), the other attacks of the war and who still has attacks left. All themes and Minimal.
 - **Settings:** turning off "Use the official game data" collapses the Online data card to just that switch.
 - **Widget:** the helper footer has one row per helper, "Builder Apprentice Avl in : 1h" and "Lab Assistant Avl in : 45m", where the time is when that helper can work again; a free helper shows "Free".
 - **Cards:** XP level and Road to max tiles on the Home Village card; Capital points, districts built and a next raid countdown on the Clan Capital card; tapping the Next finish bar scrolls the list to that upgrade.
