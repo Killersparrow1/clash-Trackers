@@ -51,8 +51,20 @@ class NextWidgetReceiver : AppWidgetProvider() {
 }
 
 /** What a Next up widget may show: builders, Laboratory, Pet House, Builder Base. All are on by default; none selected means all. */
-/** The swipeable "Next up stack": one card per account, each showing that account's next job. Drawn by [NextWidgetUpdater]. */
+/** The "Next up stack": one card per account, each showing that account's next job. Drawn by [NextWidgetUpdater]. */
 class NextStackReceiver : AppWidgetProvider() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_STEP) {
+            // The previous / next button: move this widget to another account and redraw only it.
+            val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+            if (id == AppWidgetManager.INVALID_APPWIDGET_ID) return
+            NextStackPosition.step(context, id, intent.getIntExtra(EXTRA_DELTA, 1))
+            val pending = goAsync()
+            scope.launch { try { NextWidgetUpdater.updateStack(context, id) } finally { pending.finish() } }
+            return
+        }
+        super.onReceive(context, intent)
+    }
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = refresh(context)
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = refresh(context)
 
@@ -67,9 +79,19 @@ class NextStackReceiver : AppWidgetProvider() {
         }
     }
 
-    private companion object {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    companion object {
+        const val ACTION_STEP = "com.killersparrow1.clashtrackers.NEXT_STACK_STEP"
+        const val EXTRA_DELTA = "delta"
+        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     }
+}
+
+/** Which account card each Next up stack shows. */
+object NextStackPosition {
+    private fun prefs(c: Context) = c.applicationContext.getSharedPreferences("next_widget", Context.MODE_PRIVATE)
+    fun get(c: Context, id: Int): Int = prefs(c).getInt("stack_pos_$id", 0)
+    fun set(c: Context, id: Int, pos: Int) { prefs(c).edit().putInt("stack_pos_$id", pos).apply() }
+    fun step(c: Context, id: Int, delta: Int) = set(c, id, get(c, id) + delta)
 }
 
 object NextWidgetSources {
@@ -113,9 +135,7 @@ object NextWidgetUpdater {
         val renderer = WidgetRenderer(app)
         for (id in stackIds) {
             runCatching {
-                val multi = multiRows(app, id, renderer, stack = true) ?: return@runCatching
-                manager.updateAppWidget(id, multiShell(app, id, multi, stack = true))
-                if (android.os.Build.VERSION.SDK_INT < 36) manager.notifyAppWidgetViewDataChanged(id, R.id.list)
+                updateStack(app, id, renderer)
             }
         }
         for (id in ids) {
@@ -135,6 +155,45 @@ object NextWidgetUpdater {
             }
         }
         return ids.size + stackIds.size
+    }
+
+    /** Draws one Next up stack: the card of the account it is on, the dots and the previous / next buttons. */
+    suspend fun updateStack(context: Context, id: Int, renderer: WidgetRenderer = WidgetRenderer(context.applicationContext)) {
+        val app = context.applicationContext
+        val multi = multiRows(app, id, renderer, stack = true) ?: return
+        val n = multi.rows.size
+        val pos = ((NextStackPosition.get(app, id) % n) + n) % n
+        if (pos != NextStackPosition.get(app, id)) NextStackPosition.set(app, id, pos)
+        val layout = if (multi.minimal) R.layout.widget_next_stack_minimal else R.layout.widget_next_stack
+        val rv = RemoteViews(app.packageName, layout)
+        val pal = renderer.palette(multi.theme)
+        if (!multi.minimal) rv.setInt(R.id.panel, "setBackgroundResource", pal.panel)
+        val on = if (multi.minimal) 0xFFD71921.toInt() else pal.text
+        val off = (if (multi.minimal) 0xFF8A8A8A.toInt() else pal.text) and 0x00FFFFFF or (0x55 shl 24)
+        rv.setTextColor(R.id.prev, if (multi.minimal) 0xFF8A8A8A.toInt() else pal.text)
+        rv.setTextColor(R.id.next, if (multi.minimal) 0xFF8A8A8A.toInt() else pal.text)
+        rv.removeAllViews(R.id.card_host)
+        multi.rows[pos].setOnClickPendingIntent(R.id.row, openApp(app))
+        rv.addView(R.id.card_host, multi.rows[pos])
+        rv.removeAllViews(R.id.dots)
+        for (i in 0 until n) {
+            val dot = RemoteViews(app.packageName, R.layout.widget_stack_dot)
+            dot.setInt(R.id.dot, "setColorFilter", if (i == pos) on else off)
+            rv.addView(R.id.dots, dot)
+        }
+        val many = n > 1
+        rv.setViewVisibility(R.id.prev, if (many) View.VISIBLE else View.INVISIBLE)
+        rv.setViewVisibility(R.id.next, if (many) View.VISIBLE else View.INVISIBLE)
+        rv.setOnClickPendingIntent(R.id.prev, stepIntent(app, id, -1))
+        rv.setOnClickPendingIntent(R.id.next, stepIntent(app, id, 1))
+        rv.setOnClickPendingIntent(R.id.panel, openApp(app))
+        AppWidgetManager.getInstance(app).updateAppWidget(id, rv)
+    }
+
+    private fun stepIntent(context: Context, id: Int, delta: Int): PendingIntent {
+        val intent = Intent(context, NextStackReceiver::class.java).setAction(NextStackReceiver.ACTION_STEP)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra(NextStackReceiver.EXTRA_DELTA, delta)
+        return PendingIntent.getBroadcast(context, id * 2 + (if (delta < 0) 0 else 1) + 4000, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
     private fun render(context: Context, renderer: WidgetRenderer, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?): RemoteViews {
@@ -242,7 +301,8 @@ object NextWidgetUpdater {
         // Rows share the widget's height when they fit; otherwise they keep a readable height and the list scrolls.
         val heightDp = AppWidgetManager.getInstance(app).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
         // In a stack each card is one account and fills the widget; in a list the rows share the height.
-        val rowDp = if (stack) ((heightDp - 30f).coerceIn(MULTI_ROW_MIN_DP, STACK_CARD_MAX_DP))
+        // The stack's card fills the widget minus its padding and the row of dots.
+        val rowDp = if (stack) (if (heightDp > 0) (heightDp - 46f).coerceIn(MULTI_ROW_MIN_DP, STACK_CARD_MAX_DP) else 70f)
         else MULTI_ROW_DP
         val rows = entries.map { (name, m, row) ->
             if (minimal) multiRowMinimal(app, name, m, row, rowDp, stack) else multiRow(app, renderer.palette(m.widgetTheme), name, m, row, rowDp, stack)
@@ -253,13 +313,11 @@ object NextWidgetUpdater {
     private const val MULTI_ROW_MIN_DP = 54f
     /** A Multi row is as tall as a List row of the Upgrade timers widget: 30 dp and the 3 dp gap under it. The list scrolls when more accounts than fit. */
     private const val MULTI_ROW_DP = 33f
-    private const val STACK_CARD_MAX_DP = 140f
+    private const val STACK_CARD_MAX_DP = 200f
 
     /** The frame of a Multi widget: the panel and a scrolling list that holds one row per account. */
-    private fun multiShell(context: Context, id: Int, multi: Multi, stack: Boolean = false): RemoteViews {
+    private fun multiShell(context: Context, id: Int, multi: Multi): RemoteViews {
         val layout = when {
-            stack && multi.minimal -> R.layout.widget_next_stack_minimal
-            stack -> R.layout.widget_next_stack
             multi.minimal -> R.layout.widget_next_multi_minimal
             else -> R.layout.widget_next_multi
         }
@@ -269,7 +327,7 @@ object NextWidgetUpdater {
         rv.setOnClickPendingIntent(R.id.panel, openApp(context))
         // The panel hugs its rows instead of filling the widget (no empty gap under them); with more rows than fit, the list
         // takes the widget's height and scrolls.
-        if (!stack && android.os.Build.VERSION.SDK_INT >= 31) {
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
             val maxH = AppWidgetManager.getInstance(context).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
             val padding = if (multi.minimal) 28f else 20f
             val content = multi.rows.size * MULTI_ROW_DP
@@ -281,7 +339,7 @@ object NextWidgetUpdater {
             multi.rows.forEachIndexed { i, r -> items.addItem(i.toLong(), r) }
             rv.setRemoteAdapter(R.id.list, items.build())
         } else {
-            val adapter = Intent(context, if (stack) NextStackService::class.java else NextListService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            val adapter = Intent(context, NextListService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
             adapter.data = android.net.Uri.parse(adapter.toUri(Intent.URI_INTENT_SCHEME))
             rv.setRemoteAdapter(R.id.list, adapter)
         }
@@ -294,9 +352,9 @@ object NextWidgetUpdater {
         return ctx.getString(R.string.next_widget_ends, fmt.format(Instant.ofEpochSecond(finishAt))).let { if (upper) it.uppercase() else it }
     }
 
-    private fun sizeRow(r: RemoteViews, rowDp: Float) {
+    private fun sizeRow(r: RemoteViews, rowDp: Float, card: Boolean = false) {
         if (android.os.Build.VERSION.SDK_INT >= 31) r.setViewLayoutHeight(R.id.row, rowDp, android.util.TypedValue.COMPLEX_UNIT_DIP)
-        r.setOnClickFillInIntent(R.id.row, Intent())
+        if (!card) r.setOnClickFillInIntent(R.id.row, Intent())
     }
 
     /** One account's row: its name and next job, the countdown, and when it ends (pushed to the right edge). */
@@ -307,7 +365,7 @@ object NextWidgetUpdater {
         val ctx = LanguageManager.wrap(context)
         // A stack card is a tall two-line card (icon, name and job, countdown, end time); a list row is one 30 dp line.
         val r = RemoteViews(context.packageName, if (card) R.layout.widget_next_stack_card else R.layout.widget_next_multi_row)
-        sizeRow(r, rowDp)
+        sizeRow(r, rowDp, card)
         r.setInt(R.id.slot, "setBackgroundResource", t.rowSlot)
         // Only the bar that belongs to the widget theme is shown (same as the List rows).
         intArrayOf(R.id.row_fill, R.id.row_fill_clash, R.id.row_fill_dark, R.id.row_fill_light, R.id.row_fill_xmas)
@@ -357,7 +415,7 @@ object NextWidgetUpdater {
     ): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val r = RemoteViews(context.packageName, if (card) R.layout.widget_next_stack_card_minimal else R.layout.widget_next_multi_row_minimal)
-        sizeRow(r, rowDp)
+        sizeRow(r, rowDp, card)
         val grey = 0xFF8A8A8A.toInt(); val red = 0xFFD71921.toInt()
         val segment = row?.finishAt?.let { com.killersparrow1.clashtrackers.core.Countdown.segment(it, System.currentTimeMillis(), model.text.day) }
         if (row == null || segment == null) {
@@ -438,25 +496,4 @@ class NextStackConfigActivity : RoadWidgetConfigActivity() {
     override suspend fun redraw(context: Context) { NextWidgetUpdater.updateAll(context) }
     override fun loadSources(id: Int) = NextWidgetSources.get(this, id)
     override fun saveSources(id: Int, sources: Set<String>) = NextWidgetSources.set(this, id, sources)
-}
-
-/** Feeds the cards of a Next up stack on Android versions that cannot send them with the widget. */
-class NextStackService : android.widget.RemoteViewsService() {
-    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory =
-        Factory(applicationContext, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
-
-    private class Factory(private val context: Context, private val id: Int) : RemoteViewsFactory {
-        private var rows: List<RemoteViews> = emptyList()
-        override fun onCreate() {}
-        override fun onDataSetChanged() {
-            rows = runCatching { kotlinx.coroutines.runBlocking { NextWidgetUpdater.multiRows(context, id, stack = true)?.rows } }.getOrNull().orEmpty()
-        }
-        override fun onDestroy() { rows = emptyList() }
-        override fun getCount() = rows.size
-        override fun getViewAt(position: Int): RemoteViews = rows.getOrNull(position) ?: RemoteViews(context.packageName, R.layout.widget_next_stack_card)
-        override fun getLoadingView(): RemoteViews? = null
-        override fun getViewTypeCount() = 2
-        override fun getItemId(position: Int) = position.toLong()
-        override fun hasStableIds() = false
-    }
 }

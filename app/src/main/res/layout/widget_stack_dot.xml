@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One dot under the Next up stack card. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dot"
+    android:layout_width="6dp"
+    android:layout_height="6dp"
+    android:layout_marginStart="3dp"
+    android:layout_marginEnd="3dp"
+    android:contentDescription="@null"
+    android:src="@drawable/stack_dot" />

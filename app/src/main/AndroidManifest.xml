@@ -182,10 +182,6 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
-        <service
-            android:name=".widget.NextStackService"
-            android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <!-- Next up widget (widget/NextWidget.kt): the job that finishes first. -->
         <receiver
