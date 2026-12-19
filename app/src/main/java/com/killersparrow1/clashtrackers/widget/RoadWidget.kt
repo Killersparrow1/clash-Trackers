@@ -351,6 +351,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                     var stackOn by rememberSaveable { mutableStateOf(emptyList<String>()) }
                     // What each stack account follows, as "tag|key" entries.
                     var stackSrc by rememberSaveable { mutableStateOf(emptyList<String>()) }
+                    var editFollow by rememberSaveable { mutableStateOf<String?>(null) }
                     var stackNav by rememberSaveable { mutableStateOf("arrows") }
                     // Levels of the chosen account, so the two village buttons can show its Town Hall and Builder Hall.
                     var thLevel by remember { mutableStateOf(16) }
@@ -385,6 +386,28 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                         }
                         if (tag == null || accounts.none { it.tag == tag }) tag = accounts.firstOrNull()?.tag
                     }
+                    editFollow?.let { t ->
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { editFollow = null },
+                            title = { Text(accounts.firstOrNull { it.tag == t }?.displayName ?: t) },
+                            text = {
+                                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(
+                                        "builders" to R.string.next_src_builders, "lab" to R.string.next_src_lab,
+                                        "pets" to R.string.next_src_pets, "bb" to R.string.next_src_bb,
+                                    ).forEach { (key, label) ->
+                                        val entry = "$t|$key"
+                                        FilterChip(
+                                            selected = entry in stackSrc,
+                                            onClick = { stackSrc = if (entry in stackSrc) stackSrc - entry else stackSrc + entry },
+                                            label = { Text(stringResource(label)) },
+                                        )
+                                    }
+                                }
+                            },
+                            confirmButton = { androidx.compose.material3.TextButton(onClick = { editFollow = null }) { Text(stringResource(R.string.action_close)) } },
+                        )
+                    }
                     Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(stringResource(titleRes), style = MaterialTheme.typography.titleLarge)
                         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -418,23 +441,21 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                                 onClick = { stackOrder = stackOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) } },
                                             ) { Text(stringResource(R.string.stack_down)) }
                                         }
-                                        // What this account follows in the stack.
-                                        androidx.compose.foundation.layout.FlowRow(
-                                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        ) {
-                                            listOf(
-                                                "builders" to R.string.next_src_builders, "lab" to R.string.next_src_lab,
-                                                "pets" to R.string.next_src_pets, "bb" to R.string.next_src_bb,
-                                            ).forEach { (key, label) ->
-                                                val entry = "$t|$key"
-                                                FilterChip(
-                                                    selected = entry in stackSrc,
-                                                    onClick = { stackSrc = if (entry in stackSrc) stackSrc - entry else stackSrc + entry },
-                                                    label = { Text(stringResource(label)) },
-                                                )
-                                            }
-                                        }
+                                        // What this account follows: a short summary, tapping it opens the choice for this account only.
+                                        val labels = mapOf(
+                                            "builders" to stringResource(R.string.next_src_builders), "lab" to stringResource(R.string.next_src_lab),
+                                            "pets" to stringResource(R.string.next_src_pets), "bb" to stringResource(R.string.next_src_bb),
+                                        )
+                                        val chosenKeys = labels.keys.filter { "$t|$it" in stackSrc }
+                                        Text(
+                                            stringResource(
+                                                R.string.stack_follows,
+                                                if (chosenKeys.isEmpty() || chosenKeys.size == labels.size) stringResource(R.string.stack_follows_all)
+                                                else chosenKeys.joinToString(", ") { labels.getValue(it) },
+                                            ),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            modifier = Modifier.fillMaxWidth().clickable { editFollow = t }.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 14.dp),
+                                        )
                                     }
                                 }
                             } else if (accounts.isNotEmpty()) {

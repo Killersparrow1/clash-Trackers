@@ -689,6 +689,8 @@
     <string name="stack_nav_hint">Arrows: tap the card to open the app. Tap the card: each tap shows the next account, and tapping the dots opens the app.</string>
     <string name="stack_accounts_title">Accounts in the stack</string>
     <string name="stack_accounts_hint">Tick the accounts to show, put them in order and choose what each one follows.</string>
+    <string name="stack_follows">Follows: %1$s</string>
+    <string name="stack_follows_all">Everything</string>
     <string name="stack_up">Up</string>
     <string name="stack_down">Down</string>
     <string name="next_stack_widget_name">Next up stack</string>
