@@ -267,6 +267,15 @@ object NextWidgetUpdater {
         if (!multi.minimal) rv.setInt(R.id.panel, "setBackgroundResource", WidgetRenderer(context).palette(multi.theme).panel)
         rv.setPendingIntentTemplate(R.id.list, openApp(context))
         rv.setOnClickPendingIntent(R.id.panel, openApp(context))
+        // The panel hugs its rows instead of filling the widget (no empty gap under them); with more rows than fit, the list
+        // takes the widget's height and scrolls.
+        if (!stack && android.os.Build.VERSION.SDK_INT >= 31) {
+            val maxH = AppWidgetManager.getInstance(context).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+            val padding = if (multi.minimal) 28f else 20f
+            val content = multi.rows.size * MULTI_ROW_DP
+            val listDp = if (maxH > 0) minOf(content, (maxH - padding).coerceAtLeast(MULTI_ROW_DP)) else content
+            rv.setViewLayoutHeight(R.id.list, listDp, android.util.TypedValue.COMPLEX_UNIT_DIP)
+        }
         if (android.os.Build.VERSION.SDK_INT >= 36) {
             val items = RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(2).setHasStableIds(false)
             multi.rows.forEachIndexed { i, r -> items.addItem(i.toLong(), r) }
