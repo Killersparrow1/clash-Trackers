@@ -247,10 +247,10 @@ object WarWidgetUpdater {
         rv.setOnClickPendingIntent(R.id.sync_button, syncIntent(context))
         rv.setTextViewText(R.id.lbl_sync, syncLabel(ctx).let { if (m) it.uppercase() else it })
         val war = s.war
-        setText(ctx, rv, R.id.title, R.id.title_img, war?.clan?.name ?: ctx.getString(R.string.war_widget_name), 16f, c.text, s.maxW - 150f, m)
+        setText(ctx, rv, R.id.title, R.id.title_img, war?.clan?.name ?: ctx.getString(R.string.war_widget_name), 15f, c.text, s.maxW - 150f, m)
         setText(ctx, rv, R.id.state, R.id.state_img, war?.let { stateTag(ctx, it) }.orEmpty().let { if (m) it else it.uppercase() }, 10f, c.sub, 100f, m)
-        setText(ctx, rv, R.id.user, R.id.user_img, if (s.user.isBlank()) "" else ctx.getString(R.string.war_widget_account, s.user), 12f, c.sub, s.maxW - 100f, m, system = !m)
-        setText(ctx, rv, R.id.foot, R.id.foot_img, footText(ctx, s.savedAt), 12f, c.sub, s.maxW, m, system = !m)
+        setText(ctx, rv, R.id.user, R.id.user_img, if (s.user.isBlank()) "" else ctx.getString(R.string.war_widget_account, s.user), 11f, c.sub, s.maxW - 100f, m, system = !m)
+        setText(ctx, rv, R.id.foot, R.id.foot_img, footText(ctx, s.savedAt), 11f, c.sub, s.maxW, m, system = !m)
         rv.setPendingIntentTemplate(R.id.list, openApp(context))
         if (rows != null) {
             val items = RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(14).setHasStableIds(false)
@@ -270,7 +270,6 @@ object WarWidgetUpdater {
         val m = s.minimal
         val c = s.colors
         val out = ArrayList<RemoteViews>()
-        val icons = WidgetIcons.get(context)
         fun row(themed: Int, minimal: Int) = RemoteViews(context.packageName, if (m) minimal else themed)
             .also { it.setOnClickFillInIntent(R.id.item, Intent()) }
         fun text(rv: RemoteViews, id: Int, value: String, sp: Float, color: Int, w: Float = s.maxW, sys: Boolean = false) =
@@ -278,7 +277,7 @@ object WarWidgetUpdater {
         fun tile(rv: RemoteViews, id: Int) { c.tile?.let { rv.setInt(id, "setBackgroundResource", it) } }
         fun label(value: String) {
             val rv = row(R.layout.widget_war_i_label, R.layout.widget_war_m_label)
-            text(rv, R.id.lbl, if (m) value else value.uppercase(), 13f, c.sub, sys = !m)
+            text(rv, R.id.lbl, if (m) value else value.uppercase(), 11f, c.sub, sys = !m)
             out += rv
         }
 
@@ -295,15 +294,15 @@ object WarWidgetUpdater {
 
         // Score, with the star between the two totals in the themed styles.
         row(R.layout.widget_war_i_score, R.layout.widget_war_m_score).also { rv ->
-            if (m) text(rv, R.id.score, "${ours?.stars ?: 0} - ${theirs?.stars ?: 0}", 30f, c.text)
+            if (m) text(rv, R.id.score, "${ours?.stars ?: 0} - ${theirs?.stars ?: 0}", 24f, c.text)
             else {
-                text(rv, R.id.score_a, "${ours?.stars ?: 0}", 24f, c.text, s.maxW / 3)
-                text(rv, R.id.score_b, "${theirs?.stars ?: 0}", 24f, c.text, s.maxW / 3)
+                text(rv, R.id.score_a, "${ours?.stars ?: 0}", 20f, c.text, s.maxW / 3)
+                text(rv, R.id.score_b, "${theirs?.stars ?: 0}", 20f, c.text, s.maxW / 3)
                 for ((viewId, bmp) in listOf(R.id.badge_ours to s.badgeOurs, R.id.badge_theirs to s.badgeTheirs)) {
                     if (bmp != null) { rv.setImageViewBitmap(viewId, bmp); rv.setViewVisibility(viewId, View.VISIBLE) } else rv.setViewVisibility(viewId, View.GONE)
                 }
             }
-            text(rv, R.id.sub, "${ours?.name ?: ""} vs ${theirs?.name ?: ""}", 11f, c.sub)
+            text(rv, R.id.sub, "${ours?.name ?: ""} vs ${theirs?.name ?: ""}", 10f, c.sub)
             rv.setImageViewBitmap(R.id.star_bar, WarWidgetBars.bar(info.starShare, if (m) c.text else c.accent, c.track))
             out += rv
         }
@@ -311,22 +310,21 @@ object WarWidgetUpdater {
         row(R.layout.widget_war_i_time, R.layout.widget_war_m_time).also { rv ->
             setCountdown(rv, war)
             if (!m) rv.setTextColor(R.id.chrono, c.sub)
-            text(rv, R.id.end, endText(ctx, war), 12f, c.sub, 170f, sys = !m)
+            text(rv, R.id.end, endText(ctx, war), 11f, c.sub, 170f, sys = !m)
             out += rv
         }
         // Clan Attacks and Clan Defense side by side.
         if (war.state != "preparation") row(R.layout.widget_war_i_clan, R.layout.widget_war_m_clan).also { rv ->
             tile(rv, R.id.att_tile); tile(rv, R.id.def_tile)
-            text(rv, R.id.att_label, ctx.getString(R.string.war_widget_clan_attacks), 11f, c.sub, 90f, sys = !m)
-            text(rv, R.id.def_label, ctx.getString(R.string.war_widget_clan_defense), 11f, c.sub, 90f, sys = !m)
-            text(rv, R.id.att_value, "${info.ourUsed}/${info.ourTotal}", 16f, c.text, 90f)
-            text(rv, R.id.def_value, "${info.theirUsed}/${info.theirTotal}", 16f, c.text, 90f)
+            text(rv, R.id.att_label, ctx.getString(R.string.war_widget_clan_attacks), 10f, c.sub, 80f, sys = !m)
+            text(rv, R.id.def_label, ctx.getString(R.string.war_widget_clan_defense), 10f, c.sub, 80f, sys = !m)
+            text(rv, R.id.att_value, "${info.ourUsed}/${info.ourTotal}", 13f, c.text, 60f)
+            text(rv, R.id.def_value, "${info.theirUsed}/${info.theirTotal}", 13f, c.text, 60f)
             rv.setImageViewBitmap(R.id.att_bar, WarWidgetBars.bar(if (info.ourTotal > 0) info.ourUsed.toFloat() / info.ourTotal else 0f, if (m) c.text else c.accent, c.track))
             rv.setImageViewBitmap(R.id.def_bar, WarWidgetBars.bar(if (info.theirTotal > 0) info.theirUsed.toFloat() / info.theirTotal else 0f, c.sub, c.track))
             if (!m) {
                 rv.setImageViewResource(R.id.att_icon, R.drawable.game_sword); rv.setViewVisibility(R.id.att_icon, View.VISIBLE)
-                // The shield picture is added to the app as assets/icons/shield.png; until then the tile has no icon.
-                icons.bitmap("shield", 48)?.let { rv.setImageViewBitmap(R.id.def_icon, it); rv.setViewVisibility(R.id.def_icon, View.VISIBLE) }
+                rv.setImageViewResource(R.id.def_icon, R.drawable.game_shield); rv.setViewVisibility(R.id.def_icon, View.VISIBLE)
             }
             out += rv
         }
@@ -334,18 +332,18 @@ object WarWidgetUpdater {
         if (info.hasMe) for (i in 0 until info.myAllowed) {
             val line = info.myAttacks.getOrNull(i)
             row(R.layout.widget_war_i_attack, R.layout.widget_war_m_attack).also { rv ->
-                text(rv, R.id.a_title, ctx.getString(R.string.war_widget_attack_title, i + 1, info.myName), 12f, c.text)
+                text(rv, R.id.a_title, ctx.getString(R.string.war_widget_attack_title, i + 1, info.myName), 11f, c.text)
                 if (line != null) {
                     rv.setViewVisibility(R.id.a_none, View.GONE)
                     tile(rv, R.id.stars_tile); tile(rv, R.id.pct_tile)
-                    text(rv, R.id.stars_label, ctx.getString(R.string.war_widget_stars), 11f, c.sub, 90f, sys = !m)
-                    text(rv, R.id.pct_label, ctx.getString(R.string.war_widget_destruction), 11f, c.sub, 110f, sys = !m)
-                    text(rv, R.id.stars_value, "${line.stars}", 20f, c.text, 60f)
-                    text(rv, R.id.pct_value, "${line.percent}%", 20f, if (line.percent >= 100) c.accent else c.text, 90f)
+                    text(rv, R.id.stars_label, ctx.getString(R.string.war_widget_stars), 10f, c.sub, 60f, sys = !m)
+                    text(rv, R.id.pct_label, ctx.getString(R.string.war_widget_destruction), 10f, c.sub, 80f, sys = !m)
+                    text(rv, R.id.stars_value, "${line.stars}", 14f, c.text, 30f)
+                    text(rv, R.id.pct_value, "${line.percent}%", 14f, if (line.percent >= 100) c.accent else c.text, 50f)
                     if (!m) rv.setImageViewResource(R.id.stars_icon, if (line.stars > 0) R.drawable.game_war_star else R.drawable.game_no_star)
                 } else {
                     rv.setViewVisibility(R.id.a_tiles, View.GONE)
-                    text(rv, R.id.a_none, ctx.getString(if (war.state == "preparation") R.string.war_widget_not_open else R.string.war_widget_not_used), 12f, c.sub, sys = !m)
+                    text(rv, R.id.a_none, ctx.getString(if (war.state == "preparation") R.string.war_widget_not_open else R.string.war_widget_not_used), 11f, c.sub, sys = !m)
                 }
                 out += rv
             }
@@ -356,16 +354,16 @@ object WarWidgetUpdater {
             label(ctx.getString(if (info.hasMe) R.string.war_widget_others else R.string.war_widget_attacks))
             for (line in log) row(R.layout.widget_war_i_log, R.layout.widget_war_m_log).also { rv ->
                 val name = if (line.defender.isBlank()) line.attacker else line.attacker + " " + ctx.getString(R.string.war_vs) + " " + line.defender
-                text(rv, R.id.l_text, name, 11f, if (line.ours) c.text else c.sub, s.maxW - 100f)
+                text(rv, R.id.l_text, name, 10f, if (line.ours) c.text else c.sub, s.maxW - 90f)
                 if (m) text(rv, R.id.l_pct, "${line.stars}* ${line.percent}%", 11f, if (line.percent >= 100) c.accent else c.sub, 70f)
                 else {
                     tile(rv, R.id.l_row)
-                    // A sword in full colour is our attack; a dimmed one is an attack on us.
-                    rv.setInt(R.id.l_icon, "setImageAlpha", if (line.ours) 255 else 90)
+                    // A sword is our attack; a shield is an attack on us.
+                    rv.setImageViewResource(R.id.l_icon, if (line.ours) R.drawable.game_sword else R.drawable.game_shield)
                     for ((n, sid) in listOf(R.id.l_s1, R.id.l_s2, R.id.l_s3).withIndex()) {
                         rv.setImageViewResource(sid, if (n < line.stars) R.drawable.game_war_star else R.drawable.game_no_star)
                     }
-                    text(rv, R.id.l_pct, "${line.percent}%", 12f, if (line.percent >= 100) c.accent else c.text, 38f, sys = true)
+                    text(rv, R.id.l_pct, "${line.percent}%", 11f, if (line.percent >= 100) c.accent else c.text, 34f, sys = true)
                 }
                 out += rv
             }
