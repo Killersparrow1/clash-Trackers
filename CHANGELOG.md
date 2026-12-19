@@ -10,6 +10,7 @@ Changes on `dev` since 4.2.0.
 
 ### Added
 
+- **Road to max:** the Builder Base has a walls card (progress, Builder Gold left and a tile per wall level).
 - **Support:** "Report an issue" first shows a short "Try these first" sheet with quick fixes; the GitHub bug form now requires the diagnostic report and a screenshot.
 - **Widget:** the Clan war widget scrolls, so all of the war fits at any size. A fixed header shows the clan, the war state, the account being shown and a Sync pill that fetches the war, your profile and the clan from the game servers. Below it: the score with a star between the totals, time left and end time, Clan Attacks and Clan Defense side by side, your attacks in one row (a tile each, with stars and destruction), the other attacks of the war and who still has attacks left. All themes and Minimal.
 - **Settings:** turning off "Use the official game data" collapses the Online data card to just that switch.
@@ -38,6 +39,8 @@ Changes on `dev` since 4.2.0.
 
 ### Fixed
 
+- **Road to max:** Builder Base troops and the Battle Copter that unlock later (Hog Glider, Electrofire Wizard, Power P.E.K.K.A and others) are no longer shown as maxed when they are not. Their levels start higher in the game, which the data did not account for.
+- **Road to max:** the walls card lists each wall level you have as its own tile with its count, instead of one tile for the lowest level.
 - Stats: achievements the game shows with three stars, such as Dragon Slayer and Ungrateful Child, showed one star and an empty bar; a value at or past the target now counts as complete.
 - Support page: a small animated pixel cat with a thank-you line at the bottom; tap the cat and it hops and tilts. The art is credited to its artist, with a link.
 - **Widget:** the clock beside each running upgrade's time now turns its hand, one position for every twelfth (8.33%) of the upgrade.

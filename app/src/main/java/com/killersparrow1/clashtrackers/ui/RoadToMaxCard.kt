@@ -189,10 +189,17 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
             done = road.work.traps.done,
             seconds = road.traps.seconds / n, remaining = road.traps, dayUnit = dayUnit, items = items('t'), onItem = { selectedId = it.id },
         )
-        if (!bb) CategoryCard(
-            title = stringResource(R.string.road_walls), buildingId = 1000010,
+        // Walls come in several levels at once: one tile per level you have, so each type shows with its own count.
+        // The Builder Base has its own walls (the data has them once it has been refreshed from ClashKing).
+        if (!bb || road.items.any { it.group == 'w' }) CategoryCard(
+            title = stringResource(R.string.road_walls), buildingId = if (bb) 1000033 else 1000010,
             done = road.work.walls.done,
-            seconds = null, remaining = road.walls, dayUnit = dayUnit, items = items('w'), onItem = { selectedId = it.id },
+            seconds = null, remaining = road.walls, dayUnit = dayUnit,
+            items = items('w').flatMap { w ->
+                w.levels.groupingBy { it }.eachCount().toSortedMap(reverseOrder())
+                    .map { (level, copies) -> RoadItem(w.id, 'w', List(copies) { level }, w.maxLevel, w.name) }
+            },
+            onItem = { selectedId = it.id },
         )
         CategoryCard(
             title = stringResource(R.string.road_heroes), buildingId = 1000071,
@@ -332,7 +339,7 @@ private fun CategoryCard(
 private fun ItemGrid(items: List<RoadItem>, onItem: (RoadItem) -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val sorted = remember(items) { items.sortedWith(compareByDescending<RoadItem> { it.levelsLeft }.thenBy { it.id }) }
+    val sorted = remember(items) { items.sortedWith(compareByDescending<RoadItem> { it.levelsLeft }.thenBy { it.id }.thenByDescending { it.lowest }) }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
     // As many tiles per row as fit at least 58 dp wide, then widened a little so the row has no leftover gap.
     val gap = 8.dp

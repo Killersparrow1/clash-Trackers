@@ -229,7 +229,8 @@ object RoadToMaxCalc {
         for ((id, item) in data.items) {
             if (item.kind !in (if (builderBase) "BSM" else "bhlpwe")) continue // Builder Base items (capital letters) only count in the Builder Base view
             // The Builder Base kinds behave like their home village twins from here on.
-            val kind = when (item.kind) { 'B' -> 'b'; 'S' -> 'l'; 'M' -> 'h'; else -> item.kind }
+            // The Builder Base wall (category w) is the Builder Base's walls group, like the home village's.
+            val kind = when (item.kind) { 'B' -> if (item.category == 'w') 'w' else 'b'; 'S' -> 'l'; 'M' -> 'h'; else -> item.kind }
             val steps = if (builderBase) item.steps.map { it.copy(resource = it.resource - 4) } else item.steps
             val maxLevel = item.steps.indexOfLast { it.townHall <= townHall } + 1
             if (maxLevel == 0) continue
@@ -243,7 +244,9 @@ object RoadToMaxCalc {
             for (real in export.upgradingLevels[id].orEmpty()) { val at = base.indexOf(real + 1); if (at >= 0) base[at] = real }
             val owned = base.sortedDescending().take(count).toMutableList()
             // Missing copies: unbuilt buildings start from nothing; troops and spells are unlocked at level 1 (free).
-            val missingLevel = if (kind == 'l' || kind == 'e') 1 else 0
+            // A Builder Base troop or machine that unlocks later starts at a higher game level: its first steps are free padding.
+            val leadingFree = steps.takeWhile { it.seconds == 0L && it.cost == 0L }.size.coerceAtLeast(1)
+            val missingLevel = if (kind == 'l' || kind == 'e') leadingFree else if (kind == 'h' && builderBase) leadingFree else 0
             // For the share done, a copy or a troop you do not have yet counts as level 0.
             val ownedSum = owned.sumOf { it.coerceAtMost(maxLevel).toLong() } // levels above this Town Hall's cap are not counted
             val shown = owned.toList() + List((count - owned.size).coerceAtLeast(0)) { 0 }
