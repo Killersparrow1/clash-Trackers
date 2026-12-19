@@ -447,15 +447,19 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                             "pets" to stringResource(R.string.next_src_pets), "bb" to stringResource(R.string.next_src_bb),
                                         )
                                         val chosenKeys = labels.keys.filter { "$t|$it" in stackSrc }
-                                        Text(
-                                            stringResource(
-                                                R.string.stack_follows,
-                                                if (chosenKeys.isEmpty() || chosenKeys.size == labels.size) stringResource(R.string.stack_follows_all)
-                                                else chosenKeys.joinToString(", ") { labels.getValue(it) },
-                                            ),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            modifier = Modifier.fillMaxWidth().clickable { editFollow = t }.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 14.dp),
-                                        )
+                                        androidx.compose.material3.FilledTonalButton(
+                                            onClick = { editFollow = t },
+                                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 14.dp),
+                                        ) {
+                                            Text(
+                                                stringResource(
+                                                    R.string.stack_follows,
+                                                    if (chosenKeys.isEmpty() || chosenKeys.size == labels.size) stringResource(R.string.stack_follows_all)
+                                                    else chosenKeys.joinToString(", ") { labels.getValue(it) },
+                                                ),
+                                                maxLines = 1,
+                                            )
+                                        }
                                     }
                                 }
                             } else if (accounts.isNotEmpty()) {
