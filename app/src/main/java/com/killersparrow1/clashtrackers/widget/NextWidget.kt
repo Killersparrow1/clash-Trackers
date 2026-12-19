@@ -93,11 +93,14 @@ object NextStackPosition {
     fun set(c: Context, id: Int, pos: Int) { prefs(c).edit().putInt("stack_pos_$id", pos).apply() }
     fun step(c: Context, id: Int, delta: Int) = set(c, id, get(c, id) + delta)
 
-    /** How the person switches account: arrows at the sides, a tap on the card (next) or a tap on its left or right half. */
+    /** How the person switches account: arrows at the sides, or a tap on the card (next). */
     const val NAV_ARROWS = "arrows"
     const val NAV_CARD = "card"
-    const val NAV_SIDES = "sides"
-    fun nav(c: Context, id: Int): String = prefs(c).getString("stack_nav_$id", NAV_ARROWS)?.takeIf { it in listOf(NAV_ARROWS, NAV_CARD, NAV_SIDES) } ?: NAV_ARROWS
+    fun nav(c: Context, id: Int): String = when (val v = prefs(c).getString("stack_nav_$id", NAV_ARROWS)) {
+        "sides" -> NAV_CARD // an earlier option that did the same as tapping the card
+        NAV_CARD -> NAV_CARD
+        else -> NAV_ARROWS
+    }
     fun setNav(c: Context, id: Int, nav: String) { prefs(c).edit().putString("stack_nav_$id", nav).apply() }
 }
 
@@ -106,6 +109,12 @@ object NextWidgetSources {
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences("next_widget", Context.MODE_PRIVATE)
     fun get(c: Context, id: Int): Set<String> =
         prefs(c).getStringSet("sources_$id", null)?.filter { it in KEYS }?.toSet()?.takeIf { it.isNotEmpty() } ?: KEYS.toSet()
+    /** What one account of a Next up stack follows (falls back to everything). */
+    fun getFor(c: Context, id: Int, tag: String): Set<String> =
+        prefs(c).getStringSet("sources_${id}_$tag", null)?.filter { it in KEYS }?.toSet()?.takeIf { it.isNotEmpty() } ?: KEYS.toSet()
+    fun setFor(c: Context, id: Int, tag: String, sources: Set<String>) {
+        prefs(c).edit().putStringSet("sources_${id}_$tag", sources.filter { it in KEYS }.toSet()).apply()
+    }
     fun set(c: Context, id: Int, sources: Set<String>) {
         prefs(c).edit().putStringSet("sources_$id", sources.filter { it in KEYS }.toSet()).apply()
     }
@@ -211,9 +220,7 @@ object NextWidgetUpdater {
         rv.setOnClickPendingIntent(R.id.prev, stepIntent(app, id, -1))
         rv.setOnClickPendingIntent(R.id.next, stepIntent(app, id, 1))
         rv.setViewVisibility(R.id.zones, if (arrows) View.GONE else View.VISIBLE)
-        // Tap the card: always the next account. Tap its halves: left is the previous one, right the next one.
-        rv.setViewVisibility(R.id.zone_prev, if (nav == NextStackPosition.NAV_SIDES) View.VISIBLE else View.GONE)
-        rv.setOnClickPendingIntent(R.id.zone_prev, stepIntent(app, id, -1))
+        // Tap the card: the next account.
         rv.setOnClickPendingIntent(R.id.zone_next, stepIntent(app, id, 1))
         rv.setOnClickPendingIntent(R.id.dots_row, openApp(app))
         AppWidgetManager.getInstance(app).updateAppWidget(id, rv)
@@ -326,11 +333,11 @@ object NextWidgetUpdater {
             if (chosen.isNotEmpty()) accounts = chosen.mapNotNull { t -> accounts.firstOrNull { it.tag == t } }.ifEmpty { accounts }
         }
         if (accounts.size < (if (stack) 1 else 2)) return null
-        val sources = NextWidgetSources.get(app, id)
         val minimal = repo.getWidgetStyle(id) == com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
         val entries = accounts.map { acct ->
             val m = WidgetUpdater.modelFor(app, id, acct.tag).first
-            Triple(acct.displayName, m, nextRow(m, sources))
+            // A stack follows different things per account; a list widget follows the same for all.
+            Triple(acct.displayName, m, nextRow(m, if (stack) NextWidgetSources.getFor(app, id, acct.tag) else NextWidgetSources.get(app, id)))
         }
         // Rows share the widget's height when they fit; otherwise they keep a readable height and the list scrolls.
         val heightDp = AppWidgetManager.getInstance(app).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
@@ -533,6 +540,8 @@ class NextListService : android.widget.RemoteViewsService() {
 class NextStackConfigActivity : RoadWidgetConfigActivity() {
     override val titleRes: Int = R.string.next_stack_widget_name
     override val chooseStackAccounts = true
+    override fun loadStackSources(id: Int, tag: String) = NextWidgetSources.getFor(this, id, tag)
+    override fun saveStackSources(id: Int, tag: String, sources: Set<String>) = NextWidgetSources.setFor(this, id, tag, sources)
     override val chooseStackNav = true
     override fun loadStackNav(id: Int) = NextStackPosition.nav(this, id)
     override fun saveStackNav(id: Int, nav: String) = NextStackPosition.setNav(this, id, nav)

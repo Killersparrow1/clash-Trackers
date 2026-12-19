@@ -686,10 +686,9 @@
     <string name="stack_nav_title">Switching accounts</string>
     <string name="stack_nav_arrows">Arrows</string>
     <string name="stack_nav_card">Tap the card</string>
-    <string name="stack_nav_sides">Tap left or right</string>
-    <string name="stack_nav_hint">Arrows: tap the card to open the app. The other two: tap the card or its sides to switch, and tap the dots to open the app.</string>
+    <string name="stack_nav_hint">Arrows: tap the card to open the app. Tap the card: each tap shows the next account, and tapping the dots opens the app.</string>
     <string name="stack_accounts_title">Accounts in the stack</string>
-    <string name="stack_accounts_hint">Tick the accounts to show and put them in order.</string>
+    <string name="stack_accounts_hint">Tick the accounts to show, put them in order and choose what each one follows.</string>
     <string name="stack_up">Up</string>
     <string name="stack_down">Down</string>
     <string name="next_stack_widget_name">Next up stack</string>

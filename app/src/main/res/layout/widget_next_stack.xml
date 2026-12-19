@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Next up stack: one full-size card per account, previous / next arrows at its sides (arrows mode), tap zones over the card (tap modes) and a row of dots or a counter under it (hidden when the widget is one row high), filled by NextWidget.kt. -->
+<!-- Next up stack: one full-size card per account, previous / next arrows at its sides (arrows mode), a tap zone over the card (tap mode) and a row of dots or a counter under it (hidden when the widget is one row high), filled by NextWidget.kt. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/panel"
     android:layout_width="match_parent"
@@ -36,7 +36,6 @@
                 android:layout_height="match_parent"
                 android:orientation="horizontal"
                 android:visibility="gone">
-                <FrameLayout android:id="@+id/zone_prev" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
                 <FrameLayout android:id="@+id/zone_next" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
             </LinearLayout>
         </FrameLayout>

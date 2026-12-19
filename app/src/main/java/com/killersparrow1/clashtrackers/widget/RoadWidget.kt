@@ -298,6 +298,8 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
     protected open val chooseStackAccounts: Boolean = false
     protected open fun loadStackAccounts(id: Int): List<String> = emptyList()
     protected open fun saveStackAccounts(id: Int, tags: List<String>) {}
+    protected open fun loadStackSources(id: Int, tag: String): Set<String> = emptySet()
+    protected open fun saveStackSources(id: Int, tag: String, sources: Set<String>) {}
     /** Offers the choice of how the stack switches account (the Next up stack). */
     protected open val chooseStackNav: Boolean = false
     protected open fun loadStackNav(id: Int): String = "arrows"
@@ -347,6 +349,8 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                     // The stack's accounts in the order they are shown, and which of them are in it.
                     var stackOrder by rememberSaveable { mutableStateOf(emptyList<String>()) }
                     var stackOn by rememberSaveable { mutableStateOf(emptyList<String>()) }
+                    // What each stack account follows, as "tag|key" entries.
+                    var stackSrc by rememberSaveable { mutableStateOf(emptyList<String>()) }
                     var stackNav by rememberSaveable { mutableStateOf("arrows") }
                     // Levels of the chosen account, so the two village buttons can show its Town Hall and Builder Hall.
                     var thLevel by remember { mutableStateOf(16) }
@@ -369,6 +373,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                             val kept = saved.filter { it in every }
                             stackOn = kept.ifEmpty { every }
                             stackOrder = kept + every.filter { it !in kept }
+                            stackSrc = every.flatMap { t -> loadStackSources(appWidgetId, t).map { "$t|$it" } }
                         }
                         tag = repo.getWidgetAccount(appWidgetId) ?: repo.selectedAccountTag.first()
                     }
@@ -413,6 +418,23 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                                 onClick = { stackOrder = stackOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) } },
                                             ) { Text(stringResource(R.string.stack_down)) }
                                         }
+                                        // What this account follows in the stack.
+                                        androidx.compose.foundation.layout.FlowRow(
+                                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            listOf(
+                                                "builders" to R.string.next_src_builders, "lab" to R.string.next_src_lab,
+                                                "pets" to R.string.next_src_pets, "bb" to R.string.next_src_bb,
+                                            ).forEach { (key, label) ->
+                                                val entry = "$t|$key"
+                                                FilterChip(
+                                                    selected = entry in stackSrc,
+                                                    onClick = { stackSrc = if (entry in stackSrc) stackSrc - entry else stackSrc + entry },
+                                                    label = { Text(stringResource(label)) },
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             } else if (accounts.isNotEmpty()) {
@@ -448,7 +470,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                 Text(stringResource(R.string.stack_nav_title), style = MaterialTheme.typography.titleMedium)
                                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     listOf(
-                                        "arrows" to R.string.stack_nav_arrows, "card" to R.string.stack_nav_card, "sides" to R.string.stack_nav_sides,
+                                        "arrows" to R.string.stack_nav_arrows, "card" to R.string.stack_nav_card,
                                     ).forEach { (key, label) ->
                                         FilterChip(selected = stackNav == key, onClick = { stackNav = key }, label = { Text(stringResource(label)) })
                                     }
@@ -474,7 +496,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     )
                                 }
                             }
-                            if (chooseSources) {
+                            if (chooseSources && !chooseStackAccounts) {
                                 Text(stringResource(R.string.next_widget_follow), style = MaterialTheme.typography.titleMedium)
                                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     listOf(
@@ -515,7 +537,10 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     tag?.let { repo.setWidgetAccount(appWidgetId, it) }
                                     repo.setWidgetTheme(appWidgetId, theme ?: "material_you")
                                     if (chooseVillage) saveVillage(appWidgetId, builderBase)
-                                    if (chooseSources) saveSources(appWidgetId, sources.toSet())
+                                    if (chooseSources && !chooseStackAccounts) saveSources(appWidgetId, sources.toSet())
+                                    if (chooseStackAccounts) stackOrder.forEach { t ->
+                                        saveStackSources(appWidgetId, t, stackSrc.filter { it.startsWith("$t|") }.map { it.substringAfter('|') }.toSet())
+                                    }
                                     if (chooseAll) saveAll(appWidgetId, all && accounts.size > 1)
                                     if (chooseStyle) repo.setWidgetStyle(
                                         appWidgetId,
