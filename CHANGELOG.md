@@ -35,7 +35,7 @@ Changes on `dev` since 4.2.0.
 
 ### Changed
 
-- **Widget:** the rows of the Multi Next up widget are as tall as the Upgrade timers rows (30 dp): one line with the account and job on the left and the countdown on the right. The list scrolls when there are more accounts than fit.
+- **Widget:** the rows of the Multi Next up widget are one line, at least as tall as the Upgrade timers rows (30 dp) and growing a little to use the space the widget was given: one line with the account and job on the left and the countdown on the right. The list scrolls when there are more accounts than fit.
 - New bottom-bar icons (home with a stopwatch, bar chart with a trend arrow, crossed swords, gear with a hammer), now PNG pictures that follow the theme colours.
 - The start-up animation is cut to about 1.2 seconds (it was about 3).
 - Bedtime level up shows Builder Gold and Builder Elixir pictures for Builder Base and Star Laboratory costs.

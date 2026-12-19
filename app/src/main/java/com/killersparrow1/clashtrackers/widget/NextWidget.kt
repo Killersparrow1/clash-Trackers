@@ -314,7 +314,7 @@ object NextWidgetUpdater {
     }
 
     /** The rows of a Multi widget, or null when the widget follows a single account (or only one account exists). */
-    internal class Multi(val theme: String, val minimal: Boolean, val rows: List<RemoteViews>)
+    internal class Multi(val theme: String, val minimal: Boolean, val rows: List<RemoteViews>, val rowDp: Float = MULTI_ROW_DP)
 
     internal suspend fun multiRows(app: Context, id: Int, renderer: WidgetRenderer = WidgetRenderer(app), stack: Boolean = false): Multi? {
         if (!stack && !NextWidgetSources.getAll(app, id)) return null
@@ -337,16 +337,18 @@ object NextWidgetUpdater {
         // In a stack each card is one account and fills the widget; in a list the rows share the height.
         // The stack's card fills the widget minus its padding and the row of dots.
         val rowDp = if (stack) (if (heightDp > 0) (heightDp - 12f - (if (heightDp >= STACK_DOTS_MIN_DP) 12f else 0f)).coerceIn(STACK_CARD_MIN_DP, STACK_CARD_MAX_DP) else 56f)
-        else MULTI_ROW_DP
+        else if (heightDp > 0) ((heightDp - (if (minimal) 28f else 20f)) / entries.size).coerceIn(MULTI_ROW_DP, MULTI_ROW_MAX_DP) else MULTI_ROW_DP
         val rows = entries.map { (name, m, row) ->
             if (minimal) multiRowMinimal(app, name, m, row, rowDp, stack) else multiRow(app, renderer.palette(m.widgetTheme), name, m, row, rowDp, stack)
         }
-        return Multi(entries.first().second.widgetTheme, minimal, rows)
+        return Multi(entries.first().second.widgetTheme, minimal, rows, rowDp)
     }
 
     private const val MULTI_ROW_MIN_DP = 54f
     /** A Multi row is as tall as a List row of the Upgrade timers widget: 30 dp and the 3 dp gap under it. The list scrolls when more accounts than fit. */
     private const val MULTI_ROW_DP = 33f
+    /** Rows grow to use the space the widget was given (so no gap is left under them), but no taller than this. */
+    private const val MULTI_ROW_MAX_DP = 48f
     private const val STACK_CARD_MAX_DP = 200f
     private const val STACK_CARD_MIN_DP = 40f
     /** More accounts than this show "3 / 6" under the card instead of a dot each. */
@@ -369,7 +371,7 @@ object NextWidgetUpdater {
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             val maxH = AppWidgetManager.getInstance(context).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
             val padding = if (multi.minimal) 28f else 20f
-            val content = multi.rows.size * MULTI_ROW_DP
+            val content = multi.rows.size * multi.rowDp
             val listDp = if (maxH > 0) minOf(content, (maxH - padding).coerceAtLeast(MULTI_ROW_DP)) else content
             rv.setViewLayoutHeight(R.id.list, listDp, android.util.TypedValue.COMPLEX_UNIT_DIP)
         }
