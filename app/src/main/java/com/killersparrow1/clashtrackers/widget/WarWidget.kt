@@ -336,7 +336,8 @@ object WarWidgetUpdater {
                 left > 1 -> ctx.getString(R.string.war_widget_left_many, left)
                 else -> ""
             }
-            text(rv, R.id.a_title, title, 11f, c.accent, sys = !m)
+            text(rv, R.id.a_title, ctx.getString(R.string.war_widget_your_attacks), 11f, c.sub, 120f, sys = !m)
+            text(rv, R.id.a_left, title, 11f, c.accent, 120f, sys = !m)
             val tiles = listOf(
                 listOf(R.id.a1_tile, R.id.a1_label, R.id.a1_vals, R.id.a1_stars, R.id.a1_pct, R.id.a1_none, R.id.a1_icon),
                 listOf(R.id.a2_tile, R.id.a2_label, R.id.a2_vals, R.id.a2_stars, R.id.a2_pct, R.id.a2_none, R.id.a2_icon),
@@ -402,7 +403,7 @@ object WarWidgetUpdater {
     private val imgIds: Map<Int, Int> = mapOf(
         R.id.score to R.id.score_img, R.id.score_a to R.id.score_a_img, R.id.score_b to R.id.score_b_img, R.id.sub to R.id.sub_img,
         R.id.end to R.id.end_img, R.id.att_label to R.id.att_label_img, R.id.def_label to R.id.def_label_img,
-        R.id.att_value to R.id.att_value_img, R.id.def_value to R.id.def_value_img, R.id.a_title to R.id.a_title_img,
+        R.id.att_value to R.id.att_value_img, R.id.def_value to R.id.def_value_img, R.id.a_title to R.id.a_title_img, R.id.a_left to R.id.a_left_img,
         R.id.a1_label to R.id.a1_label_img, R.id.a1_stars to R.id.a1_stars_img, R.id.a1_pct to R.id.a1_pct_img, R.id.a1_none to R.id.a1_none_img,
         R.id.a2_label to R.id.a2_label_img, R.id.a2_stars to R.id.a2_stars_img, R.id.a2_pct to R.id.a2_pct_img, R.id.a2_none to R.id.a2_none_img,
         R.id.lbl to R.id.lbl_img,

@@ -730,6 +730,7 @@
     <string name="war_widget_clan_attacks">Clan Attacks</string>
     <string name="war_widget_clan_defense">Clan Defense</string>
     <string name="war_widget_attack_n">Attack %1$d</string>
+    <string name="war_widget_your_attacks">Your attacks</string>
     <string name="war_widget_left_one">1 attack left</string>
     <string name="war_widget_left_many">%1$d attacks left</string>
     <string name="war_widget_not_used">Not used yet</string>
