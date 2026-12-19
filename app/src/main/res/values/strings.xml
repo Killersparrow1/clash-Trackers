@@ -683,6 +683,10 @@
     <string name="online_privacy">The key stays on this phone, is excluded from backups, and is sent only to the proxy that connects to the game servers.</string>
     <string name="next_widget_name">Next up</string>
     <string name="next_widget_description">Only the job that finishes first, with its time</string>
+    <string name="stack_accounts_title">Accounts in the stack</string>
+    <string name="stack_accounts_hint">Tick the accounts to show and put them in order.</string>
+    <string name="stack_up">Up</string>
+    <string name="stack_down">Down</string>
     <string name="next_stack_widget_name">Next up stack</string>
     <string name="next_stack_widget_description">Next job of each account, one card at a time</string>
     <string name="next_widget_empty">Nothing running</string>

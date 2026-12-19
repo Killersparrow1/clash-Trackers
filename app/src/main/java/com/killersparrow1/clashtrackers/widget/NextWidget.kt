@@ -102,6 +102,10 @@ object NextWidgetSources {
     fun set(c: Context, id: Int, sources: Set<String>) {
         prefs(c).edit().putStringSet("sources_$id", sources.filter { it in KEYS }.toSet()).apply()
     }
+    /** The accounts a Next up stack shows, in order (empty = every account). */
+    fun getStackAccounts(c: Context, id: Int): List<String> =
+        prefs(c).getString("stack_accounts_$id", null)?.split(',')?.filter { it.isNotBlank() }.orEmpty()
+    fun setStackAccounts(c: Context, id: Int, tags: List<String>) { prefs(c).edit().putString("stack_accounts_$id", tags.joinToString(",")).apply() }
     /** Follow every registered account instead of one. */
     fun getAll(c: Context, id: Int): Boolean = prefs(c).getBoolean("all_$id", false)
     fun setAll(c: Context, id: Int, all: Boolean) { prefs(c).edit().putBoolean("all_$id", all).apply() }
@@ -176,6 +180,8 @@ object NextWidgetUpdater {
         multi.rows[pos].setOnClickPendingIntent(R.id.row, openApp(app))
         rv.addView(R.id.card_host, multi.rows[pos])
         rv.removeAllViews(R.id.dots)
+        val heightDp = AppWidgetManager.getInstance(app).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+        rv.setViewVisibility(R.id.dots, if (heightDp == 0 || heightDp >= STACK_DOTS_MIN_DP) View.VISIBLE else View.GONE)
         for (i in 0 until n) {
             val dot = RemoteViews(app.packageName, R.layout.widget_stack_dot)
             dot.setInt(R.id.dot, "setColorFilter", if (i == pos) on else off)
@@ -290,7 +296,12 @@ object NextWidgetUpdater {
     internal suspend fun multiRows(app: Context, id: Int, renderer: WidgetRenderer = WidgetRenderer(app), stack: Boolean = false): Multi? {
         if (!stack && !NextWidgetSources.getAll(app, id)) return null
         val repo = com.killersparrow1.clashtrackers.data.StateRepository(app)
-        val accounts = repo.accounts.first()
+        var accounts = repo.accounts.first()
+        if (stack) {
+            // Only the accounts chosen for this stack, in the chosen order.
+            val chosen = NextWidgetSources.getStackAccounts(app, id)
+            if (chosen.isNotEmpty()) accounts = chosen.mapNotNull { t -> accounts.firstOrNull { it.tag == t } }.ifEmpty { accounts }
+        }
         if (accounts.size < (if (stack) 1 else 2)) return null
         val sources = NextWidgetSources.get(app, id)
         val minimal = repo.getWidgetStyle(id) == com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
@@ -302,7 +313,7 @@ object NextWidgetUpdater {
         val heightDp = AppWidgetManager.getInstance(app).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
         // In a stack each card is one account and fills the widget; in a list the rows share the height.
         // The stack's card fills the widget minus its padding and the row of dots.
-        val rowDp = if (stack) (if (heightDp > 0) (heightDp - 46f).coerceIn(MULTI_ROW_MIN_DP, STACK_CARD_MAX_DP) else 70f)
+        val rowDp = if (stack) (if (heightDp > 0) (heightDp - 12f - (if (heightDp >= STACK_DOTS_MIN_DP) 12f else 0f)).coerceIn(STACK_CARD_MIN_DP, STACK_CARD_MAX_DP) else 56f)
         else MULTI_ROW_DP
         val rows = entries.map { (name, m, row) ->
             if (minimal) multiRowMinimal(app, name, m, row, rowDp, stack) else multiRow(app, renderer.palette(m.widgetTheme), name, m, row, rowDp, stack)
@@ -314,6 +325,9 @@ object NextWidgetUpdater {
     /** A Multi row is as tall as a List row of the Upgrade timers widget: 30 dp and the 3 dp gap under it. The list scrolls when more accounts than fit. */
     private const val MULTI_ROW_DP = 33f
     private const val STACK_CARD_MAX_DP = 200f
+    private const val STACK_CARD_MIN_DP = 40f
+    /** From this widget height the dots get their own row; a one-row widget keeps just the card and the arrows. */
+    private const val STACK_DOTS_MIN_DP = 100f
 
     /** The frame of a Multi widget: the panel and a scrolling list that holds one row per account. */
     private fun multiShell(context: Context, id: Int, multi: Multi): RemoteViews {
@@ -491,6 +505,9 @@ class NextListService : android.widget.RemoteViewsService() {
 /** Setup screen for the Next up stack: account looks and the jobs to count; every account gets a card. */
 class NextStackConfigActivity : RoadWidgetConfigActivity() {
     override val titleRes: Int = R.string.next_stack_widget_name
+    override val chooseStackAccounts = true
+    override fun loadStackAccounts(id: Int) = NextWidgetSources.getStackAccounts(this, id)
+    override fun saveStackAccounts(id: Int, tags: List<String>) = NextWidgetSources.setStackAccounts(this, id, tags)
     override val chooseStyle = true
     override val chooseSources = true
     override suspend fun redraw(context: Context) { NextWidgetUpdater.updateAll(context) }

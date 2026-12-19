@@ -294,6 +294,10 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
     protected open val chooseSources: Boolean = false
     protected open fun loadSources(id: Int): Set<String> = emptySet()
     protected open fun saveSources(id: Int, sources: Set<String>) {}
+    /** Replaces the single-account choice with a list where accounts are ticked and put in order (used by the Next up stack). */
+    protected open val chooseStackAccounts: Boolean = false
+    protected open fun loadStackAccounts(id: Int): List<String> = emptyList()
+    protected open fun saveStackAccounts(id: Int, tags: List<String>) {}
     /** Offers "All accounts" above the account list (used by Next up). */
     protected open val chooseAll: Boolean = false
     protected open fun loadAll(id: Int): Boolean = false
@@ -336,6 +340,9 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                     var sources by rememberSaveable { mutableStateOf(emptyList<String>()) }
                     var all by rememberSaveable { mutableStateOf(false) }
                     var builderBase by rememberSaveable { mutableStateOf(false) }
+                    // The stack's accounts in the order they are shown, and which of them are in it.
+                    var stackOrder by rememberSaveable { mutableStateOf(emptyList<String>()) }
+                    var stackOn by rememberSaveable { mutableStateOf(emptyList<String>()) }
                     // Levels of the chosen account, so the two village buttons can show its Town Hall and Builder Hall.
                     var thLevel by remember { mutableStateOf(16) }
                     var bhLevel by remember { mutableStateOf(9) }
@@ -350,15 +357,59 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                         minimal = repo.getWidgetStyle(appWidgetId) == StateRepository.WIDGET_STYLE_MINIMAL
                         if (chooseSources) sources = loadSources(appWidgetId).toList()
                         if (chooseAll) all = loadAll(appWidgetId)
+                        if (chooseStackAccounts) {
+                            val saved = loadStackAccounts(appWidgetId)
+                            val every = repo.accounts.first().map { it.tag }
+                            val kept = saved.filter { it in every }
+                            stackOn = kept.ifEmpty { every }
+                            stackOrder = kept + every.filter { it !in kept }
+                        }
                         tag = repo.getWidgetAccount(appWidgetId) ?: repo.selectedAccountTag.first()
                     }
                     androidx.compose.runtime.LaunchedEffect(accounts) {
+                        if (chooseStackAccounts && accounts.isNotEmpty()) {
+                            val every = accounts.map { it.tag }
+                            stackOrder = stackOrder.filter { it in every } + every.filter { it !in stackOrder }
+                            stackOn = stackOn.filter { it in every }
+                        }
                         if (tag == null || accounts.none { it.tag == tag }) tag = accounts.firstOrNull()?.tag
                     }
                     Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(stringResource(titleRes), style = MaterialTheme.typography.titleLarge)
                         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (accounts.isNotEmpty()) {
+                            if (chooseStackAccounts && accounts.isNotEmpty()) {
+                                Text(stringResource(R.string.stack_accounts_title), style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.stack_accounts_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                stackOrder.forEachIndexed { index, t ->
+                                    val acct = accounts.firstOrNull { it.tag == t } ?: return@forEachIndexed
+                                    val on = t in stackOn
+                                    Card(
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                                        ),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Row(
+                                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                        ) {
+                                            Column(Modifier.weight(1f).clickable { stackOn = if (on) stackOn - t else stackOn + t }) {
+                                                Text(acct.displayName, style = MaterialTheme.typography.titleMedium)
+                                                Text(acct.tag, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                            androidx.compose.material3.Checkbox(checked = on, onCheckedChange = { stackOn = if (on) stackOn - t else stackOn + t })
+                                            androidx.compose.material3.TextButton(
+                                                enabled = index > 0,
+                                                onClick = { stackOrder = stackOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) } },
+                                            ) { Text(stringResource(R.string.stack_up)) }
+                                            androidx.compose.material3.TextButton(
+                                                enabled = index < stackOrder.lastIndex,
+                                                onClick = { stackOrder = stackOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) } },
+                                            ) { Text(stringResource(R.string.stack_down)) }
+                                        }
+                                    }
+                                }
+                            } else if (accounts.isNotEmpty()) {
                                 Text(stringResource(R.string.widget_choose_account), style = MaterialTheme.typography.titleMedium)
                                 if (chooseAll && accounts.size > 1) {
                                     Card(
@@ -437,6 +488,12 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                             Button(onClick = { finish() }) { Text(stringResource(R.string.action_cancel)) }
                             Button(onClick = {
                                 scope.launch {
+                                    if (chooseStackAccounts) {
+                                        // Ticked accounts in the chosen order; none ticked means all of them.
+                                        val chosen = stackOrder.filter { it in stackOn }.ifEmpty { stackOrder }
+                                        saveStackAccounts(appWidgetId, chosen)
+                                        chosen.firstOrNull()?.let { tag = it }
+                                    }
                                     tag?.let { repo.setWidgetAccount(appWidgetId, it) }
                                     repo.setWidgetTheme(appWidgetId, theme ?: "material_you")
                                     if (chooseVillage) saveVillage(appWidgetId, builderBase)
