@@ -91,6 +91,102 @@
         <!-- More launcher entries: one per PNG in app/icons, written by the generateAltIcons task in app/build.gradle.kts
              on every build. Do not edit between the markers. -->
         <!-- ALT-ICONS:BEGIN -->
+        <activity-alias
+            android:name=".IconAltClaymorphism"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_alt_claymorphism"
+            android:roundIcon="@mipmap/ic_alt_claymorphism"
+            android:label="${appLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".IconAltFlat"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_alt_flat"
+            android:roundIcon="@mipmap/ic_alt_flat"
+            android:label="${appLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".IconAltHandDrawn"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_alt_hand_drawn"
+            android:roundIcon="@mipmap/ic_alt_hand_drawn"
+            android:label="${appLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".IconAltNeon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_alt_neon"
+            android:roundIcon="@mipmap/ic_alt_neon"
+            android:label="${appLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".IconAltNeumorphism"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_alt_neumorphism"
+            android:roundIcon="@mipmap/ic_alt_neumorphism"
+            android:label="${appLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".IconAltWinter"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_alt_winter"
+            android:roundIcon="@mipmap/ic_alt_winter"
+            android:label="${appLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
         <!-- ALT-ICONS:END -->
 
         <!-- R8 on/off for this build (app/build.gradle.kts), shown in crash reports. -->
