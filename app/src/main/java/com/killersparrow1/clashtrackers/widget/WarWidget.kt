@@ -328,25 +328,41 @@ object WarWidgetUpdater {
             }
             out += rv
         }
-        // Each of the player's own attacks, in the order they were made.
-        if (info.hasMe) for (i in 0 until info.myAllowed) {
-            val line = info.myAttacks.getOrNull(i)
-            row(R.layout.widget_war_i_attack, R.layout.widget_war_m_attack).also { rv ->
-                text(rv, R.id.a_title, ctx.getString(R.string.war_widget_attack_title, i + 1, info.myName), 11f, c.text)
-                if (line != null) {
-                    rv.setViewVisibility(R.id.a_none, View.GONE)
-                    tile(rv, R.id.stars_tile); tile(rv, R.id.pct_tile)
-                    text(rv, R.id.stars_label, ctx.getString(R.string.war_widget_stars), 10f, c.sub, 60f, sys = !m)
-                    text(rv, R.id.pct_label, ctx.getString(R.string.war_widget_destruction), 10f, c.sub, 80f, sys = !m)
-                    text(rv, R.id.stars_value, "${line.stars}", 14f, c.text, 30f)
-                    text(rv, R.id.pct_value, "${line.percent}%", 14f, if (line.percent >= 100) c.accent else c.text, 50f)
-                    if (!m) rv.setImageViewResource(R.id.stars_icon, if (line.stars > 0) R.drawable.game_war_star else R.drawable.game_no_star)
-                } else {
-                    rv.setViewVisibility(R.id.a_tiles, View.GONE)
-                    text(rv, R.id.a_none, ctx.getString(if (war.state == "preparation") R.string.war_widget_not_open else R.string.war_widget_not_used), 11f, c.sub, sys = !m)
-                }
-                out += rv
+        // The player's own attacks in one row, one tile each, in the order they were made.
+        if (info.hasMe) row(R.layout.widget_war_i_attack, R.layout.widget_war_m_attack).also { rv ->
+            val left = if (battle) info.myLeft else 0
+            val title = when {
+                left == 1 -> ctx.getString(R.string.war_widget_left_one)
+                left > 1 -> ctx.getString(R.string.war_widget_left_many, left)
+                else -> ""
             }
+            text(rv, R.id.a_title, title, 11f, c.accent, sys = !m)
+            val tiles = listOf(
+                listOf(R.id.a1_tile, R.id.a1_label, R.id.a1_vals, R.id.a1_stars, R.id.a1_pct, R.id.a1_none, R.id.a1_icon),
+                listOf(R.id.a2_tile, R.id.a2_label, R.id.a2_vals, R.id.a2_stars, R.id.a2_pct, R.id.a2_none, R.id.a2_icon),
+            )
+            for ((i, ids) in tiles.withIndex()) {
+                val tileId = ids[0]; val labelId = ids[1]; val valsId = ids[2]; val starsId = ids[3]; val pctId = ids[4]; val noneId = ids[5]; val iconId = ids[6]
+                if (i >= info.myAllowed) {
+                    rv.setViewVisibility(tileId, View.GONE)
+                    if (i == 1) rv.setViewVisibility(R.id.a_gap, View.GONE)
+                    continue
+                }
+                tile(rv, tileId)
+                val line = info.myAttacks.getOrNull(i)
+                text(rv, labelId, ctx.getString(R.string.war_widget_attack_n, i + 1), 10f, c.sub, 80f, sys = !m)
+                if (line != null) {
+                    rv.setViewVisibility(noneId, View.GONE); rv.setViewVisibility(imgOf(noneId), View.GONE)
+                    rv.setViewVisibility(valsId, View.VISIBLE)
+                    text(rv, starsId, if (m) "${line.stars}*" else "${line.stars}", 14f, c.text, 30f)
+                    text(rv, pctId, "${line.percent}%", 14f, if (line.percent >= 100) c.accent else c.text, 50f)
+                    if (!m) rv.setImageViewResource(iconId, if (line.stars > 0) R.drawable.game_war_star else R.drawable.game_no_star)
+                } else {
+                    rv.setViewVisibility(valsId, View.GONE)
+                    text(rv, noneId, ctx.getString(if (war.state == "preparation") R.string.war_widget_not_open else R.string.war_widget_not_used), 11f, c.sub, 110f, sys = !m)
+                }
+            }
+            out += rv
         }
         // The rest of the war's attacks, newest first.
         val log = (if (info.hasMe) info.others else info.history).take(30)
@@ -387,8 +403,9 @@ object WarWidgetUpdater {
         R.id.score to R.id.score_img, R.id.score_a to R.id.score_a_img, R.id.score_b to R.id.score_b_img, R.id.sub to R.id.sub_img,
         R.id.end to R.id.end_img, R.id.att_label to R.id.att_label_img, R.id.def_label to R.id.def_label_img,
         R.id.att_value to R.id.att_value_img, R.id.def_value to R.id.def_value_img, R.id.a_title to R.id.a_title_img,
-        R.id.a_none to R.id.a_none_img, R.id.stars_label to R.id.stars_label_img, R.id.pct_label to R.id.pct_label_img,
-        R.id.stars_value to R.id.stars_value_img, R.id.pct_value to R.id.pct_value_img, R.id.lbl to R.id.lbl_img,
+        R.id.a1_label to R.id.a1_label_img, R.id.a1_stars to R.id.a1_stars_img, R.id.a1_pct to R.id.a1_pct_img, R.id.a1_none to R.id.a1_none_img,
+        R.id.a2_label to R.id.a2_label_img, R.id.a2_stars to R.id.a2_stars_img, R.id.a2_pct to R.id.a2_pct_img, R.id.a2_none to R.id.a2_none_img,
+        R.id.lbl to R.id.lbl_img,
         R.id.l_text to R.id.l_text_img, R.id.l_pct to R.id.l_pct_img,
     )
 

@@ -729,9 +729,9 @@
     <string name="war_widget_account">Account: %1$s</string>
     <string name="war_widget_clan_attacks">Clan Attacks</string>
     <string name="war_widget_clan_defense">Clan Defense</string>
-    <string name="war_widget_attack_title">Attack %1$d by %2$s</string>
-    <string name="war_widget_stars">Stars</string>
-    <string name="war_widget_destruction">Destruction</string>
+    <string name="war_widget_attack_n">Attack %1$d</string>
+    <string name="war_widget_left_one">1 attack left</string>
+    <string name="war_widget_left_many">%1$d attacks left</string>
     <string name="war_widget_not_used">Not used yet</string>
     <string name="war_widget_not_open">Opens when battle day starts</string>
     <string name="war_widget_others">Other attacks</string>
