@@ -298,6 +298,10 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
     protected open val chooseStackAccounts: Boolean = false
     protected open fun loadStackAccounts(id: Int): List<String> = emptyList()
     protected open fun saveStackAccounts(id: Int, tags: List<String>) {}
+    /** Offers the choice of how the stack switches account (the Next up stack). */
+    protected open val chooseStackNav: Boolean = false
+    protected open fun loadStackNav(id: Int): String = "arrows"
+    protected open fun saveStackNav(id: Int, nav: String) {}
     /** Offers "All accounts" above the account list (used by Next up). */
     protected open val chooseAll: Boolean = false
     protected open fun loadAll(id: Int): Boolean = false
@@ -343,6 +347,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                     // The stack's accounts in the order they are shown, and which of them are in it.
                     var stackOrder by rememberSaveable { mutableStateOf(emptyList<String>()) }
                     var stackOn by rememberSaveable { mutableStateOf(emptyList<String>()) }
+                    var stackNav by rememberSaveable { mutableStateOf("arrows") }
                     // Levels of the chosen account, so the two village buttons can show its Town Hall and Builder Hall.
                     var thLevel by remember { mutableStateOf(16) }
                     var bhLevel by remember { mutableStateOf(9) }
@@ -357,6 +362,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                         minimal = repo.getWidgetStyle(appWidgetId) == StateRepository.WIDGET_STYLE_MINIMAL
                         if (chooseSources) sources = loadSources(appWidgetId).toList()
                         if (chooseAll) all = loadAll(appWidgetId)
+                        if (chooseStackNav) stackNav = loadStackNav(appWidgetId)
                         if (chooseStackAccounts) {
                             val saved = loadStackAccounts(appWidgetId)
                             val every = repo.accounts.first().map { it.tag }
@@ -438,6 +444,17 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                            if (chooseStackNav) {
+                                Text(stringResource(R.string.stack_nav_title), style = MaterialTheme.typography.titleMedium)
+                                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(
+                                        "arrows" to R.string.stack_nav_arrows, "card" to R.string.stack_nav_card, "sides" to R.string.stack_nav_sides,
+                                    ).forEach { (key, label) ->
+                                        FilterChip(selected = stackNav == key, onClick = { stackNav = key }, label = { Text(stringResource(label)) })
+                                    }
+                                }
+                                Text(stringResource(R.string.stack_nav_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                             if (chooseVillage) {
                                 Text(stringResource(R.string.road_widget_village), style = MaterialTheme.typography.titleMedium)
                                 val icons = WidgetIcons.get(this@RoadWidgetConfigActivity)
@@ -488,6 +505,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                             Button(onClick = { finish() }) { Text(stringResource(R.string.action_cancel)) }
                             Button(onClick = {
                                 scope.launch {
+                                    if (chooseStackNav) saveStackNav(appWidgetId, stackNav)
                                     if (chooseStackAccounts) {
                                         // Ticked accounts in the chosen order; none ticked means all of them.
                                         val chosen = stackOrder.filter { it in stackOn }.ifEmpty { stackOrder }

@@ -92,6 +92,13 @@ object NextStackPosition {
     fun get(c: Context, id: Int): Int = prefs(c).getInt("stack_pos_$id", 0)
     fun set(c: Context, id: Int, pos: Int) { prefs(c).edit().putInt("stack_pos_$id", pos).apply() }
     fun step(c: Context, id: Int, delta: Int) = set(c, id, get(c, id) + delta)
+
+    /** How the person switches account: arrows at the sides, a tap on the card (next) or a tap on its left or right half. */
+    const val NAV_ARROWS = "arrows"
+    const val NAV_CARD = "card"
+    const val NAV_SIDES = "sides"
+    fun nav(c: Context, id: Int): String = prefs(c).getString("stack_nav_$id", NAV_ARROWS)?.takeIf { it in listOf(NAV_ARROWS, NAV_CARD, NAV_SIDES) } ?: NAV_ARROWS
+    fun setNav(c: Context, id: Int, nav: String) { prefs(c).edit().putString("stack_nav_$id", nav).apply() }
 }
 
 object NextWidgetSources {
@@ -174,25 +181,41 @@ object NextWidgetUpdater {
         if (!multi.minimal) rv.setInt(R.id.panel, "setBackgroundResource", pal.panel)
         val on = if (multi.minimal) 0xFFD71921.toInt() else pal.text
         val off = (if (multi.minimal) 0xFF8A8A8A.toInt() else pal.text) and 0x00FFFFFF or (0x55 shl 24)
-        rv.setTextColor(R.id.prev, if (multi.minimal) 0xFF8A8A8A.toInt() else pal.text)
-        rv.setTextColor(R.id.next, if (multi.minimal) 0xFF8A8A8A.toInt() else pal.text)
+        val nav = NextStackPosition.nav(app, id).takeIf { n > 1 } ?: NextStackPosition.NAV_ARROWS
+        val arrows = nav == NextStackPosition.NAV_ARROWS
+        val arrowColor = if (multi.minimal) 0xFF8A8A8A.toInt() else pal.text
+        rv.setTextColor(R.id.prev, arrowColor)
+        rv.setTextColor(R.id.next, arrowColor)
         rv.removeAllViews(R.id.card_host)
-        multi.rows[pos].setOnClickPendingIntent(R.id.row, openApp(app))
+        // Only the card (arrows mode) or the dots (tap modes) open the app, so a tap beside an arrow does not open it by accident.
+        if (arrows) multi.rows[pos].setOnClickPendingIntent(R.id.row, openApp(app))
         rv.addView(R.id.card_host, multi.rows[pos])
         rv.removeAllViews(R.id.dots)
         val heightDp = AppWidgetManager.getInstance(app).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-        rv.setViewVisibility(R.id.dots, if (heightDp == 0 || heightDp >= STACK_DOTS_MIN_DP) View.VISIBLE else View.GONE)
-        for (i in 0 until n) {
-            val dot = RemoteViews(app.packageName, R.layout.widget_stack_dot)
-            dot.setInt(R.id.dot, "setColorFilter", if (i == pos) on else off)
-            rv.addView(R.id.dots, dot)
+        rv.setViewVisibility(R.id.dots_row, if (heightDp == 0 || heightDp >= STACK_DOTS_MIN_DP) View.VISIBLE else View.GONE)
+        if (n <= STACK_MAX_DOTS) {
+            // A dot per account, up to a handful; more accounts show a counter instead so the row never gets crowded.
+            rv.setViewVisibility(R.id.count, View.GONE)
+            for (i in 0 until n) {
+                val dot = RemoteViews(app.packageName, R.layout.widget_stack_dot)
+                dot.setInt(R.id.dot, "setColorFilter", if (i == pos) on else off)
+                rv.addView(R.id.dots, dot)
+            }
+        } else {
+            rv.setViewVisibility(R.id.count, View.VISIBLE)
+            rv.setTextViewText(R.id.count, "${pos + 1} / $n")
+            rv.setTextColor(R.id.count, if (multi.minimal) 0xFF8A8A8A.toInt() else pal.text)
         }
-        val many = n > 1
-        rv.setViewVisibility(R.id.prev, if (many) View.VISIBLE else View.INVISIBLE)
-        rv.setViewVisibility(R.id.next, if (many) View.VISIBLE else View.INVISIBLE)
+        rv.setViewVisibility(R.id.prev, if (arrows && n > 1) View.VISIBLE else View.GONE)
+        rv.setViewVisibility(R.id.next, if (arrows && n > 1) View.VISIBLE else View.GONE)
         rv.setOnClickPendingIntent(R.id.prev, stepIntent(app, id, -1))
         rv.setOnClickPendingIntent(R.id.next, stepIntent(app, id, 1))
-        rv.setOnClickPendingIntent(R.id.panel, openApp(app))
+        rv.setViewVisibility(R.id.zones, if (arrows) View.GONE else View.VISIBLE)
+        // Tap the card: always the next account. Tap its halves: left is the previous one, right the next one.
+        rv.setViewVisibility(R.id.zone_prev, if (nav == NextStackPosition.NAV_SIDES) View.VISIBLE else View.GONE)
+        rv.setOnClickPendingIntent(R.id.zone_prev, stepIntent(app, id, -1))
+        rv.setOnClickPendingIntent(R.id.zone_next, stepIntent(app, id, 1))
+        rv.setOnClickPendingIntent(R.id.dots_row, openApp(app))
         AppWidgetManager.getInstance(app).updateAppWidget(id, rv)
     }
 
@@ -326,6 +349,8 @@ object NextWidgetUpdater {
     private const val MULTI_ROW_DP = 33f
     private const val STACK_CARD_MAX_DP = 200f
     private const val STACK_CARD_MIN_DP = 40f
+    /** More accounts than this show "3 / 6" under the card instead of a dot each. */
+    private const val STACK_MAX_DOTS = 5
     /** From this widget height the dots get their own row; a one-row widget keeps just the card and the arrows. */
     private const val STACK_DOTS_MIN_DP = 100f
 
@@ -506,6 +531,9 @@ class NextListService : android.widget.RemoteViewsService() {
 class NextStackConfigActivity : RoadWidgetConfigActivity() {
     override val titleRes: Int = R.string.next_stack_widget_name
     override val chooseStackAccounts = true
+    override val chooseStackNav = true
+    override fun loadStackNav(id: Int) = NextStackPosition.nav(this, id)
+    override fun saveStackNav(id: Int, nav: String) = NextStackPosition.setNav(this, id, nav)
     override fun loadStackAccounts(id: Int) = NextWidgetSources.getStackAccounts(this, id)
     override fun saveStackAccounts(id: Int, tags: List<String>) = NextWidgetSources.setStackAccounts(this, id, tags)
     override val chooseStyle = true
