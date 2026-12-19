@@ -10,6 +10,7 @@ Changes on `dev` since 4.2.0.
 
 ### Added
 
+- **Clash tab:** the current war card opens with a tap and lists every attack (who attacked whom, stars and destruction) for our clan and the attacks made against us. Finished wars in the war log still show their totals only, because the game servers do not keep per-attack details for them.
 - **Road to max:** the Builder Base has a walls card (progress, Builder Gold left and a tile per wall level).
 - **Support:** "Report an issue" first shows a short "Try these first" sheet with quick fixes; the GitHub bug form now requires the diagnostic report and a screenshot.
 - **Widget:** the Clan war widget scrolls, so all of the war fits at any size. A fixed header shows the clan, the war state, the account being shown and a Sync pill that fetches the war, your profile and the clan from the game servers. Below it: the score with a star between the totals, time left and end time, Clan Attacks and Clan Defense side by side, your attacks in one row (a tile each, with stars and destruction), the other attacks of the war and who still has attacks left. All themes and Minimal.
