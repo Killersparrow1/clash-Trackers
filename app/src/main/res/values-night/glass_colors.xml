@@ -42,4 +42,12 @@
     <color name="g_idle">#FFB35C</color>
     <color name="g_error">#FF8A8A</color>
     <color name="g_sync_text">#F2F4F8</color>
+    <color name="f_glow">#2EFFFFFF</color>
+    <color name="f_shade">#33000000</color>
+    <color name="l_fringe_warm">#66FF7AA8</color>
+    <color name="l_fringe_cool">#665CC8FF</color>
+    <color name="l_spec">#B3FFFFFF</color>
+    <color name="l_spec_far">#40FFFFFF</color>
+    <color name="l_bloom">#4DFFFFFF</color>
+    <color name="l_depth">#55000000</color>
 </resources>

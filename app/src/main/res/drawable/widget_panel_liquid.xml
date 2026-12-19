@@ -1,24 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Liquid glass panel: clearer glass with a vertical gradient, a bright outer rim, a dark inner rim and a glossy highlight along the top. -->
+<!-- Liquid glass panel, painted from layers: clear body with depth at the bottom, a bright light bloom from the top left and a faint one from the opposite corner, a glossy cap, and an edge made of a warm outer line, a white rim and a cool inner line so the edge splits colour like refracted light. No bitmaps, so it fits every widget size. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="270" android:startColor="@color/l_panel_top" android:endColor="@color/l_panel_bot" />
-            <stroke android:width="1.5dp" android:color="@color/l_edge_out" />
-            <corners android:radius="18dp" />
+            <corners android:radius="20dp" />
         </shape>
     </item>
-    <item android:left="1.5dp" android:right="1.5dp" android:top="1.5dp" android:bottom="1.5dp">
+    <item>
         <shape android:shape="rectangle">
-            <solid android:color="#00000000" />
-            <stroke android:width="1dp" android:color="@color/l_edge_in" />
-            <corners android:radius="16.5dp" />
+            <gradient android:angle="90" android:startColor="@color/l_depth" android:centerColor="#00000000" android:endColor="#00000000" android:centerY="0.4" />
+            <corners android:radius="20dp" />
         </shape>
     </item>
-    <item android:left="5dp" android:right="5dp" android:top="3dp" android:gravity="top" android:height="30dp">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.0" android:centerY="0.0" android:gradientRadius="200dp" android:startColor="@color/l_bloom" android:endColor="#00FFFFFF" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="1.0" android:centerY="1.0" android:gradientRadius="140dp" android:startColor="@color/l_spec_far" android:endColor="#00FFFFFF" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item android:left="6dp" android:right="6dp" android:top="3dp" android:gravity="top" android:height="26dp">
         <shape android:shape="rectangle">
             <gradient android:angle="270" android:startColor="@color/l_gloss" android:endColor="#00FFFFFF" />
-            <corners android:radius="14dp" />
+            <corners android:radius="15dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <stroke android:width="1dp" android:color="@color/l_fringe_warm" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <stroke android:width="1.2dp" android:color="@color/l_spec" />
+            <corners android:radius="19dp" />
+        </shape>
+    </item>
+    <item android:left="2.2dp" android:top="2.2dp" android:right="2.2dp" android:bottom="2.2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <stroke android:width="1dp" android:color="@color/l_fringe_cool" />
+            <corners android:radius="17.8dp" />
         </shape>
     </item>
 </layer-list>
