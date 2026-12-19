@@ -275,6 +275,11 @@
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <service
+            android:name=".widget.WarListService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <service
             android:name=".widget.WidgetListService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />

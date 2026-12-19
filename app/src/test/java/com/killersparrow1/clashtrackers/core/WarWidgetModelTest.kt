@@ -77,4 +77,26 @@ class WarWidgetModelTest {
         assertEquals("Ben", h[0].attacker); assertEquals("Rex", h[0].defender); assertTrue(h[0].ours)
         assertEquals("Quin", h[1].attacker); assertEquals("Amal", h[1].defender); assertFalse(h[1].ours)
     }
+
+    @Test fun myAttacksAreInOrderWithTheirOwnNumbers() {
+        val w = war().copy(
+            clan = war().clan!!.copy(
+                members = listOf(
+                    WarMember("#PPP", "Amal", 1, listOf(WarAttack(2, 80.0, "#PPP", "#QQQ", 5), WarAttack(3, 100.0, "#PPP", "#RRR", 2))),
+                ),
+            ),
+            opponent = WarClan(
+                name = "Them", stars = 0, attacks = 0,
+                members = listOf(WarMember("#QQQ", "Quin", 1, null), WarMember("#RRR", "Rex", 2, null)),
+            ),
+        )
+        val i = WarWidgetLogic.build(w, "#PPP")
+        assertEquals("Amal", i.myName)
+        assertEquals(listOf(2, 5), i.myAttacks.map { it.order })
+        assertEquals(listOf(3, 2), i.myAttacks.map { it.stars })
+        assertEquals(listOf("Rex", "Quin"), i.myAttacks.map { it.defender })
+        assertTrue(WarWidgetLogic.build(w, null).myAttacks.isEmpty())
+        assertTrue(i.others.none { it.attackerTag == "#PPP" })
+        assertEquals(2, WarWidgetLogic.build(w, null).others.size)
+    }
 }
