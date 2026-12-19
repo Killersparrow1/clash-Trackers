@@ -34,6 +34,10 @@ import com.killersparrow1.clashtrackers.core.WidgetRow
 import com.killersparrow1.clashtrackers.locale.LanguageManager
 import kotlin.math.roundToInt
 
+/** Widget theme ids of the two glass looks. */
+const val GLASS_FROST = "frost"
+const val GLASS_LIQUID = "liquid"
+
 /** Maps a [WidgetModel] onto `widget_root.xml` + one `widget_row*.xml` per row. */
 class WidgetRenderer(private val context: Context) {
 
@@ -85,6 +89,8 @@ class WidgetRenderer(private val context: Context) {
             "clash" -> R.id.row_fill_clash
             "dark" -> R.id.row_fill_dark
             "light" -> R.id.row_fill_light
+            // The glass themes reuse the light or dark bar, whichever matches the system theme.
+            GLASS_FROST, GLASS_LIQUID -> if (isNight()) R.id.row_fill_dark else R.id.row_fill_light
             else -> if (com.killersparrow1.clashtrackers.core.WinterVillage.isWinter(theme)) R.id.row_fill_xmas else R.id.row_fill
         },
     )
@@ -100,7 +106,25 @@ class WidgetRenderer(private val context: Context) {
         else -> basePaletteByName(theme)
     }
 
+    private fun isNight() = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+    /** The two glass themes: same colours for text, their own surfaces; light or dark follows the system theme (values-night). */
+    private fun glass(panel: Int, slot: Int, done: Int, on: Int, off: Int, icon: Int, sync: Int, plus: Int, helper: Int) = Palette(
+        panel, slot, done, on, off, icon, sync, plus, helper,
+        context.getColor(R.color.g_text), context.getColor(R.color.g_sub), context.getColor(R.color.g_gold), context.getColor(R.color.g_goblin),
+        context.getColor(R.color.g_idle), context.getColor(R.color.g_error), context.getColor(R.color.g_sync_text),
+    )
+
     private fun basePaletteByName(theme: String): Palette = when (theme) {
+        GLASS_FROST -> glass(
+            R.drawable.widget_panel_frost, R.drawable.row_slot_frost, R.drawable.row_done_frost, R.drawable.pill_on_frost,
+            R.drawable.pill_off_frost, R.drawable.icon_slot_frost, R.drawable.btn_sync_frost, R.drawable.btn_plus_frost, R.drawable.btn_helper_frost,
+        )
+        GLASS_LIQUID -> glass(
+            R.drawable.widget_panel_liquid, R.drawable.row_slot_liquid, R.drawable.row_done_liquid, R.drawable.pill_on_liquid,
+            R.drawable.pill_off_liquid, R.drawable.icon_slot_liquid, R.drawable.btn_sync_liquid, R.drawable.btn_plus_liquid, R.drawable.btn_helper_liquid,
+        )
         "clash" -> Palette(
             R.drawable.widget_panel_clash, R.drawable.row_slot_clash, R.drawable.row_done_clash,
             R.drawable.pill_on_clash, R.drawable.pill_off_clash, R.drawable.icon_slot_clash,
@@ -492,7 +516,8 @@ class WidgetRenderer(private val context: Context) {
             v.setViewVisibility(R.id.row_btn_icon, View.GONE)
             v.setViewVisibility(R.id.row_btn_text, View.VISIBLE)
             v.setTextViewText(R.id.row_btn_text, "+")
-            v.setTextColor(R.id.row_btn_text, 0xFFFFFFFF.toInt())
+            // The glass themes have light, see-through buttons, so the plus takes the theme's own dark or light text instead of white.
+            v.setTextColor(R.id.row_btn_text, if (t.panel == R.drawable.widget_panel_frost || t.panel == R.drawable.widget_panel_liquid) t.syncText else 0xFFFFFFFF.toInt())
             v.setTextViewTextSize(R.id.row_btn_text, android.util.TypedValue.COMPLEX_UNIT_DIP, WidgetFonts.size(15f))
             v.setInt(R.id.row_btn, "setBackgroundResource", t.plusButton)
         }

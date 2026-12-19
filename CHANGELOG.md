@@ -10,6 +10,7 @@ Changes on `dev` since 4.2.0.
 
 ### Added
 
+- **Widgets:** two new themes, Frosted glass (soft translucent surfaces with thin light borders) and Liquid glass (clearer glass with gradient, glossy edges and a highlight). Both follow the system light or dark theme and work in every widget. Pick them in the widget setup or under Settings > Widget theme. Real background blur is not available to widgets, so the effect is drawn.
 - **Widget:** Next up stack, a new widget that shows one full-size card per account (the next job, its countdown and end time) with dots under it; tap the arrows to move between accounts. It is 3x1 by default (resizable), and its setup screen lets you tick which accounts are in the stack and put them in order. You choose how to switch account (arrows or a tap on the card) and what each account follows. With more than five accounts a counter (3 / 6) replaces the dots. Pick the look and which jobs count when adding it.
 - **Clash tab:** the current war card opens with a tap and lists every attack (who attacked whom, stars and destruction) for our clan and the attacks made against us. Finished wars in the war log still show their totals only, because the game servers do not keep per-attack details for them.
 - **Road to max:** the Builder Base has a walls card (progress, Builder Gold left and a tile per wall level).

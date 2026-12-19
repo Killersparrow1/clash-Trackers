@@ -337,6 +337,8 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                         "dark" to stringResource(R.string.widget_theme_dark),
                         "black" to stringResource(R.string.widget_theme_black),
                         "light" to stringResource(R.string.widget_theme_light),
+                        "frost" to stringResource(R.string.widget_theme_frost),
+                        "liquid" to stringResource(R.string.widget_theme_liquid),
                     )
                     val repo = remember { StateRepository(this@RoadWidgetConfigActivity) }
                     val accounts by repo.accounts.collectAsState(initial = emptyList())

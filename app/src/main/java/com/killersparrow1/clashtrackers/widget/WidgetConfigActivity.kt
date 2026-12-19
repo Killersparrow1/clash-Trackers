@@ -122,6 +122,8 @@ private fun WidgetConfigScreen(appWidgetId: Int, onSave: (String, String, String
         "dark" to stringResource(R.string.widget_theme_dark),
         "black" to stringResource(R.string.widget_theme_black),
         "light" to stringResource(R.string.widget_theme_light),
+        "frost" to stringResource(R.string.widget_theme_frost),
+        "liquid" to stringResource(R.string.widget_theme_liquid),
         if (winterOn) winterId to stringResource(R.string.widget_theme_winter) else null,
     )
 

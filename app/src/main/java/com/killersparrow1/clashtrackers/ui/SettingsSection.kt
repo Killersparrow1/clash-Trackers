@@ -709,6 +709,8 @@ private fun WidgetThemeSetting(settings: AppSettings, onChange: ((AppSettings) -
         Triple("dark", R.string.widget_theme_dark, listOf(Color(0xFF101418), Color(0xFF2A2F37), Color(0xFFFFD24A))),
         Triple("black", R.string.widget_theme_black, listOf(Color(0xFF000000), dynamic.primary, dynamic.tertiary)),
         Triple("light", R.string.widget_theme_light, listOf(Color(0xFFF2F2F2), Color(0xFFD0D5DD), Color(0xFFFFB35C))),
+        Triple("frost", R.string.widget_theme_frost, listOf(Color(0xFFE8EDF5), Color(0xFFFFFFFF), Color(0xFFFFD768))),
+        Triple("liquid", R.string.widget_theme_liquid, listOf(Color(0xFFCFE0F5), Color(0xFFFFFFFF), Color(0xFF8EE05A))),
     ) + if (com.killersparrow1.clashtrackers.widget.WinterVillageGate.active(context)) {
         listOf(Triple(com.killersparrow1.clashtrackers.widget.WinterVillageGate.themeId(context), R.string.widget_theme_winter, listOf(Color(0xFFF4FAFF), Color(0xFFC62828), Color(0xFF2E7D4F))))
     } else emptyList()

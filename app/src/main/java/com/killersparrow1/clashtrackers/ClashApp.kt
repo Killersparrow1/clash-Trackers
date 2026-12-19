@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 class ClashApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
         // Event alerts keep one alarm for the next alert; make sure it exists (it is cleared by force-stop, not by a reboot).
         runCatching { if (!CrashReporter.isCrashProcess(this)) com.killersparrow1.clashtrackers.notify.EventAlerts.schedule(this) }
         runCatching { if (!CrashReporter.isCrashProcess(this)) com.killersparrow1.clashtrackers.notify.HelperAlerts.schedule(this) }
@@ -32,6 +33,24 @@ class ClashApp : Application() {
         runCatching { com.killersparrow1.clashtrackers.ui.GlassSetting.init(this) }
         // Optional Shizuku auto-import: reconnects whenever Shizuku (re)starts. A no-op when the user never turned it on.
         runCatching { if (!CrashReporter.isCrashProcess(this)) com.killersparrow1.clashtrackers.shizuku.ShizukuManager.init(this) }
+    }
+
+    private var night: Boolean? = null
+
+    /** The glass widget themes follow the system theme; redraw the widgets when it changes while the app process is alive. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val now = (newConfig.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        if (night != null && night != now && !CrashReporter.isCrashProcess(this)) {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+                runCatching { com.killersparrow1.clashtrackers.widget.WidgetUpdater.updateAll(this@ClashApp, "theme") }
+                runCatching { com.killersparrow1.clashtrackers.widget.NextWidgetUpdater.updateAll(this@ClashApp) }
+                runCatching { com.killersparrow1.clashtrackers.widget.WarWidgetUpdater.updateAll(this@ClashApp) }
+                runCatching { com.killersparrow1.clashtrackers.widget.RoadWidgetUpdater.updateAll(this@ClashApp) }
+                runCatching { com.killersparrow1.clashtrackers.widget.RankedWidgetUpdater.updateAll(this@ClashApp) }
+            }
+        }
+        night = now
     }
 
     private fun publishSyncShortcut() {
