@@ -245,7 +245,7 @@ object NextWidgetUpdater {
         val rowDp = if (stack) ((heightDp - 30f).coerceIn(MULTI_ROW_MIN_DP, STACK_CARD_MAX_DP))
         else MULTI_ROW_DP
         val rows = entries.map { (name, m, row) ->
-            if (minimal) multiRowMinimal(app, name, m, row, rowDp) else multiRow(app, renderer.palette(m.widgetTheme), name, m, row, rowDp)
+            if (minimal) multiRowMinimal(app, name, m, row, rowDp, stack) else multiRow(app, renderer.palette(m.widgetTheme), name, m, row, rowDp, stack)
         }
         return Multi(entries.first().second.widgetTheme, minimal, rows)
     }
@@ -302,10 +302,11 @@ object NextWidgetUpdater {
     /** One account's row: its name and next job, the countdown, and when it ends (pushed to the right edge). */
     private fun multiRow(
         context: Context, t: WidgetRenderer.Palette, name: String,
-        model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, rowDp: Float,
+        model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, rowDp: Float, card: Boolean = false,
     ): RemoteViews {
         val ctx = LanguageManager.wrap(context)
-        val r = RemoteViews(context.packageName, R.layout.widget_next_multi_row)
+        // A stack card is a tall two-line card (icon, name and job, countdown, end time); a list row is one 30 dp line.
+        val r = RemoteViews(context.packageName, if (card) R.layout.widget_next_stack_card else R.layout.widget_next_multi_row)
         sizeRow(r, rowDp)
         r.setInt(R.id.slot, "setBackgroundResource", t.rowSlot)
         // Only the bar that belongs to the widget theme is shown (same as the List rows).
@@ -314,6 +315,7 @@ object NextWidgetUpdater {
         r.setTextColor(R.id.title, t.text)
         r.setTextColor(R.id.chrono, t.text)
         r.setTextColor(R.id.text, t.text)
+        if (card) r.setTextColor(R.id.at, t.sub)
         val nowMs = System.currentTimeMillis()
         val density = context.resources.displayMetrics.density
         val segment = row?.finishAt?.let { com.killersparrow1.clashtrackers.core.Countdown.segment(it, nowMs, model.text.day) }
@@ -324,11 +326,12 @@ object NextWidgetUpdater {
             r.setProgressBar(t.fillId, 1000, 0, false)
             val empty = ctx.getString(R.string.next_widget_empty)
             r.setTextViewText(R.id.text, empty)
-            WidgetTextImage.apply(context, r, R.id.text, R.id.text_img, listOf(WidgetTextImage.Part(empty, 12f, t.text)), maxWidthDp = 120f)
+            WidgetTextImage.apply(context, r, R.id.text, R.id.text_img, listOf(WidgetTextImage.Part(empty, if (card) 16f else 12f, t.text)), maxWidthDp = if (card) 200f else 120f)
             r.setTextViewText(R.id.title, name)
-            WidgetTextImage.apply(context, r, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(name, 12f, t.text)), maxWidthDp = 150f)
+            WidgetTextImage.apply(context, r, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(name, 12f, t.text)), maxWidthDp = if (card) 200f else 150f)
+            if (card) { r.setTextViewText(R.id.at, ""); r.setViewVisibility(R.id.at_img, View.GONE) }
         } else {
-            val icon = row.iconIds.firstNotNullOfOrNull { WidgetIcons.get(context).bitmapForLevel(it, row.iconLevel, (22 * density).toInt() * 2) }
+            val icon = row.iconIds.firstNotNullOfOrNull { WidgetIcons.get(context).bitmapForLevel(it, row.iconLevel, ((if (card) 32 else 22) * density).toInt() * 2) }
             if (icon != null) { r.setViewVisibility(R.id.icon, View.VISIBLE); r.setImageViewBitmap(R.id.icon, icon) } else r.setViewVisibility(R.id.icon, View.INVISIBLE)
             r.setProgressBar(t.fillId, 1000, (row.progress * 1000).roundToInt(), false)
             r.setViewVisibility(R.id.text, View.GONE)
@@ -336,19 +339,24 @@ object NextWidgetUpdater {
             r.setViewVisibility(R.id.chrono, View.VISIBLE)
             val title = "$name - ${row.label}"
             r.setTextViewText(R.id.title, title)
-            WidgetTextImage.apply(context, r, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(title, 12f, t.text)), maxWidthDp = 150f)
+            WidgetTextImage.apply(context, r, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(title, 12f, t.text)), maxWidthDp = if (card) 220f else 150f)
             r.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
             r.setChronometerCountDown(R.id.chrono, true)
+            if (card) {
+                val ends = endsText(ctx, row.finishAt!!)
+                r.setTextViewText(R.id.at, ends)
+                WidgetTextImage.apply(context, r, R.id.at, R.id.at_img, listOf(WidgetTextImage.Part(ends, 10f, t.sub)), maxWidthDp = 120f, shadow = false)
+            }
         }
         return r
     }
 
     private fun multiRowMinimal(
         context: Context, name: String,
-        model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, rowDp: Float,
+        model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, rowDp: Float, card: Boolean = false,
     ): RemoteViews {
         val ctx = LanguageManager.wrap(context)
-        val r = RemoteViews(context.packageName, R.layout.widget_next_multi_row_minimal)
+        val r = RemoteViews(context.packageName, if (card) R.layout.widget_next_stack_card_minimal else R.layout.widget_next_multi_row_minimal)
         sizeRow(r, rowDp)
         val grey = 0xFF8A8A8A.toInt(); val red = 0xFFD71921.toInt()
         val segment = row?.finishAt?.let { com.killersparrow1.clashtrackers.core.Countdown.segment(it, System.currentTimeMillis(), model.text.day) }
@@ -357,19 +365,25 @@ object NextWidgetUpdater {
             r.setViewVisibility(R.id.text, View.VISIBLE)
             val empty = ctx.getString(R.string.next_widget_empty).uppercase()
             r.setTextViewText(R.id.text, empty)
-            WidgetTextImage.applyDoto(ctx, r, R.id.text, R.id.text_img, empty, 12f, red, 120f)
+            WidgetTextImage.applyDoto(ctx, r, R.id.text, R.id.text_img, empty, if (card) 14f else 12f, red, if (card) 200f else 120f)
             val who = name.uppercase()
             r.setTextViewText(R.id.title, who)
-            WidgetTextImage.applyDoto(ctx, r, R.id.title, R.id.title_img, who, 11f, grey, 150f)
+            WidgetTextImage.applyDoto(ctx, r, R.id.title, R.id.title_img, who, 11f, grey, if (card) 200f else 150f)
+            if (card) { r.setTextViewText(R.id.at, ""); r.setViewVisibility(R.id.at_img, View.GONE) }
         } else {
             r.setViewVisibility(R.id.text, View.GONE)
             r.setViewVisibility(R.id.text_img, View.GONE)
             r.setViewVisibility(R.id.chrono, View.VISIBLE)
             val title = "$name - ${row.label}".uppercase()
             r.setTextViewText(R.id.title, title)
-            WidgetTextImage.applyDoto(ctx, r, R.id.title, R.id.title_img, title, 11f, grey, 150f)
+            WidgetTextImage.applyDoto(ctx, r, R.id.title, R.id.title_img, title, 11f, grey, if (card) 220f else 150f)
             r.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
             r.setChronometerCountDown(R.id.chrono, true)
+            if (card) {
+                val ends = endsText(ctx, row.finishAt!!, upper = true)
+                r.setTextViewText(R.id.at, ends)
+                WidgetTextImage.applyDoto(ctx, r, R.id.at, R.id.at_img, ends, 10f, red, 120f)
+            }
         }
         return r
     }
@@ -439,7 +453,7 @@ class NextStackService : android.widget.RemoteViewsService() {
         }
         override fun onDestroy() { rows = emptyList() }
         override fun getCount() = rows.size
-        override fun getViewAt(position: Int): RemoteViews = rows[position]
+        override fun getViewAt(position: Int): RemoteViews = rows.getOrNull(position) ?: RemoteViews(context.packageName, R.layout.widget_next_stack_card)
         override fun getLoadingView(): RemoteViews? = null
         override fun getViewTypeCount() = 2
         override fun getItemId(position: Int) = position.toLong()
