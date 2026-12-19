@@ -165,6 +165,7 @@
         <!-- Next up stack (widget/NextWidget.kt): swipe through the next job of each account. -->
         <receiver
             android:name=".widget.NextStackReceiver"
+            android:enabled="false"
             android:exported="true"
             android:label="@string/next_stack_widget_name">
             <intent-filter>
