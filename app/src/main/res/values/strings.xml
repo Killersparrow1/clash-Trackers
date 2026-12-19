@@ -721,8 +721,8 @@
     <string name="war_size">%1$d vs %2$d</string>
     <string name="war_starts_in">Starts in %1$s</string>
     <string name="war_ends_in">Ends in %1$s</string>
-    <string name="war_details_ours">Our attacks</string>
-    <string name="war_details_theirs">Attacks on us</string>
+    <string name="war_details_ours">Attack</string>
+    <string name="war_details_theirs">Defense</string>
     <string name="war_details_none">No attacks yet</string>
     <string name="war_details_line">%1$s → %2$s</string>
     <string name="war_vs">vs</string>
