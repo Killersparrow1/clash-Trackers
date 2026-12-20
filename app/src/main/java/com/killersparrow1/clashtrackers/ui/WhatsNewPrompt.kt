@@ -86,7 +86,7 @@ private const val SAMPLE_NOTES = "## Sample\n\n- This is only a test, the releas
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WhatsNewSheet(notes: WhatsNew.Notes, onDismiss: () -> Unit) {
+internal fun WhatsNewSheet(notes: WhatsNew.Notes, onDismiss: () -> Unit) {
     val blocks = remember(notes.body) { runCatching { MiniMarkdown.parse(notes.body) }.getOrDefault(emptyList()) }
     // Opens at about half the screen; the notes scroll inside it, and the sheet can be dragged up for more room.
     val notesHeight = (LocalConfiguration.current.screenHeightDp * 0.42f).dp

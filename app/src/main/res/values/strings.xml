@@ -321,7 +321,6 @@
     <string name="update_allow_install">Allow installs from this app</string>
     <string name="update_allow_note">Android requires a one-time permission: enable "Allow from this source", return, then tap Download and install.</string>
     <string name="update_failed">Could not update: %1$s</string>
-    <string name="update_releases_page">Open the releases page</string>
     <string name="about_no_browser">No browser found on this phone.</string>
     <string name="about_feedback_title">Issues and feature requests</string>
     <string name="about_feedback_note">Report a bug or suggest an idea on GitHub (opens in the browser; a free GitHub account is required).</string>

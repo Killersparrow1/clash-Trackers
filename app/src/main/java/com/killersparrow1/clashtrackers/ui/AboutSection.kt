@@ -131,9 +131,24 @@ fun AboutSection(reportProvider: () -> String = { "" }) {
                     }
                     UpdateState.Idle -> UpdateButton(R.string.about_check_updates) { check() }
                 }
-                TextButton(onClick = { openUrl(context, RELEASES_URL) }, modifier = Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(0.dp)) {
-                    Text(stringResource(R.string.update_releases_page), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                // "What's new" opens the release notes in the same sheet as after an update; with no network it opens the releases page instead.
+                var notes by remember { mutableStateOf<com.killersparrow1.clashtrackers.update.WhatsNew.Notes?>(null) }
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            val fetched = com.killersparrow1.clashtrackers.update.WhatsNew.fetch(context)
+                            if (fetched != null && fetched.body.isNotBlank()) notes = fetched else openUrl(context, RELEASES_URL)
+                        }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(0.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.whats_new_title),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                    )
                 }
+                notes?.let { n -> WhatsNewSheet(n) { notes = null } }
             }
         }
         AboutGroup(stringResource(R.string.about_feedback_title)) {
