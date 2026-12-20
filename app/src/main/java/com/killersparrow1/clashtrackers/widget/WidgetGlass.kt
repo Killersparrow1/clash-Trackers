@@ -70,7 +70,7 @@ object WidgetGlass {
 
     fun forget(c: Context, id: Int) {
         mark(c, id, false)
-        prefs(c).edit().remove("x_$id").remove("y_$id").remove("manual_$id").apply()
+        prefs(c).edit().remove("x_$id").remove("y_$id").remove("pg_$id").remove("manual_$id").apply()
     }
 
     // ---- wallpaper ----
@@ -122,11 +122,17 @@ object WidgetGlass {
         cache.evictAll()
     }
 
+    /**
+     * Which home screen page the widget is on, 0 (first) to 1 (last), when the launcher showed it. Launchers that scroll a wide
+     * wallpaper with the pages show a different slice of it on every page; null means "the middle", as before.
+     */
+    fun pageOf(c: Context, id: Int): Float? = prefs(c).takeIf { it.contains("pg_$id") }?.getFloat("pg_$id", 0.5f)
+
     fun isManual(c: Context, id: Int) = prefs(c).getBoolean("manual_$id", false)
 
     /** Back to the automatic place (from the accessibility service) for this widget. */
     fun clearManual(c: Context, id: Int) {
-        prefs(c).edit().remove("manual_$id").remove("x_$id").remove("y_$id").apply()
+        prefs(c).edit().remove("manual_$id").remove("x_$id").remove("y_$id").remove("pg_$id").apply()
         cache.evictAll()
     }
 
@@ -137,11 +143,15 @@ object WidgetGlass {
      * A place found by the accessibility service. Ignored for widgets placed by hand; returns true only when the place moved
      * enough to need a new picture (so a redraw cannot trigger another one).
      */
-    fun setAutoPlace(c: Context, id: Int, x: Float, y: Float): Boolean {
+    fun setAutoPlace(c: Context, id: Int, x: Float, y: Float, page: Float? = null): Boolean {
         if (isManual(c, id)) return false
         val old = place(c, id)
-        if (old != null && kotlin.math.abs(old.first - x) < 0.008f && kotlin.math.abs(old.second - y) < 0.008f) return false
-        prefs(c).edit().putFloat("x_$id", x.coerceIn(0f, 1f)).putFloat("y_$id", y.coerceIn(0f, 1f)).apply()
+        val oldPage = pageOf(c, id)
+        val samePage = (page == null && oldPage == null) || (page != null && oldPage != null && kotlin.math.abs(page - oldPage) < 0.01f)
+        if (old != null && samePage && kotlin.math.abs(old.first - x) < 0.008f && kotlin.math.abs(old.second - y) < 0.008f) return false
+        prefs(c).edit().putFloat("x_$id", x.coerceIn(0f, 1f)).putFloat("y_$id", y.coerceIn(0f, 1f)).apply {
+            if (page == null) remove("pg_$id") else putFloat("pg_$id", page.coerceIn(0f, 1f))
+        }.apply()
         cache.evictAll()
         return true
     }
@@ -160,7 +170,7 @@ object WidgetGlass {
 
     /** Changes whenever the glass picture would: goes into the Road widget's "nothing changed" check. */
     fun stamp(c: Context, id: Int, theme: String): Int =
-        if (theme == GLASS_FROST || theme == GLASS_LIQUID) java.util.Objects.hash(revision(c), hasAccess(c), place(c, id), sizeDp(c, id), night(c)) else 0
+        if (theme == GLASS_FROST || theme == GLASS_LIQUID) java.util.Objects.hash(revision(c), hasAccess(c), place(c, id), pageOf(c, id), sizeDp(c, id), night(c)) else 0
 
     // ---- the panel ----
 
@@ -199,7 +209,7 @@ object WidgetGlass {
         val night = night(c)
         val wp = wallpaper(c)
         val at = place(c, id)
-        val key = "$id|$wDp|$hDp|$style|$night|${wp != null}|${revision(c)}|${at?.first}|${at?.second}"
+        val key = "$id|$wDp|$hDp|$style|$night|${wp != null}|${revision(c)}|${at?.first}|${at?.second}|${pageOf(c, id)}"
         cache.get(key)?.let { return it to (wp != null) }
         val wPx = (wDp * density).toInt().coerceAtLeast(8)
         val hPx = (hDp * density).toInt().coerceAtLeast(8)
@@ -207,7 +217,7 @@ object WidgetGlass {
         val spec = WidgetGlassBitmapRenderer.Spec(wPx, hPx, k, density, night, style == GLASS_LIQUID)
         val out = runCatching {
             if (wp != null) {
-                WidgetGlassBitmapRenderer.render(crop(c, wp, spec, at), spec)
+                WidgetGlassBitmapRenderer.render(crop(c, wp, spec, at, if (isManual(c, id)) null else pageOf(c, id)), spec)
             } else {
                 val colors = if (Build.VERSION.SDK_INT >= 27) {
                     runCatching { WallpaperManager.getInstance(c).getWallpaperColors(WallpaperManager.FLAG_SYSTEM) }.getOrNull()
@@ -221,13 +231,13 @@ object WidgetGlass {
     }
 
     /** The part of the wallpaper behind the widget, drawn at the output size. */
-    private fun crop(c: Context, wp: Bitmap, spec: WidgetGlassBitmapRenderer.Spec, at: Pair<Float, Float>?): Bitmap {
+    private fun crop(c: Context, wp: Bitmap, spec: WidgetGlassBitmapRenderer.Spec, at: Pair<Float, Float>?, page: Float? = null): Bitmap {
         val dm = c.resources.displayMetrics
         val sW = dm.widthPixels.toFloat()
         val sH = dm.heightPixels.toFloat()
         // The launcher shows the wallpaper scaled to cover the screen and centred.
         val s = max(sW / wp.width, sH / wp.height)
-        val offX = (wp.width * s - sW) / 2f
+        val offX = (wp.width * s - sW) * (page ?: 0.5f)
         val offY = (wp.height * s - sH) / 2f
         val left = (at?.first ?: ((1f - spec.widthPx / sW) / 2f)) * sW
         val top = (at?.second ?: ((1f - spec.heightPx / sH) / 2f)) * sH

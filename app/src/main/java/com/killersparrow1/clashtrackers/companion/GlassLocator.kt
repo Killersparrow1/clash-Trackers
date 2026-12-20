@@ -27,7 +27,25 @@ internal object GlassLocator {
         c.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0).map { it.activityInfo.packageName }.toSet()
     }.getOrDefault(emptySet())
 
-    private class Box(val rect: Rect, val label: String)
+    private class Box(val rect: Rect, val label: String, val page: Float?)
+
+    /**
+     * The page a widget is on, 0 to 1, read from the launcher's own page container (the scrollable ancestor with several
+     * children): the widget's position among them. Null when the launcher does not look like that.
+     */
+    private fun pageOf(widget: AccessibilityNodeInfo): Float? {
+        var child = widget
+        var up = 0
+        while (up++ < 8) {
+            val parent = child.parent ?: return null
+            if (parent.isScrollable && parent.childCount >= 2) {
+                for (i in 0 until parent.childCount) if (parent.getChild(i) == child) return i.toFloat() / (parent.childCount - 1)
+                return null
+            }
+            child = parent
+        }
+        return null
+    }
 
     /** True when something moved and the widgets were asked to redraw. */
     fun scan(s: AccessibilityService): Boolean {
@@ -43,7 +61,7 @@ internal object GlassLocator {
             if (n.className?.toString() == HOST) {
                 if (n.isVisibleToUser) {
                     val r = Rect(); n.getBoundsInScreen(r)
-                    if (r.width() > 0 && r.height() > 0) boxes += Box(r, n.contentDescription?.toString().orEmpty())
+                    if (r.width() > 0 && r.height() > 0) boxes += Box(r, n.contentDescription?.toString().orEmpty(), pageOf(n))
                 }
                 return // never look inside a widget
             }
@@ -74,7 +92,7 @@ internal object GlassLocator {
             val box = cands.singleOrNull() ?: return@forEach
             // Another glass widget of ours that could also be this box makes it a guess: skip.
             if (wanted.any { (other, list) -> other != id && box in list }) return@forEach
-            if (WidgetGlass.setAutoPlace(s, id, box.rect.left / sW, box.rect.top / sH)) moved = true
+            if (WidgetGlass.setAutoPlace(s, id, box.rect.left / sW, box.rect.top / sH, box.page)) moved = true
         }
         if (moved) (s.applicationContext as? ClashApp)?.redrawWidgets("glass-place")
         return moved
