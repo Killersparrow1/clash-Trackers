@@ -76,7 +76,7 @@ class WidgetRenderer(private val context: Context) {
         val fillId: Int = R.id.row_fill,
     )
 
-    private val ROW_FILLS = intArrayOf(R.id.row_fill, R.id.row_fill_clash, R.id.row_fill_dark, R.id.row_fill_light, R.id.row_fill_xmas)
+    private val ROW_FILLS = intArrayOf(R.id.row_fill, R.id.row_fill_clash, R.id.row_fill_dark, R.id.row_fill_light, R.id.row_fill_xmas, R.id.row_fill_glass_dark, R.id.row_fill_glass_light)
 
     /** Shows only the progress bar that belongs to [theme] (Material You keeps the system accent) and returns its id. */
     private fun showFill(v: RemoteViews, id: Int): Int {
@@ -90,7 +90,7 @@ class WidgetRenderer(private val context: Context) {
             "dark" -> R.id.row_fill_dark
             "light" -> R.id.row_fill_light
             // The glass themes reuse the light or dark bar, whichever matches the system theme.
-            GLASS_FROST, GLASS_LIQUID -> if (isNight()) R.id.row_fill_dark else R.id.row_fill_light
+            GLASS_FROST, GLASS_LIQUID -> if (isNight()) R.id.row_fill_glass_dark else R.id.row_fill_glass_light
             else -> if (com.killersparrow1.clashtrackers.core.WinterVillage.isWinter(theme)) R.id.row_fill_xmas else R.id.row_fill
         },
     )

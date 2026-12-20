@@ -416,7 +416,7 @@ object NextWidgetUpdater {
         sizeRow(r, rowDp, card)
         r.setInt(R.id.slot, "setBackgroundResource", t.rowSlot)
         // Only the bar that belongs to the widget theme is shown (same as the List rows).
-        intArrayOf(R.id.row_fill, R.id.row_fill_clash, R.id.row_fill_dark, R.id.row_fill_light, R.id.row_fill_xmas)
+        intArrayOf(R.id.row_fill, R.id.row_fill_clash, R.id.row_fill_dark, R.id.row_fill_light, R.id.row_fill_xmas, R.id.row_fill_glass_dark, R.id.row_fill_glass_light)
             .forEach { r.setViewVisibility(it, if (it == t.fillId) View.VISIBLE else View.GONE) }
         r.setTextColor(R.id.title, t.text)
         r.setTextColor(R.id.chrono, t.text)
