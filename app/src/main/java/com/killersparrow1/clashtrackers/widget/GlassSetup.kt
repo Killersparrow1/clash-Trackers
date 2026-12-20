@@ -100,16 +100,20 @@ fun WallpaperAccessBlock(onChanged: () -> Unit) {
 /** Standalone pop-up with the wallpaper request (the developer-options test): the same look as the permission pop-up. */
 @Composable
 fun WallpaperAccessDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val grant = rememberWallpaperGrant(onDismiss)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.perm_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.perm_intro), style = MaterialTheme.typography.bodyMedium)
-                WallpaperAccessBlock(onChanged = onDismiss)
+                Text(stringResource(R.string.perm_wallpaper), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.perm_wallpaper_why), style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.perm_later)) } },
+        confirmButton = { TextButton(onClick = grant) { Text(stringResource(R.string.perm_grant)) } },
+        dismissButton = { TextButton(onClick = { WidgetGlass.setSkipped(context, true); onDismiss() }) { Text(stringResource(R.string.perm_skip)) } },
     )
 }
 

@@ -46,6 +46,7 @@ import com.killersparrow1.clashtrackers.companion.CompanionPrefs
 import com.killersparrow1.clashtrackers.companion.CompanionService
 import com.killersparrow1.clashtrackers.notify.Notifier
 import com.killersparrow1.clashtrackers.widget.WallpaperAccessButtons
+import com.killersparrow1.clashtrackers.widget.rememberWallpaperGrant
 import com.killersparrow1.clashtrackers.widget.WidgetAlarm
 import com.killersparrow1.clashtrackers.widget.WidgetGlass
 
@@ -123,6 +124,10 @@ fun PermissionPrompt(enabled: Boolean = true) {
         later = true
     }
 
+    // Only the optional wallpaper request is left: the dialog's own Grant and Skip buttons replace Close.
+    val wallpaperOnly = needs == listOf(Need.WALLPAPER)
+    val grantWallpaper = rememberWallpaperGrant { tick++ }
+
     AlertDialog(
         onDismissRequest = { close() },
         title = { Text(stringResource(R.string.perm_title)) },
@@ -135,7 +140,7 @@ fun PermissionPrompt(enabled: Boolean = true) {
                         Text(stringResource(need.why), style = MaterialTheme.typography.bodySmall)
                         if (need == Need.WALLPAPER) {
                             // Optional: Grant opens Android's own request, Skip stops the pop-up asking.
-                            WallpaperAccessButtons { tick++ }
+                            if (!wallpaperOnly) WallpaperAccessButtons { tick++ }
                         } else if (need == Need.ACCESSIBILITY) {
                             // Optional permission. Order: what to do, how to get unstuck, then how to postpone or stop being asked.
                             Button(onClick = { fix(need) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.perm_fix)) }
@@ -163,7 +168,9 @@ fun PermissionPrompt(enabled: Boolean = true) {
             }
         },
         // The tick sits at the left of the bottom row, opposite Close.
-        dismissButton = if (needs.any { it == Need.ACCESSIBILITY }) {
+        dismissButton = if (wallpaperOnly) {
+            { TextButton(onClick = { WidgetGlass.setSkipped(context, true); tick++ }) { Text(stringResource(R.string.perm_skip)) } }
+        } else if (needs.any { it == Need.ACCESSIBILITY }) {
             {
                 Row(
                     Modifier.toggleable(dontShow, role = Role.Checkbox) { dontShow = it },
@@ -174,7 +181,10 @@ fun PermissionPrompt(enabled: Boolean = true) {
                 }
             }
         } else null,
-        confirmButton = { TextButton(onClick = { close() }) { Text(stringResource(R.string.perm_later)) } },
+        confirmButton = {
+            if (wallpaperOnly) TextButton(onClick = grantWallpaper) { Text(stringResource(R.string.perm_grant)) }
+            else TextButton(onClick = { close() }) { Text(stringResource(R.string.perm_later)) }
+        },
     )
 }
 
