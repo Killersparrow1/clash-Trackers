@@ -46,24 +46,16 @@ object GlassSetting {
         private set
     var strength by mutableIntStateOf(MEDIUM)
         private set
-    var style by mutableIntStateOf(GlassStyle.FROST)
-        private set
 
     fun init(context: Context) {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         enabled = p.getBoolean("on", false)
         strength = p.getInt("strength", MEDIUM).coerceIn(LOW, HIGH)
-        style = p.getInt("style", GlassStyle.FROST).coerceIn(GlassStyle.FROST, GlassStyle.LIQUID)
     }
 
     fun setEnabled(context: Context, on: Boolean) {
         enabled = on
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("on", on).apply()
-    }
-
-    fun setStyle(context: Context, value: Int) {
-        style = value.coerceIn(GlassStyle.FROST, GlassStyle.LIQUID)
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("style", style).apply()
     }
 
     fun setStrength(context: Context, value: Int) {
@@ -86,10 +78,27 @@ internal fun Modifier.glassSource(layer: GraphicsLayer, active: Boolean): Modifi
         drawLayer(layer)
     }
 
-/** Fills the bar with the page behind it as glass (see [glassPane]). Apply to a box that fills the bar. */
+/** Fills the bar with the blurred, tinted page behind it. Apply to a box that fills the bar. */
 @Composable
-internal fun Modifier.glassBackdrop(source: GraphicsLayer, level: Int, blurLayer: GraphicsLayer): Modifier =
-    glassPane(source, blurLayer, level)
+internal fun Modifier.glassBackdrop(source: GraphicsLayer, level: Int, blurLayer: GraphicsLayer): Modifier {
+    val density = LocalDensity.current
+    val radius = with(density) { GlassSetting.blurDp(level).dp.toPx() }
+    val effect = remember(radius) { BlurEffect(radius, radius, TileMode.Clamp) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = GlassSetting.tintAlpha(level))
+    return this
+        .onGloballyPositioned { origin = it.positionInRoot() }
+        .drawBehind {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                blurLayer.renderEffect = effect
+                blurLayer.record { translate(-origin.x, -origin.y) { drawLayer(source) } }
+                drawLayer(blurLayer)
+            }
+            drawRect(tint)
+            // Light falling on the top edge.
+            drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent), endY = size.height * 0.6f))
+        }
+}
 
 /** A thin lit rim: brighter at the top, fading to the bottom. */
 internal fun glassRim(): BorderStroke =

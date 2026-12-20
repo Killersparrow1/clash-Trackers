@@ -83,7 +83,7 @@ fun DeveloperPasswordDialog(onUnlocked: () -> Unit, onCancel: () -> Unit) {
     var wrong by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     fun submit() { if (DeveloperGate.accepts(context, text)) onUnlocked() else { wrong = true; text = "" } }
-    GlassDialog(
+    AlertDialog(
         onDismissRequest = onCancel,
         title = { Text("Developer options") },
         text = {

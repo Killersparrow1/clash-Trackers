@@ -121,7 +121,7 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
         val q = query.trim()
         if (q.isNotEmpty()) {
             val found = road.items.filter { it.name?.contains(q, ignoreCase = true) == true }
-            GlassCard(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = MaterialTheme.shapes.large,
@@ -272,7 +272,7 @@ private fun CategoryCard(
             ownOpen = !open
         }
     }
-    GlassCard(
+    Card(
         modifier = Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large,
@@ -516,7 +516,7 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
     val picture = remember(item.id) {
         WidgetIcons.get(context).bitmapForLevel(item.id, item.lowest.coerceAtLeast(1), with(density) { 72.dp.roundToPx() })?.asImageBitmap()
     }
-    GlassSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (picture != null) Image(picture, contentDescription = null, modifier = Modifier.size(72.dp)) else Spacer(Modifier.size(72.dp))

@@ -6,7 +6,6 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -342,20 +341,10 @@ fun ClashTrackersContent(
         val floating = floatingOn && !wide
         // The glass look: the page is also kept as a layer, so the floating bar can show a blurred copy of what is under it.
         val glassOn = floating && GlassSetting.supported && GlassSetting.enabled
-        val glassAll = GlassSetting.supported && GlassSetting.enabled
         val glassLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-        val ambientLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-        val scheme = MaterialTheme.colorScheme
-        androidx.compose.runtime.CompositionLocalProvider(
-            LocalGlassSource provides (if (glassOn) glassLayer else null),
-            LocalGlassAmbient provides (if (glassAll) ambientLayer else null),
-        ) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalGlassSource provides (if (glassOn) glassLayer else null)) {
         Scaffold(
-            containerColor = if (glassAll) androidx.compose.ui.graphics.Color.Transparent else scheme.background,
-            modifier = Modifier
-                .background(scheme.background)
-                .glassSource(glassLayer, glassOn)
-                .glassAmbient(ambientLayer, glassAll, scheme.primary, scheme.tertiary, scheme.secondary),
+            modifier = Modifier.glassSource(glassLayer, glassOn),
             topBar = {
                 TopAppBar(title = {
                     // The title slides the way the tabs moved; it changes when the page passes the middle of a swipe.
@@ -387,12 +376,7 @@ fun ClashTrackersContent(
                             }
                         }
                     }
-                }, colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                    containerColor = if (glassAll) androidx.compose.ui.graphics.Color.Transparent else scheme.surface,
-                ), modifier = if (glassAll) Modifier.glassPane(
-                    ambientLayer, androidx.compose.ui.graphics.rememberGraphicsLayer(), GlassSetting.strength,
-                    radius = 0.dp, blur = false, allowLens = false, tint = scheme.surface,
-                ) else Modifier)
+                })
             },
             bottomBar = {
                 if (!wide && !floatingOn) {

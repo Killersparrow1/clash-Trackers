@@ -61,7 +61,7 @@ internal fun BobChip(plan: BobPlan) {
         else Text("B.O.B", style = MaterialTheme.typography.labelSmall)
     }
     if (open) {
-        GlassSheet(onDismissRequest = { open = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        ModalBottomSheet(onDismissRequest = { open = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             // No stretch effect at the ends: it made the sheet jiggle when pulling it down to close. The scroll blur follows the content.
             val sheetScroll = rememberScrollState()
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.LocalOverscrollFactory provides null) {
@@ -108,7 +108,7 @@ private fun BobRowView(row: BobRow, done: Boolean, highlight: Boolean, dimmed: B
     val picture = remember(row.itemId) {
         if (row.itemId == 0) null else WidgetIcons.get(context).bitmapForLevel(row.itemId, null, 96)?.asImageBitmap()
     }
-    GlassCard(
+    Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = if (highlight) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,

@@ -95,7 +95,7 @@ fun AboutSection(reportProvider: () -> String = { "" }) {
 
     // Every group starts at the card's left edge: same heading style, 4dp inside a group, 20dp between groups.
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        GlassCard(
+        Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
             shape = MaterialTheme.shapes.extraLarge,

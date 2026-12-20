@@ -61,7 +61,7 @@ internal fun CapitalCard(p: PlayerResponse, modifier: Modifier = Modifier) {
     // The Capital Hall picture of this level (ClashKing: capital-base/capital-hall-pics/Building_CC_Capital_Hall_level_<n>.png).
     val hallPicture = rememberRemoteImage(hall?.let { "https://assets.clashk.ing/capital-base/capital-hall-pics/Building_CC_Capital_Hall_level_$it.png" })
     val grey = MaterialTheme.colorScheme.onSurfaceVariant
-    GlassCard(
+    Card(
         modifier = modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge,

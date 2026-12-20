@@ -67,7 +67,7 @@ fun BoostEventSection(
     var showClockTowerDialog by rememberSaveable { mutableStateOf(false) }
     var showEventConfigDialog by rememberSaveable { mutableStateOf<EventModifier?>(null) }
 
-    GlassCard(
+    Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.extraLarge,
@@ -101,7 +101,7 @@ fun BoostEventSection(
             if (activeEvents.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     activeEvents.forEach { event ->
-                        GlassCard(
+                        Card(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
                             shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth(),
@@ -191,7 +191,7 @@ fun BoostEventSection(
 private fun ActiveBoostItem(mod: BoostModifier, now: Long, onCancel: () -> Unit) {
     val leftSec = (mod.endTimestamp - now).coerceAtLeast(0)
     val savedSec = mod.timeSavedSec()
-    GlassCard(
+    Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
@@ -223,7 +223,7 @@ private fun ClockTowerDialog(
 ) {
     var level by remember { mutableIntStateOf(currentLevel) }
     val durationMin = (ClockTowerData.durationSecForLevel(level) / 60).toInt()
-    GlassDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ct_dialog_title)) },
         text = {
@@ -259,7 +259,7 @@ private fun EventConfigDialog(
     var enabled by remember { mutableStateOf(event.enabled) }
     var reductionPercent by remember { mutableStateOf(event.timeReductionPercent) }
 
-    GlassDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(event.name) },
         text = {

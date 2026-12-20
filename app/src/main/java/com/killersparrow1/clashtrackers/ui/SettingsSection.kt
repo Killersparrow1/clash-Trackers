@@ -111,7 +111,7 @@ fun PersonalizationSection(settings: AppSettings, onChange: ((AppSettings) -> Ap
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (GlassSetting.supported) {
+            if (GlassSetting.supported && settings.floatingTabBar) {
                 val glassContext = LocalContext.current
                 SwitchRow(stringResource(R.string.glass_switch), GlassSetting.enabled) { on -> GlassSetting.setEnabled(glassContext, on) }
                 Text(
@@ -120,22 +120,6 @@ fun PersonalizationSection(settings: AppSettings, onChange: ((AppSettings) -> Ap
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (GlassSetting.enabled) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(GlassStyle.FROST to R.string.widget_theme_frost, GlassStyle.LIQUID to R.string.widget_theme_liquid).forEach { (value, label) ->
-                            FilterChip(
-                                selected = GlassSetting.style == value,
-                                onClick = { GlassSetting.setStyle(glassContext, value) },
-                                label = { Text(stringResource(label)) },
-                            )
-                        }
-                    }
-                    if (GlassSetting.style == GlassStyle.LIQUID && android.os.Build.VERSION.SDK_INT < 33) {
-                        Text(
-                            stringResource(R.string.glass_liquid_old),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                     HapticSlider(
                         value = GlassSetting.strength.toFloat(),
                         onValueChange = { v -> GlassSetting.setStrength(glassContext, v.roundToInt()) },
@@ -514,7 +498,7 @@ fun SettingsSection(
         }
     }
     if (confirmReset) {
-        GlassDialog(
+        AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text(stringResource(R.string.settings_reset_title)) },
             text = { Text(stringResource(R.string.settings_reset_text)) },
@@ -669,7 +653,7 @@ private fun LanguageSetting() {
     val currentLabel = options.firstOrNull { LanguageManager.isSelected(context, it.first) }?.second ?: systemLabel
     SettingRow(stringResource(R.string.language_row), currentLabel, stringResource(R.string.language_desc)) { open = true }
     if (open) {
-        GlassDialog(
+        AlertDialog(
             onDismissRequest = { open = false },
             title = { Text(stringResource(R.string.settings_language)) },
             text = {

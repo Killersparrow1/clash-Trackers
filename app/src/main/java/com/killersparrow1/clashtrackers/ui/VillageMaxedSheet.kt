@@ -108,7 +108,7 @@ fun VillageMaxedSheet(name: String, townHall: Int, onDismiss: () -> Unit) {
         kotlinx.coroutines.delay(900)
         view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
     }
-    GlassSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

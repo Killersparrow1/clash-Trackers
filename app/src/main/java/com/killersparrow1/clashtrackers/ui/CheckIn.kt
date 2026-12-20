@@ -80,8 +80,7 @@ fun CheckInDialog(question: Question, onAnswer: (Int) -> Unit) {
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false),
     ) {
-        GlassWindowBlur()
-        Surface(Modifier.fillMaxSize(), color = windowGlassColor(MaterialTheme.colorScheme.background)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             val answers = remember(question.id) { question.answers.shuffled() }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -93,7 +92,7 @@ fun CheckInDialog(question: Question, onAnswer: (Int) -> Unit) {
                 Text(question.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(24.dp))
                 answers.forEach { a ->
-                    GlassCard(
+                    Card(
                         onClick = { onAnswer(a.score) },
                         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),

@@ -178,7 +178,7 @@ internal fun FloatingTabBar(
         shape = RoundedCornerShape(percent = 50),
         color = if (glass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = if (glass) 0.dp else 8.dp,
-        border = if (glass) (if (GlassSetting.style == GlassStyle.LIQUID && android.os.Build.VERSION.SDK_INT >= 33) null else glassRim()) else BorderStroke(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant),
+        border = if (glass) glassRim() else BorderStroke(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         BoxWithConstraints(
             Modifier.fillMaxSize()

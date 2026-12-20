@@ -229,7 +229,7 @@ fun TimerDashboard(
                     item(key = "calendar", span = { GridItemSpan(maxLineSpan) }) { TimerCalendar(shown, export, shownNow, filter) }
                 } else if (timers.isEmpty()) {
                     item(key = "empty_filter", span = { GridItemSpan(maxLineSpan) }) {
-                        GlassCard(
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                             shape = MaterialTheme.shapes.large,
@@ -377,7 +377,7 @@ internal fun AccountSwitcherBar(
     }
 
     if (sheetOpen) {
-        GlassSheet(onDismissRequest = { sheetOpen = false }) {
+        ModalBottomSheet(onDismissRequest = { sheetOpen = false }) {
             Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.accounts_title), style = MaterialTheme.typography.headlineSmall)
@@ -443,7 +443,7 @@ internal fun AccountSwitcherBar(
 
     if (pickerOpen && selectedAccount != null) {
         val choices = remember { AccountAvatar.choices(context) }
-        GlassDialog(
+        AlertDialog(
             onDismissRequest = { pickerOpen = false },
             title = { Text(stringResource(R.string.account_choose_picture)) },
             text = {
@@ -508,7 +508,7 @@ internal fun AccountSwitcherBar(
     }
 
     if (showDeleteConfirm && selectedAccount != null) {
-        GlassDialog(
+        AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(stringResource(R.string.delete_account_title, selectedAccount.tag)) },
             text = { Text(stringResource(R.string.delete_account_text)) },
@@ -601,7 +601,7 @@ internal fun VillageOverviewCard(
     var hint by remember { mutableStateOf(canPick && !ThemeHint.seen(context)) }
     fun closeHint() { hint = false; ThemeHint.markSeen(context) }
     LaunchedEffect(hint) { if (hint) { kotlinx.coroutines.delay(9_000); closeHint() } }
-    GlassCard(
+    Card(
         modifier = modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(
             containerColor = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -688,7 +688,7 @@ private fun SyncCard(last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit) {
     val failed = last?.ok == false
     var showDetails by rememberSaveable { mutableStateOf(false) }
 
-    GlassCard(
+    Card(
         modifier = Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(
             containerColor = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerLow,
@@ -750,7 +750,7 @@ private fun SyncCard(last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit) {
 @Composable
 private fun TimerCard(timer: DashboardTimer, townHall: Int?, builderHall: Int? = null) {
     val row = timer.row
-    GlassCard(
+    Card(
         modifier = Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.extraLarge,
@@ -881,7 +881,7 @@ internal fun StatTiles(model: WidgetModel, compact: Boolean = false) {
 
 @Composable
 internal fun StatTile(label: String, value: String, accent: androidx.compose.ui.graphics.Color, modifier: Modifier, compact: Boolean = false) {
-    GlassCard(
+    Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large,
@@ -983,7 +983,7 @@ private fun GoldPassBanner(tag: String?, now: Long) {
     else null
     if (target == null) return
 
-    GlassCard(
+    Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
         shape = MaterialTheme.shapes.large,
@@ -1024,7 +1024,7 @@ private fun GoldPassBanner(tag: String?, now: Long) {
 private fun ThemePickerDialog(townHall: Int?, current: String?, themes: List<String>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    GlassDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.th_theme_title)) },
         text = {
@@ -1070,7 +1070,7 @@ private fun ConnectBanner(onOpenSettings: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var hidden by remember { mutableStateOf(com.killersparrow1.clashtrackers.online.OnlineKeyStore.hasKey(context) || com.killersparrow1.clashtrackers.online.OnlineKeyStore.bannerDismissed(context)) }
     if (hidden || com.killersparrow1.clashtrackers.online.OnlineData.on) return
-    GlassCard(
+    Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         shape = MaterialTheme.shapes.large,

@@ -47,7 +47,7 @@ fun UpdatePrompt() {
 
     val info = release ?: return
     val busy = progress != null
-    GlassDialog(
+    AlertDialog(
         onDismissRequest = { if (!busy) release = null },
         title = { Text("Update available: CT${info.version}") },
         text = {

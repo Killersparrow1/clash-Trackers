@@ -36,12 +36,12 @@ fun HelpDialog(onDismiss: () -> Unit) {
         onDispose { player.value?.stopPlayback() }
     }
 
-    GlassDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.help_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                GlassCard(
+                Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                     shape = MaterialTheme.shapes.large,
                 ) {

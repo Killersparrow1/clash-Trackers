@@ -35,7 +35,7 @@ import com.killersparrow1.clashtrackers.core.AppSettings
 fun PlayerNameDialog(current: String?, firstLaunch: Boolean, onDone: (String) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(current.orEmpty()) }
     val save = { onDone(AppSettings.cleanName(text)) }
-    GlassDialog(
+    AlertDialog(
         modifier = Modifier.imePadding(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (firstLaunch) R.string.welcome_chief else R.string.settings_player_name)) },

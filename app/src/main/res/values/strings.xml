@@ -501,7 +501,7 @@
     <string name="perm_later">Close</string>
     <string name="perm_remind_later">Remind me later</string>
     <string name="glass_switch">Glass look</string>
-    <string name="glass_desc">Cards and the floating tab bar become glass: a soft colour field behind the pages, blurred and tinted panes, and a lit rim. Frosted glass is soft and milky; Liquid glass also bends what is behind the edge like a lens.</string>
+    <string name="glass_desc">The floating tab bar blurs and tints what scrolls behind it, with a light rim. Needs the floating tab bar.</string>
     <string name="glass_soft">Soft</string>
     <string name="glass_medium">Medium</string>
     <string name="glass_strong">Strong</string>
@@ -891,5 +891,4 @@
     <string name="glass_place_done">Done</string>
     <string name="glass_live_note">A live wallpaper cannot be read, so the glass is tinted from its colours instead.</string>
     <string name="glass_no_wallpaper">The wallpaper could not be read.</string>
-    <string name="glass_liquid_old">The lens needs Android 13 or newer; here Liquid glass looks like Frosted glass.</string>
 </resources>

@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.isSpecified
 
 @Composable
 internal fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    GlassCard(
+    Card(
         modifier = modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large,
@@ -73,7 +73,7 @@ internal fun CollapsibleCard(
     var openState by rememberSaveable(stateKey) { mutableStateOf(false) }
     val open = alwaysOpen || (expanded ?: openState)
     val toggle = { if (onToggle != null) onToggle() else openState = !openState }
-    GlassCard(
+    Card(
         modifier = modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large,
@@ -164,16 +164,11 @@ internal fun Modifier.glassTouch(scale: Animatable<Float, androidx.compose.anima
 
 /** The light rounded tile behind every game picture (buildings, troops, heroes, spells), so they look the same everywhere. */
 @Composable
-internal fun Modifier.iconTile(size: androidx.compose.ui.unit.Dp): Modifier {
-    val ambient = LocalGlassAmbient.current
-    val layer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(size * 0.27f)
-    val base = this.size(size).clip(shape)
-    val tile = MaterialTheme.colorScheme.surfaceContainerHighest
-    return (if (ambient != null && GlassSetting.enabled && GlassSetting.supported) {
-        base.glassPane(ambient, layer, GlassSetting.strength, radius = size * 0.27f, blur = false, tint = tile)
-    } else base.background(tile)).padding(size * 0.07f)
-}
+internal fun Modifier.iconTile(size: androidx.compose.ui.unit.Dp): Modifier =
+    this.size(size)
+        .clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.27f))
+        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+        .padding(size * 0.07f)
 
 /**
  * One-line text that shrinks until it fits its width instead of breaking a word onto a second line, so labels survive a

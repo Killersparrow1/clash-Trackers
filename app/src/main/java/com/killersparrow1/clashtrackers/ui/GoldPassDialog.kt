@@ -51,7 +51,7 @@ fun GoldPassDialog(
     var builder by remember { mutableStateOf(initial.builder) }
     var research by remember { mutableStateOf(initial.research) }
 
-    GlassDialog(
+    AlertDialog(
         onDismissRequest = onLater,
         title = { Text(stringResource(R.string.gold_pass_title)) },
         text = {
@@ -75,7 +75,7 @@ fun GoldPassDialog(
 
 @Composable
 private fun PassCard(image: Int, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    GlassCard(
+    Card(
         modifier = modifier.clickable(onClick = onClick),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(

@@ -1,6 +1,5 @@
 package com.killersparrow1.clashtrackers.widget
 
-import com.killersparrow1.clashtrackers.ui.GlassDialog
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -96,7 +95,7 @@ fun WallpaperAccessBlock(onChanged: () -> Unit) {
 /** Standalone pop-up with the wallpaper request (the developer-options test and nothing else). */
 @Composable
 fun WallpaperAccessDialog(onDismiss: () -> Unit) {
-    GlassDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.perm_title)) },
         text = { WallpaperAccessBlock(onChanged = onDismiss) },
@@ -146,7 +145,7 @@ private fun GlassPlaceDialog(appWidgetId: Int, onClose: () -> Unit) {
     val wallpaper by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null) {
         value = withContext(Dispatchers.IO) { WidgetGlass.wallpaper(context)?.asImageBitmap() }
     }
-    GlassDialog(
+    AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.glass_place_title)) },
         text = {

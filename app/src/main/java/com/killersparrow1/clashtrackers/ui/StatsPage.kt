@@ -100,7 +100,7 @@ internal fun StatsPage(selectedTag: String?) {
 /** Laid out like the in-game list: three stars on the left, the name and what it asks for, then the progress line and a check. */
 @Composable
 private fun AchievementRow(a: Achievement) {
-    GlassCard(
+    Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.large,

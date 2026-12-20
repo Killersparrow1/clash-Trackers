@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import com.killersparrow1.clashtrackers.ui.GlassCard
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -420,7 +419,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                 stackOrder.forEachIndexed { index, t ->
                                     val acct = accounts.firstOrNull { it.tag == t } ?: return@forEachIndexed
                                     val on = t in stackOn
-                                    GlassCard(
+                                    Card(
                                         colors = CardDefaults.cardColors(
                                             containerColor = if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                                         ),
@@ -468,7 +467,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                             } else if (accounts.isNotEmpty()) {
                                 Text(stringResource(R.string.widget_choose_account), style = MaterialTheme.typography.titleMedium)
                                 if (chooseAll && accounts.size > 1) {
-                                    GlassCard(
+                                    Card(
                                         modifier = Modifier.fillMaxWidth().clickable { all = true },
                                         colors = CardDefaults.cardColors(
                                             containerColor = if (all) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
@@ -481,7 +480,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     }
                                 }
                                 accounts.forEach { acct ->
-                                    GlassCard(
+                                    Card(
                                         modifier = Modifier.fillMaxWidth().clickable { tag = acct.tag; all = false },
                                         colors = CardDefaults.cardColors(
                                             containerColor = if (acct.tag == tag && !all) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,

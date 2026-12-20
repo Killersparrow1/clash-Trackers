@@ -67,7 +67,7 @@ fun WishDebugDialog(onClose: () -> Unit) {
 
     preview?.let { q -> CheckInDialog(q) { score -> preview = null; out = "Preview answer scored $score (nothing saved)" } }
 
-    GlassDialog(
+    AlertDialog(
         onDismissRequest = onClose,
         confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
         title = { Text("Wish personalization") },
