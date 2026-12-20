@@ -259,7 +259,8 @@ First release.
 - Notifications when a builder, the lab or the pet house is free.
 - Settings for boost strength, helper savings, helper interval and builder count.
 
-[Unreleased]: https://github.com/Killersparrow1/clash-Trackers/compare/CT4.2.0...dev
+[Unreleased]: https://github.com/Killersparrow1/clash-Trackers/compare/CT4.4.0...dev
+[4.4.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.4.0
 [4.2.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.2.0
 [4.1]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.1
 [4.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.0
