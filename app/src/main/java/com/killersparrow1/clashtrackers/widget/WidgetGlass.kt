@@ -203,7 +203,7 @@ object WidgetGlass {
         val spec = WidgetGlassBitmapRenderer.Spec(wPx, hPx, k, density, night, style == GLASS_LIQUID)
         val out = runCatching {
             if (wp != null) {
-                WidgetGlassBitmapRenderer.render(crop(c, wp, spec, at), spec)
+                WidgetGlassBitmapRenderer.render(crop(c, wp, spec, at, id), spec)
             } else {
                 val colors = if (Build.VERSION.SDK_INT >= 27) {
                     runCatching { WallpaperManager.getInstance(c).getWallpaperColors(WallpaperManager.FLAG_SYSTEM) }.getOrNull()
@@ -217,7 +217,7 @@ object WidgetGlass {
     }
 
     /** The part of the wallpaper behind the widget, drawn at the output size. */
-    private fun crop(c: Context, wp: Bitmap, spec: WidgetGlassBitmapRenderer.Spec, at: Pair<Float, Float>?): Bitmap {
+    private fun crop(c: Context, wp: Bitmap, spec: WidgetGlassBitmapRenderer.Spec, at: Pair<Float, Float>?, id: Int): Bitmap {
         val dm = c.resources.displayMetrics
         val sW = dm.widthPixels.toFloat()
         val sH = dm.heightPixels.toFloat()
