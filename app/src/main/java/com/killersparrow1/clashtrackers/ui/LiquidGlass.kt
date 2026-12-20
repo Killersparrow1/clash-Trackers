@@ -337,7 +337,7 @@ fun GlassDialog(
         modifier = if (on) modifier.windowRim(28.dp, topOnly = false) else modifier,
         dismissButton = dismissButton,
         title = title,
-        text = if (on) ({ GlassWindowBlur(); text?.invoke() }) else text,
+        text = if (on) ({ GlassWindowBlur(); if (text != null) text() }) else text,
         shape = shape,
         containerColor = if (on) windowGlassColor(MaterialTheme.colorScheme.surfaceContainerHigh) else androidx.compose.material3.AlertDialogDefaults.containerColor,
         tonalElevation = if (on) 0.dp else androidx.compose.material3.AlertDialogDefaults.TonalElevation,
