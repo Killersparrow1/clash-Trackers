@@ -1,6 +1,12 @@
 package com.killersparrow1.clashtrackers.ui
 
+import android.content.Context
 import android.graphics.ImageDecoder
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import androidx.compose.runtime.DisposableEffect
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import android.graphics.drawable.AnimatedImageDrawable
 import android.os.Build
 import android.view.HapticFeedbackConstants
@@ -35,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,6 +59,9 @@ internal fun SupportCat() {
     val hop = remember { Animatable(0f) }
     val tilt = remember { Animatable(0f) }
     var taps by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val sounds = remember { CatSounds(context.applicationContext, scope) }
+    DisposableEffect(Unit) { onDispose { sounds.release() } }
     Row(
         Modifier.fillMaxWidth().padding(top = 4.dp),
         verticalAlignment = Alignment.Bottom,
@@ -62,6 +72,7 @@ internal fun SupportCat() {
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                     view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     taps++
+                    sounds.tap()
                     val side = if (taps % 2 == 0) 1f else -1f
                     scope.launch {
                         hop.snapTo(0f)
@@ -127,5 +138,75 @@ private fun Heart(modifier: Modifier) {
             close()
         }
         drawPath(path, Color(0xFFE53935))
+    }
+}
+
+
+/**
+ * What the cat says when it is touched: now and then a short call, otherwise a purr that fades in and keeps going a few
+ * seconds after the last touch (so petting it keeps it purring). Quiet if a sound cannot play; plays on the media volume.
+ */
+private class CatSounds(private val context: Context, private val scope: kotlinx.coroutines.CoroutineScope) {
+    private var purr: MediaPlayer? = null
+    private var purrJob: Job? = null
+    private var until = 0L
+    private val calls = mutableListOf<MediaPlayer>()
+    private val attrs = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_MEDIA)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
+    fun tap() {
+        if (kotlin.random.Random.nextFloat() < 0.35f) call() else purr()
+    }
+
+    private fun call() {
+        runCatching {
+            val id = context.resources.getIdentifier("support_cat_a", "raw", context.packageName)
+            if (id == 0) return
+            val mp = MediaPlayer.create(context, id) ?: return
+            mp.setAudioAttributes(attrs)
+            mp.setVolume(0.9f, 0.9f)
+            mp.setOnCompletionListener { m -> runCatching { m.release() }; calls.remove(m) }
+            calls.add(mp)
+            mp.start()
+        }
+    }
+
+    private fun purr() {
+        until = System.currentTimeMillis() + kotlin.random.Random.nextLong(2200, 3800)
+        if (purrJob?.isActive == true) return
+        val id = context.resources.getIdentifier("support_cat_b", "raw", context.packageName)
+        if (id == 0) return
+        val mp = purr ?: runCatching { MediaPlayer.create(context, id)?.apply { setAudioAttributes(attrs) } }.getOrNull()?.also { purr = it } ?: return
+        purrJob = scope.launch {
+            runCatching {
+                // A random place in the recording each time, so it does not sound the same twice.
+                mp.seekTo(kotlin.random.Random.nextInt(0, (mp.duration - 6000).coerceAtLeast(1)))
+                mp.setVolume(0f, 0f)
+                mp.start()
+                var v = 0f
+                while (System.currentTimeMillis() < until) {
+                    v = (v + 0.08f).coerceAtMost(0.75f)
+                    mp.setVolume(v, v)
+                    delay(40)
+                    if (mp.currentPosition >= mp.duration - 400) mp.seekTo(0)
+                }
+                while (v > 0f) {
+                    v = (v - 0.06f).coerceAtLeast(0f)
+                    mp.setVolume(v, v)
+                    delay(40)
+                }
+                mp.pause()
+            }
+        }
+    }
+
+    fun release() {
+        purrJob?.cancel()
+        runCatching { purr?.release() }
+        purr = null
+        calls.toList().forEach { runCatching { it.release() } }
+        calls.clear()
     }
 }
