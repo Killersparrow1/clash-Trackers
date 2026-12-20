@@ -182,7 +182,8 @@ private class CatSounds(private val context: Context, private val scope: kotlinx
         purrJob = scope.launch {
             runCatching {
                 // A random place in the recording each time, so it does not sound the same twice.
-                mp.seekTo(kotlin.random.Random.nextInt(0, (mp.duration - 6000).coerceAtLeast(1)))
+                mp.isLooping = true
+                mp.seekTo(kotlin.random.Random.nextInt(0, (mp.duration - 1000).coerceAtLeast(1)))
                 mp.setVolume(0f, 0f)
                 mp.start()
                 var v = 0f
@@ -190,7 +191,6 @@ private class CatSounds(private val context: Context, private val scope: kotlinx
                     v = (v + 0.08f).coerceAtMost(0.75f)
                     mp.setVolume(v, v)
                     delay(40)
-                    if (mp.currentPosition >= mp.duration - 400) mp.seekTo(0)
                 }
                 while (v > 0f) {
                     v = (v - 0.06f).coerceAtLeast(0f)
