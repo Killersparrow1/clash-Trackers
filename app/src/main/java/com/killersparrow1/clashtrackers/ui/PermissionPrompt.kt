@@ -45,7 +45,7 @@ import com.killersparrow1.clashtrackers.R
 import com.killersparrow1.clashtrackers.companion.CompanionPrefs
 import com.killersparrow1.clashtrackers.companion.CompanionService
 import com.killersparrow1.clashtrackers.notify.Notifier
-import com.killersparrow1.clashtrackers.widget.rememberWallpaperGrant
+import com.killersparrow1.clashtrackers.widget.WallpaperAccessButtons
 import com.killersparrow1.clashtrackers.widget.WidgetAlarm
 import com.killersparrow1.clashtrackers.widget.WidgetGlass
 
@@ -135,9 +135,7 @@ fun PermissionPrompt(enabled: Boolean = true) {
                         Text(stringResource(need.why), style = MaterialTheme.typography.bodySmall)
                         if (need == Need.WALLPAPER) {
                             // Optional: Grant opens Android's own request, Skip stops the pop-up asking.
-                            val grant = rememberWallpaperGrant { tick++ }
-                            Button(onClick = grant, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.perm_grant)) }
-                            TextButton(onClick = { WidgetGlass.setSkipped(context, true); tick++ }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.perm_skip)) }
+                            WallpaperAccessButtons { tick++ }
                         } else if (need == Need.ACCESSIBILITY) {
                             // Optional permission. Order: what to do, how to get unstuck, then how to postpone or stop being asked.
                             Button(onClick = { fix(need) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.perm_fix)) }

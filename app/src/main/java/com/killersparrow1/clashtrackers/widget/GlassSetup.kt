@@ -76,29 +76,39 @@ fun rememberWallpaperGrant(onChanged: () -> Unit): () -> Unit {
     }
 }
 
-/** The optional wallpaper request: what it is for, Grant and Skip. */
+/** Grant and Skip for the optional wallpaper request, as small buttons in a row like the other permission entries. */
 @Composable
-fun WallpaperAccessBlock(onChanged: () -> Unit) {
+fun WallpaperAccessButtons(onChanged: () -> Unit) {
     val context = LocalContext.current
     val grant = rememberWallpaperGrant(onChanged)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.perm_wallpaper), style = MaterialTheme.typography.titleSmall)
-        Text(stringResource(R.string.perm_wallpaper_why), style = MaterialTheme.typography.bodySmall)
-        Button(onClick = grant, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.perm_grant)) }
-        TextButton(
-            onClick = { WidgetGlass.setSkipped(context, true); onChanged() },
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.perm_skip)) }
+    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = grant) { Text(stringResource(R.string.perm_grant)) }
+        TextButton(onClick = { WidgetGlass.setSkipped(context, true); onChanged() }) { Text(stringResource(R.string.perm_skip)) }
     }
 }
 
-/** Standalone pop-up with the wallpaper request (the developer-options test and nothing else). */
+/** The optional wallpaper request: what it is for, Grant and Skip. */
+@Composable
+fun WallpaperAccessBlock(onChanged: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.perm_wallpaper), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.perm_wallpaper_why), style = MaterialTheme.typography.bodySmall)
+        WallpaperAccessButtons(onChanged)
+    }
+}
+
+/** Standalone pop-up with the wallpaper request (the developer-options test): the same look as the permission pop-up. */
 @Composable
 fun WallpaperAccessDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.perm_title)) },
-        text = { WallpaperAccessBlock(onChanged = onDismiss) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.perm_intro), style = MaterialTheme.typography.bodyMedium)
+                WallpaperAccessBlock(onChanged = onDismiss)
+            }
+        },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.perm_later)) } },
     )
 }
