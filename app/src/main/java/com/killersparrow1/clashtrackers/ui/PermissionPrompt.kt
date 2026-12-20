@@ -71,8 +71,11 @@ internal fun missing(context: Context): List<Need> = buildList {
     ) add(Need.UNUSED)
     if (CompanionPrefs.AVAILABLE && !CompanionPrefs.serviceEnabled(context)) add(Need.ACCESSIBILITY)
     if (!runCatching { context.packageManager.canRequestPackageInstalls() }.getOrDefault(true)) add(Need.INSTALL_APPS)
-    // Optional: only while a glass widget is on the home screen, and not after "Skip".
-    if (Build.VERSION.SDK_INT >= 29 && WidgetGlass.inUse(context) && !WidgetGlass.hasAccess(context) && !WidgetGlass.skipped(context)) add(Need.WALLPAPER)
+    // Optional, for the glass widget themes: listed with the others until it is granted or skipped.
+    if (Build.VERSION.SDK_INT >= 29 && !WidgetGlass.hasAccess(context) && !WidgetGlass.skipped(context)) add(Need.WALLPAPER)
+}.let { list ->
+    // On its own the optional entry does not open the pop-up, unless a glass widget is already on the home screen.
+    if (list == listOf(Need.WALLPAPER) && !WidgetGlass.inUse(context)) emptyList() else list
 }
 
 internal fun open(context: Context, intent: Intent) {
