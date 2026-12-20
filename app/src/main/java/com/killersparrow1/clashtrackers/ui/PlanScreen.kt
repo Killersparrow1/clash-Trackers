@@ -143,7 +143,7 @@ private fun FilterCard(filter: PlanFilter, onChange: (PlanFilter) -> Unit) {
     val categories = listOf('d' to R.string.plan_filter_defence, 'p' to R.string.plan_filter_permanent, 'a' to R.string.plan_filter_army, 'r' to R.string.plan_filter_resource)
     val resources = listOf(0 to R.string.plan_filter_gold, 1 to R.string.plan_filter_elixir, 2 to R.string.plan_filter_dark)
     val sorts = listOf(PlanSort.FINISH to R.string.plan_sort_time, PlanSort.COST_HIGH to R.string.plan_sort_cost_high, PlanSort.COST_LOW to R.string.plan_sort_cost_low)
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge,
@@ -203,7 +203,7 @@ private fun timeText(minutes: Int): String =
 @Composable
 private fun SleepCard(window: SleepWindow, onChange: (SleepWindow) -> Unit) {
     var editing by remember { mutableStateOf<Boolean?>(null) } // true = start, false = end
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge,
@@ -278,7 +278,7 @@ private fun SlotCard(slot: PlanSlot, waiting: Boolean, freeAt: Long, items: List
             PlanSlot.STAR_LAB -> R.string.plan_star_lab
         },
     )
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.extraLarge,

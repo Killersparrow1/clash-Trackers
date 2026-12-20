@@ -75,7 +75,7 @@ fun GoldPassDialog(
 
 @Composable
 private fun PassCard(image: Int, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Card(
+    GlassCard(
         modifier = modifier.clickable(onClick = onClick),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(

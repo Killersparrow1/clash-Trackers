@@ -108,7 +108,7 @@ private fun BobRowView(row: BobRow, done: Boolean, highlight: Boolean, dimmed: B
     val picture = remember(row.itemId) {
         if (row.itemId == 0) null else WidgetIcons.get(context).bitmapForLevel(row.itemId, null, 96)?.asImageBitmap()
     }
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = if (highlight) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,

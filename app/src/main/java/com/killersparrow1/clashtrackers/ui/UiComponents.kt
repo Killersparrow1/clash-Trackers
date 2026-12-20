@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.isSpecified
 
 @Composable
 internal fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Card(
+    GlassCard(
         modifier = modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large,
@@ -73,7 +73,7 @@ internal fun CollapsibleCard(
     var openState by rememberSaveable(stateKey) { mutableStateOf(false) }
     val open = alwaysOpen || (expanded ?: openState)
     val toggle = { if (onToggle != null) onToggle() else openState = !openState }
-    Card(
+    GlassCard(
         modifier = modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large,

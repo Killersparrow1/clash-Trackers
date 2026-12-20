@@ -229,7 +229,7 @@ fun TimerDashboard(
                     item(key = "calendar", span = { GridItemSpan(maxLineSpan) }) { TimerCalendar(shown, export, shownNow, filter) }
                 } else if (timers.isEmpty()) {
                     item(key = "empty_filter", span = { GridItemSpan(maxLineSpan) }) {
-                        Card(
+                        GlassCard(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                             shape = MaterialTheme.shapes.large,
@@ -601,7 +601,7 @@ internal fun VillageOverviewCard(
     var hint by remember { mutableStateOf(canPick && !ThemeHint.seen(context)) }
     fun closeHint() { hint = false; ThemeHint.markSeen(context) }
     LaunchedEffect(hint) { if (hint) { kotlinx.coroutines.delay(9_000); closeHint() } }
-    Card(
+    GlassCard(
         modifier = modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(
             containerColor = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -688,7 +688,7 @@ private fun SyncCard(last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit) {
     val failed = last?.ok == false
     var showDetails by rememberSaveable { mutableStateOf(false) }
 
-    Card(
+    GlassCard(
         modifier = Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(
             containerColor = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerLow,
@@ -750,7 +750,7 @@ private fun SyncCard(last: SyncLogEntry?, busy: Boolean, onSync: () -> Unit) {
 @Composable
 private fun TimerCard(timer: DashboardTimer, townHall: Int?, builderHall: Int? = null) {
     val row = timer.row
-    Card(
+    GlassCard(
         modifier = Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.extraLarge,
@@ -881,7 +881,7 @@ internal fun StatTiles(model: WidgetModel, compact: Boolean = false) {
 
 @Composable
 internal fun StatTile(label: String, value: String, accent: androidx.compose.ui.graphics.Color, modifier: Modifier, compact: Boolean = false) {
-    Card(
+    GlassCard(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large,
@@ -983,7 +983,7 @@ private fun GoldPassBanner(tag: String?, now: Long) {
     else null
     if (target == null) return
 
-    Card(
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
         shape = MaterialTheme.shapes.large,
@@ -1070,7 +1070,7 @@ private fun ConnectBanner(onOpenSettings: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var hidden by remember { mutableStateOf(com.killersparrow1.clashtrackers.online.OnlineKeyStore.hasKey(context) || com.killersparrow1.clashtrackers.online.OnlineKeyStore.bannerDismissed(context)) }
     if (hidden || com.killersparrow1.clashtrackers.online.OnlineData.on) return
-    Card(
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         shape = MaterialTheme.shapes.large,

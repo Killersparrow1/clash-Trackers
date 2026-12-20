@@ -92,7 +92,7 @@ fun CheckInDialog(question: Question, onAnswer: (Int) -> Unit) {
                 Text(question.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(24.dp))
                 answers.forEach { a ->
-                    Card(
+                    GlassCard(
                         onClick = { onAnswer(a.score) },
                         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),

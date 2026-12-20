@@ -41,7 +41,7 @@ fun HelpDialog(onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.help_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Card(
+                GlassCard(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                     shape = MaterialTheme.shapes.large,
                 ) {

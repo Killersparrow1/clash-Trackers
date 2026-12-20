@@ -57,7 +57,7 @@ internal fun WarCard(war: CurrentWarResponse, now: Long) {
     // Tap to open every attack and defence of this war (nothing has happened yet during preparation).
     val canOpen = war.state != "preparation"
     var open by rememberSaveable { mutableStateOf(false) }
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth().wiggleOnTap().then(if (canOpen) Modifier.clickable { open = !open } else Modifier),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge,
@@ -147,7 +147,7 @@ private fun Side(c: WarClan?, modifier: Modifier) {
 /** Shown instead of the war when the player is not in a clan. */
 @Composable
 internal fun JoinClanCard() {
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge,
@@ -168,7 +168,7 @@ internal fun GoldPassCard(official: GoldPassResponse?, fallbackEnd: Long?, now: 
     val start = CocApi.parseTime(official?.startTime)
     val end = CocApi.parseTime(official?.endTime) ?: fallbackEnd ?: return
     if (end <= now) return
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge,
@@ -202,7 +202,7 @@ internal fun WarPerformanceCard(war: CurrentWarResponse, playerTag: String?) {
     val allowed = war.attacksPerMember.takeIf { it > 0 } ?: if (war.cwl) 1 else 2
     val attacks = member.attacks.orEmpty()
     val left = (allowed - attacks.size).coerceAtLeast(0)
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(
             containerColor = if (left > 0 && war.state == "inWar") MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,

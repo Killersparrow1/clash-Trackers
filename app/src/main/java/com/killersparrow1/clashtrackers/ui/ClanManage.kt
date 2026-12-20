@@ -184,7 +184,7 @@ private fun ManagePage(view: ManageView, now: Long) {
 
 @Composable
 private fun ManageError() {
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
         shape = MaterialTheme.shapes.extraLarge,
@@ -241,7 +241,7 @@ private fun MemberRow(m: ClanMember, averageDonations: Double, sort: RosterSort)
         m.donations >= averageDonations -> Color(0xFF2E9E4F)
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.large,
@@ -271,7 +271,7 @@ private fun WarSummary(log: List<WarLogEntry>) {
     val decided = log.filter { it.result == "win" || it.result == "lose" || it.result == "tie" }
     val wins = decided.count { it.result == "win" }
     val rate = if (decided.isEmpty()) 0 else wins * 100 / decided.size
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge,
@@ -294,7 +294,7 @@ private fun LogEntryRow(e: WarLogEntry) {
     val result = when (e.result) { "win" -> R.string.clan_result_win; "lose" -> R.string.clan_result_loss; "tie" -> R.string.clan_result_tie; else -> R.string.clan_result_cwl }
     val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
     val date = CocApi.parseTime(e.endTime)?.let { format.format(Instant.ofEpochSecond(it).atZone(ZoneId.systemDefault())) }
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.large,

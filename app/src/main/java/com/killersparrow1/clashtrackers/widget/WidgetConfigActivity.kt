@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
+import com.killersparrow1.clashtrackers.ui.GlassCard
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -135,7 +136,7 @@ private fun WidgetConfigScreen(appWidgetId: Int, onSave: (String, String, String
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
                 items(accounts) { acct ->
-                    Card(
+                    GlassCard(
                         modifier = Modifier.fillMaxWidth().clickable { selectedTag = acct.tag },
                         colors = CardDefaults.cardColors(
                             containerColor = if (acct.tag == selectedTag) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow

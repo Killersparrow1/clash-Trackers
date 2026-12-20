@@ -67,7 +67,7 @@ fun BoostEventSection(
     var showClockTowerDialog by rememberSaveable { mutableStateOf(false) }
     var showEventConfigDialog by rememberSaveable { mutableStateOf<EventModifier?>(null) }
 
-    Card(
+    GlassCard(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.extraLarge,
@@ -101,7 +101,7 @@ fun BoostEventSection(
             if (activeEvents.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     activeEvents.forEach { event ->
-                        Card(
+                        GlassCard(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
                             shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth(),
@@ -191,7 +191,7 @@ fun BoostEventSection(
 private fun ActiveBoostItem(mod: BoostModifier, now: Long, onCancel: () -> Unit) {
     val leftSec = (mod.endTimestamp - now).coerceAtLeast(0)
     val savedSec = mod.timeSavedSec()
-    Card(
+    GlassCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),

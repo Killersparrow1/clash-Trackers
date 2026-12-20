@@ -31,7 +31,7 @@ import java.util.Locale
 @Composable
 internal fun ClanCard(clan: ClanResponse, log: List<WarLogEntry>, logPrivate: Boolean) {
     val badge = rememberRemoteImage(clan.badgeUrls?.small ?: clan.badgeUrls?.medium)
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge,
@@ -102,7 +102,7 @@ internal fun RaidCard(raid: RaidSeason, now: Long) {
     val ongoing = raid.state == "ongoing" && end != null && end > now
     val used = raid.members.sumOf { it.attacks }
     val limit = raid.members.sumOf { it.attackLimit + it.bonusAttackLimit }
-    Card(
+    GlassCard(
         Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge,

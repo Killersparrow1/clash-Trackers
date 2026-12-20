@@ -121,7 +121,7 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
         val q = query.trim()
         if (q.isNotEmpty()) {
             val found = road.items.filter { it.name?.contains(q, ignoreCase = true) == true }
-            Card(
+            GlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 shape = MaterialTheme.shapes.large,
@@ -272,7 +272,7 @@ private fun CategoryCard(
             ownOpen = !open
         }
     }
-    Card(
+    GlassCard(
         modifier = Modifier.fillMaxWidth().wiggleOnTap(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large,
