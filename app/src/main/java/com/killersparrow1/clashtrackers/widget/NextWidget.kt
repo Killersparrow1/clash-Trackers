@@ -343,7 +343,7 @@ object NextWidgetUpdater {
         val heightDp = AppWidgetManager.getInstance(app).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
         // In a stack each card is one account and fills the widget; in a list the rows share the height.
         // The stack's card fills the widget minus its padding and the row of dots.
-        val rowDp = if (stack) (if (heightDp > 0) (heightDp - 12f - (if (heightDp >= STACK_DOTS_MIN_DP) 12f else 0f)).coerceIn(STACK_CARD_MIN_DP, STACK_CARD_MAX_DP) else 56f)
+        val rowDp = if (stack) (if (heightDp > 0) (heightDp - 12f - (if (heightDp >= STACK_DOTS_MIN_DP) 9f else 0f)).coerceIn(STACK_CARD_MIN_DP, STACK_CARD_MAX_DP) else 56f)
         else if (heightDp > 0) ((heightDp - (if (minimal) 28f else 20f)) / entries.size).coerceIn(MULTI_ROW_DP, MULTI_ROW_MAX_DP) else MULTI_ROW_DP
         val rows = entries.map { (name, m, row) ->
             if (minimal) multiRowMinimal(app, name, m, row, rowDp, stack) else multiRow(app, renderer.palette(m.widgetTheme), name, m, row, rowDp, stack)

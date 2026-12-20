@@ -52,7 +52,7 @@
         <FrameLayout
             android:id="@+id/dots_row"
             android:layout_width="match_parent"
-            android:layout_height="12dp">
+            android:layout_height="9dp">
             <LinearLayout
                 android:id="@+id/dots"
                 android:layout_width="match_parent"
