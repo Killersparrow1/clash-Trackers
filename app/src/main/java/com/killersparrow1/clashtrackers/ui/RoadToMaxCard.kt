@@ -516,7 +516,7 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
     val picture = remember(item.id) {
         WidgetIcons.get(context).bitmapForLevel(item.id, item.lowest.coerceAtLeast(1), with(density) { 72.dp.roundToPx() })?.asImageBitmap()
     }
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    GlassSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (picture != null) Image(picture, contentDescription = null, modifier = Modifier.size(72.dp)) else Spacer(Modifier.size(72.dp))

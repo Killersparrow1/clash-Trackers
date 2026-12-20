@@ -120,7 +120,7 @@ fun PermissionPrompt(enabled: Boolean = true) {
         later = true
     }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = { close() },
         title = { Text(stringResource(R.string.perm_title)) },
         text = {

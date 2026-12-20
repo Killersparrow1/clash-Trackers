@@ -377,7 +377,7 @@ internal fun AccountSwitcherBar(
     }
 
     if (sheetOpen) {
-        ModalBottomSheet(onDismissRequest = { sheetOpen = false }) {
+        GlassSheet(onDismissRequest = { sheetOpen = false }) {
             Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.accounts_title), style = MaterialTheme.typography.headlineSmall)
@@ -443,7 +443,7 @@ internal fun AccountSwitcherBar(
 
     if (pickerOpen && selectedAccount != null) {
         val choices = remember { AccountAvatar.choices(context) }
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { pickerOpen = false },
             title = { Text(stringResource(R.string.account_choose_picture)) },
             text = {
@@ -508,7 +508,7 @@ internal fun AccountSwitcherBar(
     }
 
     if (showDeleteConfirm && selectedAccount != null) {
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(stringResource(R.string.delete_account_title, selectedAccount.tag)) },
             text = { Text(stringResource(R.string.delete_account_text)) },
@@ -1024,7 +1024,7 @@ private fun GoldPassBanner(tag: String?, now: Long) {
 private fun ThemePickerDialog(townHall: Int?, current: String?, themes: List<String>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.th_theme_title)) },
         text = {

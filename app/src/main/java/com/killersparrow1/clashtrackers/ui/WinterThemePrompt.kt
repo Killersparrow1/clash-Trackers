@@ -97,7 +97,7 @@ fun WinterThemePrompt(
         }
     }
 
-    ModalBottomSheet(
+    GlassSheet(
         onDismissRequest = { close(false) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {

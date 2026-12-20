@@ -36,7 +36,7 @@ fun HelpDialog(onDismiss: () -> Unit) {
         onDispose { player.value?.stopPlayback() }
     }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.help_title)) },
         text = {

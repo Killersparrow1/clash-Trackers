@@ -51,7 +51,7 @@ fun GoldPassDialog(
     var builder by remember { mutableStateOf(initial.builder) }
     var research by remember { mutableStateOf(initial.research) }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onLater,
         title = { Text(stringResource(R.string.gold_pass_title)) },
         text = {

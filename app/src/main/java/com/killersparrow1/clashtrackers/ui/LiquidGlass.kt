@@ -253,3 +253,93 @@ private fun cornerOf(shape: Shape): Dp {
     }
     return with(density) { probe.toDp() }
 }
+
+// ---- sheets and dialogs: separate windows, so they blur the screen behind them (Android 12+ when the phone allows it) ----
+
+private fun glassOn() = GlassSetting.enabled && GlassSetting.supported
+
+/** Asks Android to blur what is behind this sheet or dialog window. Emits nothing; call it inside the window's content. */
+@Composable
+internal fun GlassWindowBlur() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    val on = glassOn()
+    val radius = with(LocalDensity.current) { (GlassSetting.blurDp(GlassSetting.strength) * 0.9f).dp.toPx() }.toInt()
+    androidx.compose.runtime.SideEffect {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@SideEffect
+        val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window ?: return@SideEffect
+        if (on) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window.attributes = window.attributes.also { it.blurBehindRadius = radius }
+        } else {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+        }
+    }
+}
+
+/** How see-through a sheet or dialog is: the glass look's tint, a little firmer than a pane because text sits on it. */
+@Composable
+private fun windowGlassColor(base: Color): Color {
+    val a = (1f - (1f - GlassSetting.tintAlpha(GlassSetting.strength)) * 0.55f).coerceIn(0.55f, 0.95f)
+    return base.copy(alpha = a * (if (GlassSetting.style == GlassStyle.LIQUID) 0.88f else 1f))
+}
+
+/** Light on the edge of a glass window: a sheen from the top and a hairline lit from the top left. */
+private fun Modifier.windowRim(radius: Dp, topOnly: Boolean): Modifier = drawBehind {
+    val w = size.width
+    val h = size.height
+    val r = radius.toPx()
+    val path = Path().apply {
+        addRoundRect(RoundRect(0f, 0f, w, h, CornerRadius(r), CornerRadius(r), if (topOnly) CornerRadius.Zero else CornerRadius(r), if (topOnly) CornerRadius.Zero else CornerRadius(r)))
+    }
+    clipPath(path) { drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent), endY = h * 0.45f)) }
+    drawPath(path, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.5f), Color.White.copy(alpha = 0.08f)), Offset.Zero, Offset(w, h)), style = Stroke(1.dp.toPx()))
+}
+
+/** Drop-in for ModalBottomSheet; unchanged while the glass look is off. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun GlassSheet(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    sheetState: androidx.compose.material3.SheetState = androidx.compose.material3.rememberModalBottomSheetState(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val on = glassOn()
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        sheetState = sheetState,
+        containerColor = if (on) windowGlassColor(MaterialTheme.colorScheme.surfaceContainerLow) else androidx.compose.material3.BottomSheetDefaults.ContainerColor,
+        tonalElevation = if (on) 0.dp else androidx.compose.material3.BottomSheetDefaults.Elevation,
+    ) {
+        if (on) {
+            GlassWindowBlur()
+            androidx.compose.foundation.layout.Column(Modifier.windowRim(28.dp, topOnly = true)) { content() }
+        } else content()
+    }
+}
+
+/** Drop-in for AlertDialog; unchanged while the glass look is off. */
+@Composable
+fun GlassDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: (@Composable () -> Unit)? = null,
+    title: (@Composable () -> Unit)? = null,
+    text: (@Composable () -> Unit)? = null,
+    shape: Shape = androidx.compose.material3.AlertDialogDefaults.shape,
+) {
+    val on = glassOn()
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = confirmButton,
+        modifier = if (on) modifier.windowRim(28.dp, topOnly = false) else modifier,
+        dismissButton = dismissButton,
+        title = title,
+        text = if (on) ({ GlassWindowBlur(); text?.invoke() }) else text,
+        shape = shape,
+        containerColor = if (on) windowGlassColor(MaterialTheme.colorScheme.surfaceContainerHigh) else androidx.compose.material3.AlertDialogDefaults.containerColor,
+        tonalElevation = if (on) 0.dp else androidx.compose.material3.AlertDialogDefaults.TonalElevation,
+    )
+}

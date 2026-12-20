@@ -91,7 +91,7 @@ private fun WhatsNewSheet(notes: WhatsNew.Notes, onDismiss: () -> Unit) {
     val blocks = remember(notes.body) { runCatching { MiniMarkdown.parse(notes.body) }.getOrDefault(emptyList()) }
     val long = notes.body.length > 260 || blocks.size > 5
     val maxExpanded = (LocalConfiguration.current.screenHeightDp * 0.6f).dp
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    GlassSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.whats_new_title), style = MaterialTheme.typography.titleLarge)
             Text(

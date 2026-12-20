@@ -140,7 +140,7 @@ internal fun CommunityPrompt(blocked: Boolean, test: Boolean, onTestDone: () -> 
         open = false
         if (fromTest) { fromTest = false; onTestDone() }
     }
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.community_title)) },
         text = {

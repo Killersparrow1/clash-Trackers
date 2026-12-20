@@ -514,7 +514,7 @@ fun SettingsSection(
         }
     }
     if (confirmReset) {
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text(stringResource(R.string.settings_reset_title)) },
             text = { Text(stringResource(R.string.settings_reset_text)) },
@@ -669,7 +669,7 @@ private fun LanguageSetting() {
     val currentLabel = options.firstOrNull { LanguageManager.isSelected(context, it.first) }?.second ?: systemLabel
     SettingRow(stringResource(R.string.language_row), currentLabel, stringResource(R.string.language_desc)) { open = true }
     if (open) {
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { open = false },
             title = { Text(stringResource(R.string.settings_language)) },
             text = {

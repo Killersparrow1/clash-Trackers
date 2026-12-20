@@ -74,7 +74,7 @@ fun CrashSection() {
         }
     }
     if (confirmTest) {
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { confirmTest = false },
             title = { Text("Test the crash screen?") },
             text = { Text("This intentionally closes the app and replaces the saved crash report with a test report.") },

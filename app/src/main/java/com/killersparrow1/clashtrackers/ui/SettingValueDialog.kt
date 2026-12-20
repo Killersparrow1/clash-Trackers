@@ -35,7 +35,7 @@ fun SettingValueDialog(
 ) {
     var text by rememberSaveable { mutableStateOf(initialValue.toString()) }
     val value = settingValue(text, range)
-    AlertDialog(
+    GlassDialog(
         modifier = Modifier.imePadding(),
         onDismissRequest = onDismiss,
         title = { Text(title) },

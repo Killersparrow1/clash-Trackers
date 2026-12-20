@@ -223,7 +223,7 @@ private fun ClockTowerDialog(
 ) {
     var level by remember { mutableIntStateOf(currentLevel) }
     val durationMin = (ClockTowerData.durationSecForLevel(level) / 60).toInt()
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ct_dialog_title)) },
         text = {
@@ -259,7 +259,7 @@ private fun EventConfigDialog(
     var enabled by remember { mutableStateOf(event.enabled) }
     var reductionPercent by remember { mutableStateOf(event.timeReductionPercent) }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(event.name) },
         text = {
