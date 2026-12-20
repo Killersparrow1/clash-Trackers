@@ -6,10 +6,6 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
-### Added
-
-- **Widgets:** with the Clash Companion service switched on, the Frosted and Liquid glass widgets find where they sit on the home screen by themselves, so the glass follows the wallpaper behind them without placing anything by hand. The service reads only the on-screen box of widgets, never text. Placing a widget by hand still works and wins until you choose to find it automatically again.
-
 ## [4.4.0] - 2026-12-20
 
 Everything since 4.2.0, including what 4.3.0 and 4.3.1 shipped.

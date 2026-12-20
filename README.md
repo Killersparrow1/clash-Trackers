@@ -160,7 +160,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 ### Clash Companion (optional)
 - **In-game import button**: while Clash of Clans is open, a small golden button offers a one-tap import of the village you copied (**Settings > Data Export > Copy**). It is a normal import, so the main app never opens. Tap to import, drag to move it (the spot is remembered), double-tap to hide it until you reopen the game. A green or red mark shows the result.
 - A matching **Paste JSON** notification action is shown while the game is open.
-- It needs the **Clash Companion accessibility service** (switch it on from the permission popup or **Settings > Import assistant**). The service learns which app is in front and, for the Frosted and Liquid glass widget themes, where your widgets sit on the home screen (only the on-screen box of each widget, never text or what is inside an app). Nothing is sent anywhere. Android cannot tell the home village from a battle, so the button also shows in battles; double-tap to get rid of it. Sideloaded installs on Android 13+ may first need **App info > ⋮ > Allow restricted settings**.
+- It needs the **Clash Companion accessibility service** (switch it on from the permission popup or **Settings > Import assistant**). The service only receives "which app is in front" events: it cannot read the screen, and nothing is sent anywhere. Android cannot tell the home village from a battle, so the button also shows in battles; double-tap to get rid of it. Sideloaded installs on Android 13+ may first need **App info > ⋮ > Allow restricted settings**.
 
 ### Shizuku auto-import (optional)
 - With [Shizuku](https://shizuku.rikka.app/) running (wireless debugging, no root), tapping **Copy** in Clash of Clans imports your village by itself. Turn it on in **Settings > Shizuku auto-import**.
@@ -405,7 +405,7 @@ Report the issue on [GitHub Issues](https://github.com/Killersparrow1/clash-Trac
 | `RECEIVE_BOOT_COMPLETED` | Reschedules alarms after a reboot. |
 | `REQUEST_INSTALL_PACKAGES` | Hands a downloaded update to Android's installer. |
 | Shizuku permission (granted in the Shizuku app, not a manifest permission) | Optional auto-import only: lets a small helper read the clipboard while Clash of Clans is open. |
-| Accessibility service (user-enabled, not a manifest permission) | Clash Companion only: learns when Clash of Clans is in front and, for the glass widget themes, where widgets sit on the home screen (widget boxes only). It never reads text or screen content inside apps. |
+| Accessibility service (user-enabled, not a manifest permission) | Clash Companion only: learns when Clash of Clans is in front. Window-change events only; it never reads screen content. |
 
 ---
 

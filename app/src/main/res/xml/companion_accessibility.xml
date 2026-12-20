@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Window changes, plus the home screen's layout so glass widgets can find where they sit. Only widget boxes are read; no text, no gestures. -->
+<!-- Only window-change events; no screen content, no gestures. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
+    android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault"
-    android:canRetrieveWindowContent="true"
+    android:canRetrieveWindowContent="false"
     android:description="@string/companion_service_desc"
-    android:notificationTimeout="300" />
+    android:notificationTimeout="100" />

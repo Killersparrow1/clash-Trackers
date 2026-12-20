@@ -66,29 +66,12 @@ class CompanionService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            glassEvent(event)
-            return
-        }
-        glassEvent(event)
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val next = CompanionLogic.next(event.packageName?.toString(), session.active, packageName, keyboards(), event.className?.toString())
         if (next == session.active) return
         if (next) session.onGameEntered(now()) else session.onGameLeft(now())
         apply()
     }
-
-    /** Home screen changed (page swipe, widget moved or resized): look again, once things settle, where the glass widgets sit. */
-    private fun glassEvent(event: AccessibilityEvent) {
-        if (!com.killersparrow1.clashtrackers.widget.WidgetGlass.inUse(this)) return
-        val pkg = event.packageName?.toString() ?: return
-        if (pkg !in homes) homes = GlassLocator.homePackages(this)
-        if (pkg !in homes) return
-        handler.removeCallbacks(glassScan)
-        handler.postDelayed(glassScan, 700)
-    }
-
-    private var homes: Set<String> = emptySet()
-    private val glassScan = Runnable { runCatching { GlassLocator.scan(this) } }
 
     private fun keyboards(): Set<String> = runCatching {
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).enabledInputMethodList.map { it.packageName }.toSet()
