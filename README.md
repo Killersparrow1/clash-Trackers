@@ -36,8 +36,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 
 ## Screenshots
 <p align="center">
-  <img src="docs/screenshots/screenshots.png" alt="Timers screen - Screenshots" width="900">
-  <img src="docs/screenshots/screenshots1.png" alt="Timers screen - Screenshots" width="900">
+  <img src="docs/screenshots/slideshow.gif" alt="Clash Trackers screenshots: Timers, Progress, Clash and Settings" width="900">
 </p>
 
 ---
