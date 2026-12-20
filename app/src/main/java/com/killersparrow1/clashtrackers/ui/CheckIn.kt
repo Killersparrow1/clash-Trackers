@@ -80,7 +80,8 @@ fun CheckInDialog(question: Question, onAnswer: (Int) -> Unit) {
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false),
     ) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        GlassWindowBlur()
+        Surface(Modifier.fillMaxSize(), color = windowGlassColor(MaterialTheme.colorScheme.background)) {
             val answers = remember(question.id) { question.answers.shuffled() }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),

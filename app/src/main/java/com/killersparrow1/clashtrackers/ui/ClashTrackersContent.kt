@@ -387,7 +387,12 @@ fun ClashTrackersContent(
                             }
                         }
                     }
-                })
+                }, colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                    containerColor = if (glassAll) androidx.compose.ui.graphics.Color.Transparent else scheme.surface,
+                ), modifier = if (glassAll) Modifier.glassPane(
+                    ambientLayer, androidx.compose.ui.graphics.rememberGraphicsLayer(), GlassSetting.strength,
+                    radius = 0.dp, blur = false, allowLens = false, tint = scheme.surface,
+                ) else Modifier)
             },
             bottomBar = {
                 if (!wide && !floatingOn) {

@@ -143,11 +143,12 @@ internal fun Modifier.glassPane(
     level: Int,
     radius: Dp? = null,
     blur: Boolean = true,
+    allowLens: Boolean = true,
     tint: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ): Modifier {
     val density = LocalDensity.current
     val dark = MaterialTheme.colorScheme.background.luminanceIsLow()
-    val liquid = GlassSetting.style == GlassStyle.LIQUID && Build.VERSION.SDK_INT >= 33
+    val liquid = allowLens && GlassSetting.style == GlassStyle.LIQUID && Build.VERSION.SDK_INT >= 33
     val blurPx = if (blur) with(density) { GlassSetting.blurDp(level).dp.toPx() } else 0f
     val tintAlpha = GlassSetting.tintAlpha(level) * (if (liquid) 0.55f else 1f)
     val shader = remember { if (Build.VERSION.SDK_INT >= 33) runCatching { RuntimeShader(LENS_AGSL) }.getOrNull() else null }
@@ -278,7 +279,8 @@ internal fun GlassWindowBlur() {
 
 /** How see-through a sheet or dialog is: the glass look's tint, a little firmer than a pane because text sits on it. */
 @Composable
-private fun windowGlassColor(base: Color): Color {
+internal fun windowGlassColor(base: Color): Color {
+    if (!glassOn()) return base
     val a = (1f - (1f - GlassSetting.tintAlpha(GlassSetting.strength)) * 0.55f).coerceIn(0.55f, 0.95f)
     return base.copy(alpha = a * (if (GlassSetting.style == GlassStyle.LIQUID) 0.88f else 1f))
 }

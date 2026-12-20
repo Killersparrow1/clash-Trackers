@@ -66,7 +66,7 @@ internal fun TryFirstSheet(onReport: () -> Unit, onDismiss: () -> Unit) {
 /** One quick check: a title and a short line on the left, an optional button that opens the right settings page on the right. */
 @Composable
 private fun CheckRow(title: Int, text: Int, button: Int? = null, onClick: () -> Unit = {}) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+    GlassCard(shape = RoundedCornerShape(20.dp), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(title), style = MaterialTheme.typography.titleSmall)

@@ -110,7 +110,7 @@ private fun SetupCard(
     body: String,
     control: @Composable () -> Unit,
 ) {
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+    GlassCard(shape = RoundedCornerShape(28.dp), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
                 Box(Modifier.size(52.dp).clip(ScallopShape()).background(badge), contentAlignment = Alignment.Center) {
@@ -163,7 +163,8 @@ fun QuickSetup(onDone: () -> Unit) {
         onDismissRequest = {},
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = false, dismissOnClickOutside = false),
     ) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        GlassWindowBlur()
+        Surface(Modifier.fillMaxSize(), color = windowGlassColor(MaterialTheme.colorScheme.surface)) {
             Column(Modifier.systemBarsPadding().padding(horizontal = 20.dp)) {
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 24.dp, bottom = 16.dp),

@@ -2,6 +2,7 @@
 
 package com.killersparrow1.clashtrackers.ui
 
+import androidx.compose.material3.CardDefaults
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -181,7 +182,7 @@ internal fun PlayerProfileCard(selectedTag: String?) {
 /** A tile whose icon is a picture loaded from the web; [fallback] (a drawable) stands in until it arrives or if it is missing. */
 @Composable
 internal fun PictureTile(picture: androidx.compose.ui.graphics.ImageBitmap?, fallback: Int?, label: String, value: String, modifier: Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+    GlassCard(modifier, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (picture != null) Image(picture, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -195,7 +196,7 @@ internal fun PictureTile(picture: androidx.compose.ui.graphics.ImageBitmap?, fal
 
 @Composable
 internal fun Tile(icon: Int, label: String, value: String, modifier: Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+    GlassCard(modifier, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
