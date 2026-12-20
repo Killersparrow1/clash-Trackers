@@ -35,9 +35,30 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 ---
 
 ## Screenshots
-<p align="center">
-  <img src="docs/screenshots/slideshow.gif" alt="Clash Trackers screenshots: Timers, Progress, Clash and Settings" width="900">
-</p>
+<p align="center"><sub>Swipe or scroll sideways to see more.</sub></p>
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/scroll_01.png" width="200" alt="Clash Trackers screenshot 1"></td>
+    <td><img src="docs/screenshots/scroll_02.png" width="200" alt="Clash Trackers screenshot 2"></td>
+    <td><img src="docs/screenshots/scroll_03.png" width="200" alt="Clash Trackers screenshot 3"></td>
+    <td><img src="docs/screenshots/scroll_04.png" width="200" alt="Clash Trackers screenshot 4"></td>
+    <td><img src="docs/screenshots/scroll_05.png" width="200" alt="Clash Trackers screenshot 5"></td>
+    <td><img src="docs/screenshots/scroll_06.png" width="200" alt="Clash Trackers screenshot 6"></td>
+    <td><img src="docs/screenshots/scroll_07.png" width="200" alt="Clash Trackers screenshot 7"></td>
+    <td><img src="docs/screenshots/scroll_08.png" width="200" alt="Clash Trackers screenshot 8"></td>
+    <td><img src="docs/screenshots/scroll_09.png" width="200" alt="Clash Trackers screenshot 9"></td>
+    <td><img src="docs/screenshots/scroll_10.png" width="200" alt="Clash Trackers screenshot 10"></td>
+    <td><img src="docs/screenshots/scroll_11.png" width="200" alt="Clash Trackers screenshot 11"></td>
+    <td><img src="docs/screenshots/scroll_12.png" width="200" alt="Clash Trackers screenshot 12"></td>
+    <td><img src="docs/screenshots/scroll_13.png" width="200" alt="Clash Trackers screenshot 13"></td>
+    <td><img src="docs/screenshots/scroll_14.png" width="200" alt="Clash Trackers screenshot 14"></td>
+    <td><img src="docs/screenshots/scroll_15.png" width="200" alt="Clash Trackers screenshot 15"></td>
+    <td><img src="docs/screenshots/scroll_16.png" width="200" alt="Clash Trackers screenshot 16"></td>
+    <td><img src="docs/screenshots/scroll_17.png" width="200" alt="Clash Trackers screenshot 17"></td>
+    <td><img src="docs/screenshots/scroll_18.png" width="200" alt="Clash Trackers screenshot 18"></td>
+  </tr>
+</table>
 
 ---
 ## In Game Village Import
