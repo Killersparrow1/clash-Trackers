@@ -70,7 +70,7 @@ object WidgetGlass {
 
     fun forget(c: Context, id: Int) {
         mark(c, id, false)
-        prefs(c).edit().remove("x_$id").remove("y_$id").apply()
+        prefs(c).edit().remove("x_$id").remove("y_$id").remove("wx_$id").remove("wy_$id").apply()
     }
 
     // ---- wallpaper ----
@@ -117,8 +117,29 @@ object WidgetGlass {
     }
 
     fun setPlace(c: Context, id: Int, x: Float, y: Float) {
-        prefs(c).edit().putFloat("x_$id", x.coerceIn(0f, 1f)).putFloat("y_$id", y.coerceIn(0f, 1f)).apply()
+        prefs(c).edit().putFloat("x_$id", x.coerceIn(0f, 1f)).putFloat("y_$id", y.coerceIn(0f, 1f)).remove("wx_$id").remove("wy_$id").apply()
         cache.evictAll()
+    }
+
+    /**
+     * For a wallpaper bigger than the screen (a scrolling or square one): where the widget's region starts, as fractions of
+     * the whole wallpaper picture. Chosen in the picker; wins over the screen based place.
+     */
+    fun placeWall(c: Context, id: Int): Pair<Float, Float>? {
+        val p = prefs(c)
+        return if (p.contains("wx_$id")) p.getFloat("wx_$id", 0f) to p.getFloat("wy_$id", 0f) else null
+    }
+
+    fun setPlaceWall(c: Context, id: Int, x: Float, y: Float) {
+        prefs(c).edit().putFloat("wx_$id", x.coerceIn(0f, 1f)).putFloat("wy_$id", y.coerceIn(0f, 1f)).apply()
+        cache.evictAll()
+    }
+
+    /** True when the wallpaper picture extends past the screen once it covers it, so the whole picture is worth showing in the picker. */
+    fun isWide(c: Context, w: Int, h: Int): Boolean {
+        val dm = c.resources.displayMetrics
+        val s = max(dm.widthPixels.toFloat() / w, dm.heightPixels.toFloat() / h)
+        return w * s > dm.widthPixels * 1.08f || h * s > dm.heightPixels * 1.08f
     }
 
     /** Widget size in dp for the current orientation, from the options the launcher reports. */
@@ -135,7 +156,7 @@ object WidgetGlass {
 
     /** Changes whenever the glass picture would: goes into the Road widget's "nothing changed" check. */
     fun stamp(c: Context, id: Int, theme: String): Int =
-        if (theme == GLASS_FROST || theme == GLASS_LIQUID) java.util.Objects.hash(revision(c), hasAccess(c), place(c, id), sizeDp(c, id), night(c)) else 0
+        if (theme == GLASS_FROST || theme == GLASS_LIQUID) java.util.Objects.hash(revision(c), hasAccess(c), place(c, id), placeWall(c, id), sizeDp(c, id), night(c)) else 0
 
     // ---- the panel ----
 
@@ -174,7 +195,7 @@ object WidgetGlass {
         val night = night(c)
         val wp = wallpaper(c)
         val at = place(c, id)
-        val key = "$id|$wDp|$hDp|$style|$night|${wp != null}|${revision(c)}|${at?.first}|${at?.second}"
+        val key = "$id|$wDp|$hDp|$style|$night|${wp != null}|${revision(c)}|${at?.first}|${at?.second}|${placeWall(c, id)}"
         cache.get(key)?.let { return it to (wp != null) }
         val wPx = (wDp * density).toInt().coerceAtLeast(8)
         val hPx = (hDp * density).toInt().coerceAtLeast(8)
@@ -204,6 +225,16 @@ object WidgetGlass {
         val s = max(sW / wp.width, sH / wp.height)
         val offX = (wp.width * s - sW) / 2f
         val offY = (wp.height * s - sH) / 2f
+        val wall = placeWall(c, id)
+        if (wall != null) {
+            // Chosen on the whole picture: the region starts at that fraction of it and is as big as the widget is on screen.
+            val l = (wall.first * wp.width).toInt().coerceIn(0, wp.width - 2)
+            val t = (wall.second * wp.height).toInt().coerceIn(0, wp.height - 2)
+            val r2 = Rect(l, t, (l + spec.widthPx / s).toInt().coerceIn(l + 2, wp.width), (t + spec.heightPx / s).toInt().coerceIn(t + 2, wp.height))
+            val o = Bitmap.createBitmap(spec.outW, spec.outH, Bitmap.Config.ARGB_8888)
+            Canvas(o).drawBitmap(wp, r2, Rect(0, 0, spec.outW, spec.outH), Paint(Paint.FILTER_BITMAP_FLAG))
+            return o
+        }
         val left = (at?.first ?: ((1f - spec.widthPx / sW) / 2f)) * sW
         val top = (at?.second ?: ((1f - spec.heightPx / sH) / 2f)) * sH
         val src = RectF((left + offX) / s, (top + offY) / s, (left + spec.widthPx + offX) / s, (top + spec.heightPx + offY) / s)

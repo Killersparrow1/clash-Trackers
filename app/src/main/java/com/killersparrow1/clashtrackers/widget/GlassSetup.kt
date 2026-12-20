@@ -159,6 +159,13 @@ private fun GlassPlaceDialog(appWidgetId: Int, onClose: () -> Unit) {
     val wallpaper by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null) {
         value = withContext(Dispatchers.IO) { WidgetGlass.wallpaper(context)?.asImageBitmap() }
     }
+    // A wallpaper bigger than the screen (square, scrolling): the whole picture is shown so any part of it can be chosen.
+    val wp = wallpaper
+    val wide = wp != null && WidgetGlass.isWide(context, wp.width, wp.height)
+    val cover = if (wp != null) maxOf(sW / wp.width, sH / wp.height) else 1f
+    val bw = if (wp != null) (wDp * dm.density / (wp.width * cover)).coerceIn(0.03f, 1f) else 0.3f
+    val bh = if (wp != null) (hDp * dm.density / (wp.height * cover)).coerceIn(0.03f, 1f) else 0.3f
+    var wall by remember { mutableStateOf(WidgetGlass.placeWall(context, appWidgetId)) }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.glass_place_title)) },
@@ -166,6 +173,36 @@ private fun GlassPlaceDialog(appWidgetId: Int, onClose: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.glass_place_hint), style = MaterialTheme.typography.bodySmall)
                 val density = LocalDensity.current
+                if (wide && wp != null) {
+                    val ratio = wp.width.toFloat() / wp.height
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                        val boxH = 380.dp
+                        val boxW = minOf(maxWidth, boxH * ratio)
+                        val pxW = with(density) { boxW.toPx() }
+                        val pxH = pxW / ratio
+                        val pos = wall ?: (((1f - bw) / 2f) to ((1f - bh) / 2f))
+                        Box(
+                            Modifier.size(boxW, boxW / ratio).clip(RoundedCornerShape(12.dp)).background(Color.DarkGray)
+                                .pointerInput(Unit) {
+                                    detectDragGestures { change, drag ->
+                                        change.consume()
+                                        val cur = wall ?: (((1f - bw) / 2f) to ((1f - bh) / 2f))
+                                        wall = (cur.first + drag.x / pxW).coerceIn(0f, 1f - bw) to (cur.second + drag.y / pxH).coerceIn(0f, 1f - bh)
+                                    }
+                                },
+                        ) {
+                            Image(wp, contentDescription = null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+                            Box(
+                                Modifier
+                                    .offset { IntOffset((pos.first * pxW).roundToInt(), (pos.second * pxH).roundToInt()) }
+                                    .size(with(density) { (bw * pxW).toDp() }, with(density) { (bh * pxH).toDp() })
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(Color.White.copy(alpha = 0.22f))
+                                    .border(2.dp, Color.White, RoundedCornerShape(6.dp)),
+                            )
+                        }
+                    }
+                } else
                 androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
                     val boxH = 380.dp
                     val boxW = minOf(maxWidth, boxH * (sW / sH))
@@ -198,7 +235,13 @@ private fun GlassPlaceDialog(appWidgetId: Int, onClose: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = { WidgetGlass.setPlace(context, appWidgetId, fx, fy); onClose() }) { Text(stringResource(R.string.glass_place_done)) }
+            TextButton(onClick = {
+                if (wide) {
+                    val w = wall ?: (((1f - bw) / 2f) to ((1f - bh) / 2f))
+                    WidgetGlass.setPlaceWall(context, appWidgetId, w.first, w.second)
+                } else WidgetGlass.setPlace(context, appWidgetId, fx, fy)
+                onClose()
+            }) { Text(stringResource(R.string.glass_place_done)) }
         },
     )
 }
