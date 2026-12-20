@@ -6,7 +6,9 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
-Changes on `dev` since 4.2.0.
+## [4.4.0] - 2026-12-20
+
+Everything since 4.2.0, including what 4.3.0 and 4.3.1 shipped.
 
 ### Added
 
