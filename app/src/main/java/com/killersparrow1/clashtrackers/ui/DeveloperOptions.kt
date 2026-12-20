@@ -161,6 +161,16 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
 
 
                 GroupLabel("Seasonal")
+                CollapsibleCard("Plain look", "dev_plain") {
+                    var off by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.WinterVillageGate.suppressed(context)) }
+                    SwitchRow("Turn off all seasonal looks", off) { on ->
+                        off = on
+                        com.killersparrow1.clashtrackers.widget.WinterVillageGate.setSuppressed(context, on)
+                        scope.launch { runCatching { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "winter") } }
+                    }
+                    Text("Hides the Winter Village theme, snowfall, tab bar snow, header decorations and the seasonal app icon, whatever the date or the switches below. Applies within a minute or on reopening the app.", style = MaterialTheme.typography.bodySmall)
+                }
+
                 CollapsibleCard("Header decorations", "dev_decor") {
                     var decor by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.SeasonDecorGate.forced(context)) }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -9,7 +9,11 @@ object WinterVillageGate {
     private const val PREFS = "winter_village"
 
     fun active(c: Context, now: ZonedDateTime = ZonedDateTime.now()): Boolean =
-        forced(c) || WinterVillage.inWindow(now)
+        !suppressed(c) && (forced(c) || WinterVillage.inWindow(now))
+
+    /** Developer options only: hide every seasonal look (winter theme, snow, header decorations, seasonal icon) to test the plain app. */
+    fun suppressed(c: Context): Boolean = p(c).getBoolean("debug_off", false)
+    fun setSuppressed(c: Context, on: Boolean) { p(c).edit().putBoolean("debug_off", on).apply() }
 
     /** Developer options only: pretend the window is open, to try the theme outside 20-31 December. */
     fun forced(c: Context): Boolean = p(c).getBoolean("debug_force", false)
