@@ -460,6 +460,8 @@ object WidgetSchedule {
                 val finishAt = row.finishAt!!
                 // The row turns Completed GRACE_SEC before the finish, so the chronometer never reaches zero.
                 add((finishAt - Finish.GRACE_SEC) * 1000)
+                // The row's clock changes its hand every twelfth of the upgrade.
+                ClockSteps.secondsToNext(row.progress, row.remaining)?.let { add(nowMs + it * 1000) }
                 if (liveCountdown) {
                     Countdown.segment(finishAt, nowMs)?.let { add(it.nextEdgeMs) }
                 } else {

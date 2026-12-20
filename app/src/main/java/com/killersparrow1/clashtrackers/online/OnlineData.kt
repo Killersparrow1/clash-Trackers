@@ -212,6 +212,9 @@ object OnlineData {
     }
 
     /** The clan's war: the normal war if one is on, otherwise the Clan War League round, otherwise whatever the servers last said. */
+    /** When the saved war was last fetched (milliseconds), or 0. */
+    fun warSavedAt(c: Context): Long = p(c).getLong("war_at", 0L)
+
     suspend fun refreshWar(c: Context): CocClient.Result.Failed? {
         load(c)
         if (!OnlineKeyStore.enabled(c)) return null

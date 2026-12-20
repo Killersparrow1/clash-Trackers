@@ -45,7 +45,10 @@ import com.killersparrow1.clashtrackers.R
 import com.killersparrow1.clashtrackers.companion.CompanionPrefs
 import com.killersparrow1.clashtrackers.companion.CompanionService
 import com.killersparrow1.clashtrackers.notify.Notifier
+import com.killersparrow1.clashtrackers.widget.WallpaperAccessButtons
+import com.killersparrow1.clashtrackers.widget.rememberWallpaperGrant
 import com.killersparrow1.clashtrackers.widget.WidgetAlarm
+import com.killersparrow1.clashtrackers.widget.WidgetGlass
 
 internal enum class Need(@StringRes val title: Int, @StringRes val why: Int) {
     NOTIFICATIONS(R.string.perm_notifications, R.string.perm_notifications_why),
@@ -54,6 +57,7 @@ internal enum class Need(@StringRes val title: Int, @StringRes val why: Int) {
     UNUSED(R.string.perm_unused, R.string.perm_unused_why),
     ACCESSIBILITY(R.string.perm_accessibility, R.string.perm_accessibility_why),
     INSTALL_APPS(R.string.perm_install, R.string.perm_install_why),
+    WALLPAPER(R.string.perm_wallpaper, R.string.perm_wallpaper_why),
 }
 
 /** What is switched off right now. Android never lets an app grant these itself, so each one opens its own screen. */
@@ -68,6 +72,11 @@ internal fun missing(context: Context): List<Need> = buildList {
     ) add(Need.UNUSED)
     if (CompanionPrefs.AVAILABLE && !CompanionPrefs.serviceEnabled(context)) add(Need.ACCESSIBILITY)
     if (!runCatching { context.packageManager.canRequestPackageInstalls() }.getOrDefault(true)) add(Need.INSTALL_APPS)
+    // Optional, for the glass widget themes: listed with the others until it is granted or skipped.
+    if (Build.VERSION.SDK_INT >= 29 && !WidgetGlass.hasAccess(context) && !WidgetGlass.skipped(context)) add(Need.WALLPAPER)
+}.let { list ->
+    // On its own the optional entry does not open the pop-up, unless a glass widget is already on the home screen.
+    if (list == listOf(Need.WALLPAPER) && !WidgetGlass.inUse(context)) emptyList() else list
 }
 
 internal fun open(context: Context, intent: Intent) {
@@ -115,6 +124,10 @@ fun PermissionPrompt(enabled: Boolean = true) {
         later = true
     }
 
+    // Only the optional wallpaper request is left: the dialog's own Grant and Skip buttons replace Close.
+    val wallpaperOnly = needs == listOf(Need.WALLPAPER)
+    val grantWallpaper = rememberWallpaperGrant { tick++ }
+
     AlertDialog(
         onDismissRequest = { close() },
         title = { Text(stringResource(R.string.perm_title)) },
@@ -125,7 +138,10 @@ fun PermissionPrompt(enabled: Boolean = true) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(need.title), style = MaterialTheme.typography.titleSmall)
                         Text(stringResource(need.why), style = MaterialTheme.typography.bodySmall)
-                        if (need == Need.ACCESSIBILITY) {
+                        if (need == Need.WALLPAPER) {
+                            // Optional: Grant opens Android's own request, Skip stops the pop-up asking.
+                            if (!wallpaperOnly) WallpaperAccessButtons { tick++ }
+                        } else if (need == Need.ACCESSIBILITY) {
                             // Optional permission. Order: what to do, how to get unstuck, then how to postpone or stop being asked.
                             Button(onClick = { fix(need) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.perm_fix)) }
                             // The accessibility switch can be greyed out until "Allow restricted settings" is chosen in App info.
@@ -152,7 +168,9 @@ fun PermissionPrompt(enabled: Boolean = true) {
             }
         },
         // The tick sits at the left of the bottom row, opposite Close.
-        dismissButton = if (needs.any { it == Need.ACCESSIBILITY }) {
+        dismissButton = if (wallpaperOnly) {
+            { TextButton(onClick = { WidgetGlass.setSkipped(context, true); tick++ }) { Text(stringResource(R.string.perm_skip)) } }
+        } else if (needs.any { it == Need.ACCESSIBILITY }) {
             {
                 Row(
                     Modifier.toggleable(dontShow, role = Role.Checkbox) { dontShow = it },
@@ -163,7 +181,10 @@ fun PermissionPrompt(enabled: Boolean = true) {
                 }
             }
         } else null,
-        confirmButton = { TextButton(onClick = { close() }) { Text(stringResource(R.string.perm_later)) } },
+        confirmButton = {
+            if (wallpaperOnly) TextButton(onClick = grantWallpaper) { Text(stringResource(R.string.perm_grant)) }
+            else TextButton(onClick = { close() }) { Text(stringResource(R.string.perm_later)) }
+        },
     )
 }
 
@@ -197,6 +218,8 @@ internal fun fixNeed(context: Context, need: Need, notificationsAsked: Boolean, 
                 runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }
         }
+        Need.WALLPAPER ->
+            if (Build.VERSION.SDK_INT >= 33) open(context, Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, pkg))
         Need.INSTALL_APPS -> open(context, Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, pkg))
         Need.UNUSED ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) open(context, Intent(Intent.ACTION_AUTO_REVOKE_PERMISSIONS, pkg))

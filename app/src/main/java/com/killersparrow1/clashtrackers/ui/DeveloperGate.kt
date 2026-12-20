@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -83,6 +84,18 @@ fun DeveloperPasswordDialog(onUnlocked: () -> Unit, onCancel: () -> Unit) {
     var wrong by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     fun submit() { if (DeveloperGate.accepts(context, text)) onUnlocked() else { wrong = true; text = "" } }
+    // A six-digit code already on the clipboard is used straight away; otherwise the box waits for typing or a tap.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(200)
+        val clip = runCatching {
+            (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                .primaryClip?.getItemAt(0)?.text?.toString()
+        }.getOrNull().orEmpty().filter { !it.isWhitespace() }
+        if (text.isEmpty() && clip.length == 6 && clip.all(Char::isDigit)) {
+            text = clip
+            if (DeveloperGate.accepts(context, clip)) onUnlocked() else { wrong = true; text = "" }
+        }
+    }
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text("Developer options") },
@@ -97,6 +110,16 @@ fun DeveloperPasswordDialog(onUnlocked: () -> Unit, onCancel: () -> Unit) {
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { submit() }),
+                    modifier = androidx.compose.ui.Modifier.onFocusChanged { focus ->
+                        // Tapping the box pastes a six-digit code from the clipboard, so the code can be copied from the authenticator first.
+                        if (focus.isFocused && text.isEmpty()) {
+                            val clip = runCatching {
+                                (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                                    .primaryClip?.getItemAt(0)?.text?.toString()
+                            }.getOrNull().orEmpty().filter { !it.isWhitespace() }
+                            if (clip.length == 6 && clip.all(Char::isDigit)) { text = clip; wrong = false }
+                        }
+                    },
                 )
                 if (wrong) Text("Wrong code", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }

@@ -6,10 +6,18 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
-Changes on `dev` since 4.2.0.
+## [4.4.0] - 2026-12-20
+
+Everything since 4.2.0, including what 4.3.0 and 4.3.1 shipped.
 
 ### Added
 
+- **Widgets:** two new themes, Frosted glass (blurred wallpaper behind a milky pane with a light border) and Liquid glass (the wallpaper bent along the rim like a lens, with colour split and a lit edge). Both follow the system light or dark theme and work in every widget. With the optional wallpaper access (asked in the permission pop-up and in the widget setup, Android 10+) the glass shows the real blurred wallpaper; in the widget setup you drag a box to tell it where the widget sits. Without it, with a live wallpaper, or on a launcher where the position is off, the glass is tinted from the wallpaper colours. Pick them in the widget setup or under Settings > Widget theme. The glass fills the whole widget area.
+- **Widget:** Next up stack, a new widget that shows one full-size card per account (the next job, its countdown and end time) with dots under it; tap the arrows to move between accounts. It is 3x1 by default (resizable), and its setup screen lets you tick which accounts are in the stack and put them in order. You choose how to switch account (arrows or a tap on the card) and what each account follows. With more than five accounts a counter (3 / 6) replaces the dots. Pick the look and which jobs count when adding it.
+- **Clash tab:** the current war card opens with a tap and lists every attack (who attacked whom, stars and destruction) for our clan and the attacks made against us. Finished wars in the war log still show their totals only, because the game servers do not keep per-attack details for them.
+- **Road to max:** the Builder Base has a walls card (progress, Builder Gold left and a tile per wall level).
+- **Support:** "Report an issue" first shows a short "Try these first" sheet with quick fixes; the GitHub bug form now requires the diagnostic report and a screenshot.
+- **Widget:** the Clan war widget scrolls, so all of the war fits at any size. A fixed header shows the clan, the war state, the account being shown and a Sync pill that fetches the war, your profile and the clan from the game servers. Below it: the score with a star between the totals, time left and end time, Clan Attacks and Clan Defense side by side, your attacks in one row (a tile each, with stars and destruction), the other attacks of the war and who still has attacks left. All themes and Minimal.
 - **Settings:** turning off "Use the official game data" collapses the Online data card to just that switch.
 - **Widget:** the helper footer has one row per helper, "Builder Apprentice Avl in : 1h" and "Lab Assistant Avl in : 45m", where the time is when that helper can work again; a free helper shows "Free".
 - **Cards:** XP level and Road to max tiles on the Home Village card; Capital points, districts built and a next raid countdown on the Clan Capital card; tapping the Next finish bar scrolls the list to that upgrade.
@@ -30,14 +38,20 @@ Changes on `dev` since 4.2.0.
 
 ### Changed
 
+- **Widget:** the rows of the Multi Next up widget are one line, at least as tall as the Upgrade timers rows (30 dp) and growing a little to use the space the widget was given: one line with the account and job on the left and the countdown on the right. The list scrolls when there are more accounts than fit.
 - New bottom-bar icons (home with a stopwatch, bar chart with a trend arrow, crossed swords, gear with a hammer), now PNG pictures that follow the theme colours.
 - The start-up animation is cut to about 1.2 seconds (it was about 3).
 - Bedtime level up shows Builder Gold and Builder Elixir pictures for Builder Base and Star Laboratory costs.
 
 ### Fixed
 
+- **Road to max:** Builder Base troops and the Battle Copter that unlock later (Hog Glider, Electrofire Wizard, Power P.E.K.K.A and others) are no longer shown as maxed when they are not. Their levels start higher in the game, which the data did not account for.
+- **Road to max:** the walls card lists each wall level you have as its own tile with its count, instead of one tile for the lowest level.
 - Stats: achievements the game shows with three stars, such as Dragon Slayer and Ungrateful Child, showed one star and an empty bar; a value at or past the target now counts as complete.
-- Support page: a small animated pixel cat with a thank-you line at the bottom; tap the cat and it hops and tilts.
+- Support page: a small animated pixel cat with a thank-you line at the bottom; tap the cat and it hops and tilts. The art is credited to its artist, with a link.
+- **Widget:** the clock beside each running upgrade's time now turns its hand, one position for every twelfth (8.33%) of the upgrade.
+- **What's new:** after an update, a sheet with the release notes of that version (read from the GitHub release) opens at about half the screen and scrolls. The update dialog shows the notes too.
+- **B.O.B. tracker:** a finished task shows the green tick instead of "Done", and unfinished tasks are listed first, finished ones after.
 - App icon card in Settings > Personalization (above Language): swipe through the launcher icons and tap one to use it. New icons: Flat, Hand drawn, Neon, Claymorphism and Neumorphism; later icons are added by dropping a PNG in `app/icons`.
 - **Road to max:** a maxed item's sheet says "Congratulations, you maxed this!" instead of "0 levels left".
 - **Road to max:** a maxed item's level sits on a gold flaming badge, as in the game, instead of the plain coloured pill.
@@ -245,7 +259,8 @@ First release.
 - Notifications when a builder, the lab or the pet house is free.
 - Settings for boost strength, helper savings, helper interval and builder count.
 
-[Unreleased]: https://github.com/Killersparrow1/clash-Trackers/compare/CT4.2.0...dev
+[Unreleased]: https://github.com/Killersparrow1/clash-Trackers/compare/CT4.4.0...dev
+[4.4.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.4.0
 [4.2.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.2.0
 [4.1]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.1
 [4.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.0

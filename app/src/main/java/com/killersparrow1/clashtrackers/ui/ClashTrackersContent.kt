@@ -154,11 +154,18 @@ fun ClashTrackersContent(
     var communityTest by remember { mutableStateOf(false) }
     var maxedTest by remember { mutableStateOf(false) }
     var winterOfferTest by remember { mutableStateOf(false) }
+    var wallpaperTest by remember { mutableStateOf(false) }
+    var whatsNewTest by remember { mutableStateOf(false) }
     var passwordAsk by rememberSaveable { mutableStateOf(false) }
     CommunityPrompt(
         blocked = setupOpen || developerOpen || passwordAsk || ScrollBlurAdvice.suggest,
         test = communityTest,
         onTestDone = { communityTest = false },
+    )
+    WhatsNewPrompt(
+        blocked = setupOpen || developerOpen || passwordAsk || ScrollBlurAdvice.suggest,
+        test = whatsNewTest,
+        onTestDone = { whatsNewTest = false },
     )
     WinterThemePrompt(
         blocked = setupOpen || developerOpen || passwordAsk || ScrollBlurAdvice.suggest,
@@ -573,6 +580,7 @@ fun ClashTrackersContent(
             val who = accounts.firstOrNull { it.tag == selectedTag }?.displayName?.takeIf { it.isNotBlank() } ?: "Chief"
             VillageMaxedSheet(who, state.export?.townHallLevel ?: 1) { maxedTest = false }
         }
-        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true }, onTestWinterOffer = { winterOfferTest = true }, onTestRefreshHint = { developerOpen = false; navigate(Destination.TIMERS); hintTest = true })
+        if (developerOpen) DeveloperOptionsScreen(selectedTag, log, onClose = { developerOpen = false }, onTestCommunity = { communityTest = true }, onTestBlurAdvice = { adviceTest = true }, onTestVillageMaxed = { maxedTest = true }, onTestWinterOffer = { winterOfferTest = true }, onTestWhatsNew = { developerOpen = false; whatsNewTest = true }, onTestRefreshHint = { developerOpen = false; navigate(Destination.TIMERS); hintTest = true }, onTestWallpaper = { wallpaperTest = true })
+        if (wallpaperTest) com.killersparrow1.clashtrackers.widget.WallpaperAccessDialog { wallpaperTest = false }
     }
 }

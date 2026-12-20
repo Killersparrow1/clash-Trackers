@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Next up widget: the one job that finishes first, with a live countdown and the clock time it ends. Filled by NextWidget.kt. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ImageView
+        android:id="@+id/glass_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:visibility="gone" />
+<LinearLayout
     android:id="@+id/panel"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -65,3 +75,4 @@
         <ImageView android:id="@+id/at_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>
+</FrameLayout>

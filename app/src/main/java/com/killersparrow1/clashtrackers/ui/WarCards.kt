@@ -1,27 +1,39 @@
 package com.killersparrow1.clashtrackers.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.killersparrow1.clashtrackers.R
 import com.killersparrow1.clashtrackers.core.Bedtime
+import com.killersparrow1.clashtrackers.core.WarAttackLine
+import com.killersparrow1.clashtrackers.core.WarWidgetLogic
 import com.killersparrow1.clashtrackers.online.CocApi
 import com.killersparrow1.clashtrackers.online.CurrentWarResponse
 import com.killersparrow1.clashtrackers.online.GoldPassResponse
@@ -42,8 +54,11 @@ internal fun WarCard(war: CurrentWarResponse, now: Long) {
         else -> R.string.war_ended
     }
     val until = when (war.state) { "preparation" -> start; "inWar" -> end; else -> null }
+    // Tap to open every attack and defence of this war (nothing has happened yet during preparation).
+    val canOpen = war.state != "preparation"
+    var open by rememberSaveable { mutableStateOf(false) }
     Card(
-        Modifier.fillMaxWidth().wiggleOnTap(),
+        Modifier.fillMaxWidth().wiggleOnTap().then(if (canOpen) Modifier.clickable { open = !open } else Modifier),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge,
     ) {
@@ -65,12 +80,49 @@ internal fun WarCard(war: CurrentWarResponse, now: Long) {
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
+                if (canOpen) Text(if (open) "▴" else "▾", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Side(war.clan, Modifier.weight(1f))
                 Text(stringResource(R.string.war_vs), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Side(war.opponent, Modifier.weight(1f))
             }
+            AnimatedVisibility(open && canOpen) { WarDetails(war) }
+        }
+    }
+}
+
+/** Every attack of the war: ours (attack) and the ones made against us (defence), newest first. */
+@Composable
+private fun WarDetails(war: CurrentWarResponse) {
+    val lines = remember(war) { WarWidgetLogic.build(war, null).history }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        HorizontalDivider()
+        AttackSection(R.drawable.game_sword, R.string.war_details_ours, lines.filter { it.ours })
+        HorizontalDivider()
+        AttackSection(R.drawable.game_shield, R.string.war_details_theirs, lines.filterNot { it.ours })
+    }
+}
+
+@Composable
+private fun AttackSection(icon: Int, title: Int, lines: List<WarAttackLine>) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(22.dp))
+        Text(stringResource(title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        Text("${lines.size}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (lines.isEmpty()) {
+        Text(stringResource(R.string.war_details_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    lines.forEach { a ->
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.war_details_line, a.attacker, a.defender.ifBlank { "?" }),
+                style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            )
+            Image(painterResource(R.drawable.game_war_star), contentDescription = null, modifier = Modifier.size(16.dp))
+            Text("${a.stars}", style = MaterialTheme.typography.bodyMedium)
+            Text("${a.percent}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(40.dp), textAlign = TextAlign.End)
         }
     }
 }

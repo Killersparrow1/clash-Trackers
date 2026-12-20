@@ -15,6 +15,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- In-app update (Support > About): reads the latest GitHub release and installs its APK. Only used when you tap a button there. -->
+    <!-- Optional: lets the Frosted glass and Liquid glass widget themes read the home-screen wallpaper to blur it.
+         Android 10 to 12 use the media permission, Android 13+ only allow it through "All files access". -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -162,6 +166,27 @@
             </intent-filter>
         </activity>
 
+        <!-- Next up stack (widget/NextWidget.kt): swipe through the next job of each account. -->
+        <receiver
+            android:name=".widget.NextStackReceiver"
+            android:exported="true"
+            android:label="@string/next_stack_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_stack_widget_info" />
+        </receiver>
+        <activity
+            android:name=".widget.NextStackConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ClashTimer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- Next up widget (widget/NextWidget.kt): the job that finishes first. -->
         <receiver
             android:name=".widget.NextWidgetReceiver"
@@ -271,6 +296,11 @@
 
         <service
             android:name=".widget.NextListService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <service
+            android:name=".widget.WarListService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 

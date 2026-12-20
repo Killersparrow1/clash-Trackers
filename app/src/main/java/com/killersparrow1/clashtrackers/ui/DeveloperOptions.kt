@@ -49,7 +49,7 @@ import com.killersparrow1.clashtrackers.sync.GoldPassStore
 
 /** Hidden developer options. Opened by tapping the Support tab 11 times in 4 seconds; leaving the page hides it again. */
 @Composable
-fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Unit, onTestCommunity: () -> Unit = {}, onTestBlurAdvice: () -> Unit = {}, onTestVillageMaxed: () -> Unit = {}, onTestWinterOffer: () -> Unit = {}, onTestRefreshHint: () -> Unit = {}) {
+fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Unit, onTestCommunity: () -> Unit = {}, onTestBlurAdvice: () -> Unit = {}, onTestVillageMaxed: () -> Unit = {}, onTestWinterOffer: () -> Unit = {}, onTestWhatsNew: () -> Unit = {}, onTestRefreshHint: () -> Unit = {}, onTestWallpaper: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     BackHandler(onBack = onClose)
@@ -80,7 +80,9 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
                     OutlinedButton(onClick = onTestBlurAdvice, modifier = Modifier.fillMaxWidth()) { Text("Scroll blur suggestion") }
                     OutlinedButton(onClick = onTestVillageMaxed, modifier = Modifier.fillMaxWidth()) { Text("Village Maxed celebration") }
                     OutlinedButton(onClick = onTestWinterOffer, modifier = Modifier.fillMaxWidth()) { Text("Holiday theme offer (Yes applies the theme)") }
+                    OutlinedButton(onClick = onTestWhatsNew, modifier = Modifier.fillMaxWidth()) { Text("What's new popup (fetches the latest release notes)") }
                     OutlinedButton(onClick = onTestRefreshHint, modifier = Modifier.fillMaxWidth()) { Text("Pull-down refresh guide (runs one real refresh)") }
+                    OutlinedButton(onClick = onTestWallpaper, modifier = Modifier.fillMaxWidth()) { Text("Wallpaper access request (Grant opens the real request)") }
                 }
 
                 CollapsibleCard("Sample alerts", "dev_alerts") {
@@ -159,6 +161,16 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
 
 
                 GroupLabel("Seasonal")
+                CollapsibleCard("Plain look", "dev_plain") {
+                    var off by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.WinterVillageGate.suppressed(context)) }
+                    SwitchRow("Turn off all seasonal looks", off) { on ->
+                        off = on
+                        com.killersparrow1.clashtrackers.widget.WinterVillageGate.setSuppressed(context, on)
+                        scope.launch { runCatching { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "winter") } }
+                    }
+                    Text("Hides the Winter Village theme, snowfall, tab bar snow, header decorations and the seasonal app icon, whatever the date or the switches below. Applies within a minute or on reopening the app.", style = MaterialTheme.typography.bodySmall)
+                }
+
                 CollapsibleCard("Header decorations", "dev_decor") {
                     var decor by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.SeasonDecorGate.forced(context)) }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -178,7 +190,7 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
 
                 CollapsibleCard("Winter Village", "dev_winter") {
                     var forced by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.WinterVillageGate.forced(context)) }
-                    SwitchRow("Pretend it is 20-26 December", forced) { on ->
+                    SwitchRow("Pretend it is 20-31 December", forced) { on ->
                         forced = on
                         com.killersparrow1.clashtrackers.widget.WinterVillageGate.setForced(context, on)
                         scope.launch { runCatching { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "winter") } }

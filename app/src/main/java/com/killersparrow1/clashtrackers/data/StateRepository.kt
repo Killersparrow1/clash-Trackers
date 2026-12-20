@@ -339,7 +339,7 @@ class StateRepository(context: Context) {
         val map = (mapJson?.let { runCatching { AppState.JSON.decodeFromString<Map<String, String>>(it) }.getOrNull() }) ?: emptyMap()
         val own = map[appWidgetId.toString()]
         val theme = own ?: global.widgetTheme
-        // Winter Village ends on 26 December (or when remote config switches it off): go back to the theme the widget had before.
+        // Winter Village ends on 31 December (or when remote config switches it off): go back to the theme the widget had before.
         if (com.killersparrow1.clashtrackers.core.WinterVillage.isWinter(theme) &&
             !com.killersparrow1.clashtrackers.widget.WinterVillageGate.active(appCtx)
         ) {

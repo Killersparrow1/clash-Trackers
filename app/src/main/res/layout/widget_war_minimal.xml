@@ -1,39 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- War widget, minimal style: black card, dot-matrix type, red accent. Filled by WarWidget.kt. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/panel"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/minimal_panel"
-    android:gravity="center_vertical"
-    android:orientation="vertical"
-    android:padding="14dp">
-
-    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"
-            android:textColor="#8A8A8A" android:textSize="12dp" />
-        <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
-    </FrameLayout>
-
-    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp">
-        <TextView android:id="@+id/score" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"
-            android:textColor="#FFFFFF" android:textSize="30dp" />
-        <ImageView android:id="@+id/score_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
-    </FrameLayout>
-
-    <Chronometer android:id="@+id/chrono" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:countDown="true" android:fontFamily="@font/doto" android:includeFontPadding="false"
-        android:textColor="#D71921" android:textSize="14dp" />
-
-    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp">
-        <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"
-            android:textColor="#8A8A8A" android:textSize="11dp" />
-        <ImageView android:id="@+id/sub_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
-    </FrameLayout>
+<!-- War widget (minimal style): a fixed header and footer around a scrolling list. Filled by WarWidget.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/minimal_panel" android:orientation="vertical" android:padding="12dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="4dp" android:paddingTop="2dp" android:paddingEnd="4dp" android:paddingBottom="4dp">
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
+<FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" >
+<TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"  android:textColor="#FFFFFF" android:textSize="15dp" />
+<ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+</FrameLayout>
+<FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp">
+<TextView android:id="@+id/state" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"  android:textColor="#8A8A8A" android:textSize="10dp" />
+<ImageView android:id="@+id/state_img" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+</FrameLayout>
+</LinearLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" >
+<TextView android:id="@+id/user" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"  android:textColor="#8A8A8A" android:textSize="11dp" />
+<ImageView android:id="@+id/user_img" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+</FrameLayout>
+</LinearLayout>
+<LinearLayout android:id="@+id/sync_button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="8dp" android:paddingTop="4dp" android:paddingEnd="4dp" android:paddingBottom="4dp">
+<TextView android:id="@+id/lbl_sync" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/doto" android:includeFontPadding="false" android:text="@string/widget_sync" android:textColor="#D71921" android:textSize="13dp" />
+</LinearLayout>
+</LinearLayout>
+<ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@null" android:dividerHeight="0dp" android:listSelector="@android:color/transparent" android:scrollbars="none" android:clipToPadding="false" />
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:layout_marginTop="3dp">
+<TextView android:id="@+id/foot" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1" android:gravity="end" android:textColor="#8A8A8A" android:textSize="10dp" />
+<ImageView android:id="@+id/foot_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+</FrameLayout>
 </LinearLayout>

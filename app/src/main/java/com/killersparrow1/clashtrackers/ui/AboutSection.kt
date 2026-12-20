@@ -85,6 +85,14 @@ fun AboutSection(reportProvider: () -> String = { "" }) {
         }
     }
 
+    var tipsOpen by remember { mutableStateOf(false) }
+    if (tipsOpen) {
+        TryFirstSheet(
+            onReport = { tipsOpen = false; reportIssue(context, reportProvider()) },
+            onDismiss = { tipsOpen = false },
+        )
+    }
+
     // Every group starts at the card's left edge: same heading style, 4dp inside a group, 20dp between groups.
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Card(
@@ -123,15 +131,30 @@ fun AboutSection(reportProvider: () -> String = { "" }) {
                     }
                     UpdateState.Idle -> UpdateButton(R.string.about_check_updates) { check() }
                 }
-                TextButton(onClick = { openUrl(context, RELEASES_URL) }, modifier = Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(0.dp)) {
-                    Text(stringResource(R.string.update_releases_page), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                // "What's new" opens the release notes in the same sheet as after an update; with no network it opens the releases page instead.
+                var notes by remember { mutableStateOf<com.killersparrow1.clashtrackers.update.WhatsNew.Notes?>(null) }
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            val fetched = com.killersparrow1.clashtrackers.update.WhatsNew.fetch(context)
+                            if (fetched != null && fetched.body.isNotBlank()) notes = fetched else openUrl(context, RELEASES_URL)
+                        }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(0.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.whats_new_title),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                    )
                 }
+                notes?.let { n -> WhatsNewSheet(n) { notes = null } }
             }
         }
         AboutGroup(stringResource(R.string.about_feedback_title)) {
             Text(stringResource(R.string.about_feedback_note), style = MaterialTheme.typography.bodyMedium)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = { reportIssue(context, reportProvider()) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                FilledTonalButton(onClick = { tipsOpen = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.about_report_issue))
                 }
                 FilledTonalButton(onClick = { openUrl(context, FEATURE_URL) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
@@ -224,9 +247,8 @@ private fun openUrl(context: Context, url: String) {
  */
 private fun reportIssue(context: Context, report: String) {
     if (report.isNotEmpty()) copyReport(context, report)
-    val body = "**What happened?**\n\n\n**Diagnostic report** (it is on your clipboard, paste it here)\n\n" +
-        "App: ${appVersion(context)} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n"
-    openUrl(context, ISSUES_URL + "?body=" + Uri.encode(body))
+    val device = "${appVersion(context)} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}"
+    openUrl(context, ISSUES_URL + "?template=bug_report.yml&device=" + Uri.encode(device))
 }
 
 private const val RELEASES_URL = "https://github.com/Killersparrow1/clash-trackers/releases/latest"
@@ -273,6 +295,10 @@ The idea of reading the clipboard through Shizuku
 comes from Clash Timers by memehammad (GPL-3.0).
 No code from it is used.
   https://github.com/memehammad/clash-timers
+
+SUPPORT PAGE CAT
+Heart-eyes cat animation by tofupixel.
+  https://tofupixel.tumblr.com/post/812982186032726016/heart-eyes-cat-2024
 
 FONTS
 Lilita One by Juan Montoreano and Doto by The Doto

@@ -123,22 +123,22 @@ object RoadWidgetUpdater {
             val minimal = repo.getWidgetStyle(id) == StateRepository.WIDGET_STYLE_MINIMAL
             val widthDp = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
             // The countdown alarms call this often; only send the widget when something it shows has changed.
-            val signature = java.util.Objects.hash(road, theme, minimal, widthDp >= WIDE_DP, tag, name, builders, bb, java.util.Locale.getDefault())
+            val signature = java.util.Objects.hash(road, theme, minimal, widthDp >= WIDE_DP, tag, name, builders, bb, java.util.Locale.getDefault(), WidgetGlass.stamp(app, id, theme))
             if (!force && lastDrawn[id] == signature) continue
-            runCatching { manager.updateAppWidget(id, if (minimal) renderMinimal(app, road, widthDp >= WIDE_DP, name, builders, bb) else render(app, renderer, road, theme, widthDp >= WIDE_DP, name, builders, bb)) }
+            runCatching { manager.updateAppWidget(id, if (minimal) renderMinimal(app, road, widthDp >= WIDE_DP, name, builders, bb) else render(app, renderer, id, road, theme, widthDp >= WIDE_DP, name, builders, bb)) }
                 .onSuccess { lastDrawn[id] = signature }
         }
         return ids.size
     }
 
-    private fun render(context: Context, renderer: WidgetRenderer, road: RoadToMax?, theme: String, wide: Boolean, name: String?, builders: Int, bb: Boolean): RemoteViews {
+    private fun render(context: Context, renderer: WidgetRenderer, appWidgetId: Int, road: RoadToMax?, theme: String, wide: Boolean, name: String?, builders: Int, bb: Boolean): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val t = renderer.palette(theme)
         val icons = WidgetIcons.get(context)
         val density = context.resources.displayMetrics.density
         val iconPx = (26 * density).toInt() * 2
         val rv = RemoteViews(context.packageName, WidgetFonts.layout(R.layout.widget_road))
-        rv.setInt(R.id.panel, "setBackgroundResource", t.panel)
+        WidgetGlass.panel(context, rv, appWidgetId, t.panel)
         rv.setTextColor(R.id.who, t.text)
         rv.setTextColor(R.id.empty, t.text)
 
@@ -294,6 +294,16 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
     protected open val chooseSources: Boolean = false
     protected open fun loadSources(id: Int): Set<String> = emptySet()
     protected open fun saveSources(id: Int, sources: Set<String>) {}
+    /** Replaces the single-account choice with a list where accounts are ticked and put in order (used by the Next up stack). */
+    protected open val chooseStackAccounts: Boolean = false
+    protected open fun loadStackAccounts(id: Int): List<String> = emptyList()
+    protected open fun saveStackAccounts(id: Int, tags: List<String>) {}
+    protected open fun loadStackSources(id: Int, tag: String): Set<String> = emptySet()
+    protected open fun saveStackSources(id: Int, tag: String, sources: Set<String>) {}
+    /** Offers the choice of how the stack switches account (the Next up stack). */
+    protected open val chooseStackNav: Boolean = false
+    protected open fun loadStackNav(id: Int): String = "arrows"
+    protected open fun saveStackNav(id: Int, nav: String) {}
     /** Offers "All accounts" above the account list (used by Next up). */
     protected open val chooseAll: Boolean = false
     protected open fun loadAll(id: Int): Boolean = false
@@ -327,7 +337,11 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                         "dark" to stringResource(R.string.widget_theme_dark),
                         "black" to stringResource(R.string.widget_theme_black),
                         "light" to stringResource(R.string.widget_theme_light),
-                    )
+                        "frost" to stringResource(R.string.widget_theme_frost),
+                        "liquid" to stringResource(R.string.widget_theme_liquid),
+                    ) + (if (WinterVillageGate.active(this@RoadWidgetConfigActivity))
+                        listOf(WinterVillageGate.themeId(this@RoadWidgetConfigActivity) to stringResource(R.string.widget_theme_winter))
+                    else emptyList())
                     val repo = remember { StateRepository(this@RoadWidgetConfigActivity) }
                     val accounts by repo.accounts.collectAsState(initial = emptyList())
                     var theme by rememberSaveable { mutableStateOf<String?>(null) }
@@ -336,6 +350,13 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                     var sources by rememberSaveable { mutableStateOf(emptyList<String>()) }
                     var all by rememberSaveable { mutableStateOf(false) }
                     var builderBase by rememberSaveable { mutableStateOf(false) }
+                    // The stack's accounts in the order they are shown, and which of them are in it.
+                    var stackOrder by rememberSaveable { mutableStateOf(emptyList<String>()) }
+                    var stackOn by rememberSaveable { mutableStateOf(emptyList<String>()) }
+                    // What each stack account follows, as "tag|key" entries.
+                    var stackSrc by rememberSaveable { mutableStateOf(emptyList<String>()) }
+                    var editFollow by rememberSaveable { mutableStateOf<String?>(null) }
+                    var stackNav by rememberSaveable { mutableStateOf("arrows") }
                     // Levels of the chosen account, so the two village buttons can show its Town Hall and Builder Hall.
                     var thLevel by remember { mutableStateOf(16) }
                     var bhLevel by remember { mutableStateOf(9) }
@@ -350,15 +371,102 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                         minimal = repo.getWidgetStyle(appWidgetId) == StateRepository.WIDGET_STYLE_MINIMAL
                         if (chooseSources) sources = loadSources(appWidgetId).toList()
                         if (chooseAll) all = loadAll(appWidgetId)
+                        if (chooseStackNav) stackNav = loadStackNav(appWidgetId)
+                        if (chooseStackAccounts) {
+                            val saved = loadStackAccounts(appWidgetId)
+                            val every = repo.accounts.first().map { it.tag }
+                            val kept = saved.filter { it in every }
+                            stackOn = kept.ifEmpty { every }
+                            stackOrder = kept + every.filter { it !in kept }
+                            stackSrc = every.flatMap { t -> loadStackSources(appWidgetId, t).map { "$t|$it" } }
+                        }
                         tag = repo.getWidgetAccount(appWidgetId) ?: repo.selectedAccountTag.first()
                     }
                     androidx.compose.runtime.LaunchedEffect(accounts) {
+                        if (chooseStackAccounts && accounts.isNotEmpty()) {
+                            val every = accounts.map { it.tag }
+                            stackOrder = stackOrder.filter { it in every } + every.filter { it !in stackOrder }
+                            stackOn = stackOn.filter { it in every }
+                        }
                         if (tag == null || accounts.none { it.tag == tag }) tag = accounts.firstOrNull()?.tag
+                    }
+                    editFollow?.let { t ->
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { editFollow = null },
+                            title = { Text(accounts.firstOrNull { it.tag == t }?.displayName ?: t) },
+                            text = {
+                                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(
+                                        "builders" to R.string.next_src_builders, "lab" to R.string.next_src_lab,
+                                        "pets" to R.string.next_src_pets, "bb" to R.string.next_src_bb,
+                                    ).forEach { (key, label) ->
+                                        val entry = "$t|$key"
+                                        FilterChip(
+                                            selected = entry in stackSrc,
+                                            onClick = { stackSrc = if (entry in stackSrc) stackSrc - entry else stackSrc + entry },
+                                            label = { Text(stringResource(label)) },
+                                        )
+                                    }
+                                }
+                            },
+                            confirmButton = { androidx.compose.material3.TextButton(onClick = { editFollow = null }) { Text(stringResource(R.string.action_close)) } },
+                        )
                     }
                     Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(stringResource(titleRes), style = MaterialTheme.typography.titleLarge)
                         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (accounts.isNotEmpty()) {
+                            if (chooseStackAccounts && accounts.isNotEmpty()) {
+                                Text(stringResource(R.string.stack_accounts_title), style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.stack_accounts_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                stackOrder.forEachIndexed { index, t ->
+                                    val acct = accounts.firstOrNull { it.tag == t } ?: return@forEachIndexed
+                                    val on = t in stackOn
+                                    Card(
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                                        ),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Row(
+                                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                        ) {
+                                            Column(Modifier.weight(1f).clickable { stackOn = if (on) stackOn - t else stackOn + t }) {
+                                                Text(acct.displayName, style = MaterialTheme.typography.titleMedium)
+                                                Text(acct.tag, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                            androidx.compose.material3.Checkbox(checked = on, onCheckedChange = { stackOn = if (on) stackOn - t else stackOn + t })
+                                            androidx.compose.material3.TextButton(
+                                                enabled = index > 0,
+                                                onClick = { stackOrder = stackOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) } },
+                                            ) { Text(stringResource(R.string.stack_up)) }
+                                            androidx.compose.material3.TextButton(
+                                                enabled = index < stackOrder.lastIndex,
+                                                onClick = { stackOrder = stackOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) } },
+                                            ) { Text(stringResource(R.string.stack_down)) }
+                                        }
+                                        // What this account follows: a short summary, tapping it opens the choice for this account only.
+                                        val labels = mapOf(
+                                            "builders" to stringResource(R.string.next_src_builders), "lab" to stringResource(R.string.next_src_lab),
+                                            "pets" to stringResource(R.string.next_src_pets), "bb" to stringResource(R.string.next_src_bb),
+                                        )
+                                        val chosenKeys = labels.keys.filter { "$t|$it" in stackSrc }
+                                        androidx.compose.material3.FilledTonalButton(
+                                            onClick = { editFollow = t },
+                                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 14.dp),
+                                        ) {
+                                            Text(
+                                                stringResource(
+                                                    R.string.stack_follows,
+                                                    if (chosenKeys.isEmpty() || chosenKeys.size == labels.size) stringResource(R.string.stack_follows_all)
+                                                    else chosenKeys.joinToString(", ") { labels.getValue(it) },
+                                                ),
+                                                maxLines = 1,
+                                            )
+                                        }
+                                    }
+                                }
+                            } else if (accounts.isNotEmpty()) {
                                 Text(stringResource(R.string.widget_choose_account), style = MaterialTheme.typography.titleMedium)
                                 if (chooseAll && accounts.size > 1) {
                                     Card(
@@ -387,6 +495,17 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                            if (chooseStackNav) {
+                                Text(stringResource(R.string.stack_nav_title), style = MaterialTheme.typography.titleMedium)
+                                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(
+                                        "arrows" to R.string.stack_nav_arrows, "card" to R.string.stack_nav_card,
+                                    ).forEach { (key, label) ->
+                                        FilterChip(selected = stackNav == key, onClick = { stackNav = key }, label = { Text(stringResource(label)) })
+                                    }
+                                }
+                                Text(stringResource(R.string.stack_nav_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                             if (chooseVillage) {
                                 Text(stringResource(R.string.road_widget_village), style = MaterialTheme.typography.titleMedium)
                                 val icons = WidgetIcons.get(this@RoadWidgetConfigActivity)
@@ -406,7 +525,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     )
                                 }
                             }
-                            if (chooseSources) {
+                            if (chooseSources && !chooseStackAccounts) {
                                 Text(stringResource(R.string.next_widget_follow), style = MaterialTheme.typography.titleMedium)
                                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     listOf(
@@ -432,15 +551,30 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                             themes.forEach { (key, label) ->
                                 FilterChip(selected = theme == key, onClick = { theme = key }, label = { Text(label) }, modifier = Modifier.fillMaxWidth())
                             }
+                            GlassSetup(appWidgetId, theme)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Button(onClick = { finish() }) { Text(stringResource(R.string.action_cancel)) }
                             Button(onClick = {
                                 scope.launch {
+                                    if (chooseStackNav) saveStackNav(appWidgetId, stackNav)
+                                    if (chooseStackAccounts) {
+                                        // Ticked accounts in the chosen order; none ticked means all of them.
+                                        val chosen = stackOrder.filter { it in stackOn }.ifEmpty { stackOrder }
+                                        saveStackAccounts(appWidgetId, chosen)
+                                        chosen.firstOrNull()?.let { tag = it }
+                                    }
                                     tag?.let { repo.setWidgetAccount(appWidgetId, it) }
-                                    repo.setWidgetTheme(appWidgetId, theme ?: "material_you")
+                                    val picked = theme ?: "material_you"
+                                    if (com.killersparrow1.clashtrackers.core.WinterVillage.isWinter(picked)) {
+                                        WinterVillageGate.rememberPrevious(this@RoadWidgetConfigActivity, appWidgetId, repo.getWidgetTheme(appWidgetId))
+                                    }
+                                    repo.setWidgetTheme(appWidgetId, picked)
                                     if (chooseVillage) saveVillage(appWidgetId, builderBase)
-                                    if (chooseSources) saveSources(appWidgetId, sources.toSet())
+                                    if (chooseSources && !chooseStackAccounts) saveSources(appWidgetId, sources.toSet())
+                                    if (chooseStackAccounts) stackOrder.forEach { t ->
+                                        saveStackSources(appWidgetId, t, stackSrc.filter { it.startsWith("$t|") }.map { it.substringAfter('|') }.toSet())
+                                    }
                                     if (chooseAll) saveAll(appWidgetId, all && accounts.size > 1)
                                     if (chooseStyle) repo.setWidgetStyle(
                                         appWidgetId,

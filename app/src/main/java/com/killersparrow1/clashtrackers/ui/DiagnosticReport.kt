@@ -100,6 +100,7 @@ object DiagnosticReport {
             "Timer" to com.killersparrow1.clashtrackers.widget.ClashWidgetReceiver::class.java,
             "Road to max" to com.killersparrow1.clashtrackers.widget.RoadWidgetReceiver::class.java,
             "Next up" to com.killersparrow1.clashtrackers.widget.NextWidgetReceiver::class.java,
+            "Next up stack" to com.killersparrow1.clashtrackers.widget.NextStackReceiver::class.java,
             "Clan war" to com.killersparrow1.clashtrackers.widget.WarWidgetReceiver::class.java,
             "Trophies" to com.killersparrow1.clashtrackers.widget.RankedWidgetReceiver::class.java,
         )

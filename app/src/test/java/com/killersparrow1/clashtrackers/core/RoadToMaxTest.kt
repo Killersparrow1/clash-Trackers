@@ -202,4 +202,30 @@ class RoadToMaxTest {
         assertEquals('c', with.items.single { it.id == 9 }.group)
         assertEquals(300L, with.builderWork.seconds)
     }
+
+    // Builder Base troop that unlocks later: game levels 3 and 4 only, so two free steps come first (padding), then the step to level 4.
+    private val bbData = MaxData.fromJson(
+        """{"maxTh":10,"items":{
+          "6":{"k":"S","c":"a","n":null,"l":[[0,0,5,9],[0,0,5,9],[0,0,5,9],[100,10,5,9]]},
+          "7":{"k":"B","c":"w","n":[0,10],"l":[[0,0,4,1],[0,500,4,1],[0,900,4,2]]}
+        }}""",
+    )
+
+    private fun bbExport(owned: Map<Int, List<Int>>) = VillageExport(
+        tag = "#T", timestamp = 0, townHallLevel = 10, builderHutCount = 5, helpers = emptyList(), jobs = emptyList(),
+        ownedLevels = owned + (1000034 to listOf(9)),
+    )
+
+    @Test fun laterStartingBuilderBaseTroopIsNotMaxedBelowItsTopLevel() {
+        val r = RoadToMaxCalc.compute(bbData, bbExport(mapOf(6 to listOf(3))), true)!!
+        val troop = r.items.first { it.id == 6 }
+        assertEquals(1, troop.levelsLeft)
+        assertEquals(100L, r.lab.seconds)
+    }
+
+    @Test fun builderBaseWallsAreTheirOwnGroup() {
+        val r = RoadToMaxCalc.compute(bbData, bbExport(mapOf(7 to List(10) { 1 })), true)!!
+        assertEquals(10 * (500L + 900L), r.walls.gold)
+        assertEquals(0L, r.buildings.seconds)
+    }
 }
