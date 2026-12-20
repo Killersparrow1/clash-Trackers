@@ -339,7 +339,9 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                         "light" to stringResource(R.string.widget_theme_light),
                         "frost" to stringResource(R.string.widget_theme_frost),
                         "liquid" to stringResource(R.string.widget_theme_liquid),
-                    )
+                    ) + (if (WinterVillageGate.active(this@RoadWidgetConfigActivity))
+                        listOf(WinterVillageGate.themeId(this@RoadWidgetConfigActivity) to stringResource(R.string.widget_theme_winter))
+                    else emptyList())
                     val repo = remember { StateRepository(this@RoadWidgetConfigActivity) }
                     val accounts by repo.accounts.collectAsState(initial = emptyList())
                     var theme by rememberSaveable { mutableStateOf<String?>(null) }
@@ -563,7 +565,11 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                         chosen.firstOrNull()?.let { tag = it }
                                     }
                                     tag?.let { repo.setWidgetAccount(appWidgetId, it) }
-                                    repo.setWidgetTheme(appWidgetId, theme ?: "material_you")
+                                    val picked = theme ?: "material_you"
+                                    if (com.killersparrow1.clashtrackers.core.WinterVillage.isWinter(picked)) {
+                                        WinterVillageGate.rememberPrevious(this@RoadWidgetConfigActivity, appWidgetId, repo.getWidgetTheme(appWidgetId))
+                                    }
+                                    repo.setWidgetTheme(appWidgetId, picked)
                                     if (chooseVillage) saveVillage(appWidgetId, builderBase)
                                     if (chooseSources && !chooseStackAccounts) saveSources(appWidgetId, sources.toSet())
                                     if (chooseStackAccounts) stackOrder.forEach { t ->

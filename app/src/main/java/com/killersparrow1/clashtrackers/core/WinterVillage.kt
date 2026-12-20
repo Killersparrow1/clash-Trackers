@@ -6,7 +6,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
- * The Winter Village widget theme. The window is fixed in code: 20 December 00:00:00.000 to 26 December
+ * The Winter Village widget theme. The window is fixed in code: 20 December 00:00:00.000 to 31 December
  * 23:59:59.999, device-local. Remote config can switch the theme off but never widen the window.
  */
 object WinterVillage {
@@ -14,9 +14,9 @@ object WinterVillage {
 
     private const val MONTH = 12
     private const val FIRST_DAY = 20
-    private const val LAST_DAY = 26
+    private const val LAST_DAY = 31
 
-    /** True from 20 Dec 00:00:00 up to and including 26 Dec 23:59:59.999 of any year. */
+    /** True from 20 Dec 00:00:00 up to and including 31 Dec 23:59:59.999 of any year. */
     fun inWindow(now: LocalDateTime): Boolean = now.monthValue == MONTH && now.dayOfMonth in FIRST_DAY..LAST_DAY
 
     fun inWindow(now: ZonedDateTime): Boolean = inWindow(now.toLocalDateTime())
@@ -37,9 +37,9 @@ object WinterVillage {
     /** True for [DEFAULT_ID] and remote variants of it (`winter_village_2027`): they all use the Winter Village look. */
     fun isWinter(themeId: String): Boolean = themeId.startsWith(DEFAULT_ID)
 
-    /** The moment the window closes (27 Dec 00:00 local) when [now] is inside it, else null; used to redraw widgets right then. */
+    /** The moment the window closes (1 Jan 00:00 local) when [now] is inside it, else null; used to redraw widgets right then. */
     fun closesAt(now: ZonedDateTime): ZonedDateTime? =
-        if (inWindow(now)) LocalDate.of(now.year, MONTH, LAST_DAY + 1).atStartOfDay(now.zone) else null
+        if (inWindow(now)) LocalDate.of(now.year, MONTH, LAST_DAY).plusDays(1).atStartOfDay(now.zone) else null
 
     /** First day of the window in [year], handy for tests and the debug screen. */
     fun start(year: Int): LocalDate = LocalDate.of(year, MONTH, FIRST_DAY)

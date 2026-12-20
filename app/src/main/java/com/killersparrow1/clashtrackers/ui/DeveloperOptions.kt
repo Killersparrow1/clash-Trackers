@@ -180,7 +180,7 @@ fun DeveloperOptionsScreen(selectedTag: String?, log: SyncLog, onClose: () -> Un
 
                 CollapsibleCard("Winter Village", "dev_winter") {
                     var forced by remember { mutableStateOf(com.killersparrow1.clashtrackers.widget.WinterVillageGate.forced(context)) }
-                    SwitchRow("Pretend it is 20-26 December", forced) { on ->
+                    SwitchRow("Pretend it is 20-31 December", forced) { on ->
                         forced = on
                         com.killersparrow1.clashtrackers.widget.WinterVillageGate.setForced(context, on)
                         scope.launch { runCatching { com.killersparrow1.clashtrackers.sync.SyncRunner.refreshWidgets(context.applicationContext, "winter") } }

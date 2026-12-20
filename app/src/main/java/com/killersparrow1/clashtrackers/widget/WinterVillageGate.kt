@@ -11,7 +11,7 @@ object WinterVillageGate {
     fun active(c: Context, now: ZonedDateTime = ZonedDateTime.now()): Boolean =
         forced(c) || WinterVillage.inWindow(now)
 
-    /** Developer options only: pretend the window is open, to try the theme outside 20-26 December. */
+    /** Developer options only: pretend the window is open, to try the theme outside 20-31 December. */
     fun forced(c: Context): Boolean = p(c).getBoolean("debug_force", false)
     fun setForced(c: Context, on: Boolean) { p(c).edit().putBoolean("debug_force", on).apply() }
 

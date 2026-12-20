@@ -14,8 +14,8 @@ class WinterVillageTest {
     @Test fun windowBoundaries() {
         assertFalse(WinterVillage.inWindow(at(2026, 12, 19, 23, 59, 59, 999_000_000)))
         assertTrue(WinterVillage.inWindow(at(2026, 12, 20, 0, 0, 0)))
-        assertTrue(WinterVillage.inWindow(at(2026, 12, 26, 23, 59, 59, 999_000_000)))
-        assertFalse(WinterVillage.inWindow(at(2026, 12, 27, 0, 0, 0)))
+        assertTrue(WinterVillage.inWindow(at(2026, 12, 31, 23, 59, 59, 999_000_000)))
+        assertFalse(WinterVillage.inWindow(at(2027, 1, 1, 0, 0, 0)))
     }
 
     @Test fun otherMonthsAreOutside() {
@@ -25,7 +25,7 @@ class WinterVillageTest {
 
     @Test fun remoteCanOnlyDisable() {
         val inside = at(2026, 12, 22, 12, 0, 0)
-        val outside = at(2026, 12, 28, 12, 0, 0)
+        val outside = at(2027, 1, 2, 12, 0, 0)
         assertTrue(WinterVillage.isActive(inside, null))
         assertTrue(WinterVillage.isActive(inside, true))
         assertFalse(WinterVillage.isActive(inside, false))
@@ -52,8 +52,8 @@ class WinterVillageTest {
 
     @Test fun closesAtMidnightAfterThe26th() {
         val z = ZoneId.of("Asia/Kolkata")
-        assertEquals(ZonedDateTime.of(2026, 12, 27, 0, 0, 0, 0, z), WinterVillage.closesAt(ZonedDateTime.of(2026, 12, 22, 9, 0, 0, 0, z)))
-        assertEquals(null, WinterVillage.closesAt(ZonedDateTime.of(2026, 12, 27, 0, 0, 0, 0, z)))
+        assertEquals(ZonedDateTime.of(2027, 1, 1, 0, 0, 0, 0, z), WinterVillage.closesAt(ZonedDateTime.of(2026, 12, 22, 9, 0, 0, 0, z)))
+        assertEquals(null, WinterVillage.closesAt(ZonedDateTime.of(2027, 1, 1, 0, 0, 0, 0, z)))
         assertEquals(null, WinterVillage.closesAt(ZonedDateTime.of(2026, 12, 4, 9, 0, 0, 0, z)))
     }
 }
