@@ -548,7 +548,7 @@
     <string name="companion_notif_title">Clash Trackers</string>
     <string name="companion_notif_text">Copy your village JSON, then tap Paste JSON</string>
     <string name="companion_service_label">Clash Companion</string>
-    <string name="companion_service_desc">Detects when Clash of Clans is in front so Clash Trackers can show a Paste JSON button. It only sees which app is open, never what is on screen.</string>
+    <string name="companion_service_desc">Detects when Clash of Clans is in front so Clash Trackers can show a Paste JSON button. It sees which app is open and, for the Frosted and Liquid glass widget themes, where your widgets sit on the home screen. It never reads text or anything inside an app.</string>
     <string name="companion_section">Import assistant</string>
     <string name="companion_enable">Clash Companion</string>
     <string name="companion_enable_desc">While Clash of Clans is open, shows a Paste JSON bar and notification that import the copied village without opening this app.</string>
@@ -887,5 +887,7 @@
     <string name="glass_place_button">Set where the widget sits</string>
     <string name="glass_place_done">Done</string>
     <string name="glass_live_note">A live wallpaper cannot be read, so the glass is tinted from its colours instead.</string>
+    <string name="glass_auto_note">Position is found automatically through the Clash Companion service. Set it by hand only if the glass looks off.</string>
+    <string name="glass_auto_button">Find the position automatically</string>
     <string name="glass_no_wallpaper">The wallpaper could not be read.</string>
 </resources>

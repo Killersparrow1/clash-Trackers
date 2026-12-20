@@ -137,7 +137,15 @@ fun GlassSetup(appWidgetId: Int, theme: String?) {
             !granted && !skipped -> WallpaperAccessBlock { tick++ }
             !granted -> OutlinedButton(onClick = grant, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.perm_wallpaper)) }
             WidgetGlass.isLive(context) -> Text(stringResource(R.string.glass_live_note), style = MaterialTheme.typography.bodySmall)
-            else -> OutlinedButton(onClick = { placing = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.glass_place_button)) }
+            else -> {
+                val auto = com.killersparrow1.clashtrackers.companion.CompanionPrefs.serviceEnabled(context)
+                val manual = remember(tick, placing) { WidgetGlass.isManual(context, appWidgetId) }
+                if (auto && !manual) Text(stringResource(R.string.glass_auto_note), style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick = { placing = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.glass_place_button)) }
+                if (auto && manual) {
+                    TextButton(onClick = { WidgetGlass.clearManual(context, appWidgetId); tick++ }) { Text(stringResource(R.string.glass_auto_button)) }
+                }
+            }
         }
     }
     if (placing) GlassPlaceDialog(appWidgetId) { placing = false }

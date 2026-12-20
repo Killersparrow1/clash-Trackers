@@ -38,7 +38,7 @@ class ClashApp : Application() {
 
     private var night: Boolean? = null
 
-    private fun redrawWidgets(source: String) {
+    fun redrawWidgets(source: String) {
         if (CrashReporter.isCrashProcess(this)) return
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
             runCatching { com.killersparrow1.clashtrackers.widget.WidgetUpdater.updateAll(this@ClashApp, source) }

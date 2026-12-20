@@ -70,7 +70,7 @@ object WidgetGlass {
 
     fun forget(c: Context, id: Int) {
         mark(c, id, false)
-        prefs(c).edit().remove("x_$id").remove("y_$id").apply()
+        prefs(c).edit().remove("x_$id").remove("y_$id").remove("manual_$id").apply()
     }
 
     // ---- wallpaper ----
@@ -116,9 +116,34 @@ object WidgetGlass {
         return if (p.contains("x_$id")) p.getFloat("x_$id", 0f) to p.getFloat("y_$id", 0f) else null
     }
 
+    /** A place the person dragged in by hand: it wins over the automatic one. */
     fun setPlace(c: Context, id: Int, x: Float, y: Float) {
+        prefs(c).edit().putFloat("x_$id", x.coerceIn(0f, 1f)).putFloat("y_$id", y.coerceIn(0f, 1f)).putBoolean("manual_$id", true).apply()
+        cache.evictAll()
+    }
+
+    fun isManual(c: Context, id: Int) = prefs(c).getBoolean("manual_$id", false)
+
+    /** Back to the automatic place (from the accessibility service) for this widget. */
+    fun clearManual(c: Context, id: Int) {
+        prefs(c).edit().remove("manual_$id").remove("x_$id").remove("y_$id").apply()
+        cache.evictAll()
+    }
+
+    /** The widgets that currently use a glass theme. */
+    fun activeIds(c: Context): List<Int> = prefs(c).getStringSet("active", emptySet()).orEmpty().mapNotNull { it.toIntOrNull() }
+
+    /**
+     * A place found by the accessibility service. Ignored for widgets placed by hand; returns true only when the place moved
+     * enough to need a new picture (so a redraw cannot trigger another one).
+     */
+    fun setAutoPlace(c: Context, id: Int, x: Float, y: Float): Boolean {
+        if (isManual(c, id)) return false
+        val old = place(c, id)
+        if (old != null && kotlin.math.abs(old.first - x) < 0.008f && kotlin.math.abs(old.second - y) < 0.008f) return false
         prefs(c).edit().putFloat("x_$id", x.coerceIn(0f, 1f)).putFloat("y_$id", y.coerceIn(0f, 1f)).apply()
         cache.evictAll()
+        return true
     }
 
     /** Widget size in dp for the current orientation, from the options the launcher reports. */
