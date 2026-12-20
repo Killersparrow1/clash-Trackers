@@ -54,8 +54,8 @@ import com.killersparrow1.clashtrackers.update.WhatsNew
 import kotlinx.coroutines.delay
 
 /**
- * After an update, once: the release notes of the new version in a bottom sheet. It opens short with a fade and
- * "See more"; only when the person expands it does it grow and scroll. If the notes cannot be fetched (no network)
+ * After an update, once: the release notes of the new version in a bottom sheet that opens at about half the screen;
+ * the notes scroll inside it. If the notes cannot be fetched (no network)
  * nothing shows and it is tried again next time. With [test] it fetches and shows regardless and remembers nothing.
  */
 @Composable
@@ -87,32 +87,18 @@ private const val SAMPLE_NOTES = "## Sample\n\n- This is only a test, the releas
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WhatsNewSheet(notes: WhatsNew.Notes, onDismiss: () -> Unit) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
     val blocks = remember(notes.body) { runCatching { MiniMarkdown.parse(notes.body) }.getOrDefault(emptyList()) }
-    val long = notes.body.length > 260 || blocks.size > 5
-    val maxExpanded = (LocalConfiguration.current.screenHeightDp * 0.6f).dp
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    // Opens at about half the screen; the notes scroll inside it, and the sheet can be dragged up for more room.
+    val notesHeight = (LocalConfiguration.current.screenHeightDp * 0.42f).dp
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.whats_new_title), style = MaterialTheme.typography.titleLarge)
             Text(
                 listOf(stringResource(R.string.whats_new_version, notes.version), notes.date).filter { it.isNotBlank() }.joinToString("  ·  "),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (expanded || !long) {
-                Column(Modifier.heightIn(max = maxExpanded).verticalScroll(rememberScrollState())) { MarkdownBlocks(blocks, notes.body) }
-            } else {
-                Box(Modifier.fillMaxWidth().heightIn(max = 190.dp).clipToBounds()) {
-                    MarkdownBlocks(blocks, notes.body)
-                    Box(
-                        Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(56.dp)
-                            .background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.surfaceContainerLow))),
-                    )
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                if (long) TextButton(onClick = { expanded = !expanded }) {
-                    Text(stringResource(if (expanded) R.string.whats_new_less else R.string.whats_new_more))
-                } else Box(Modifier)
+            Column(Modifier.heightIn(max = notesHeight).verticalScroll(rememberScrollState())) { MarkdownBlocks(blocks, notes.body) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = onDismiss) { Text(stringResource(R.string.whats_new_close)) }
             }
         }
