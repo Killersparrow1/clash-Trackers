@@ -170,7 +170,7 @@ object NextWidgetUpdater {
                     val minimal = repo.getWidgetStyle(id) == com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
                     val model = WidgetUpdater.modelFor(app, id).first
                     val row = nextRow(model, sources)
-                    manager.updateAppWidget(id, if (minimal) renderMinimal(app, model, row) else render(app, renderer, model, row))
+                    manager.updateAppWidget(id, if (minimal) renderMinimal(app, model, row) else render(app, renderer, id, model, row))
                 }
             }
         }
@@ -187,7 +187,7 @@ object NextWidgetUpdater {
         val layout = if (multi.minimal) R.layout.widget_next_stack_minimal else R.layout.widget_next_stack
         val rv = RemoteViews(app.packageName, layout)
         val pal = renderer.palette(multi.theme)
-        if (!multi.minimal) rv.setInt(R.id.panel, "setBackgroundResource", pal.panel)
+        if (!multi.minimal) WidgetGlass.panel(app, rv, id, pal.panel)
         val on = if (multi.minimal) 0xFFD71921.toInt() else pal.text
         val off = (if (multi.minimal) 0xFF8A8A8A.toInt() else pal.text) and 0x00FFFFFF or (0x55 shl 24)
         val nav = NextStackPosition.nav(app, id).takeIf { n > 1 } ?: NextStackPosition.NAV_ARROWS
@@ -232,11 +232,11 @@ object NextWidgetUpdater {
         return PendingIntent.getBroadcast(context, id * 2 + (if (delta < 0) 0 else 1) + 4000, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    private fun render(context: Context, renderer: WidgetRenderer, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?): RemoteViews {
+    private fun render(context: Context, renderer: WidgetRenderer, appWidgetId: Int, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val t = renderer.palette(model.widgetTheme)
         val rv = RemoteViews(context.packageName, R.layout.widget_next)
-        rv.setInt(R.id.panel, "setBackgroundResource", t.panel)
+        WidgetGlass.panel(context, rv, appWidgetId, t.panel)
         rv.setTextColor(R.id.title, t.text)
         rv.setTextColor(R.id.chrono, t.text)
         rv.setTextColor(R.id.text, t.text)
@@ -370,7 +370,7 @@ object NextWidgetUpdater {
             else -> R.layout.widget_next_multi
         }
         val rv = RemoteViews(context.packageName, layout)
-        if (!multi.minimal) rv.setInt(R.id.panel, "setBackgroundResource", WidgetRenderer(context).palette(multi.theme).panel)
+        if (!multi.minimal) WidgetGlass.panel(context, rv, id, WidgetRenderer(context).palette(multi.theme).panel, wrapsContent = true)
         rv.setPendingIntentTemplate(R.id.list, openApp(context))
         rv.setOnClickPendingIntent(R.id.panel, openApp(context))
         // The panel hugs its rows instead of filling the widget (no empty gap under them); with more rows than fit, the list

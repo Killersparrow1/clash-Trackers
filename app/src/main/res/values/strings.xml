@@ -881,4 +881,14 @@
     <string name="capital_points">Capital points</string>
     <string name="capital_districts_built">Districts built</string>
     <string name="capital_next_raid">Next raid</string>
+    <string name="perm_wallpaper">Wallpaper access (optional)</string>
+    <string name="perm_wallpaper_why">Only used to read your home-screen wallpaper so the Frosted glass and Liquid glass widgets can blur and bend what is behind them. It never leaves your phone. Without it the glass is tinted from the wallpaper colours instead.</string>
+    <string name="perm_grant">Grant</string>
+    <string name="perm_skip">Skip</string>
+    <string name="glass_place_title">Where the widget sits</string>
+    <string name="glass_place_hint">Drag the box to where this widget is on your home screen, so the glass shows the part of the wallpaper behind it.</string>
+    <string name="glass_place_button">Set where the widget sits</string>
+    <string name="glass_place_done">Done</string>
+    <string name="glass_live_note">A live wallpaper cannot be read, so the glass is tinted from its colours instead.</string>
+    <string name="glass_no_wallpaper">The wallpaper could not be read.</string>
 </resources>

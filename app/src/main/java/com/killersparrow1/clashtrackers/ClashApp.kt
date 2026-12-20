@@ -31,24 +31,54 @@ class ClashApp : Application() {
         runCatching { if (!CrashReporter.isCrashProcess(this)) publishSyncShortcut() }
         runCatching { com.killersparrow1.clashtrackers.ui.ScrollBlurSetting.init(this) }
         runCatching { com.killersparrow1.clashtrackers.ui.GlassSetting.init(this) }
+        watchWallpaper()
         // Optional Shizuku auto-import: reconnects whenever Shizuku (re)starts. A no-op when the user never turned it on.
         runCatching { if (!CrashReporter.isCrashProcess(this)) com.killersparrow1.clashtrackers.shizuku.ShizukuManager.init(this) }
     }
 
     private var night: Boolean? = null
 
+    private fun redrawWidgets(source: String) {
+        if (CrashReporter.isCrashProcess(this)) return
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            runCatching { com.killersparrow1.clashtrackers.widget.WidgetUpdater.updateAll(this@ClashApp, source) }
+            runCatching { com.killersparrow1.clashtrackers.widget.NextWidgetUpdater.updateAll(this@ClashApp) }
+            runCatching { com.killersparrow1.clashtrackers.widget.WarWidgetUpdater.updateAll(this@ClashApp) }
+            runCatching { com.killersparrow1.clashtrackers.widget.RoadWidgetUpdater.updateAll(this@ClashApp, force = true) }
+            runCatching { com.killersparrow1.clashtrackers.widget.RankedWidgetUpdater.updateAll(this@ClashApp) }
+        }
+    }
+
+    /** The glass widget themes show a blurred copy of the wallpaper; redraw them when the wallpaper changes while the process is alive. */
+    private fun watchWallpaper() {
+        if (CrashReporter.isCrashProcess(this)) return
+        val changed = {
+            com.killersparrow1.clashtrackers.widget.WidgetGlass.dropWallpaper()
+            if (com.killersparrow1.clashtrackers.widget.WidgetGlass.inUse(this)) redrawWidgets("wallpaper")
+        }
+        runCatching {
+            val filter = android.content.IntentFilter(android.content.Intent.ACTION_WALLPAPER_CHANGED)
+            val receiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(context: android.content.Context, intent: android.content.Intent) { changed() }
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, android.content.Context.RECEIVER_NOT_EXPORTED)
+            else registerReceiver(receiver, filter)
+        }
+        runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 27) {
+                android.app.WallpaperManager.getInstance(this).addOnColorsChangedListener(
+                    { _, _ -> changed() }, android.os.Handler(android.os.Looper.getMainLooper()),
+                )
+            }
+        }
+    }
+
     /** The glass widget themes follow the system theme; redraw the widgets when it changes while the app process is alive. */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
         val now = (newConfig.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
         if (night != null && night != now && !CrashReporter.isCrashProcess(this)) {
-            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
-                runCatching { com.killersparrow1.clashtrackers.widget.WidgetUpdater.updateAll(this@ClashApp, "theme") }
-                runCatching { com.killersparrow1.clashtrackers.widget.NextWidgetUpdater.updateAll(this@ClashApp) }
-                runCatching { com.killersparrow1.clashtrackers.widget.WarWidgetUpdater.updateAll(this@ClashApp) }
-                runCatching { com.killersparrow1.clashtrackers.widget.RoadWidgetUpdater.updateAll(this@ClashApp) }
-                runCatching { com.killersparrow1.clashtrackers.widget.RankedWidgetUpdater.updateAll(this@ClashApp) }
-            }
+            redrawWidgets("theme")
         }
         night = now
     }

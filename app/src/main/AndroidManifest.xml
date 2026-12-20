@@ -15,6 +15,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- In-app update (Support > About): reads the latest GitHub release and installs its APK. Only used when you tap a button there. -->
+    <!-- Optional: lets the Frosted glass and Liquid glass widget themes read the home-screen wallpaper to blur it.
+         Android 10 to 12 use the media permission, Android 13+ only allow it through "All files access". -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

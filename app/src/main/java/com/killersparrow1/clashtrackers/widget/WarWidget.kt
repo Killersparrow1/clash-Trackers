@@ -239,7 +239,7 @@ object WarWidgetUpdater {
         val m = s.minimal
         val rv = RemoteViews(context.packageName, if (m) R.layout.widget_war_minimal else R.layout.widget_war)
         if (!m) {
-            rv.setInt(R.id.panel, "setBackgroundResource", s.palette.panel)
+            WidgetGlass.panel(context, rv, id, s.palette.panel)
             rv.setInt(R.id.sync_button, "setBackgroundResource", s.palette.syncButton)
             rv.setTextColor(R.id.lbl_sync, s.palette.syncText)
         }

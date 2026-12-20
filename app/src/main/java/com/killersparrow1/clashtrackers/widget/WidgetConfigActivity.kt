@@ -179,6 +179,7 @@ private fun WidgetConfigScreen(appWidgetId: Int, onSave: (String, String, String
                                 )
                             }
                         }
+                        GlassSetup(appWidgetId, selectedTheme)
                     }
                 }
             }

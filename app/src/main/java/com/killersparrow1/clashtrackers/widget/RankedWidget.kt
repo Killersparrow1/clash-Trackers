@@ -54,7 +54,7 @@ object RankedWidgetUpdater {
             runCatching {
                 val model = WidgetUpdater.modelFor(app, id).first
                 val minimal = repo.getWidgetStyle(id) == StateRepository.WIDGET_STYLE_MINIMAL
-                manager.updateAppWidget(id, if (minimal) renderMinimal(app, player, leagueName, th) else render(app, renderer, model.widgetTheme, player, leagueName, badge, th))
+                manager.updateAppWidget(id, if (minimal) renderMinimal(app, player, leagueName, th) else render(app, renderer, id, model.widgetTheme, player, leagueName, badge, th))
             }
         }
         return ids.size
@@ -68,13 +68,13 @@ object RankedWidgetUpdater {
     }
 
     private fun render(
-        context: Context, renderer: WidgetRenderer, theme: String,
+        context: Context, renderer: WidgetRenderer, appWidgetId: Int, theme: String,
         player: com.killersparrow1.clashtrackers.online.PlayerResponse?, leagueName: String?, badge: android.graphics.Bitmap?, th: android.graphics.Bitmap?,
     ): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val t = renderer.palette(theme)
         val rv = RemoteViews(context.packageName, R.layout.widget_ranked)
-        rv.setInt(R.id.panel, "setBackgroundResource", t.panel)
+        WidgetGlass.panel(context, rv, appWidgetId, t.panel)
         rv.setOnClickPendingIntent(R.id.panel, openApp(context))
         val (title, score, sub) = lines(ctx, player, leagueName)
         fun text(textId: Int, imgId: Int, value: String, sp: Float, color: Int) {

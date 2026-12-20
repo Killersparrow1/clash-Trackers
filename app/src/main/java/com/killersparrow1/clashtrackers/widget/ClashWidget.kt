@@ -47,6 +47,7 @@ class ClashWidgetReceiver : AppWidgetProvider() {
         runAsync {
             val repo = StateRepository(context.applicationContext)
             for (id in appWidgetIds) {
+                WidgetGlass.forget(context, id)
                 repo.removeWidgetAccount(id)
             }
         }

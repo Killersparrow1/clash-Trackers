@@ -123,22 +123,22 @@ object RoadWidgetUpdater {
             val minimal = repo.getWidgetStyle(id) == StateRepository.WIDGET_STYLE_MINIMAL
             val widthDp = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
             // The countdown alarms call this often; only send the widget when something it shows has changed.
-            val signature = java.util.Objects.hash(road, theme, minimal, widthDp >= WIDE_DP, tag, name, builders, bb, java.util.Locale.getDefault())
+            val signature = java.util.Objects.hash(road, theme, minimal, widthDp >= WIDE_DP, tag, name, builders, bb, java.util.Locale.getDefault(), WidgetGlass.stamp(app, id, theme))
             if (!force && lastDrawn[id] == signature) continue
-            runCatching { manager.updateAppWidget(id, if (minimal) renderMinimal(app, road, widthDp >= WIDE_DP, name, builders, bb) else render(app, renderer, road, theme, widthDp >= WIDE_DP, name, builders, bb)) }
+            runCatching { manager.updateAppWidget(id, if (minimal) renderMinimal(app, road, widthDp >= WIDE_DP, name, builders, bb) else render(app, renderer, id, road, theme, widthDp >= WIDE_DP, name, builders, bb)) }
                 .onSuccess { lastDrawn[id] = signature }
         }
         return ids.size
     }
 
-    private fun render(context: Context, renderer: WidgetRenderer, road: RoadToMax?, theme: String, wide: Boolean, name: String?, builders: Int, bb: Boolean): RemoteViews {
+    private fun render(context: Context, renderer: WidgetRenderer, appWidgetId: Int, road: RoadToMax?, theme: String, wide: Boolean, name: String?, builders: Int, bb: Boolean): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val t = renderer.palette(theme)
         val icons = WidgetIcons.get(context)
         val density = context.resources.displayMetrics.density
         val iconPx = (26 * density).toInt() * 2
         val rv = RemoteViews(context.packageName, WidgetFonts.layout(R.layout.widget_road))
-        rv.setInt(R.id.panel, "setBackgroundResource", t.panel)
+        WidgetGlass.panel(context, rv, appWidgetId, t.panel)
         rv.setTextColor(R.id.who, t.text)
         rv.setTextColor(R.id.empty, t.text)
 
@@ -549,6 +549,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                             themes.forEach { (key, label) ->
                                 FilterChip(selected = theme == key, onClick = { theme = key }, label = { Text(label) }, modifier = Modifier.fillMaxWidth())
                             }
+                            GlassSetup(appWidgetId, theme)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Button(onClick = { finish() }) { Text(stringResource(R.string.action_cancel)) }
