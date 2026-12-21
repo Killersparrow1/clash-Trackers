@@ -5,7 +5,8 @@
         <shape android:shape="rectangle"><solid android:color="#00000000" /></shape>
     </item>
     <item android:id="@android:id/progress">
-        <clip android:clipOrientation="horizontal" android:gravity="left">
+        <!-- A scaled shape instead of a clip, so the right end of the bar is a real rounded cap that moves with the progress. -->
+        <scale android:scaleWidth="100%" android:scaleGravity="left|fill_vertical">
             <layer-list>
                 <item>
                     <shape android:shape="rectangle">
@@ -20,7 +21,13 @@
                         <corners android:radius="5dp" />
                     </shape>
                 </item>
+                <item android:width="14dp" android:gravity="right|fill_vertical">
+                    <shape android:shape="rectangle">
+                        <gradient android:angle="0" android:startColor="#00FFFFFF" android:endColor="#8CFFFFFF" />
+                        <corners android:topLeftRadius="0dp" android:bottomLeftRadius="0dp" android:topRightRadius="6dp" android:bottomRightRadius="6dp" />
+                    </shape>
+                </item>
             </layer-list>
-        </clip>
+        </scale>
     </item>
 </layer-list>
