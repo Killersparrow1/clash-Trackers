@@ -88,7 +88,7 @@ half4 main(float2 fc) {
     // Day: the text is dark, so the veil is always light, and the darker the wallpaper the denser it must be.
     // Night: the text is light, so the veil is dark, and the brighter the wallpaper the denser it must be.
     half3 veil = mix(half3(1.0), half3(0.05, 0.06, 0.08), night);
-    float veilA = mix(mix(0.68, 0.36, dark), mix(0.30, 0.55, dark), night);
+    float veilA = mix(mix(0.46, 0.26, dark), mix(0.30, 0.55, dark), night);
     col = mix(col, veil, veilA);
     // Two lobes: strong from the top left, a weaker bounce from the bottom right, both hugging the rim.
     float rim = exp(-inside / (bevel * 0.14));
@@ -277,8 +277,8 @@ half4 main(float2 fc) {
             } else {
                 // Dark text: a milky white veil, denser the darker the wallpaper is.
                 val k = ((lum - 0.35f) / 0.4f).coerceIn(0f, 1f)
-                val top = (0xAD + (0x5C - 0xAD) * k).toInt()
-                val bottom = (0x99 + (0x4D - 0x99) * k).toInt()
+                val top = (0x75 + (0x42 - 0x75) * k).toInt()
+                val bottom = (0x66 + (0x38 - 0x66) * k).toInt()
                 LinearGradient(0f, 0f, 0f, h, (top shl 24) or 0xFFFFFF, (bottom shl 24) or 0xFFFFFF, Shader.TileMode.CLAMP)
             }
         }
