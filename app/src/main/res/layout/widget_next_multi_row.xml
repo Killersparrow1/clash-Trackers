@@ -144,6 +144,19 @@
                 <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
             </FrameLayout>
 
+            <!-- When the job ends: only shown on a wide widget (4 cells or more). -->
+            <TextView
+                android:id="@+id/at"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:fontFamily="@font/lilita_family"
+                android:singleLine="true"
+                android:textColor="@color/w_sub"
+                android:textSize="10sp"
+                android:visibility="gone" />
+            <ImageView android:id="@+id/at_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+
             <Chronometer
                 android:id="@+id/chrono"
                 android:layout_width="wrap_content"

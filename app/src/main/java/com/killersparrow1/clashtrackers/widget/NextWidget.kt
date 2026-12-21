@@ -345,13 +345,18 @@ object NextWidgetUpdater {
         // The stack's card fills the widget minus its padding and the row of dots.
         val rowDp = if (stack) (if (heightDp > 0) (heightDp - 12f - (if (heightDp >= STACK_DOTS_MIN_DP) 9f else 0f)).coerceIn(STACK_CARD_MIN_DP, STACK_CARD_MAX_DP) else 56f)
         else if (heightDp > 0) ((heightDp - (if (minimal) 28f else 20f)) / entries.size).coerceIn(MULTI_ROW_DP, MULTI_ROW_MAX_DP) else MULTI_ROW_DP
+        // From about four cells wide each row also shows when the job ends, as the single Next up widget does.
+        val widthDp = AppWidgetManager.getInstance(app).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        val showEnds = !stack && widthDp >= ENDS_MIN_WIDTH_DP
         val rows = entries.map { (name, m, row) ->
-            if (minimal) multiRowMinimal(app, name, m, row, rowDp, stack) else multiRow(app, renderer.palette(m.widgetTheme), name, m, row, rowDp, stack)
+            if (minimal) multiRowMinimal(app, name, m, row, rowDp, stack) else multiRow(app, renderer.palette(m.widgetTheme), name, m, row, rowDp, stack, showEnds)
         }
         return Multi(entries.first().second.widgetTheme, minimal, rows, rowDp)
     }
 
     private const val MULTI_ROW_MIN_DP = 54f
+    /** A Multi row shows its end time from this widget width (a 4 cell wide widget is about 290 dp or more). */
+    private const val ENDS_MIN_WIDTH_DP = 290f
     /** A Multi row is as tall as a List row of the Upgrade timers widget: 30 dp and the 3 dp gap under it. The list scrolls when more accounts than fit. */
     private const val MULTI_ROW_DP = 33f
     /** Rows grow to use the space the widget was given (so no gap is left under them), but no taller than this. */
@@ -409,6 +414,7 @@ object NextWidgetUpdater {
     private fun multiRow(
         context: Context, t: WidgetRenderer.Palette, name: String,
         model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, rowDp: Float, card: Boolean = false,
+        showEnds: Boolean = false,
     ): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         // A stack card is a tall two-line card (icon, name and job, countdown, end time); a list row is one 30 dp line.
@@ -421,7 +427,7 @@ object NextWidgetUpdater {
         r.setTextColor(R.id.title, t.text)
         r.setTextColor(R.id.chrono, t.text)
         r.setTextColor(R.id.text, t.text)
-        if (card) r.setTextColor(R.id.at, t.sub)
+        if (card || showEnds) r.setTextColor(R.id.at, t.sub)
         val nowMs = System.currentTimeMillis()
         val density = context.resources.displayMetrics.density
         val segment = row?.finishAt?.let { com.killersparrow1.clashtrackers.core.Countdown.segment(it, nowMs, model.text.day) }
@@ -448,7 +454,7 @@ object NextWidgetUpdater {
             WidgetTextImage.apply(context, r, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(title, 12f, t.text)), maxWidthDp = if (card) 220f else 150f)
             r.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
             r.setChronometerCountDown(R.id.chrono, true)
-            if (card) {
+            if (card || showEnds) {
                 val ends = endsText(ctx, row.finishAt!!)
                 r.setTextViewText(R.id.at, ends)
                 WidgetTextImage.apply(context, r, R.id.at, R.id.at_img, listOf(WidgetTextImage.Part(ends, 10f, t.sub)), maxWidthDp = 120f, shadow = false)
