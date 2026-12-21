@@ -27,6 +27,11 @@ object WidgetTextImage {
         AppFont.SYSTEM -> null
     }
 
+    private fun isLight(color: Int): Boolean {
+        val l = 0.299f * android.graphics.Color.red(color) + 0.587f * android.graphics.Color.green(color) + 0.114f * android.graphics.Color.blue(color)
+        return l > 140f
+    }
+
     /** A piece of text: [sizeDp] is the Lilita One size (scaled for Clash), [color] its colour. */
     class Part(val text: String, val sizeDp: Float, val color: Int)
 
@@ -49,7 +54,8 @@ object WidgetTextImage {
         val paints = parts.map { p ->
             TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = tf; textSize = p.sizeDp * scale * density; color = p.color
-                if (shadow) setShadowLayer(1.6f * density, 0f, density, 0xF0000000.toInt())
+                // The dark shadow lifts light text off a dark panel; under dark text (light themes) it only smears the letters.
+                if (shadow && isLight(p.color)) setShadowLayer(1.6f * density, 0f, density, 0xF0000000.toInt())
             }
         }
         val shown = ArrayList<CharSequence>()
