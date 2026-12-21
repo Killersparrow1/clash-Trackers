@@ -85,7 +85,8 @@ half4 main(float2 fc) {
     col.b = content.eval(clampc(fc + n * amount * (1.0 - dispersion))).b;
     // Adaptive scrim: bright wallpaper gets a darker veil, dark wallpaper a lighter one, so text stays readable.
     float dark = clamp((lum - 0.35) / 0.4, 0.0, 1.0);
-    half3 veil = mix(half3(1.0), half3(0.05, 0.06, 0.08), mix(dark, 1.0, night));
+    // Light mode has dark text, so its veil stays light even on a bright wallpaper; only night uses the dark veil.
+    half3 veil = mix(half3(1.0), half3(0.05, 0.06, 0.08), night);
     // At night the text is light, so a bright wallpaper needs a much denser dark veil behind it than a dark one.
     float veilA = mix(mix(0.16, 0.30, dark), mix(0.30, 0.55, dark), night);
     col = mix(col, veil, veilA);
