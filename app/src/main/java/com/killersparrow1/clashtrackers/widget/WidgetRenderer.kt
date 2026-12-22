@@ -580,7 +580,9 @@ class WidgetRenderer(private val context: Context) {
                     v.setChronometerCountDown(R.id.row_chrono, true)
                 } else {
                     v.setViewVisibility(R.id.row_chrono, View.GONE)
-                    staticTime(v, row.staticStatus, t.text, compact)
+                    // With the live countdown on, a running row is never drawn as a picture (it would freeze the seconds).
+                    if (live) { v.setViewVisibility(R.id.row_text, View.VISIBLE); v.setTextViewText(R.id.row_text, row.staticStatus) }
+                    else staticTime(v, row.staticStatus, t.text, compact)
                 }
             }
             RowKind.COMPLETED, RowKind.IDLE -> {
