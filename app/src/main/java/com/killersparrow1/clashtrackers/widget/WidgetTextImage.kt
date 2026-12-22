@@ -84,6 +84,51 @@ object WidgetTextImage {
     }
 
     /**
+     * Several lines, each a list of coloured parts (for example the footer), as one picture in the chosen font. Every line is
+     * cut with an ellipsis at [maxWidthDp]. Returns false (and shows the TextView) with the system font.
+     */
+    fun applyLines(ctx: Context, rv: RemoteViews, textId: Int, imgId: Int, lines: List<List<Part>>, maxWidthDp: Float): Boolean {
+        val font = AppFontStore.get(ctx)
+        val tf = typeface(ctx, font)
+        val rows = lines.filter { l -> l.any { it.text.isNotEmpty() } }
+        if (tf == null || rows.isEmpty()) {
+            rv.setViewVisibility(imgId, View.GONE)
+            rv.setViewVisibility(textId, if (rows.isEmpty()) View.GONE else View.VISIBLE)
+            return false
+        }
+        val density = ctx.resources.displayMetrics.density
+        val scale = if (font == AppFont.SUPERCELL) AppFontStore.SUPERCELL_SCALE else 1f
+        val pad = 2 * density
+        class Run(val text: CharSequence, val paint: TextPaint, val width: Float)
+        val built = rows.map { line ->
+            var remaining = maxWidthDp * density - 2 * pad
+            line.map { p ->
+                val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf; textSize = p.sizeDp * scale * density; color = p.color }
+                val t = TextUtils.ellipsize(p.text, paint, remaining.coerceAtLeast(0f), TextUtils.TruncateAt.END)
+                val w = paint.measureText(t, 0, t.length)
+                remaining -= w
+                Run(t, paint, w)
+            }
+        }
+        val lineH = built.map { l -> l.maxOf { it.paint.fontMetrics.descent - it.paint.fontMetrics.ascent } }
+        val w = ceil(built.maxOf { l -> l.sumOf { it.width.toDouble() }.toFloat() } + 2 * pad).toInt().coerceAtLeast(1)
+        val h = ceil(lineH.sum() + 2 * pad).toInt().coerceAtLeast(1)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        var y = pad
+        built.forEachIndexed { i, l ->
+            val ascent = l.maxOf { -it.paint.fontMetrics.ascent }
+            var x = pad
+            l.forEach { r -> c.drawText(r.text, 0, r.text.length, x, y + ascent, r.paint); x += r.width }
+            y += lineH[i]
+        }
+        rv.setImageViewBitmap(imgId, bmp)
+        rv.setViewVisibility(imgId, View.VISIBLE)
+        rv.setViewVisibility(textId, View.GONE)
+        return true
+    }
+
+    /**
      * The minimal style's dot-matrix text. Some launchers ignore the font set in a widget layout, so the text is drawn into
      * an image with Doto and shown instead of the TextView, like [apply] does for the other styles. No shadow, one run.
      */

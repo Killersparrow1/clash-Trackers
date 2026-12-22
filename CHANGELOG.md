@@ -8,7 +8,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Fixed
 
-- **Widgets:** the time and status text in rows (for example 1d 5h, 28m, Idle) now follows the font you chose in the app on every launcher. On some devices it fell back to the system font.
+- **Widgets:** the labels (Sync, section titles, Bite, Soup and potion pills, footer lines) and the time text in rows (for example 1d 5h, 28m, Idle) now follow the font you chose in the app on every launcher. On some devices they fell back to the system font. The live seconds countdown uses the device font; turn it off to see the short times in your app font.
 
 ## [4.4.0] - 2026-12-20
 

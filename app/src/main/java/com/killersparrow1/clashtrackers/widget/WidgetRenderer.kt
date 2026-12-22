@@ -246,6 +246,7 @@ class WidgetRenderer(private val context: Context) {
         )
         rv.setTextViewText(R.id.lbl_sync, lctx.getString(R.string.widget_sync))
         rv.setTextColor(R.id.lbl_sync, t.syncText)
+        fontText(rv, R.id.lbl_sync, R.id.lbl_sync_img, lctx.getString(R.string.widget_sync), 13f, t.syncText, 80f, shadow = false)
         xmasTree(rv, t)
         if (isWinterPalette(t)) {
             // Keep the footer clear of the panel's rounded bottom corners.
@@ -262,6 +263,7 @@ class WidgetRenderer(private val context: Context) {
             rv.setTextColor(R.id.empty_text, t.text)
             rv.setTextViewText(R.id.lbl_no_data_hint, lctx.getString(R.string.widget_no_data_hint))
             rv.setTextColor(R.id.lbl_no_data_hint, t.sub)
+            fontText(rv, R.id.lbl_no_data_hint, R.id.lbl_no_data_hint_img, lctx.getString(R.string.widget_no_data_hint), 12f, t.sub, 230f)
             return rv
         }
         rv.setViewVisibility(R.id.empty, View.GONE)
@@ -274,7 +276,32 @@ class WidgetRenderer(private val context: Context) {
         rv.setTextColor(R.id.foot_left, t.sub)
         rv.setTextViewText(R.id.foot_right, model.footerRight)
         rv.setTextColor(R.id.foot_right, t.sub)
+        val widthDp = (options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0).let { if (it > 0) it.toFloat() else 300f }
+        WidgetTextImage.applyLines(context, rv, R.id.foot_left, R.id.foot_left_img, footerLines(model, t), maxWidthDp = (widthDp - 150f).coerceAtLeast(120f))
+        fontText(rv, R.id.foot_right, R.id.foot_right_img, model.footerRight, 11f, t.sub, 110f)
         return rv
+    }
+
+    /** The footer's text as lines of coloured parts, for drawing it in the chosen font. */
+    private fun footerLines(model: WidgetModel, t: Palette): List<List<WidgetTextImage.Part>> {
+        val lines = ArrayList<MutableList<WidgetTextImage.Part>>().apply { add(ArrayList()) }
+        for (part in model.footerLeft) {
+            val color = when (part.tone) {
+                FooterTone.NORMAL -> t.sub
+                FooterTone.IDLE -> t.idle
+                FooterTone.ERROR -> t.error
+            }
+            part.text.split('\n').forEachIndexed { i, piece ->
+                if (i > 0) lines.add(ArrayList())
+                if (piece.isNotEmpty()) lines.last().add(WidgetTextImage.Part(piece, 11f, color))
+            }
+        }
+        return lines
+    }
+
+    /** One piece of text in the font chosen in Settings, drawn as a picture so every launcher shows it; the system font keeps the TextView. */
+    private fun fontText(rv: RemoteViews, textId: Int, imgId: Int, text: String, sizeDp: Float, color: Int, maxWidthDp: Float, shadow: Boolean = true) {
+        WidgetTextImage.apply(context, rv, textId, imgId, listOf(WidgetTextImage.Part(text, sizeDp, color)), maxWidthDp, shadow)
     }
 
     /** Minimal (Nothing-inspired) style: black card, white dot-matrix type, one red accent. Ignores the colour theme. */
@@ -618,6 +645,16 @@ class WidgetRenderer(private val context: Context) {
         return v
     }
 
+    private fun pillImg(textId: Int): Int = when (textId) {
+        R.id.pill_bite_text -> R.id.pill_bite_text_img
+        R.id.pill_soup_text -> R.id.pill_soup_text_img
+        R.id.pill_bpot_text -> R.id.pill_bpot_text_img
+        R.id.pill_rpot_text -> R.id.pill_rpot_text_img
+        R.id.pill_ppot_text -> R.id.pill_ppot_text_img
+        R.id.pill_ctpot_text -> R.id.pill_ctpot_text_img
+        else -> R.id.pill_ct_text_img
+    }
+
     private class PillIds(
         @param:IdRes val box: Int, @param:IdRes val add: Int, @param:IdRes val undo: Int,
         @param:IdRes val icon: Int, @param:IdRes val text: Int,
@@ -628,6 +665,7 @@ class WidgetRenderer(private val context: Context) {
         if (bmp != null) rv.setImageViewBitmap(ids.icon, bmp) else rv.setImageViewResource(ids.icon, fallback)
         rv.setTextViewText(ids.text, pill.text)
         rv.setTextColor(ids.text, if (pill.active) t.gold else t.text)
+        fontText(rv, ids.text, pillImg(ids.text), pill.text, 11f, if (pill.active) t.gold else t.text, 70f)
         rv.setInt(ids.box, "setBackgroundResource", if (pill.active || pill.canUndo) t.pillOn else t.pillOff)
         tap(rv, ids.add, WidgetActions.ADD_BOOST, pill.type.name, accountTag, inList)
         rv.setViewVisibility(ids.undo, if (pill.canUndo) View.VISIBLE else View.GONE)
@@ -721,12 +759,14 @@ class WidgetRenderer(private val context: Context) {
         val v = RemoteViews(pkg, WidgetFonts.layout(R.layout.widget_list_header))
         v.setTextViewText(R.id.hdr_label, h.title)
         v.setTextColor(R.id.hdr_label, t.gold)
+        fontText(v, R.id.hdr_label, R.id.hdr_label_img, h.title.toString(), 12.5f, t.gold, 190f)
         for (slot in h.pills) when (slot) {
             PILL_CLOCKTOWER -> model.clockTower?.let { ct ->
                 val bmp = icons.bitmapForLevel(GameIds.CLOCK_TOWER, ct.level, (14 * density).roundToInt())
                 if (bmp != null) v.setImageViewBitmap(R.id.pill_ct_icon, bmp) else v.setImageViewResource(R.id.pill_ct_icon, R.drawable.ic_clock_tower)
                 v.setTextViewText(R.id.pill_ct_text, ct.text)
                 v.setTextColor(R.id.pill_ct_text, if (ct.highlighted) t.gold else t.text)
+                fontText(v, R.id.pill_ct_text, R.id.pill_ct_text_img, ct.text, 11f, if (ct.highlighted) t.gold else t.text, 70f)
                 v.setInt(R.id.pill_ct, "setBackgroundResource", if (ct.highlighted) t.pillOn else t.pillOff)
             }
             PILL_BITE -> pill(v, PillIds(R.id.pill_bite, R.id.pill_bite_add, R.id.pill_bite_undo, R.id.pill_bite_icon, R.id.pill_bite_text),

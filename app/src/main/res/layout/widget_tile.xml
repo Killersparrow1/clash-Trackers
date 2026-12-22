@@ -114,7 +114,6 @@
     <Chronometer
         android:id="@+id/tile_chrono"
         style="@style/WidgetText.Time"
-        android:fontFamily="@font/lilita_family"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:countDown="true"
