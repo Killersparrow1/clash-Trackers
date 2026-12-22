@@ -259,6 +259,9 @@
                 android:textSize="13dp"
                 android:visibility="gone" />
 
+            <!-- The same text drawn as a picture in the chosen font, for launchers that ignore a font on a TextView. -->
+            <ImageView android:id="@+id/row_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+
             <ImageView
                 android:id="@+id/row_check"
                 android:layout_width="16dp"

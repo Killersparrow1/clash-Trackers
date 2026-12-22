@@ -106,6 +106,13 @@ class WidgetRenderer(private val context: Context) {
         else -> basePaletteByName(theme)
     }
 
+    /** The non-live time or status ("1d 5h", "Idle"): drawn as a picture in the chosen font, so it looks right on every launcher. */
+    private fun staticTime(v: RemoteViews, text: CharSequence, color: Int, compact: Boolean) {
+        v.setViewVisibility(R.id.row_text, View.VISIBLE)
+        v.setTextViewText(R.id.row_text, text)
+        WidgetTextImage.apply(context, v, R.id.row_text, R.id.row_text_img, listOf(WidgetTextImage.Part(text.toString(), if (compact) 12f else 13f, color)), maxWidthDp = 110f, shadow = false)
+    }
+
     private fun isNight() = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
         android.content.res.Configuration.UI_MODE_NIGHT_YES
 
@@ -510,6 +517,7 @@ class WidgetRenderer(private val context: Context) {
             v.setViewVisibility(R.id.row_level, View.VISIBLE)
             v.setViewVisibility(R.id.row_clock, View.VISIBLE)
             v.setViewVisibility(R.id.row_chrono, View.VISIBLE)
+            v.setViewVisibility(R.id.row_text_img, View.GONE)
             v.setViewVisibility(R.id.row_text, View.GONE)
             v.setViewVisibility(R.id.row_check, View.GONE)
             v.setViewVisibility(R.id.row_btn, View.VISIBLE)
@@ -572,16 +580,14 @@ class WidgetRenderer(private val context: Context) {
                     v.setChronometerCountDown(R.id.row_chrono, true)
                 } else {
                     v.setViewVisibility(R.id.row_chrono, View.GONE)
-                    v.setViewVisibility(R.id.row_text, View.VISIBLE)
-                    v.setTextViewText(R.id.row_text, row.staticStatus)
+                    staticTime(v, row.staticStatus, t.text, compact)
                 }
             }
             RowKind.COMPLETED, RowKind.IDLE -> {
                 ROW_FILLS.forEach { v.setViewVisibility(it, View.GONE) }
                 v.setViewVisibility(R.id.row_clock, View.GONE)
                 v.setViewVisibility(R.id.row_chrono, View.GONE)
-                v.setViewVisibility(R.id.row_text, View.VISIBLE)
-                v.setTextViewText(R.id.row_text, row.staticStatus)
+                staticTime(v, row.staticStatus, t.text, compact)
                 if (row.kind == RowKind.COMPLETED) v.setViewVisibility(R.id.row_check, View.VISIBLE)
             }
         }

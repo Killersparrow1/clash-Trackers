@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- **Widgets:** the time and status text in rows (for example 1d 5h, 28m, Idle) now follows the font you chose in the app on every launcher. On some devices it fell back to the system font.
+
 ## [4.4.0] - 2026-12-20
 
 Everything since 4.2.0, including what 4.3.0 and 4.3.1 shipped.
