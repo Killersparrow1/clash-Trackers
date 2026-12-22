@@ -162,7 +162,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:fontFamily="@font/lilita_family"
                 android:singleLine="true"
                 android:textColor="@color/w_white"
                 android:textSize="13dp" />

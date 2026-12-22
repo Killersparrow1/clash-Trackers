@@ -217,7 +217,8 @@ object WidgetUpdater {
             val roadCount = RoadWidgetUpdater.updateAll(app) + NextWidgetUpdater.updateAll(app) + WarWidgetUpdater.updateAll(app) + RankedWidgetUpdater.updateAll(app)
             val ids = widgetIds(app)
             if (ids.isEmpty()) {
-                WidgetAlarm.cancelRedraw(app)
+                // Next up widgets show the short countdown when Live seconds is off: redraw them when it changes.
+                NextWidgetUpdater.pendingEdge?.let { WidgetAlarm.scheduleRedraw(app, it) } ?: WidgetAlarm.cancelRedraw(app)
                 return roadCount
             }
 
@@ -254,6 +255,7 @@ object WidgetUpdater {
 
                 WidgetSchedule.nextUpdateMs(model, nowMs, settings.liveCountdown)?.let { nextUpdates.add(it) }
             }
+            NextWidgetUpdater.pendingEdge?.let { nextUpdates.add(it) }
             WidgetAlarm.scheduleRedraw(app, nextUpdates.minOrNull())
             if (source == "font") repo.log(source, true, "Font changed: redrew ${ids.size} widget(s) with ${com.killersparrow1.clashtrackers.ui.theme.AppFontStore.get(app).key}")
             ids.size + roadCount
