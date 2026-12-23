@@ -21,7 +21,7 @@ class NameMapTest {
         assertEquals("Builder's Hut", names.name(GameIds.BUILDERS_HUT))
         assertEquals("B.O.B's Hut", names.name(GameIds.BOBS_HUT))
         assertEquals("Builder's Apprentice", names.name(GameIds.HELPER_BUILDERS_APPRENTICE))
-        assertEquals("Lab Assistant", names.name(GameIds.HELPER_LAB_ASSISTANT))
+        assertEquals("Assistant", names.name(GameIds.HELPER_LAB_ASSISTANT))
         assertEquals("Alchemist", names.name(GameIds.HELPER_ALCHEMIST))
         assertEquals("Prospector", names.name(GameIds.HELPER_PROSPECTOR))
     }

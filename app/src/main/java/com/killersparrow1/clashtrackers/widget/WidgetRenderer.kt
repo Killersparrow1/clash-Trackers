@@ -277,7 +277,7 @@ class WidgetRenderer(private val context: Context) {
         rv.setTextViewText(R.id.foot_right, model.footerRight)
         rv.setTextColor(R.id.foot_right, t.sub)
         val widthDp = (options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0).let { if (it > 0) it.toFloat() else 300f }
-        WidgetTextImage.applyLines(context, rv, R.id.foot_left, R.id.foot_left_img, footerLines(model, t), maxWidthDp = (widthDp - 150f).coerceAtLeast(120f))
+        WidgetTextImage.applyLines(context, rv, R.id.foot_left, R.id.foot_left_img, footerLines(model, t), maxWidthDp = (widthDp - 125f).coerceAtLeast(120f))
         fontText(rv, R.id.foot_right, R.id.foot_right_img, model.footerRight, 11f, t.sub, 110f)
         return rv
     }

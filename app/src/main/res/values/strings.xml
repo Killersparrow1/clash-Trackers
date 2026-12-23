@@ -248,10 +248,10 @@
     <string name="widget_apprentice_name">Apprentice: %1$s</string>
     <string name="widget_assistant_name">Assistant: %1$s</string>
     <string name="widget_apprentice_idle">Apprentice idle</string>
-    <string name="widget_apprentice_busy">Builder Apprentice</string>
-    <string name="widget_assistant_busy">Lab Assistant</string>
-    <string name="widget_apprentice_free">Builder Apprentice Free</string>
-    <string name="widget_assistant_free">Lab Assistant Free</string>
+    <string name="widget_apprentice_busy">Apprentice</string>
+    <string name="widget_assistant_busy">Assistant</string>
+    <string name="widget_apprentice_free">Apprentice Free</string>
+    <string name="widget_assistant_free">Assistant Free</string>
     <string name="widget_available_in">" Avl in : %1$s"</string>
     <string name="widget_assistant_idle">Assistant idle</string>
     <string name="widget_laboratory">Laboratory</string>
