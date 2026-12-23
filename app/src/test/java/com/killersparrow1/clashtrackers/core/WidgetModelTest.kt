@@ -111,7 +111,7 @@ class WidgetModelTest {
         // Everything that was running is done; the free Star Laboratory only has its idle row.
         assertTrue(m.allRows.filter { it.kind != RowKind.IDLE }.all { it.kind == RowKind.COMPLETED })
         assertEquals(RowKind.IDLE, m.starLabRow?.kind)
-        assertEquals("Apprentice Free\nLab Assistant Free", m.footerLeft.joinToString("") { it.text })
+        assertEquals("Apprentice Free\nAssistant Free", m.footerLeft.joinToString("") { it.text })
         assertEquals("synced 30d ago", m.footerRight)
         assertNull(m.nextChangeAt?.takeIf { it < t0 + 30L * 86400 })
     }
