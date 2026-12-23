@@ -96,11 +96,8 @@ object NextStackPosition {
     /** How the person switches account: arrows at the sides, or a tap on the card (next). */
     const val NAV_ARROWS = "arrows"
     const val NAV_CARD = "card"
-    fun nav(c: Context, id: Int): String = when (val v = prefs(c).getString("stack_nav_$id", NAV_ARROWS)) {
-        "sides" -> NAV_CARD // an earlier option that did the same as tapping the card
-        NAV_CARD -> NAV_CARD
-        else -> NAV_ARROWS
-    }
+    /** Tapping the card is the only way now (the arrows option was removed), whatever an earlier choice was. */
+    fun nav(c: Context, id: Int): String = NAV_CARD
     fun setNav(c: Context, id: Int, nav: String) { prefs(c).edit().putString("stack_nav_$id", nav).apply() }
 }
 
@@ -577,7 +574,6 @@ class NextStackConfigActivity : RoadWidgetConfigActivity() {
     override val chooseStackAccounts = true
     override fun loadStackSources(id: Int, tag: String) = NextWidgetSources.getFor(this, id, tag)
     override fun saveStackSources(id: Int, tag: String, sources: Set<String>) = NextWidgetSources.setFor(this, id, tag, sources)
-    override val chooseStackNav = true
     override fun loadStackNav(id: Int) = NextStackPosition.nav(this, id)
     override fun saveStackNav(id: Int, nav: String) = NextStackPosition.setNav(this, id, nav)
     override fun loadStackAccounts(id: Int) = NextWidgetSources.getStackAccounts(this, id)

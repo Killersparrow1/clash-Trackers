@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- **Widget:** the Next up stack now switches account only by tapping the card (each tap shows the next account; the dots open the app). The arrows and the setup choice for them are gone.
+
 ### Fixed
 
 - **Widgets:** the labels (Sync, section titles, Bite, Soup and potion pills, footer lines) and the time text in rows (for example 1d 5h, 28m, Idle) now follow the font you chose in the app on every launcher. On some devices they fell back to the system font. The live seconds countdown uses the device font; turn it off to see the short times in your app font. The Next up widgets (single, Multi and stack) follow that setting too: with Live seconds countdown off they show the short time (1d 3h) in your app font instead of a ticking clock.
