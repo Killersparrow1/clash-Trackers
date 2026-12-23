@@ -78,6 +78,11 @@ private val DownloadIcon = icon("download", "M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h1
 object QuickSetupPrefs {
     private const val PREFS = "quick_setup"
     fun done(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("done", false)
+    /** True right after an install or reinstall (not after an update): Android may bring the old village data back, but permissions start off. */
+    fun freshInstall(context: Context): Boolean = runCatching {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        info.firstInstallTime == info.lastUpdateTime
+    }.getOrDefault(false)
     fun setDone(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("done", true).apply()
     }

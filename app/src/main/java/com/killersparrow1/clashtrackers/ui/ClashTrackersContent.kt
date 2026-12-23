@@ -138,7 +138,7 @@ fun ClashTrackersContent(
 ) {
     UpdatePrompt()
     val setupContext = androidx.compose.ui.platform.LocalContext.current
-    var setupOpen by rememberSaveable { mutableStateOf(!QuickSetupPrefs.done(setupContext) && !model.hasData) }
+    var setupOpen by rememberSaveable { mutableStateOf(!QuickSetupPrefs.done(setupContext) && (!model.hasData || QuickSetupPrefs.freshInstall(setupContext))) }
     // Quick setup already asked about these, so the older reminder dialog waits until the next launch.
     val setupShownThisLaunch = rememberSaveable { setupOpen }
     PermissionPrompt(enabled = !setupOpen && !setupShownThisLaunch)
