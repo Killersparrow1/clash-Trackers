@@ -218,6 +218,8 @@
     <string name="language_system">System default</string>
     <string name="language_desc">Also changes the home-screen widget.</string>
     <string name="widget_theme">Widget theme</string>
+    <string name="widget_stack">Stack accounts</string>
+    <string name="widget_stack_hint">Show one account at a time. Tap the name at the top to switch to the next one.</string>
     <string name="widget_theme_material_you">Material You</string>
     <string name="widget_theme_clash">Classic</string>
     <string name="widget_theme_dark">Dark</string>

@@ -236,6 +236,7 @@ class WidgetRenderer(private val context: Context) {
         rv.setOnClickPendingIntent(R.id.sync_button, sync)
         rv.setTextViewText(R.id.who, title(model, t))
         rv.setTextColor(R.id.who, t.text)
+        stackTap(rv, appWidgetId)
         WidgetTextImage.apply(
             context, rv, R.id.who, R.id.who_img,
             listOfNotNull(
@@ -310,6 +311,7 @@ class WidgetRenderer(private val context: Context) {
         val sync = syncIntent()
         rv.setOnClickPendingIntent(R.id.sync_button, sync)
         rv.setTextViewText(R.id.who, title(model, palette(model.widgetTheme)).toString().uppercase())
+        stackTap(rv, appWidgetId)
         WidgetTextImage.applyDoto(lctx, rv, R.id.who, R.id.who_img, title(model, palette(model.widgetTheme)).toString().uppercase(), 18f, 0xFFFFFFFF.toInt(), 220f)
         rv.setTextViewText(R.id.lbl_sync, lctx.getString(R.string.widget_sync).uppercase())
         if (!model.hasData) {
@@ -420,6 +422,7 @@ class WidgetRenderer(private val context: Context) {
         rv.setOnClickPendingIntent(R.id.sync_button, sync)
         rv.setTextViewText(R.id.who, title(model, t))
         rv.setTextColor(R.id.who, t.text)
+        stackTap(rv, appWidgetId)
 
         if (!model.hasData) {
             rv.setViewVisibility(R.id.content, View.GONE)
@@ -835,6 +838,17 @@ class WidgetRenderer(private val context: Context) {
             color?.let { sb.setSpan(ForegroundColorSpan(it), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
         }
         return sb
+    }
+
+    /** A stacked widget: tapping the account name in the header shows the next account. */
+    private fun stackTap(rv: RemoteViews, appWidgetId: Int) {
+        if (appWidgetId == 0 || !WidgetStack.enabled(context, appWidgetId)) return
+        val intent = Intent(context, ClashWidgetReceiver::class.java)
+            .setAction(ClashWidgetReceiver.ACTION_STACK)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+        val pi = PendingIntent.getBroadcast(context, 100000 + appWidgetId, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        rv.setOnClickPendingIntent(R.id.who, pi)
+        rv.setOnClickPendingIntent(R.id.who_img, pi)
     }
 
     /** The Sync button starts the invisible Sync screen, which reads the copied village data without opening the app. */

@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+### Added
+
+- **Widget:** a "Stack accounts" switch in the setup screen of the main timers widget (List, Minimal and Grid looks). When it is on the widget keeps its normal layout but shows one account at a time; tap the name at the top to switch to the next account.
+
 ### Changed
 
 - **Widget:** the Next up stack now switches account only by tapping the card (each tap shows the next account; the dots open the app). The arrows and the setup choice for them are gone.

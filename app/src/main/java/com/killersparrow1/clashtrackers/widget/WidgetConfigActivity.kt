@@ -71,7 +71,7 @@ class WidgetConfigActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     WidgetConfigScreen(
                         appWidgetId = appWidgetId,
-                        onSave = { tag, theme, style ->
+                        onSave = { tag, theme, style, stack ->
                             val repo = StateRepository(this)
                             coroutineScope.launch {
                                 repo.setWidgetAccount(appWidgetId, tag)
@@ -80,6 +80,7 @@ class WidgetConfigActivity : ComponentActivity() {
                                 }
                                 repo.setWidgetTheme(appWidgetId, theme)
                                 repo.setWidgetStyle(appWidgetId, style)
+                                WidgetStack.setEnabled(this@WidgetConfigActivity, appWidgetId, stack)
                                 WidgetUpdater.updateAll(this@WidgetConfigActivity, "config")
                                 val resultValue = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                                 setResult(RESULT_OK, resultValue)
@@ -97,13 +98,14 @@ class WidgetConfigActivity : ComponentActivity() {
 }
 
 @Composable
-private fun WidgetConfigScreen(appWidgetId: Int, onSave: (String, String, String) -> Unit, onCancel: () -> Unit) {
+private fun WidgetConfigScreen(appWidgetId: Int, onSave: (String, String, String, Boolean) -> Unit, onCancel: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val repo = remember { StateRepository(context) }
     val accounts by repo.accounts.collectAsState(initial = emptyList())
     var selectedTag by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedTheme by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedStyle by rememberSaveable { mutableStateOf(StateRepository.WIDGET_STYLE_LIST) }
+    var stack by rememberSaveable { mutableStateOf(WidgetStack.enabled(context, appWidgetId)) }
 
     LaunchedEffect(appWidgetId) {
         selectedTheme = repo.getWidgetTheme(appWidgetId)
@@ -168,6 +170,15 @@ private fun WidgetConfigScreen(appWidgetId: Int, onSave: (String, String, String
                                 label = { Text(stringResource(R.string.widget_style_tiles)) },
                             )
                         }
+                        if (accounts.size > 1) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.widget_stack), style = MaterialTheme.typography.titleMedium)
+                                    Text(stringResource(R.string.widget_stack_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                androidx.compose.material3.Switch(checked = stack, onCheckedChange = { stack = it })
+                            }
+                        }
                         Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleMedium)
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             themes.forEach { (key, label) ->
@@ -187,7 +198,7 @@ private fun WidgetConfigScreen(appWidgetId: Int, onSave: (String, String, String
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Button(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
                 Button(
-                    onClick = { selectedTag?.let { onSave(it, selectedTheme ?: "material_you", selectedStyle) } },
+                    onClick = { selectedTag?.let { onSave(it, selectedTheme ?: "material_you", selectedStyle, stack && accounts.size > 1) } },
                     enabled = selectedTag != null,
                 ) {
                     Text(stringResource(R.string.action_save))

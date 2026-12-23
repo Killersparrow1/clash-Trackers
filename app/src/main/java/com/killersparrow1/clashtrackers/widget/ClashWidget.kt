@@ -48,6 +48,7 @@ class ClashWidgetReceiver : AppWidgetProvider() {
             val repo = StateRepository(context.applicationContext)
             for (id in appWidgetIds) {
                 WidgetGlass.forget(context, id)
+                WidgetStack.forget(context, id)
                 repo.removeWidgetAccount(id)
             }
         }
@@ -58,6 +59,12 @@ class ClashWidgetReceiver : AppWidgetProvider() {
             ACTION_TICK -> refresh(context, "widget")
             ACTION_FINISH -> refresh(context, "alarm")
             ACTION_TAP -> tap(context, intent)
+            ACTION_STACK -> {
+                // The account name was tapped on a stacked widget: show the next account.
+                val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+                if (id != AppWidgetManager.INVALID_APPWIDGET_ID) WidgetStack.step(context, id)
+                refresh(context, "widget")
+            }
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, ACTION_QUICKBOOT,
             -> refresh(context, "system")
@@ -110,6 +117,7 @@ class ClashWidgetReceiver : AppWidgetProvider() {
         const val ACTION_TICK = "com.killersparrow1.clashtrackers.WIDGET_TICK"
         const val ACTION_FINISH = "com.killersparrow1.clashtrackers.JOB_FINISH"
         const val ACTION_TAP = "com.killersparrow1.clashtrackers.WIDGET_TAP"
+        const val ACTION_STACK = "com.killersparrow1.clashtrackers.WIDGET_STACK"
         /** Some ROMs send this instead of BOOT_COMPLETED after a fast reboot. */
         const val ACTION_QUICKBOOT = "android.intent.action.QUICKBOOT_POWERON"
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -123,7 +131,7 @@ object WidgetUpdater {
         val app = context.applicationContext
         val repo = StateRepository(app)
         val accounts = repo.accounts.first()
-        val tag = tagOverride ?: repo.getWidgetAccount(id) ?: repo.selectedAccountTag.first() ?: accounts.firstOrNull()?.tag
+        val tag = tagOverride ?: WidgetStack.tagFor(app, id, repo.getWidgetAccount(id) ?: repo.selectedAccountTag.first() ?: accounts.firstOrNull()?.tag, accounts)
         val state = if (tag != null) repo.getAccountState(tag) else repo.currentState()
         val acctSettings = if (tag != null) repo.getAccountSettings(tag) else AccountSettings()
         val global = repo.currentSettings()
@@ -227,7 +235,7 @@ object WidgetUpdater {
             val fallbackTag = selectedTag ?: accounts.firstOrNull()?.tag
 
             for (id in ids) {
-                val tag = repo.getWidgetAccount(id) ?: fallbackTag
+                val tag = WidgetStack.tagFor(app, id, repo.getWidgetAccount(id) ?: fallbackTag, accounts)
                 val state = if (tag != null) repo.getAccountState(tag) else repo.currentState()
                 val acctSettings = if (tag != null) repo.getAccountSettings(tag) else AccountSettings()
                 val settings = AppSettings(
