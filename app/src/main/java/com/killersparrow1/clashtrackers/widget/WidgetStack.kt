@@ -1,6 +1,11 @@
 package com.killersparrow1.clashtrackers.widget
 
 import android.content.Context
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.Intent
+import android.widget.RemoteViews
+import com.killersparrow1.clashtrackers.R
 import com.killersparrow1.clashtrackers.core.AccountMeta
 
 /**
@@ -17,6 +22,17 @@ object WidgetStack {
     private fun offset(c: Context, id: Int): Int = prefs(c).getInt("pos_$id", 0)
     fun step(c: Context, id: Int) { prefs(c).edit().putInt("pos_$id", offset(c, id) + 1).apply() }
     fun forget(c: Context, id: Int) { prefs(c).edit().remove("on_$id").remove("pos_$id").apply() }
+
+    /** A stacked widget: tapping the account name in the header ([R.id.who], [R.id.who_img]) shows the next account. */
+    fun bindHeader(c: Context, rv: RemoteViews, id: Int) {
+        if (id == 0 || !enabled(c, id)) return
+        val intent = Intent(c, ClashWidgetReceiver::class.java)
+            .setAction(ClashWidgetReceiver.ACTION_STACK)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+        val pi = PendingIntent.getBroadcast(c, 100000 + id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        rv.setOnClickPendingIntent(R.id.who, pi)
+        rv.setOnClickPendingIntent(R.id.who_img, pi)
+    }
 
     /** The account a stacked widget shows now: [baseTag] moved on by the number of taps, wrapping round. */
     fun tagFor(c: Context, id: Int, baseTag: String?, accounts: List<AccountMeta>): String? {

@@ -8,7 +8,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Added
 
-- **Widget:** a "Stack accounts" switch in the setup screen of the main timers widget (List, Minimal and Grid looks). When it is on the widget keeps its normal layout but shows one account at a time; tap the name at the top to switch to the next account.
+- **Widgets:** a "Stack accounts" switch in the setup screen of the main timers widget (List, Minimal and Grid looks) and of Road to max. When it is on the widget keeps its normal layout but shows one account at a time; tap the name at the top to switch to the next account.
 
 ### Changed
 

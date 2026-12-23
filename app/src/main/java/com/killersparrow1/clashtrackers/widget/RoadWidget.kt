@@ -111,7 +111,7 @@ object RoadWidgetUpdater {
         val data = MaxDataStore.get(app)
         val renderer = WidgetRenderer(app)
         for (id in ids) {
-            val tag = repo.getWidgetAccount(id) ?: fallback
+            val tag = WidgetStack.tagFor(app, id, repo.getWidgetAccount(id) ?: fallback, accounts)
             val name = accounts.firstOrNull { it.tag == tag }?.displayName
             val export = tag?.let { repo.getAccountState(it).export }
             val builders = if (tag == null) 1 else
@@ -125,7 +125,7 @@ object RoadWidgetUpdater {
             // The countdown alarms call this often; only send the widget when something it shows has changed.
             val signature = java.util.Objects.hash(road, theme, minimal, widthDp >= WIDE_DP, tag, name, builders, bb, java.util.Locale.getDefault(), WidgetGlass.stamp(app, id, theme))
             if (!force && lastDrawn[id] == signature) continue
-            runCatching { manager.updateAppWidget(id, if (minimal) renderMinimal(app, road, widthDp >= WIDE_DP, name, builders, bb) else render(app, renderer, id, road, theme, widthDp >= WIDE_DP, name, builders, bb)) }
+            runCatching { manager.updateAppWidget(id, if (minimal) renderMinimal(app, id, road, widthDp >= WIDE_DP, name, builders, bb) else render(app, renderer, id, road, theme, widthDp >= WIDE_DP, name, builders, bb)) }
                 .onSuccess { lastDrawn[id] = signature }
         }
         return ids.size
@@ -141,6 +141,7 @@ object RoadWidgetUpdater {
         WidgetGlass.panel(context, rv, appWidgetId, t.panel)
         rv.setTextColor(R.id.who, t.text)
         rv.setTextColor(R.id.empty, t.text)
+        WidgetStack.bindHeader(context, rv, appWidgetId)
 
         if (road == null) {
             val emptyTitle = listOfNotNull(name, ctx.getString(R.string.road_widget_title)).joinToString(" · ")
@@ -210,12 +211,13 @@ object RoadWidgetUpdater {
     private const val GREY = 0xFF8A8A8A.toInt()
 
     /** Minimal style: black card, Doto text drawn as pictures (launchers ignore layout fonts), no icons. */
-    private fun renderMinimal(context: Context, road: RoadToMax?, wide: Boolean, name: String?, builders: Int, bb: Boolean): RemoteViews {
+    private fun renderMinimal(context: Context, appWidgetId: Int, road: RoadToMax?, wide: Boolean, name: String?, builders: Int, bb: Boolean): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val rv = RemoteViews(context.packageName, R.layout.widget_road_minimal)
         val title = if (road == null) listOfNotNull(name, ctx.getString(R.string.road_widget_title)).joinToString(" · ")
         else listOfNotNull(name, ctx.getString(if (bb) R.string.road_title_bb else R.string.road_title, road.townHall)).joinToString(" · ")
         rv.setTextViewText(R.id.who, title)
+        WidgetStack.bindHeader(context, rv, appWidgetId)
         WidgetTextImage.applyDoto(context, rv, R.id.who, R.id.who_img, title, 12f, GREY, 280f)
         if (road == null) {
             rv.setViewVisibility(R.id.body, View.GONE)
@@ -306,6 +308,8 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
     protected open fun saveStackNav(id: Int, nav: String) {}
     /** Offers "All accounts" above the account list (used by Next up). */
     protected open val chooseAll: Boolean = false
+    /** Offers the "Stack accounts" switch (tap the name to show the next account); used by Road to max. */
+    protected open val chooseStack: Boolean = false
     protected open fun loadAll(id: Int): Boolean = false
     protected open fun saveAll(id: Int, all: Boolean) {}
     /** Offers Home Village / Builder Base (used by Road to max). */
@@ -349,6 +353,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                     var minimal by rememberSaveable { mutableStateOf(false) }
                     var sources by rememberSaveable { mutableStateOf(emptyList<String>()) }
                     var all by rememberSaveable { mutableStateOf(false) }
+                    var stackSwitch by rememberSaveable { mutableStateOf(WidgetStack.enabled(this@RoadWidgetConfigActivity, appWidgetId)) }
                     var builderBase by rememberSaveable { mutableStateOf(false) }
                     // The stack's accounts in the order they are shown, and which of them are in it.
                     var stackOrder by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -495,6 +500,15 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                            if (chooseStack && accounts.size > 1) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(stringResource(R.string.widget_stack), style = MaterialTheme.typography.titleMedium)
+                                        Text(stringResource(R.string.widget_stack_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    androidx.compose.material3.Switch(checked = stackSwitch, onCheckedChange = { stackSwitch = it })
+                                }
+                            }
                             if (chooseStackNav) {
                                 Text(stringResource(R.string.stack_nav_title), style = MaterialTheme.typography.titleMedium)
                                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -576,6 +590,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                         saveStackSources(appWidgetId, t, stackSrc.filter { it.startsWith("$t|") }.map { it.substringAfter('|') }.toSet())
                                     }
                                     if (chooseAll) saveAll(appWidgetId, all && accounts.size > 1)
+                                    if (chooseStack) WidgetStack.setEnabled(this@RoadWidgetConfigActivity, appWidgetId, stackSwitch && accounts.size > 1)
                                     if (chooseStyle) repo.setWidgetStyle(
                                         appWidgetId,
                                         if (minimal) StateRepository.WIDGET_STYLE_MINIMAL else StateRepository.WIDGET_STYLE_LIST,
@@ -596,6 +611,7 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
 /** The Road to max widget's own setup screen: the shared one plus the Home Village / Builder Base choice. */
 class RoadWidgetSetupActivity : RoadWidgetConfigActivity() {
     override val chooseVillage = true
+    override val chooseStack = true
     override fun loadVillage(id: Int) = RoadWidgetVillage.builderBase(this, id)
     override fun saveVillage(id: Int, builderBase: Boolean) = RoadWidgetVillage.setBuilderBase(this, id, builderBase)
 }

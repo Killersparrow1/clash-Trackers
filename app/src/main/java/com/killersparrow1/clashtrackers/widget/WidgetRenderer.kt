@@ -840,16 +840,7 @@ class WidgetRenderer(private val context: Context) {
         return sb
     }
 
-    /** A stacked widget: tapping the account name in the header shows the next account. */
-    private fun stackTap(rv: RemoteViews, appWidgetId: Int) {
-        if (appWidgetId == 0 || !WidgetStack.enabled(context, appWidgetId)) return
-        val intent = Intent(context, ClashWidgetReceiver::class.java)
-            .setAction(ClashWidgetReceiver.ACTION_STACK)
-            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        val pi = PendingIntent.getBroadcast(context, 100000 + appWidgetId, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        rv.setOnClickPendingIntent(R.id.who, pi)
-        rv.setOnClickPendingIntent(R.id.who_img, pi)
-    }
+    private fun stackTap(rv: RemoteViews, appWidgetId: Int) = WidgetStack.bindHeader(context, rv, appWidgetId)
 
     /** The Sync button starts the invisible Sync screen, which reads the copied village data without opening the app. */
     private fun syncIntent(): PendingIntent {
