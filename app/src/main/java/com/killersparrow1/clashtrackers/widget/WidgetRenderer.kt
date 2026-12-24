@@ -570,13 +570,7 @@ class WidgetRenderer(private val context: Context) {
             v.setTextColor(R.id.row_initials, t.sub)
         }
 
-        if (row.goblin) {
-            v.setViewVisibility(R.id.row_goblin, View.VISIBLE)
-            icons.bitmap("goblin", (11 * density).roundToInt())?.let {
-                v.setImageViewBitmap(R.id.row_goblin_icon, it)
-                v.setViewVisibility(R.id.row_goblin_icon, View.VISIBLE)
-            }
-        }
+        // The green GOBLIN label is gone: the Goblin Builder's picture in the helper slot says it (see below).
         v.setTextViewText(R.id.row_name, row.name)
         v.setTextColor(R.id.row_name, t.text)
         WidgetTextImage.apply(context, v, R.id.row_name, R.id.row_name_img, listOf(WidgetTextImage.Part(row.name, 13.5f, t.text)), maxWidthDp = 120f)
