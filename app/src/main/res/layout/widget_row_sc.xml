@@ -180,8 +180,8 @@
 
                     <ImageView
                         android:id="@+id/row_goblin_icon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="11dp"
+                        android:layout_height="11dp"
                         android:layout_marginEnd="2dp"
                         android:visibility="gone" />
 

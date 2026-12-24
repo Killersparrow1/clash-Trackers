@@ -571,12 +571,11 @@ class WidgetRenderer(private val context: Context) {
         }
 
         if (row.goblin) {
-            // The Goblin Builder's picture replaces the green GOBLIN label.
             v.setViewVisibility(R.id.row_goblin, View.VISIBLE)
-            v.setInt(R.id.row_goblin, "setBackgroundResource", 0)
-            v.setViewVisibility(R.id.lbl_goblin, View.GONE)
-            v.setImageViewResource(R.id.row_goblin_icon, R.drawable.goblin_builder)
-            v.setViewVisibility(R.id.row_goblin_icon, View.VISIBLE)
+            icons.bitmap("goblin", (11 * density).roundToInt())?.let {
+                v.setImageViewBitmap(R.id.row_goblin_icon, it)
+                v.setViewVisibility(R.id.row_goblin_icon, View.VISIBLE)
+            }
         }
         v.setTextViewText(R.id.row_name, row.name)
         v.setTextColor(R.id.row_name, t.text)
@@ -623,8 +622,17 @@ class WidgetRenderer(private val context: Context) {
             }
         }
 
-        if (row.button != RowButton.NONE && row.jobKey != null) {
+        if (row.button != RowButton.NONE && row.jobKey != null && !row.goblin) {
             tap(v, R.id.row_btn, WidgetActions.HELPER, row.jobKey, accountTag, inList)
+        }
+        if (row.goblin) {
+            // The event Goblin Builder works on this job: his picture sits in the round slot where the helper badge or the + would be.
+            v.setViewVisibility(R.id.row_btn, View.VISIBLE)
+            v.setInt(R.id.row_btn, "setBackgroundResource", t.helperButton)
+            v.setImageViewResource(R.id.row_btn_icon, R.drawable.goblin_builder)
+            v.setViewVisibility(R.id.row_btn_icon, View.VISIBLE)
+            v.setViewVisibility(R.id.row_btn_text, View.GONE)
+            return v
         }
         when (row.button) {
             RowButton.NONE -> v.setViewVisibility(R.id.row_btn, View.INVISIBLE)
