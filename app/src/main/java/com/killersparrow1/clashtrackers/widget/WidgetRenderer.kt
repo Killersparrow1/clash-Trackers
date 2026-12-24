@@ -458,10 +458,8 @@ class WidgetRenderer(private val context: Context) {
             v.setTextColor(R.id.tile_initials, t.sub)
         }
         if (row.goblin) {
-            icons.bitmap("goblin", (20 * density).roundToInt())?.let {
-                v.setImageViewBitmap(R.id.tile_goblin, it)
-                v.setViewVisibility(R.id.tile_goblin, View.VISIBLE)
-            }
+            v.setImageViewResource(R.id.tile_goblin, R.drawable.goblin_builder)
+            v.setViewVisibility(R.id.tile_goblin, View.VISIBLE)
         }
         if (row.button != RowButton.NONE && row.jobKey != null) {
             v.setViewVisibility(R.id.tile_btn, View.VISIBLE)
@@ -573,11 +571,12 @@ class WidgetRenderer(private val context: Context) {
         }
 
         if (row.goblin) {
+            // The Goblin Builder's picture replaces the green GOBLIN label.
             v.setViewVisibility(R.id.row_goblin, View.VISIBLE)
-            icons.bitmap("goblin", (11 * density).roundToInt())?.let {
-                v.setImageViewBitmap(R.id.row_goblin_icon, it)
-                v.setViewVisibility(R.id.row_goblin_icon, View.VISIBLE)
-            }
+            v.setInt(R.id.row_goblin, "setBackgroundResource", 0)
+            v.setViewVisibility(R.id.lbl_goblin, View.GONE)
+            v.setImageViewResource(R.id.row_goblin_icon, R.drawable.goblin_builder)
+            v.setViewVisibility(R.id.row_goblin_icon, View.VISIBLE)
         }
         v.setTextViewText(R.id.row_name, row.name)
         v.setTextColor(R.id.row_name, t.text)
