@@ -246,11 +246,13 @@ object WarWidgetUpdater {
         rv.setOnClickPendingIntent(R.id.panel, openApp(context))
         rv.setOnClickPendingIntent(R.id.sync_button, syncIntent(context))
         rv.setTextViewText(R.id.lbl_sync, syncLabel(ctx).let { if (m) it.uppercase() else it })
+        // The themed Sync label is drawn in the font chosen in the app (the Minimal look keeps its own dot font).
+        if (!m) WidgetTextImage.apply(ctx, rv, R.id.lbl_sync, R.id.lbl_sync_img, listOf(WidgetTextImage.Part(syncLabel(ctx), 13f, s.palette.syncText)), 90f)
         val war = s.war
         setText(ctx, rv, R.id.title, R.id.title_img, war?.clan?.name ?: ctx.getString(R.string.war_widget_name), 15f, c.text, s.maxW - 150f, m)
         setText(ctx, rv, R.id.state, R.id.state_img, war?.let { stateTag(ctx, it) }.orEmpty().let { if (m) it else it.uppercase() }, 10f, c.sub, 100f, m)
-        setText(ctx, rv, R.id.user, R.id.user_img, if (s.user.isBlank()) "" else ctx.getString(R.string.war_widget_account, s.user), 11f, c.sub, s.maxW - 100f, m, system = !m)
-        setText(ctx, rv, R.id.foot, R.id.foot_img, footText(ctx, s.savedAt), 11f, c.sub, s.maxW, m, system = !m)
+        setText(ctx, rv, R.id.user, R.id.user_img, if (s.user.isBlank()) "" else ctx.getString(R.string.war_widget_account, s.user), 11f, c.sub, s.maxW - 100f, m)
+        setText(ctx, rv, R.id.foot, R.id.foot_img, footText(ctx, s.savedAt), 11f, c.sub, s.maxW, m)
         rv.setPendingIntentTemplate(R.id.list, openApp(context))
         if (rows != null) {
             val items = RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(14).setHasStableIds(false)
@@ -277,7 +279,7 @@ object WarWidgetUpdater {
         fun tile(rv: RemoteViews, id: Int) { c.tile?.let { rv.setInt(id, "setBackgroundResource", it) } }
         fun label(value: String) {
             val rv = row(R.layout.widget_war_i_label, R.layout.widget_war_m_label)
-            text(rv, R.id.lbl, if (m) value else value.uppercase(), 11f, c.sub, sys = !m)
+            text(rv, R.id.lbl, if (m) value else value.uppercase(), 11f, c.sub)
             out += rv
         }
 
@@ -310,14 +312,14 @@ object WarWidgetUpdater {
         row(R.layout.widget_war_i_time, R.layout.widget_war_m_time).also { rv ->
             setCountdown(rv, war)
             if (!m) rv.setTextColor(R.id.chrono, c.sub)
-            text(rv, R.id.end, endText(ctx, war), 11f, c.sub, 170f, sys = !m)
+            text(rv, R.id.end, endText(ctx, war), 11f, c.sub, 170f)
             out += rv
         }
         // Clan Attacks and Clan Defense side by side.
         if (war.state != "preparation") row(R.layout.widget_war_i_clan, R.layout.widget_war_m_clan).also { rv ->
             tile(rv, R.id.att_tile); tile(rv, R.id.def_tile)
-            text(rv, R.id.att_label, ctx.getString(R.string.war_widget_clan_attacks), 10f, c.sub, 80f, sys = !m)
-            text(rv, R.id.def_label, ctx.getString(R.string.war_widget_clan_defense), 10f, c.sub, 80f, sys = !m)
+            text(rv, R.id.att_label, ctx.getString(R.string.war_widget_clan_attacks), 10f, c.sub, 80f)
+            text(rv, R.id.def_label, ctx.getString(R.string.war_widget_clan_defense), 10f, c.sub, 80f)
             text(rv, R.id.att_value, "${info.ourUsed}/${info.ourTotal}", 13f, c.text, 60f)
             text(rv, R.id.def_value, "${info.theirUsed}/${info.theirTotal}", 13f, c.text, 60f)
             rv.setImageViewBitmap(R.id.att_bar, WarWidgetBars.bar(if (info.ourTotal > 0) info.ourUsed.toFloat() / info.ourTotal else 0f, if (m) c.text else c.accent, c.track))
@@ -336,8 +338,8 @@ object WarWidgetUpdater {
                 left > 1 -> ctx.getString(R.string.war_widget_left_many, left)
                 else -> ""
             }
-            text(rv, R.id.a_title, ctx.getString(R.string.war_widget_your_attacks), 11f, c.sub, 120f, sys = !m)
-            text(rv, R.id.a_left, title, 11f, c.accent, 120f, sys = !m)
+            text(rv, R.id.a_title, ctx.getString(R.string.war_widget_your_attacks), 11f, c.sub, 120f)
+            text(rv, R.id.a_left, title, 11f, c.accent, 120f)
             val tiles = listOf(
                 listOf(R.id.a1_tile, R.id.a1_label, R.id.a1_vals, R.id.a1_stars, R.id.a1_pct, R.id.a1_none, R.id.a1_icon),
                 listOf(R.id.a2_tile, R.id.a2_label, R.id.a2_vals, R.id.a2_stars, R.id.a2_pct, R.id.a2_none, R.id.a2_icon),
@@ -351,7 +353,9 @@ object WarWidgetUpdater {
                 }
                 tile(rv, tileId)
                 val line = info.myAttacks.getOrNull(i)
-                text(rv, labelId, ctx.getString(R.string.war_widget_attack_n, i + 1), 10f, c.sub, 80f, sys = !m)
+                val target = line?.defender.orEmpty()
+                // "Attack 1 vs Name": who the attack was on.
+                text(rv, labelId, ctx.getString(R.string.war_widget_attack_n, i + 1) + (if (target.isBlank()) "" else " " + ctx.getString(R.string.war_vs) + " " + target), 10f, c.sub, 118f)
                 if (line != null) {
                     rv.setViewVisibility(noneId, View.GONE); rv.setViewVisibility(imgOf(noneId), View.GONE)
                     rv.setViewVisibility(valsId, View.VISIBLE)
@@ -360,13 +364,13 @@ object WarWidgetUpdater {
                     if (!m) rv.setImageViewResource(iconId, if (line.stars > 0) R.drawable.game_war_star else R.drawable.game_no_star)
                 } else {
                     rv.setViewVisibility(valsId, View.GONE)
-                    text(rv, noneId, ctx.getString(if (war.state == "preparation") R.string.war_widget_not_open else R.string.war_widget_not_used), 11f, c.sub, 110f, sys = !m)
+                    text(rv, noneId, ctx.getString(if (war.state == "preparation") R.string.war_widget_not_open else R.string.war_widget_not_used), 11f, c.sub, 110f)
                 }
             }
             out += rv
         }
         // The rest of the war's attacks, newest first.
-        val log = (if (info.hasMe) info.others else info.history).take(30)
+        val log = if (info.hasMe) info.others else info.history
         if (log.isNotEmpty()) {
             label(ctx.getString(if (info.hasMe) R.string.war_widget_others else R.string.war_widget_attacks))
             for (line in log) row(R.layout.widget_war_i_log, R.layout.widget_war_m_log).also { rv ->
@@ -380,7 +384,7 @@ object WarWidgetUpdater {
                     for ((n, sid) in listOf(R.id.l_s1, R.id.l_s2, R.id.l_s3).withIndex()) {
                         rv.setImageViewResource(sid, if (n < line.stars) R.drawable.game_war_star else R.drawable.game_no_star)
                     }
-                    text(rv, R.id.l_pct, "${line.percent}%", 11f, if (line.percent >= 100) c.accent else c.text, 34f, sys = true)
+                    text(rv, R.id.l_pct, "${line.percent}%", 11f, if (line.percent >= 100) c.accent else c.text, 34f)
                 }
                 out += rv
             }

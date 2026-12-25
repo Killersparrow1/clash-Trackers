@@ -17,11 +17,13 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1" />
+<ImageView android:id="@+id/hdr_label_img" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_gravity="center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
 
     <LinearLayout android:id="@+id/pill_bite" android:layout_width="wrap_content" android:layout_height="22dp" android:background="@drawable/pill_off" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone" android:layout_marginStart="6dp">
         <LinearLayout android:id="@+id/pill_bite_add" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="7dp">
             <ImageView android:id="@+id/pill_bite_icon" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="3dp" android:src="@drawable/ic_builder_bite" />
             <TextView android:id="@+id/pill_bite_text" style="@style/WidgetText.Pill" android:fontFamily="@font/lilita_family" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_bite" />
+<ImageView android:id="@+id/pill_bite_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </LinearLayout>
         <LinearLayout android:id="@+id/pill_bite_undo" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="6dp" android:visibility="gone">
             <ImageView android:layout_width="1dp" android:layout_height="12dp" android:scaleType="fitXY" android:src="@drawable/pill_divider" />
@@ -35,6 +37,7 @@
         <LinearLayout android:id="@+id/pill_soup_add" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="7dp">
             <ImageView android:id="@+id/pill_soup_icon" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="3dp" android:src="@drawable/ic_study_soup" />
             <TextView android:id="@+id/pill_soup_text" style="@style/WidgetText.Pill" android:fontFamily="@font/lilita_family" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_soup" />
+<ImageView android:id="@+id/pill_soup_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </LinearLayout>
         <LinearLayout android:id="@+id/pill_soup_undo" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="6dp" android:visibility="gone">
             <ImageView android:layout_width="1dp" android:layout_height="12dp" android:scaleType="fitXY" android:src="@drawable/pill_divider" />
@@ -48,6 +51,7 @@
         <LinearLayout android:id="@+id/pill_bpot_add" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="7dp">
             <ImageView android:id="@+id/pill_bpot_icon" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="3dp" android:src="@drawable/ic_builder_potion" />
             <TextView android:id="@+id/pill_bpot_text" style="@style/WidgetText.Pill" android:fontFamily="@font/lilita_family" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+1" />
+<ImageView android:id="@+id/pill_bpot_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </LinearLayout>
         <LinearLayout android:id="@+id/pill_bpot_undo" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="6dp" android:visibility="gone">
             <ImageView android:layout_width="1dp" android:layout_height="12dp" android:scaleType="fitXY" android:src="@drawable/pill_divider" />
@@ -60,6 +64,7 @@
         <LinearLayout android:id="@+id/pill_rpot_add" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="7dp">
             <ImageView android:id="@+id/pill_rpot_icon" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="3dp" android:src="@drawable/ic_research_potion" />
             <TextView android:id="@+id/pill_rpot_text" style="@style/WidgetText.Pill" android:fontFamily="@font/lilita_family" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+1" />
+<ImageView android:id="@+id/pill_rpot_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </LinearLayout>
         <LinearLayout android:id="@+id/pill_rpot_undo" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="6dp" android:visibility="gone">
             <ImageView android:layout_width="1dp" android:layout_height="12dp" android:scaleType="fitXY" android:src="@drawable/pill_divider" />
@@ -72,6 +77,7 @@
         <LinearLayout android:id="@+id/pill_ppot_add" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="7dp">
             <ImageView android:id="@+id/pill_ppot_icon" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="3dp" android:src="@drawable/ic_pet_potion" />
             <TextView android:id="@+id/pill_ppot_text" style="@style/WidgetText.Pill" android:fontFamily="@font/lilita_family" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+1" />
+<ImageView android:id="@+id/pill_ppot_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </LinearLayout>
         <LinearLayout android:id="@+id/pill_ppot_undo" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="6dp" android:visibility="gone">
             <ImageView android:layout_width="1dp" android:layout_height="12dp" android:scaleType="fitXY" android:src="@drawable/pill_divider" />
@@ -83,6 +89,7 @@
         <LinearLayout android:id="@+id/pill_ctpot_add" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="7dp">
             <ImageView android:id="@+id/pill_ctpot_icon" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="3dp" android:src="@drawable/ic_clock_tower" />
             <TextView android:id="@+id/pill_ctpot_text" style="@style/WidgetText.Pill" android:fontFamily="@font/lilita_family" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+1" />
+<ImageView android:id="@+id/pill_ctpot_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </LinearLayout>
         <LinearLayout android:id="@+id/pill_ctpot_undo" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="6dp" android:visibility="gone">
             <ImageView android:layout_width="1dp" android:layout_height="12dp" android:scaleType="fitXY" android:src="@drawable/pill_divider" />
@@ -96,6 +103,7 @@
         <LinearLayout android:id="@+id/pill_ct_add" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="7dp">
             <ImageView android:id="@+id/pill_ct_icon" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="3dp" android:src="@drawable/ic_clock_tower" />
             <TextView android:id="@+id/pill_ct_text" style="@style/WidgetText.Pill" android:fontFamily="@font/lilita_family" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+<ImageView android:id="@+id/pill_ct_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

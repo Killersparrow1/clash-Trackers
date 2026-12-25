@@ -27,6 +27,11 @@ object WidgetTextImage {
         AppFont.SYSTEM -> null
     }
 
+    private fun isLight(color: Int): Boolean {
+        val l = 0.299f * android.graphics.Color.red(color) + 0.587f * android.graphics.Color.green(color) + 0.114f * android.graphics.Color.blue(color)
+        return l > 140f
+    }
+
     /** A piece of text: [sizeDp] is the Lilita One size (scaled for Clash), [color] its colour. */
     class Part(val text: String, val sizeDp: Float, val color: Int)
 
@@ -49,7 +54,8 @@ object WidgetTextImage {
         val paints = parts.map { p ->
             TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = tf; textSize = p.sizeDp * scale * density; color = p.color
-                if (shadow) setShadowLayer(1.6f * density, 0f, density, 0xF0000000.toInt())
+                // The dark shadow lifts light text off a dark panel; under dark text (light themes) it only smears the letters.
+                if (shadow && isLight(p.color)) setShadowLayer(1.6f * density, 0f, density, 0xF0000000.toInt())
             }
         }
         val shown = ArrayList<CharSequence>()
@@ -70,6 +76,51 @@ object WidgetTextImage {
         shown.forEachIndexed { i, t ->
             c.drawText(t, 0, t.length, x, baseline, paints[i])
             x += widths[i]
+        }
+        rv.setImageViewBitmap(imgId, bmp)
+        rv.setViewVisibility(imgId, View.VISIBLE)
+        rv.setViewVisibility(textId, View.GONE)
+        return true
+    }
+
+    /**
+     * Several lines, each a list of coloured parts (for example the footer), as one picture in the chosen font. Every line is
+     * cut with an ellipsis at [maxWidthDp]. Returns false (and shows the TextView) with the system font.
+     */
+    fun applyLines(ctx: Context, rv: RemoteViews, textId: Int, imgId: Int, lines: List<List<Part>>, maxWidthDp: Float): Boolean {
+        val font = AppFontStore.get(ctx)
+        val tf = typeface(ctx, font)
+        val rows = lines.filter { l -> l.any { it.text.isNotEmpty() } }
+        if (tf == null || rows.isEmpty()) {
+            rv.setViewVisibility(imgId, View.GONE)
+            rv.setViewVisibility(textId, if (rows.isEmpty()) View.GONE else View.VISIBLE)
+            return false
+        }
+        val density = ctx.resources.displayMetrics.density
+        val scale = if (font == AppFont.SUPERCELL) AppFontStore.SUPERCELL_SCALE else 1f
+        val pad = 2 * density
+        class Run(val text: CharSequence, val paint: TextPaint, val width: Float)
+        val built = rows.map { line ->
+            var remaining = maxWidthDp * density - 2 * pad
+            line.map { p ->
+                val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf; textSize = p.sizeDp * scale * density; color = p.color }
+                val t = TextUtils.ellipsize(p.text, paint, remaining.coerceAtLeast(0f), TextUtils.TruncateAt.END)
+                val w = paint.measureText(t, 0, t.length)
+                remaining -= w
+                Run(t, paint, w)
+            }
+        }
+        val lineH = built.map { l -> l.maxOf { it.paint.fontMetrics.descent - it.paint.fontMetrics.ascent } }
+        val w = ceil(built.maxOf { l -> l.sumOf { it.width.toDouble() }.toFloat() } + 2 * pad).toInt().coerceAtLeast(1)
+        val h = ceil(lineH.sum() + 2 * pad).toInt().coerceAtLeast(1)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        var y = pad
+        built.forEachIndexed { i, l ->
+            val ascent = l.maxOf { -it.paint.fontMetrics.ascent }
+            var x = pad
+            l.forEach { r -> c.drawText(r.text, 0, r.text.length, x, y + ascent, r.paint); x += r.width }
+            y += lineH[i]
         }
         rv.setImageViewBitmap(imgId, bmp)
         rv.setViewVisibility(imgId, View.VISIBLE)

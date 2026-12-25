@@ -56,6 +56,8 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.killersparrow1.clashtrackers.widget.WidgetGlass
+import com.killersparrow1.clashtrackers.widget.rememberWallpaperGrant
 import com.killersparrow1.clashtrackers.notify.LiveStatus
 import com.killersparrow1.clashtrackers.notify.Notifier
 import com.killersparrow1.clashtrackers.sync.IdleAlert
@@ -73,11 +75,17 @@ private val NotificationsIcon = icon("notifications", "M12,22c1.1,0 2,-0.9 2,-2h
 private val BoltIcon = icon("bolt", "M11,21h-1l1,-7H7.5c-0.58,0 -0.57,-0.32 -0.38,-0.66 0.19,-0.34 0.05,-0.08 0.07,-0.12C8.48,10.94 10.42,7.54 13,3h1l-1,7h3.5c0.49,0 0.56,0.33 0.47,0.51l-0.07,0.15C12.96,17.55 11,21 11,21z")
 private val TimerIcon = icon("timer", "M15,1H9v2h6V1zM11,14h2V8h-2v6zM19.03,7.39l1.42,-1.42c-0.43,-0.51 -0.9,-0.99 -1.41,-1.41l-1.42,1.42C16.07,4.74 14.12,4 12,4c-4.97,0 -9,4.03 -9,9s4.02,9 9,9 9,-4.03 9,-9c0,-2.12 -0.74,-4.07 -1.97,-5.61zM12,20c-3.87,0 -7,-3.13 -7,-7s3.13,-7 7,-7 7,3.13 7,7 -3.13,7 -7,7z")
 private val AlarmIcon = icon("alarm", "M22,5.72l-4.6,-3.86 -1.29,1.53 4.6,3.86L22,5.72zM7.88,3.39L6.6,1.86 2,5.71l1.29,1.53 4.59,-3.85zM12.5,8H11v6l4.75,2.85 0.75,-1.23 -4,-2.37V8zM12,4c-4.97,0 -9,4.03 -9,9s4.02,9 9,9c4.97,0 9,-4.03 9,-9s-4.03,-9 -9,-9zM12,20c-3.87,0 -7,-3.13 -7,-7s3.13,-7 7,-7 7,3.13 7,7 -3.13,7 -7,7z")
+private val ImageIcon = icon("image", "M21,19V5c0,-1.1 -0.9,-2 -2,-2H5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2zM8.5,13.5l2.5,3.01L14.5,12l4.5,6H5l3.5,-4.5z")
 private val DownloadIcon = icon("download", "M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z")
 
 object QuickSetupPrefs {
     private const val PREFS = "quick_setup"
     fun done(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("done", false)
+    /** True right after an install or reinstall (not after an update): Android may bring the old village data back, but permissions start off. */
+    fun freshInstall(context: Context): Boolean = runCatching {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        info.firstInstallTime == info.lastUpdateTime
+    }.getOrDefault(false)
     fun setDone(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("done", true).apply()
     }
@@ -154,6 +162,9 @@ fun QuickSetup(onDone: () -> Unit) {
     var idleOn by remember { mutableStateOf(IdleAlert.enabled(context)) }
     var idleHours by remember { mutableIntStateOf(IdleAlert.hours(context)) }
 
+    val wallpaperOn = remember(tick) { WidgetGlass.hasAccess(context) }
+    val grantWallpaper = rememberWallpaperGrant { tick++ }
+
     fun fix(need: Need) = fixNeed(context, need, asked) {
         asked = true
         ask.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -218,6 +229,22 @@ fun QuickSetup(onDone: () -> Unit) {
                                 }, label = { Text("$h h") })
                             }
                         }
+                    }
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                        SetupCard(
+                            BoltIcon, MaterialTheme.colorScheme.primaryContainer,
+                            "Keep permissions", "Turns off Android's \"Pause app activity if unused\", which would otherwise remove permissions and stop alerts when the app is not opened for a while.",
+                        ) { StatusOrAllow(Need.UNUSED !in needs) { fix(Need.UNUSED) } }
+                    }
+                    SetupCard(
+                        DownloadIcon, MaterialTheme.colorScheme.primaryContainer,
+                        "App updates", "Lets the app install its own updates from inside the app.",
+                    ) { StatusOrAllow(Need.INSTALL_APPS !in needs) { fix(Need.INSTALL_APPS) } }
+                    if (android.os.Build.VERSION.SDK_INT >= 29) {
+                        SetupCard(
+                            ImageIcon, MaterialTheme.colorScheme.primaryContainer,
+                            "Wallpaper access (optional)", "Only for the Frosted glass and Liquid glass widgets, so they can blur and bend your wallpaper. It never leaves your phone.",
+                        ) { StatusOrAllow(wallpaperOn) { grantWallpaper() } }
                     }
                     SetupCard(
                         DownloadIcon, MaterialTheme.colorScheme.primaryContainer,

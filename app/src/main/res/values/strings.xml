@@ -218,6 +218,8 @@
     <string name="language_system">System default</string>
     <string name="language_desc">Also changes the home-screen widget.</string>
     <string name="widget_theme">Widget theme</string>
+    <string name="widget_stack">Stack accounts</string>
+    <string name="widget_stack_hint">Show one account at a time. Tap the name at the top to switch to the next one.</string>
     <string name="widget_theme_material_you">Material You</string>
     <string name="widget_theme_clash">Classic</string>
     <string name="widget_theme_dark">Dark</string>
@@ -248,10 +250,11 @@
     <string name="widget_apprentice_name">Apprentice: %1$s</string>
     <string name="widget_assistant_name">Assistant: %1$s</string>
     <string name="widget_apprentice_idle">Apprentice idle</string>
-    <string name="widget_apprentice_busy">Builder Apprentice</string>
-    <string name="widget_assistant_busy">Lab Assistant</string>
-    <string name="widget_apprentice_free">Builder Apprentice Free</string>
-    <string name="widget_assistant_free">Lab Assistant Free</string>
+    <string name="widget_apprentice_busy">Apprentice</string>
+    <string name="widget_assistant_busy">Assistant</string>
+    <string name="widget_apprentice_free">Apprentice Free</string>
+    <string name="widget_assistant_free">Assistant Free</string>
+    <string name="widget_auto_recurring">" : Auto recurring"</string>
     <string name="widget_available_in">" Avl in : %1$s"</string>
     <string name="widget_assistant_idle">Assistant idle</string>
     <string name="widget_laboratory">Laboratory</string>

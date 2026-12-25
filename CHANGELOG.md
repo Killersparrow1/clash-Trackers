@@ -6,6 +6,24 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-25
+
+### Added
+
+- **Widgets:** a "Stack accounts" switch in the setup screen of the main timers widget (List, Minimal and Grid looks) and of Road to max. When it is on the widget keeps its normal layout but shows one account at a time; tap the name at the top to switch to the next account.
+- **Widget footer:** when the Builder's Apprentice or the Lab Assistant is on a job with the game's auto recurrence turned on, the footer shows "Apprentice : Auto recurring" (or "Assistant : Auto recurring") instead of the available-in time.
+- **Widgets:** the event Goblin Builder's job now shows his picture in the round slot at the right end of the row (and on the grid tile) instead of the green GOBLIN label.
+- **Setup:** after a reinstall, Quick setup opens again even when your saved village comes back.
+
+### Changed
+
+- **Widget:** the Next up stack now switches account only by tapping the card (each tap shows the next account; the dots open the app). The arrows and the setup choice for them are gone.
+
+### Fixed
+
+- **Clan war widget:** the labels (Your attacks, Other attacks, account name, Updated time, Clan Attacks and Defense, Sync) now use the font chosen in the app instead of the phone's font. The list now shows every attack, not only the newest 30, and each of your own attack tiles says who you attacked.
+- **Widgets:** the labels (Sync, section titles, Bite, Soup and potion pills, footer lines) and the time text in rows (for example 1d 5h, 28m, Idle) now follow the font you chose in the app on every launcher. On some devices they fell back to the system font. The live seconds countdown uses the device font; turn it off to see the short times in your app font. The Next up widgets (single, Multi and stack) follow that setting too: with Live seconds countdown off they show the short time (1d 3h) in your app font instead of a ticking clock.
+
 ## [4.4.0] - 2026-12-20
 
 Everything since 4.2.0, including what 4.3.0 and 4.3.1 shipped.
@@ -259,7 +277,8 @@ First release.
 - Notifications when a builder, the lab or the pet house is free.
 - Settings for boost strength, helper savings, helper interval and builder count.
 
-[Unreleased]: https://github.com/Killersparrow1/clash-Trackers/compare/CT4.4.0...dev
+[Unreleased]: https://github.com/Killersparrow1/clash-Trackers/compare/CT4.5.0...dev
+[4.5.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.5.0
 [4.4.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.4.0
 [4.2.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.2.0
 [4.1]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.1

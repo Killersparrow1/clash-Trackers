@@ -195,7 +195,7 @@ class ExportParserTest {
         val dragonExtra = extra(export1.labJob!!, export2.labJob!!)
         assertEquals(101321L, export1.labJob!!.remainingAtT0 - export2.labJob!!.remainingAtT0)
         assertEquals(43234L, dragonExtra)
-        assertTrue("Lab Assistant ≈ 12 h", abs(dragonExtra - 12 * 3600) <= 60)
+        assertTrue("Assistant ≈ 12 h", abs(dragonExtra - 12 * 3600) <= 60)
 
         val m1 = export1.builderJobs.single { it.source == JobSource.MODULE }
         val m2 = export2.builderJobs.single { it.source == JobSource.MODULE }

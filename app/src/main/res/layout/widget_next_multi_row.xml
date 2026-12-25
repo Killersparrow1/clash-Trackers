@@ -82,6 +82,36 @@
             android:visibility="gone"
             android:progressDrawable="@drawable/row_fill_xmas" />
 
+    <ProgressBar
+            android:id="@+id/row_fill_glass_dark"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="1.5dp"
+            android:indeterminate="false"
+            android:indeterminateOnly="false"
+            android:max="1000"
+            android:maxHeight="200dp"
+            android:minHeight="0dp"
+            android:progress="0"
+            android:visibility="gone"
+            android:progressDrawable="@drawable/row_fill_glass_dark" />
+
+    <ProgressBar
+            android:id="@+id/row_fill_glass_light"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="1.5dp"
+            android:indeterminate="false"
+            android:indeterminateOnly="false"
+            android:max="1000"
+            android:maxHeight="200dp"
+            android:minHeight="0dp"
+            android:progress="0"
+            android:visibility="gone"
+            android:progressDrawable="@drawable/row_fill_glass_light" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -114,12 +144,24 @@
                 <ImageView android:id="@+id/title_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
             </FrameLayout>
 
+            <!-- When the job ends: only shown on a wide widget (4 cells or more). -->
+            <TextView
+                android:id="@+id/at"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:fontFamily="@font/lilita_family"
+                android:singleLine="true"
+                android:textColor="@color/w_sub"
+                android:textSize="10sp"
+                android:visibility="gone" />
+            <ImageView android:id="@+id/at_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+
             <Chronometer
                 android:id="@+id/chrono"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:fontFamily="@font/lilita_family"
                 android:singleLine="true"
                 android:textColor="@color/w_white"
                 android:textSize="13dp" />

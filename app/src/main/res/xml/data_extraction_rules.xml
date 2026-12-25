@@ -3,8 +3,10 @@
     <!-- The user's own API key never leaves the phone: not in cloud backups, not in transfers. -->
     <cloud-backup>
         <exclude domain="sharedpref" path="online_key.xml"/>
+        <exclude domain="sharedpref" path="quick_setup.xml"/>
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="online_key.xml"/>
+        <exclude domain="sharedpref" path="quick_setup.xml"/>
     </device-transfer>
 </data-extraction-rules>

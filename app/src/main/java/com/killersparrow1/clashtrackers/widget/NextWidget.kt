@@ -96,11 +96,8 @@ object NextStackPosition {
     /** How the person switches account: arrows at the sides, or a tap on the card (next). */
     const val NAV_ARROWS = "arrows"
     const val NAV_CARD = "card"
-    fun nav(c: Context, id: Int): String = when (val v = prefs(c).getString("stack_nav_$id", NAV_ARROWS)) {
-        "sides" -> NAV_CARD // an earlier option that did the same as tapping the card
-        NAV_CARD -> NAV_CARD
-        else -> NAV_ARROWS
-    }
+    /** Tapping the card is the only way now (the arrows option was removed), whatever an earlier choice was. */
+    fun nav(c: Context, id: Int): String = NAV_CARD
     fun setNav(c: Context, id: Int, nav: String) { prefs(c).edit().putString("stack_nav_$id", nav).apply() }
 }
 
@@ -145,11 +142,51 @@ object NextWidgetUpdater {
             .filter { it.kind == RowKind.RUNNING && it.finishAt != null }
             .minByOrNull { it.finishAt!! }
 
+    /**
+     * When the short countdown text ("1d 3h") of a Next up widget next changes, or null: with Live seconds countdown off the
+     * widgets are redrawn then (the ticking clock needs no redraw). Read after [updateAll].
+     */
+    @Volatile var pendingEdge: Long? = null
+        private set
+
+    private fun noteEdge(row: WidgetRow?, live: Boolean) {
+        if (live || row?.finishAt == null) return
+        val nowMs = System.currentTimeMillis()
+        val edge = com.killersparrow1.clashtrackers.core.WidgetSchedule.staticTextEdge(row.finishAt!!, nowMs / 1000)?.times(1000) ?: return
+        pendingEdge = pendingEdge?.let { minOf(it, edge) } ?: edge
+    }
+
+    /**
+     * The time left: with Live seconds countdown on, a ticking clock in the device font; off, the short text ("1d 3h") drawn
+     * in the font chosen in Settings (so it looks right on every launcher). [dot] uses the dot-matrix font of the Minimal style.
+     */
+    private fun countdown(
+        context: Context, r: RemoteViews, row: WidgetRow, segment: com.killersparrow1.clashtrackers.core.Countdown.Segment, live: Boolean,
+        sizeDp: Float, color: Int, maxWidthDp: Float, dot: Boolean = false,
+    ) {
+        if (live) {
+            r.setViewVisibility(R.id.text, View.GONE)
+            r.setViewVisibility(R.id.text_img, View.GONE)
+            r.setViewVisibility(R.id.chrono, View.VISIBLE)
+            r.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
+            r.setChronometerCountDown(R.id.chrono, true)
+            return
+        }
+        r.setViewVisibility(R.id.chrono, View.GONE)
+        r.setViewVisibility(R.id.text, View.VISIBLE)
+        val text = if (dot) row.staticStatus.uppercase() else row.staticStatus
+        r.setTextViewText(R.id.text, text)
+        r.setTextColor(R.id.text, color)
+        if (dot) WidgetTextImage.applyDoto(context, r, R.id.text, R.id.text_img, text, sizeDp, color, maxWidthDp)
+        else WidgetTextImage.apply(context, r, R.id.text, R.id.text_img, listOf(WidgetTextImage.Part(text, sizeDp, color)), maxWidthDp = maxWidthDp)
+    }
+
     /** Redraws every placed Next up widget; returns how many there are. */
     suspend fun updateAll(context: Context): Int {
         val app = context.applicationContext
         val ids = ids(app)
         val stackIds = stackIds(app)
+        pendingEdge = null
         if (ids.isEmpty() && stackIds.isEmpty()) return 0
         val manager = AppWidgetManager.getInstance(app)
         val renderer = WidgetRenderer(app)
@@ -168,9 +205,10 @@ object NextWidgetUpdater {
                     val sources = NextWidgetSources.get(app, id)
                     val repo = com.killersparrow1.clashtrackers.data.StateRepository(app)
                     val minimal = repo.getWidgetStyle(id) == com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
-                    val model = WidgetUpdater.modelFor(app, id).first
+                    val (model, live) = WidgetUpdater.modelFor(app, id)
                     val row = nextRow(model, sources)
-                    manager.updateAppWidget(id, if (minimal) renderMinimal(app, model, row) else render(app, renderer, id, model, row))
+                    noteEdge(row, live)
+                    manager.updateAppWidget(id, if (minimal) renderMinimal(app, model, row, live) else render(app, renderer, id, model, row, live))
                 }
             }
         }
@@ -232,7 +270,7 @@ object NextWidgetUpdater {
         return PendingIntent.getBroadcast(context, id * 2 + (if (delta < 0) 0 else 1) + 4000, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    private fun render(context: Context, renderer: WidgetRenderer, appWidgetId: Int, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?): RemoteViews {
+    private fun render(context: Context, renderer: WidgetRenderer, appWidgetId: Int, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, live: Boolean = true): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val t = renderer.palette(model.widgetTheme)
         val rv = RemoteViews(context.packageName, R.layout.widget_next)
@@ -267,14 +305,10 @@ object NextWidgetUpdater {
         } else {
             rv.setViewVisibility(R.id.icon, View.GONE)
         }
-        rv.setViewVisibility(R.id.text, View.GONE)
-        rv.setViewVisibility(R.id.text_img, View.GONE)
-        rv.setViewVisibility(R.id.chrono, View.VISIBLE)
         val title = row.label
         rv.setTextViewText(R.id.title, title)
         WidgetTextImage.apply(context, rv, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(title, 13f, t.text)), maxWidthDp = 220f)
-        rv.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
-        rv.setChronometerCountDown(R.id.chrono, true)
+        countdown(context, rv, row, segment, live, 22f, t.text, 220f)
         val fmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT, FormatStyle.SHORT).withZone(ZoneId.systemDefault())
             .withLocale(ctx.resources.configuration.locales[0])
         val ends = ctx.getString(R.string.next_widget_ends, fmt.format(Instant.ofEpochSecond(row.finishAt!!)))
@@ -284,7 +318,7 @@ object NextWidgetUpdater {
     }
 
     /** Minimal style: the same information in black, white and red dot-matrix type (it ignores the colour theme). */
-    private fun renderMinimal(context: Context, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?): RemoteViews {
+    private fun renderMinimal(context: Context, model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, live: Boolean = true): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val rv = RemoteViews(context.packageName, R.layout.widget_next_minimal)
         rv.setOnClickPendingIntent(R.id.panel, openApp(context))
@@ -304,14 +338,10 @@ object NextWidgetUpdater {
             rv.setViewVisibility(R.id.at_img, View.GONE)
             return rv
         }
-        rv.setViewVisibility(R.id.text, View.GONE)
-        rv.setViewVisibility(R.id.text_img, View.GONE)
-        rv.setViewVisibility(R.id.chrono, View.VISIBLE)
         val label = row.label.uppercase()
         rv.setTextViewText(R.id.title, label)
         WidgetTextImage.applyDoto(ctx, rv, R.id.title, R.id.title_img, label, 12f, grey, 220f)
-        rv.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
-        rv.setChronometerCountDown(R.id.chrono, true)
+        countdown(context, rv, row, segment, live, 26f, white, 220f, dot = true)
         val fmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT, FormatStyle.SHORT).withZone(ZoneId.systemDefault())
             .withLocale(ctx.resources.configuration.locales[0])
         val ends = ctx.getString(R.string.next_widget_ends, fmt.format(Instant.ofEpochSecond(row.finishAt!!))).uppercase()
@@ -334,10 +364,14 @@ object NextWidgetUpdater {
         }
         if (accounts.size < (if (stack) 1 else 2)) return null
         val minimal = repo.getWidgetStyle(id) == com.killersparrow1.clashtrackers.data.StateRepository.WIDGET_STYLE_MINIMAL
+        var live = true
         val entries = accounts.map { acct ->
-            val m = WidgetUpdater.modelFor(app, id, acct.tag).first
+            val (m, lv) = WidgetUpdater.modelFor(app, id, acct.tag)
+            live = lv
             // A stack follows different things per account; a list widget follows the same for all.
-            Triple(acct.displayName, m, nextRow(m, if (stack) NextWidgetSources.getFor(app, id, acct.tag) else NextWidgetSources.get(app, id)))
+            val row = nextRow(m, if (stack) NextWidgetSources.getFor(app, id, acct.tag) else NextWidgetSources.get(app, id))
+            noteEdge(row, lv)
+            Triple(acct.displayName, m, row)
         }
         // Rows share the widget's height when they fit; otherwise they keep a readable height and the list scrolls.
         val heightDp = AppWidgetManager.getInstance(app).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
@@ -345,13 +379,18 @@ object NextWidgetUpdater {
         // The stack's card fills the widget minus its padding and the row of dots.
         val rowDp = if (stack) (if (heightDp > 0) (heightDp - 12f - (if (heightDp >= STACK_DOTS_MIN_DP) 9f else 0f)).coerceIn(STACK_CARD_MIN_DP, STACK_CARD_MAX_DP) else 56f)
         else if (heightDp > 0) ((heightDp - (if (minimal) 28f else 20f)) / entries.size).coerceIn(MULTI_ROW_DP, MULTI_ROW_MAX_DP) else MULTI_ROW_DP
+        // From about four cells wide each row also shows when the job ends, as the single Next up widget does.
+        val widthDp = AppWidgetManager.getInstance(app).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        val showEnds = !stack && widthDp >= ENDS_MIN_WIDTH_DP
         val rows = entries.map { (name, m, row) ->
-            if (minimal) multiRowMinimal(app, name, m, row, rowDp, stack) else multiRow(app, renderer.palette(m.widgetTheme), name, m, row, rowDp, stack)
+            if (minimal) multiRowMinimal(app, name, m, row, rowDp, stack, live) else multiRow(app, renderer.palette(m.widgetTheme), name, m, row, rowDp, stack, showEnds, live)
         }
         return Multi(entries.first().second.widgetTheme, minimal, rows, rowDp)
     }
 
     private const val MULTI_ROW_MIN_DP = 54f
+    /** A Multi row shows its end time from this widget width (a 4 cell wide widget is about 290 dp or more). */
+    private const val ENDS_MIN_WIDTH_DP = 290f
     /** A Multi row is as tall as a List row of the Upgrade timers widget: 30 dp and the 3 dp gap under it. The list scrolls when more accounts than fit. */
     private const val MULTI_ROW_DP = 33f
     /** Rows grow to use the space the widget was given (so no gap is left under them), but no taller than this. */
@@ -409,6 +448,7 @@ object NextWidgetUpdater {
     private fun multiRow(
         context: Context, t: WidgetRenderer.Palette, name: String,
         model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, rowDp: Float, card: Boolean = false,
+        showEnds: Boolean = false, live: Boolean = true,
     ): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         // A stack card is a tall two-line card (icon, name and job, countdown, end time); a list row is one 30 dp line.
@@ -416,12 +456,12 @@ object NextWidgetUpdater {
         sizeRow(r, rowDp, card)
         r.setInt(R.id.slot, "setBackgroundResource", t.rowSlot)
         // Only the bar that belongs to the widget theme is shown (same as the List rows).
-        intArrayOf(R.id.row_fill, R.id.row_fill_clash, R.id.row_fill_dark, R.id.row_fill_light, R.id.row_fill_xmas)
+        intArrayOf(R.id.row_fill, R.id.row_fill_clash, R.id.row_fill_dark, R.id.row_fill_light, R.id.row_fill_xmas, R.id.row_fill_glass_dark, R.id.row_fill_glass_light)
             .forEach { r.setViewVisibility(it, if (it == t.fillId) View.VISIBLE else View.GONE) }
         r.setTextColor(R.id.title, t.text)
         r.setTextColor(R.id.chrono, t.text)
         r.setTextColor(R.id.text, t.text)
-        if (card) r.setTextColor(R.id.at, t.sub)
+        if (card || showEnds) r.setTextColor(R.id.at, t.sub)
         val nowMs = System.currentTimeMillis()
         val density = context.resources.displayMetrics.density
         val segment = row?.finishAt?.let { com.killersparrow1.clashtrackers.core.Countdown.segment(it, nowMs, model.text.day) }
@@ -440,15 +480,11 @@ object NextWidgetUpdater {
             val icon = row.iconIds.firstNotNullOfOrNull { WidgetIcons.get(context).bitmapForLevel(it, row.iconLevel, ((if (card) 32 else 22) * density).toInt() * 2) }
             if (icon != null) { r.setViewVisibility(R.id.icon, View.VISIBLE); r.setImageViewBitmap(R.id.icon, icon) } else r.setViewVisibility(R.id.icon, View.INVISIBLE)
             r.setProgressBar(t.fillId, 1000, (row.progress * 1000).roundToInt(), false)
-            r.setViewVisibility(R.id.text, View.GONE)
-            r.setViewVisibility(R.id.text_img, View.GONE)
-            r.setViewVisibility(R.id.chrono, View.VISIBLE)
             val title = "$name - ${row.label}"
             r.setTextViewText(R.id.title, title)
             WidgetTextImage.apply(context, r, R.id.title, R.id.title_img, listOf(WidgetTextImage.Part(title, 12f, t.text)), maxWidthDp = if (card) 220f else 150f)
-            r.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
-            r.setChronometerCountDown(R.id.chrono, true)
-            if (card) {
+            countdown(context, r, row, segment, live, if (card) 18f else 13f, t.text, if (card) 120f else 90f)
+            if (card || showEnds) {
                 val ends = endsText(ctx, row.finishAt!!)
                 r.setTextViewText(R.id.at, ends)
                 WidgetTextImage.apply(context, r, R.id.at, R.id.at_img, listOf(WidgetTextImage.Part(ends, 10f, t.sub)), maxWidthDp = 120f, shadow = false)
@@ -459,7 +495,7 @@ object NextWidgetUpdater {
 
     private fun multiRowMinimal(
         context: Context, name: String,
-        model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, rowDp: Float, card: Boolean = false,
+        model: com.killersparrow1.clashtrackers.core.WidgetModel, row: WidgetRow?, rowDp: Float, card: Boolean = false, live: Boolean = true,
     ): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val r = RemoteViews(context.packageName, if (card) R.layout.widget_next_stack_card_minimal else R.layout.widget_next_multi_row_minimal)
@@ -477,14 +513,10 @@ object NextWidgetUpdater {
             WidgetTextImage.applyDoto(ctx, r, R.id.title, R.id.title_img, who, 11f, grey, if (card) 200f else 150f)
             if (card) { r.setTextViewText(R.id.at, ""); r.setViewVisibility(R.id.at_img, View.GONE) }
         } else {
-            r.setViewVisibility(R.id.text, View.GONE)
-            r.setViewVisibility(R.id.text_img, View.GONE)
-            r.setViewVisibility(R.id.chrono, View.VISIBLE)
             val title = "$name - ${row.label}".uppercase()
             r.setTextViewText(R.id.title, title)
             WidgetTextImage.applyDoto(ctx, r, R.id.title, R.id.title_img, title, 11f, grey, if (card) 220f else 150f)
-            r.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + segment.chronometerMs, segment.format, true)
-            r.setChronometerCountDown(R.id.chrono, true)
+            countdown(context, r, row, segment, live, if (card) 20f else 14f, 0xFFFFFFFF.toInt(), if (card) 120f else 90f, dot = true)
             if (card) {
                 val ends = endsText(ctx, row.finishAt!!, upper = true)
                 r.setTextViewText(R.id.at, ends)
@@ -542,7 +574,6 @@ class NextStackConfigActivity : RoadWidgetConfigActivity() {
     override val chooseStackAccounts = true
     override fun loadStackSources(id: Int, tag: String) = NextWidgetSources.getFor(this, id, tag)
     override fun saveStackSources(id: Int, tag: String, sources: Set<String>) = NextWidgetSources.setFor(this, id, tag, sources)
-    override val chooseStackNav = true
     override fun loadStackNav(id: Int) = NextStackPosition.nav(this, id)
     override fun saveStackNav(id: Int, nav: String) = NextStackPosition.setNav(this, id, nav)
     override fun loadStackAccounts(id: Int) = NextWidgetSources.getStackAccounts(this, id)

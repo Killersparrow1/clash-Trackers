@@ -143,6 +143,8 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 - **Five themes**: Material You, Classic, Dark, Material dark and Light, set as a default in Settings and overridable per widget (Minimal keeps its own look).
 - Live per-second countdowns, scrolling at any size, goblin badges, helper assignment (Builder's Apprentice and Lab Assistant) with predicted finish times, and exact alarms for re-rendering at completion edges.
 - A picker asks which account each widget should show. The Grid style shows idle slots too, like the List.
+- **Stack accounts**: a switch in the setup of the Timers and Road to max widgets. The widget keeps its layout and shows one account at a time; tap the name at the top to switch to the next one.
+- The footer shows each helper's availability, or **Auto recurring** while it is on a job with the game's auto recurrence turned on. The event Goblin Builder's job shows his picture in the round slot at the end of the row.
 
 ### Interface
 - **Four tabs**: Timers, Progress, Clash and Settings (sub-tabs: Progress has Road to max and Bedtime level up; Clash has Events; Settings has Settings, Personalization and Support), with swipe to switch.

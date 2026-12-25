@@ -48,7 +48,6 @@
             android:id="@+id/chrono"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/lilita_family"
             android:singleLine="true"
             android:textColor="@color/w_white"
             android:textSize="22sp" />

@@ -29,6 +29,7 @@ object WidgetTexts {
             apprenticeBusy = r.getString(R.string.widget_apprentice_busy),
             assistantBusy = r.getString(R.string.widget_assistant_busy),
             apprenticeFree = r.getString(R.string.widget_apprentice_free),
+            autoRecurring = r.getString(R.string.widget_auto_recurring),
             assistantFree = r.getString(R.string.widget_assistant_free),
             availableIn = r.getString(R.string.widget_available_in),
             laboratory = r.getString(R.string.widget_laboratory),

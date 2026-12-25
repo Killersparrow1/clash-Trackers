@@ -2,4 +2,6 @@
 <full-backup-content>
     <!-- The user's own API key never leaves the phone: not in cloud backups, not in transfers. -->
     <exclude domain="sharedpref" path="online_key.xml"/>
+    <!-- A reinstall starts with Quick setup again, even when the village data is restored. -->
+    <exclude domain="sharedpref" path="quick_setup.xml"/>
 </full-backup-content>
