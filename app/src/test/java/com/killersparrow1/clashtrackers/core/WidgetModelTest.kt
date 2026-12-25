@@ -54,7 +54,7 @@ class WidgetModelTest {
 
         // Both helper hours ended at T0 + 3600; the export cooldown of 72189 s leaves 68589 s (19h 4m rounded up).
         assertEquals(
-            listOf(FooterPart("Apprentice Avl in : 19h 4m"), FooterPart("\n"), FooterPart("Assistant Avl in : 19h 4m")),
+            listOf(FooterPart("Apprentice : Auto recurring"), FooterPart("\n"), FooterPart("Assistant : Auto recurring")),
             m.footerLeft,
         )
         assertEquals("synced 1h ago", m.footerRight)

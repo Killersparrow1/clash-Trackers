@@ -10,6 +10,10 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 - **Widgets:** a "Stack accounts" switch in the setup screen of the main timers widget (List, Minimal and Grid looks) and of Road to max. When it is on the widget keeps its normal layout but shows one account at a time; tap the name at the top to switch to the next account.
 
+- **Widget footer:** when the Builder's Apprentice or the Lab Assistant is on a job with the game's auto recurrence turned on, the footer shows "Apprentice : Auto recurring" (or "Assistant : Auto recurring") instead of the available-in time.
+- **Widgets:** the event Goblin Builder's job now shows his picture in the round slot at the right end of the row (and on the grid tile) instead of the green GOBLIN label.
+- **Setup:** after a reinstall, Quick setup opens again even when your saved village comes back.
+
 ### Changed
 
 - **Widget:** the Next up stack now switches account only by tapping the card (each tap shows the next account; the dots open the app). The arrows and the setup choice for them are gone.

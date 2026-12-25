@@ -300,6 +300,9 @@ object WidgetModelBuilder {
                 assistantBusy = runningJob(state.links.labAssistantJobKey, export, ::running) != null,
                 apprenticeFreeIn = freeIn(apprenticeSt),
                 assistantFreeIn = freeIn(assistantSt),
+                // The game's repeat setting (`helper_recurrent`) is on for the job the helper is running.
+                apprenticeRecurring = runningJob(state.links.apprenticeJobKey, export, ::running)?.helperLinked == true,
+                assistantRecurring = runningJob(state.links.labAssistantJobKey, export, ::running)?.helperLinked == true,
                 text = text,
             )
         }
@@ -392,17 +395,21 @@ object WidgetModelBuilder {
         assistantBusy: Boolean,
         apprenticeFreeIn: Long?,
         assistantFreeIn: Long?,
+        apprenticeRecurring: Boolean = false,
+        assistantRecurring: Boolean = false,
         text: WidgetText = WidgetText.EN,
     ): List<FooterPart> {
-        fun row(busyText: String, freeText: String, busy: Boolean, freeIn: Long?): FooterPart = when {
+        fun row(busyText: String, freeText: String, busy: Boolean, freeIn: Long?, recurring: Boolean): FooterPart = when {
+            // Auto recurrence: the helper stays on this job's chain, so no "available in" time is shown.
+            recurring -> FooterPart(busyText + text.autoRecurring)
             freeIn != null -> FooterPart(busyText + text.formatAvailableIn(freeIn))
             busy -> FooterPart(busyText)
             else -> FooterPart(freeText, FooterTone.IDLE)
         }
         return listOf(
-            row(text.apprenticeBusy, text.apprenticeFree, apprenticeBusy, apprenticeFreeIn),
+            row(text.apprenticeBusy, text.apprenticeFree, apprenticeBusy, apprenticeFreeIn, apprenticeRecurring),
             FooterPart("\n"),
-            row(text.assistantBusy, text.assistantFree, assistantBusy, assistantFreeIn),
+            row(text.assistantBusy, text.assistantFree, assistantBusy, assistantFreeIn, assistantRecurring),
         )
     }
 

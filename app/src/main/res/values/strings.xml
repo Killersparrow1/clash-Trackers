@@ -254,6 +254,7 @@
     <string name="widget_assistant_busy">Assistant</string>
     <string name="widget_apprentice_free">Apprentice Free</string>
     <string name="widget_assistant_free">Assistant Free</string>
+    <string name="widget_auto_recurring">" : Auto recurring"</string>
     <string name="widget_available_in">" Avl in : %1$s"</string>
     <string name="widget_assistant_idle">Assistant idle</string>
     <string name="widget_laboratory">Laboratory</string>

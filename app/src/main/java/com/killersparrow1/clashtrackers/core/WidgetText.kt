@@ -33,6 +33,7 @@ data class WidgetText(
     val apprenticeFree: String = "Apprentice Free",
     val assistantFree: String = "Assistant Free",
     val availableIn: String = " Avl in : %1\$s",
+    val autoRecurring: String = " : Auto recurring",
     val laboratory: String = "Laboratory",
     val petHouse: String = "Pet House",
     val starLab: String = "Star Laboratory",
