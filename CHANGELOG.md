@@ -20,6 +20,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Fixed
 
+- **Clan war widget:** the labels (Your attacks, Other attacks, account name, Updated time, Clan Attacks and Defense, Sync) now use the font chosen in the app instead of the phone's font. The list now shows every attack, not only the newest 30, and each of your own attack tiles says who you attacked.
 - **Widgets:** the labels (Sync, section titles, Bite, Soup and potion pills, footer lines) and the time text in rows (for example 1d 5h, 28m, Idle) now follow the font you chose in the app on every launcher. On some devices they fell back to the system font. The live seconds countdown uses the device font; turn it off to see the short times in your app font. The Next up widgets (single, Multi and stack) follow that setting too: with Live seconds countdown off they show the short time (1d 3h) in your app font instead of a ticking clock.
 
 ## [4.4.0] - 2026-12-20
