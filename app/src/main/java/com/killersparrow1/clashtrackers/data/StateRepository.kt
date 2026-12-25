@@ -474,7 +474,7 @@ class StateRepository(context: Context) {
 /** Bundled name files per language (`assets/`); anything missing falls back to `names.json` (English). */
 object Names {
     /** Language code → file name. To add a language: create `names_xx.json` and add one line here. */
-    private val LOCALIZED_FILES = mapOf("ru" to "names_ru.json")
+    private val LOCALIZED_FILES = mapOf("ru" to "names_ru.json", "hi" to "names_hi.json")
     private val cached = mutableMapOf<String, NameMap>()
 
     fun get(context: Context): NameMap {
