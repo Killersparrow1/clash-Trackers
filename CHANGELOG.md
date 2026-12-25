@@ -6,10 +6,11 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-25
+
 ### Added
 
 - **Widgets:** a "Stack accounts" switch in the setup screen of the main timers widget (List, Minimal and Grid looks) and of Road to max. When it is on the widget keeps its normal layout but shows one account at a time; tap the name at the top to switch to the next account.
-
 - **Widget footer:** when the Builder's Apprentice or the Lab Assistant is on a job with the game's auto recurrence turned on, the footer shows "Apprentice : Auto recurring" (or "Assistant : Auto recurring") instead of the available-in time.
 - **Widgets:** the event Goblin Builder's job now shows his picture in the round slot at the right end of the row (and on the grid tile) instead of the green GOBLIN label.
 - **Setup:** after a reinstall, Quick setup opens again even when your saved village comes back.
@@ -276,7 +277,8 @@ First release.
 - Notifications when a builder, the lab or the pet house is free.
 - Settings for boost strength, helper savings, helper interval and builder count.
 
-[Unreleased]: https://github.com/Killersparrow1/clash-Trackers/compare/CT4.4.0...dev
+[Unreleased]: https://github.com/Killersparrow1/clash-Trackers/compare/CT4.5.0...dev
+[4.5.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.5.0
 [4.4.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.4.0
 [4.2.0]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.2.0
 [4.1]: https://github.com/Killersparrow1/clash-Trackers/releases/tag/CT4.1
