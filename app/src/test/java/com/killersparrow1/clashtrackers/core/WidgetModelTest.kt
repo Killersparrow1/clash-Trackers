@@ -121,7 +121,7 @@ class WidgetModelTest {
             "heroes":[{"data":28000000,"lvl":98,"timer":5000,"helper_recurrent":true}],
             "units":[{"data":4000023,"lvl":11,"timer":9000,"helper_recurrent":true}]}"""
         val s = (SyncLogic.apply(AppState(), text) as SyncLogic.Outcome.Synced).state
-        assertEquals(listOf(FooterPart("Apprentice"), FooterPart("\n"), FooterPart("Assistant")), build(100, s).footerLeft)
+        assertEquals(listOf(FooterPart("Apprentice : Auto recurring"), FooterPart("\n"), FooterPart("Assistant : Auto recurring")), build(100, s).footerLeft)
     }
 
     @Test fun noLabOrPetJobShowsIdleRows() {
