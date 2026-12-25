@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- **Russian:** the translation now covers the settings, widgets, Road to max, Bedtime level up, Clash tab, Online data, alerts and the other screens that were still in English.
+
 ## [4.5.0] - 2026-12-25
 
 ### Added
