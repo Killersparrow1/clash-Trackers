@@ -112,7 +112,6 @@ object Bedtime {
         zone: ZoneId,
         limit: Int = 12,
         filter: PlanFilter = PlanFilter(),
-        daytime: Boolean = false,
     ): BedtimePlan? {
         val builderBase = slot == PlanSlot.BB_BUILDER || slot == PlanSlot.STAR_LAB
         val townHall = if (builderBase) builderHall(export) ?: return null
@@ -120,7 +119,6 @@ object Bedtime {
         if (data.items.isEmpty() || export.ownedLevels.isEmpty()) return null
         val startAt = window.nextAwake(freeAt, zone)
         val wakeAt = window.nextAwake(window.nextSleepStart(startAt, zone), zone)
-        val sleepAt = window.nextSleepStart(startAt, zone)
         val kinds = kinds(slot)
         val out = ArrayList<PlanCandidate>()
         for ((id, item) in data.items) {
@@ -141,9 +139,7 @@ object Bedtime {
                 val step = item.steps[level]
                 if (step.seconds <= 0) continue
                 val finishAt = startAt + step.seconds
-                // Daytime mode (notification suggestions): the upgrade must end before the next sleep instead of after waking.
-                if (daytime) { if (finishAt > sleepAt) continue }
-                else if (finishAt < wakeAt || window.asleep(finishAt, zone)) continue
+                if (finishAt < wakeAt || window.asleep(finishAt, zone)) continue
                 out += PlanCandidate(id, level + 1, copies, step.seconds, step.cost, step.resource, finishAt, item.category)
             }
         }

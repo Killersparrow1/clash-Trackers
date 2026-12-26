@@ -30,7 +30,6 @@ object Notifier {
     private const val KEY_RESPECT_DND = "respect_dnd"
     private const val KEY_HOME = "alerts_home"
     private const val KEY_BUILDER_BASE = "alerts_builder_base"
-    private const val KEY_SUGGEST = "alerts_suggest"
     private const val OLD_CHANNEL_ID = "finished"
     /** Channels made for earlier sound files: a channel keeps the sound it was created with, so a new file needs a new id. */
     private val RETIRED = listOf("finished_v2", "finished_v3", "clocktower_v1", "clocktower_v1_quiet")
@@ -63,14 +62,6 @@ object Notifier {
 
     fun builderBaseAlerts(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_BUILDER_BASE, true)
-
-    /** Adds an upgrade suggestion to "free" alerts (default on). */
-    fun suggestions(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SUGGEST, true)
-
-    fun setSuggestions(context: Context, on: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SUGGEST, on).apply()
-    }
 
     fun setHomeAlerts(context: Context, on: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_HOME, on).apply()
