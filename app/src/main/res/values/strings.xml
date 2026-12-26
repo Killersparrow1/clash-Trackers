@@ -144,6 +144,8 @@
     <string name="potion_research">Research potion</string>
     <string name="row_completed_hint">Ready for the next upgrade. Sync after starting it in the game.</string>
     <string name="row_empty_hint">No upgrade in the saved export.</string>
+    <string name="settings_alert_suggest">Suggest an upgrade</string>
+    <string name="settings_alert_suggest_desc">Adds an idea to the free alert: before bedtime the longest upgrade that ends before you sleep, near bedtime the shortest one that runs through the night. Uses your bedtime from the Plan tab. Resources are not checked.</string>
     <string name="settings_alert_desc">Get an alert when a builder, the laboratory or the pet house is free.</string>
     <string name="settings_allow_notif">Allow notifications</string>
     <string name="settings_auto_builders">Use automatic builder count</string>

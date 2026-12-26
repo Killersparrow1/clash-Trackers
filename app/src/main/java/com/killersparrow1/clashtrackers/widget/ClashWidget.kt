@@ -188,7 +188,7 @@ object WidgetUpdater {
                         state, settings, names, now, ctAlert, idleAfter,
                         homeAlerts = Notifier.homeAlerts(app), builderBaseAlerts = Notifier.builderBaseAlerts(app),
                     )
-                    val fresh = r.notices.filter { it.jobKey !in state.notified }
+                    val fresh = withSuggestions(app, state, names, now, r.notices.filter { it.jobKey !in state.notified })
                     repo.updateAccountState(acct.tag) { st ->
                         st.copy(notified = r.notified)
                     }
@@ -318,4 +318,30 @@ object WidgetAlarm {
     }
 
     fun cancelRedraw(context: Context) = scheduleRedraw(context, null)
+}
+
+/** Adds "Suggestion: ..." to the "free" alerts (not the "still free" reminders or the Goblin Builder). */
+private fun withSuggestions(
+    app: Context, state: com.killersparrow1.clashtrackers.core.AppState, names: com.killersparrow1.clashtrackers.core.NameMap,
+    now: Long, notices: List<com.killersparrow1.clashtrackers.core.FinishNotice>,
+): List<com.killersparrow1.clashtrackers.core.FinishNotice> {
+    val export = state.export ?: return notices
+    if (notices.isEmpty() || !Notifier.suggestions(app)) return notices
+    return runCatching {
+        val data = com.killersparrow1.clashtrackers.data.MaxDataStore.get(app)
+        val window = com.killersparrow1.clashtrackers.sync.SleepStore.get(app)
+        val zone = java.time.ZoneId.systemDefault()
+        val fmt = java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT)
+        notices.map { n ->
+            val job = export.jobs.firstOrNull { it.key == n.jobKey } ?: return@map n
+            if (job.isGoblin) return@map n
+            val slot = com.killersparrow1.clashtrackers.core.UpgradeSuggester.slotFor(job.category) ?: return@map n
+            val s = com.killersparrow1.clashtrackers.core.UpgradeSuggester.suggest(data, export, slot, now, window, zone) ?: return@map n
+            val ends = java.time.Instant.ofEpochSecond(s.finishAt).atZone(zone)
+            val day = if (ends.toLocalDate() == java.time.Instant.ofEpochSecond(now).atZone(zone).toLocalDate()) "" else " " + ends.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())
+            val line = "Suggestion: ${names.name(s.id)} to level ${s.level}, " +
+                "${com.killersparrow1.clashtrackers.core.Bedtime.durationLabel(s.seconds)} (ends$day ${fmt.format(ends)})."
+            n.copy(text = n.text + "\n" + line)
+        }
+    }.getOrDefault(notices)
 }

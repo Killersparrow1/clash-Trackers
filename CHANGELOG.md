@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+### Added
+
+- **Alerts:** the "free" alerts for builders, the laboratory, the pet house and the Builder Base can now include an upgrade suggestion. Earlier in the day it is the longest upgrade that still ends before your bedtime; close to bedtime it is the shortest one that runs through the night and ends after you wake. It uses the bedtime set in the Plan tab, does not check your resources, and can be switched off in Settings under Upgrade finish alerts ("Suggest an upgrade").
+
 ### Changed
 
 - **Russian and Hindi:** the translations now cover the settings, widgets, Road to max, Bedtime level up, Clash tab, Online data, alerts and the other screens that were still in English. Hindi also shows the names of buildings, troops, spells, pets, equipment and helpers in Hindi.

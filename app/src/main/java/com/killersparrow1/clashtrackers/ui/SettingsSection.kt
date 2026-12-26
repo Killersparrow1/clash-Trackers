@@ -210,6 +210,12 @@ fun SettingsSection(
                 }
             }
             Text(stringResource(R.string.settings_alert_desc), style = MaterialTheme.typography.bodyMedium)
+            var suggestOn by remember { mutableStateOf(Notifier.suggestions(context)) }
+            SwitchRow(stringResource(R.string.settings_alert_suggest), suggestOn) { on ->
+                suggestOn = on
+                Notifier.setSuggestions(context, on)
+            }
+            Text(stringResource(R.string.settings_alert_suggest_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             var homeOn by remember { mutableStateOf(Notifier.homeAlerts(context)) }
             var bbOn by remember { mutableStateOf(Notifier.builderBaseAlerts(context)) }
             Text(stringResource(R.string.settings_alerts_villages), style = MaterialTheme.typography.titleSmall)

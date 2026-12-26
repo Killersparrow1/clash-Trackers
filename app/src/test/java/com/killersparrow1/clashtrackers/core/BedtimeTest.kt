@@ -153,4 +153,20 @@ class BedtimeTest {
         assertFalse(PlanFilter(resources = setOf(0)).accepts(elixir))
         assertTrue(PlanFilter(resources = setOf(1)).accepts(elixir))
     }
+
+    @Test fun suggestsTheLongestUpgradeThatEndsBeforeBedtimeDuringTheDay() {
+        // 8 am: bedtime is 15 h away. Building 1 -> 2 (12 h) ends 8 pm; 2 -> 3 would be 14 h (ends 10 pm, also before 11 pm).
+        val s = UpgradeSuggester.suggest(data, export(mapOf(1 to listOf(1))), PlanSlot.BUILDER, at(8), sleep, utc)!!
+        assertEquals(1, s.id)
+        assertEquals(2, s.level)
+        assertFalse(s.overnight)
+        assertEquals(at(20), s.finishAt)
+    }
+
+    @Test fun suggestsTheShortestOvernightUpgradeNearBedtime() {
+        // 9 pm: two hours to bed, so pick something that runs through the night: 12 h building ends 9 am, 16 h hero ends 1 pm.
+        val s = UpgradeSuggester.suggest(data, export(mapOf(1 to listOf(1), 2 to listOf(1))), PlanSlot.BUILDER, at(21), sleep, utc)!!
+        assertTrue(s.overnight)
+        assertEquals(12 * hour, s.seconds)
+    }
 }
