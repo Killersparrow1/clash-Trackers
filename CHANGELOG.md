@@ -6,9 +6,13 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+### Added
+
+- **Support:** the diagnostic report shows when the launcher last loaded each widget list and, on Android 11 and newer, how the last runs of the app ended (for example not responding or killed for memory).
+
 ### Fixed
 
-- **Widget:** on phones where the launcher kept showing old rows, the countdowns could run past zero and count up (for example "5d 0-19:13:13") even though the data was fresh. The list is now rebuilt on every redraw, and a backup redraw is always planned 15 minutes ahead in case the exact one is missed. The diagnostic report also shows when the launcher last loaded the list.
+- **Widget:** a backup redraw is now always planned 15 minutes ahead, in case the exact one is missed and the countdowns would run past zero.
 
 ### Changed
 

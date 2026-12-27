@@ -234,6 +234,9 @@ object DiagnosticReport {
         if (log.entries.isEmpty()) appendLine("  none")
         log.entries.take(LOG_LINES).forEach { appendLine("  ${it.line()}") }
         appendLine()
+        appendLine("How the last runs ended (Android's own record)")
+        runCatching { com.killersparrow1.clashtrackers.crash.ExitReasons.lines(context) }.getOrDefault(listOf("unreadable")).forEach { appendLine("  $it") }
+        appendLine()
         appendLine("Last crash")
         val crash = CrashReporter.lastReport(context)
         if (crash == null) appendLine("  none saved") else crash.lines().take(CRASH_LINES).forEach { appendLine("  $it") }
