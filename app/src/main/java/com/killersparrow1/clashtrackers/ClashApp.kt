@@ -37,7 +37,8 @@ class ClashApp : Application() {
                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
                     runCatching {
                         com.killersparrow1.clashtrackers.crash.ExitReasons.unlogged(this@ClashApp)?.let {
-                            com.killersparrow1.clashtrackers.data.StateRepository(this@ClashApp).log("start", null, it)
+                            com.killersparrow1.clashtrackers.data.StateRepository(this@ClashApp).log("start", null, it.text)
+                            if (it.abnormal) com.killersparrow1.clashtrackers.crash.ShareReportPrompt.post(this@ClashApp)
                         }
                     }
                 }
@@ -105,7 +106,13 @@ class ClashApp : Application() {
             .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_shortcut_sync))
             .setIntent(intent)
             .build()
-        manager.dynamicShortcuts = listOf(shortcut)
+        val share = android.content.pm.ShortcutInfo.Builder(this, "share_report")
+            .setShortLabel(getString(R.string.shortcut_report_short))
+            .setLongLabel(getString(R.string.shortcut_report_long))
+            .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_shortcut_sync))
+            .setIntent(android.content.Intent(this, com.killersparrow1.clashtrackers.crash.ShareReportActivity::class.java).setAction(android.content.Intent.ACTION_MAIN))
+            .build()
+        manager.dynamicShortcuts = listOf(shortcut, share)
     }
 
     override fun attachBaseContext(base: Context) {

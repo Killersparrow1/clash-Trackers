@@ -59,13 +59,22 @@ object ExitReasons {
         return out.ifEmpty { listOf("none recorded") }
     }
 
+    /** A note for the activity log, and whether the run ended badly (not responding, crash, memory or other kill). */
+    data class Found(val text: String, val abnormal: Boolean)
+
     /** Newest exit that has not been written to the activity log yet (for a start-up note), or null. */
-    fun unlogged(context: Context): String? {
+    fun unlogged(context: Context): Found? {
         val newest = recent(context).firstOrNull() ?: return null
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (newest.timestamp <= sp.getLong(KEY_LAST, 0L)) return null
         sp.edit().putLong(KEY_LAST, newest.timestamp).apply()
-        return "Last run ended: ${name(newest.reason)}, was ${importance(newest.importance)}" +
+        val text = "Last run ended: ${name(newest.reason)}, was ${importance(newest.importance)}" +
             (newest.description?.takeIf { it.isNotBlank() }?.let { " (\"$it\")" } ?: "")
+        val abnormal = newest.reason in listOf(
+            ApplicationExitInfo.REASON_ANR, ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE,
+            ApplicationExitInfo.REASON_LOW_MEMORY, ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE,
+            ApplicationExitInfo.REASON_INITIALIZATION_FAILURE, ApplicationExitInfo.REASON_SIGNALED,
+        )
+        return Found(text, abnormal)
     }
 }

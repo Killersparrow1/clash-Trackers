@@ -393,6 +393,11 @@
     <string name="settings_idle_alert">Remind me when a builder or the lab is still free</string>
     <string name="settings_idle_alert_desc">Sends a reminder when a builder or the lab has been free for %1$d h since the last sync. Starting an upgrade and syncing clears it. Requires finish alerts.</string>
     <string name="total_lab_time">Lab: %1$s left</string>
+    <string name="shortcut_report_short">Share report</string>
+    <string name="shortcut_report_long">Share the diagnostic report</string>
+    <string name="report_prompt_channel">Diagnostics</string>
+    <string name="report_prompt_title">The app closed unexpectedly</string>
+    <string name="report_prompt_text">Tap to share the diagnostic report with the developer.</string>
     <string name="shortcut_sync_short">Sync</string>
     <string name="shortcut_sync_long">Import village from clipboard</string>
     <string name="shortcut_game_short">Open game</string>

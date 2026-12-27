@@ -8,6 +8,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Added
 
+- **Support:** a "Share report" shortcut on the app icon (long-press) builds the diagnostic report and opens the share sheet without loading the main screen. After a run that ended badly (not responding, a crash or a kill) a quiet notification offers the same.
 - **Support:** the diagnostic report shows when the launcher last loaded each widget list and, on Android 11 and newer, how the last runs of the app ended (for example not responding or killed for memory).
 
 ### Fixed
