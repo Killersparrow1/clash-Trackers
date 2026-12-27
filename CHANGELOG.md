@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- **Widget:** on phones where the launcher kept showing old rows, the countdowns could run past zero and count up (for example "5d 0-19:13:13") even though the data was fresh. The list is now rebuilt on every redraw, and a backup redraw is always planned 15 minutes ahead in case the exact one is missed. The diagnostic report also shows when the launcher last loaded the list.
+
 ### Changed
 
 - **Russian and Hindi:** the translations now cover the settings, widgets, Road to max, Bedtime level up, Clash tab, Online data, alerts and the other screens that were still in English. Hindi also shows the names of buildings, troops, spells, pets, equipment and helpers in Hindi.

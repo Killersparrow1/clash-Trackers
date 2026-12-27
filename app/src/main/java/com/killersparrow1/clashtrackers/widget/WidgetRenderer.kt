@@ -200,6 +200,8 @@ class WidgetRenderer(private val context: Context) {
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             .putExtra(WidgetListService.EXTRA_COLS, cols)
         if (small) adapter.putExtra(WidgetListService.EXTRA_SMALL, true)
+        // A new address on every redraw makes the launcher rebuild the list instead of keeping its old rows (their countdown clocks would run past zero).
+        adapter.putExtra(WidgetListService.EXTRA_STAMP, System.currentTimeMillis())
         adapter.data = Uri.parse(adapter.toUri(Intent.URI_INTENT_SCHEME))
         rv.setRemoteAdapter(R.id.list, adapter)
         rv.setPendingIntentTemplate(R.id.list, tapTemplate())
