@@ -333,7 +333,7 @@ private fun CategoryCard(
     }
 }
 
-/** The group's items as pictures: the level you have (the lowest copy), "×N" when there are several copies. */
+/** The group's items as pictures: the level you have (the lowest copy), "×N" for the copies not at the maximum yet (all copies once the item is maxed). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ItemGrid(items: List<RoadItem>, onItem: (RoadItem) -> Unit) {
@@ -376,8 +376,10 @@ private fun ItemGrid(items: List<RoadItem>, onItem: (RoadItem) -> Unit) {
                         modifier = Modifier.align(Alignment.TopEnd).padding(end = 4.dp, top = 2.dp),
                     )
                 }
-                if (item.count > 1) Text(
-                    "×${item.count}", style = MaterialTheme.typography.labelSmall,
+                // Counts the copies still to upgrade; a fully maxed item shows all its copies.
+                val shownCount = if (item.maxed) item.count else item.remaining
+                if (shownCount > 1) Text(
+                    "×$shownCount", style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 2.dp),
                 )
                 if (item.maxed) MaxedLevelBadge(

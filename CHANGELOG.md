@@ -14,6 +14,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 ### Fixed
 
 - **Widget:** a backup redraw is now always planned 15 minutes ahead, in case the exact one is missed and the countdowns would run past zero.
+- **Road to max:** the "×N" on an item tile now counts only the copies that still need upgrading, so one maxed copy among three no longer looks like three copies at the lowest level.
 
 ### Changed
 

@@ -195,6 +195,8 @@ class RoadItem(val id: Int, val group: Char, val levels: List<Int>, val maxLevel
     val lowest: Int get() = levels.minOrNull() ?: 0
     val levelsLeft: Int get() = levels.sumOf { (maxLevel - it).coerceAtLeast(0) }
     val maxed: Boolean get() = levelsLeft == 0
+    /** Copies that are not at the maximum yet (what the tile counts, since the list is the road to max). */
+    val remaining: Int get() = levels.count { it < maxLevel }
 }
 
 /** The sum of the levels you have and the sum of the levels you could have at this Town Hall. */
