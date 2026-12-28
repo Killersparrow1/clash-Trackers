@@ -159,7 +159,7 @@ object RoadWidgetUpdater {
         rv.setTextViewText(R.id.who, title)
         WidgetTextImage.apply(
             context, rv, R.id.who, R.id.who_img,
-            listOfNotNull(WidgetTextImage.Part(title, 14f, t.text), WidgetStack.dots(context, appWidgetId)?.let { WidgetTextImage.Part("  $it", 9f, t.sub) }),
+            listOf(WidgetTextImage.Part(title, 14f, t.text)) + WidgetStack.dotsParts(context, appWidgetId, t.text, t.sub, 14f),
             maxWidthDp = 280f,
         )
         rv.setOnClickPendingIntent(R.id.panel, openAppIntent(context))
@@ -222,7 +222,7 @@ object RoadWidgetUpdater {
         else listOfNotNull(name, ctx.getString(if (bb) R.string.road_title_bb else R.string.road_title, road.townHall)).joinToString(" · ")
         rv.setTextViewText(R.id.who, title)
         WidgetStack.bindHeader(context, rv, appWidgetId)
-        WidgetTextImage.applyDoto(context, rv, R.id.who, R.id.who_img, title, 12f, GREY, 280f)
+        WidgetTextImage.applyDoto(context, rv, R.id.who, R.id.who_img, title + (WidgetStack.dotsText(context, appWidgetId)?.let { "  $it" } ?: ""), 12f, GREY, 280f)
         if (road == null) {
             rv.setViewVisibility(R.id.body, View.GONE)
             rv.setViewVisibility(R.id.empty, View.VISIBLE)

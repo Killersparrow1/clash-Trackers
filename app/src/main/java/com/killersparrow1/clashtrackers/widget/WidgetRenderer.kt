@@ -242,8 +242,7 @@ class WidgetRenderer(private val context: Context) {
             listOfNotNull(
                 WidgetTextImage.Part(model.playerName, 17f, t.text),
                 model.townHall?.let { WidgetTextImage.Part(" TH$it", 12f, t.gold) },
-                WidgetStack.dots(context, appWidgetId)?.let { WidgetTextImage.Part("  $it", 9f, t.sub) },
-            ),
+            ) + WidgetStack.dotsParts(context, appWidgetId, t.text, t.sub, 17f),
             maxWidthDp = 190f,
         )
         rv.setTextViewText(R.id.lbl_sync, lctx.getString(R.string.widget_sync))
@@ -313,7 +312,8 @@ class WidgetRenderer(private val context: Context) {
         rv.setOnClickPendingIntent(R.id.sync_button, sync)
         rv.setTextViewText(R.id.who, title(model, palette(model.widgetTheme)).toString().uppercase())
         stackTap(rv, appWidgetId)
-        WidgetTextImage.applyDoto(lctx, rv, R.id.who, R.id.who_img, title(model, palette(model.widgetTheme)).toString().uppercase(), 18f, 0xFFFFFFFF.toInt(), 220f)
+        val nothingTitle = title(model, palette(model.widgetTheme)).toString().uppercase() + (WidgetStack.dotsText(context, appWidgetId)?.let { "  $it" } ?: "")
+        WidgetTextImage.applyDoto(lctx, rv, R.id.who, R.id.who_img, nothingTitle, 18f, 0xFFFFFFFF.toInt(), 220f)
         rv.setTextViewText(R.id.lbl_sync, lctx.getString(R.string.widget_sync).uppercase())
         if (!model.hasData) {
             rv.setViewVisibility(R.id.content, View.GONE)
@@ -424,14 +424,13 @@ class WidgetRenderer(private val context: Context) {
         rv.setTextViewText(R.id.who, title(model, t))
         rv.setTextColor(R.id.who, t.text)
         stackTap(rv, appWidgetId)
-        WidgetStack.dots(context, appWidgetId)?.let { d ->
+        if (WidgetStack.dotsParts(context, appWidgetId, 0, 0, 1f).isNotEmpty()) {
             WidgetTextImage.apply(
                 context, rv, R.id.who, R.id.who_img,
                 listOfNotNull(
                     WidgetTextImage.Part(model.playerName, 17f, t.text),
                     model.townHall?.let { WidgetTextImage.Part(" TH$it", 12f, t.gold) },
-                    WidgetTextImage.Part("  $d", 9f, t.sub),
-                ),
+                ) + WidgetStack.dotsParts(context, appWidgetId, t.text, t.sub, 17f),
                 maxWidthDp = 190f,
             )
         }
