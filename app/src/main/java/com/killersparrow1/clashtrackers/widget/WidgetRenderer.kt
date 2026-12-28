@@ -496,12 +496,17 @@ class WidgetRenderer(private val context: Context) {
         }
         v.setTextViewText(R.id.tile_name, row.name)
         v.setTextColor(R.id.tile_name, t.text)
+        // Names, levels and the short time are drawn in the app font like the List rows (the live clock stays the device font).
+        WidgetTextImage.apply(context, v, R.id.tile_name, R.id.tile_name_img, listOf(WidgetTextImage.Part(row.name, 11f, t.text)), maxWidthDp = 76f)
         val level = row.levelText?.takeIf { row.kind == RowKind.RUNNING }
         if (level != null) {
-            v.setTextViewText(R.id.tile_level, (if (row.showArrow) "\u2192 " else "") + level)
+            val levelText = (if (row.showArrow) "\u2192 " else "") + level
+            v.setTextViewText(R.id.tile_level, levelText)
             v.setTextColor(R.id.tile_level, t.sub)
+            WidgetTextImage.apply(context, v, R.id.tile_level, R.id.tile_level_img, listOf(WidgetTextImage.Part(levelText, 10f, t.sub)), maxWidthDp = 76f)
         } else {
             v.setViewVisibility(R.id.tile_level, View.GONE)
+            v.setViewVisibility(R.id.tile_level_img, View.GONE)
         }
         v.setTextColor(R.id.tile_chrono, t.gold)
         v.setTextColor(R.id.tile_text, t.gold)
@@ -519,6 +524,7 @@ class WidgetRenderer(private val context: Context) {
             v.setViewVisibility(R.id.tile_chrono, View.GONE)
             v.setViewVisibility(R.id.tile_text, View.VISIBLE)
             v.setTextViewText(R.id.tile_text, row.staticStatus)
+            WidgetTextImage.apply(context, v, R.id.tile_text, R.id.tile_text_img, listOf(WidgetTextImage.Part(row.staticStatus.toString(), 12f, t.gold)), maxWidthDp = 76f, shadow = false)
         }
         return v
     }

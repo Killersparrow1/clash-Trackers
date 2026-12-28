@@ -179,18 +179,21 @@ private fun WidgetConfigScreen(appWidgetId: Int, onSave: (String, String, String
                                 androidx.compose.material3.Switch(checked = stack, onCheckedChange = { stack = it })
                             }
                         }
-                        Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleMedium)
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            themes.forEach { (key, label) ->
-                                FilterChip(
-                                    selected = selectedTheme == key,
-                                    onClick = { selectedTheme = key },
-                                    label = { Text(label) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
+                        // The Minimal look has no panel or colours of its own to change, so the themes only show for the other looks.
+                        if (selectedStyle != StateRepository.WIDGET_STYLE_MINIMAL) {
+                            Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleMedium)
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                themes.forEach { (key, label) ->
+                                    FilterChip(
+                                        selected = selectedTheme == key,
+                                        onClick = { selectedTheme = key },
+                                        label = { Text(label) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
                             }
+                            GlassSetup(appWidgetId, selectedTheme)
                         }
-                        GlassSetup(appWidgetId, selectedTheme)
                     }
                 }
             }

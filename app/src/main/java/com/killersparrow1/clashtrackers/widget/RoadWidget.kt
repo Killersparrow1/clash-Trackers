@@ -565,11 +565,14 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     FilterChip(selected = minimal, onClick = { minimal = true }, label = { Text(stringResource(R.string.widget_style_minimal)) })
                                 }
                             }
-                            Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleMedium)
-                            themes.forEach { (key, label) ->
-                                FilterChip(selected = theme == key, onClick = { theme = key }, label = { Text(label) }, modifier = Modifier.fillMaxWidth())
+                            // The Minimal look has no panel or colours of its own to change, so the themes only show for the other looks.
+                            if (!(chooseStyle && minimal)) {
+                                Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleMedium)
+                                themes.forEach { (key, label) ->
+                                    FilterChip(selected = theme == key, onClick = { theme = key }, label = { Text(label) }, modifier = Modifier.fillMaxWidth())
+                                }
+                                GlassSetup(appWidgetId, theme)
                             }
-                            GlassSetup(appWidgetId, theme)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Button(onClick = { finish() }) { Text(stringResource(R.string.action_cancel)) }
