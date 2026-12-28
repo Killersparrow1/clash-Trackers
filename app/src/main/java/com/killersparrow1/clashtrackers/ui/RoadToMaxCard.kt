@@ -498,7 +498,7 @@ internal fun compact(n: Long): String = when {
 }
 
 
-/** Up to this many copies are drawn as small pictures in the item sheet; more (walls, troops) stay a text line. */
+/** Up to this many copies are drawn as small pictures (one per level) in the item sheet; more (walls, troops) stay a text line. */
 private const val MAX_COPY_TILES = 12
 
 /** What is left for one item: its picture, the level you have, the copies and the time and cost still to pay. */
@@ -536,12 +536,12 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
                 }
             }
             if (item.count in 2..MAX_COPY_TILES) {
-                // One small picture per copy at its own level, best first.
+                // One small picture per level the copies are at (with ×N when several are), best first.
                 Text(stringResource(R.string.road_item_copies, "").trim(), style = MaterialTheme.typography.bodyMedium)
                 val tile = 46.dp
                 val tilePx = with(density) { tile.roundToPx() }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (level in item.levels.sortedDescending()) {
+                    for ((level, copies) in item.levels.groupingBy { it }.eachCount().toSortedMap(reverseOrder())) {
                         val copyPicture = remember(item.id, level, tilePx) {
                             WidgetIcons.get(context).bitmapForLevel(item.id, level.coerceAtLeast(1), tilePx)?.asImageBitmap()
                         }
@@ -557,6 +557,10 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
                                 modifier = Modifier.fillMaxSize().padding(3.dp),
                                 alpha = if (copyLocked) 0.7f else 1f,
                                 colorFilter = if (copyLocked) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null,
+                            )
+                            if (copies > 1) Text(
+                                "×$copies", style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 1.dp),
                             )
                             if (copyMaxed) MaxedLevelBadge(level.toString(), Modifier.align(Alignment.BottomStart).padding(2.dp), 15.dp, 21.dp, true)
                             else Text(
