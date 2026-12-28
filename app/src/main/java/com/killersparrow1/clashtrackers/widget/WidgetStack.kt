@@ -21,7 +21,7 @@ object WidgetStack {
     }
     private fun offset(c: Context, id: Int): Int = prefs(c).getInt("pos_$id", 0)
     fun step(c: Context, id: Int) { prefs(c).edit().putInt("pos_$id", offset(c, id) + 1).apply() }
-    fun forget(c: Context, id: Int) { prefs(c).edit().remove("on_$id").remove("pos_$id").apply() }
+    fun forget(c: Context, id: Int) { prefs(c).edit().remove("on_$id").remove("pos_$id").remove("slot_$id").remove("n_$id").apply() }
 
     /** A stacked widget: tapping the account name in the header ([R.id.who], [R.id.who_img]) shows the next account. */
     fun bindHeader(c: Context, rv: RemoteViews, id: Int) {
@@ -39,6 +39,19 @@ object WidgetStack {
         if (!enabled(c, id) || accounts.size < 2) return baseTag
         val start = accounts.indexOfFirst { it.tag == baseTag }.coerceAtLeast(0)
         val n = accounts.size
-        return accounts[(((start + offset(c, id)) % n) + n) % n].tag
+        val slot = (((start + offset(c, id)) % n) + n) % n
+        prefs(c).edit().putInt("slot_$id", slot).putInt("n_$id", n).apply()
+        return accounts[slot].tag
+    }
+
+    /** Page dots for the header of a stacked widget, such as `●○○` (the account shown is filled); null when it is not stacked. */
+    fun dots(c: Context, id: Int): String? {
+        if (id == 0 || !enabled(c, id)) return null
+        val p = prefs(c)
+        val n = p.getInt("n_$id", 0)
+        val slot = p.getInt("slot_$id", 0)
+        if (n < 2) return null
+        if (n > 6) return "${slot + 1}/$n"
+        return buildString { for (i in 0 until n) append(if (i == slot) '●' else '○') }
     }
 }

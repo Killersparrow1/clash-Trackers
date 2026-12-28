@@ -157,7 +157,11 @@ object RoadWidgetUpdater {
         rv.setViewVisibility(R.id.body, View.VISIBLE)
         val title = listOfNotNull(name, ctx.getString(if (bb) R.string.road_title_bb else R.string.road_title, road.townHall)).joinToString(" · ")
         rv.setTextViewText(R.id.who, title)
-        WidgetTextImage.apply(context, rv, R.id.who, R.id.who_img, listOf(WidgetTextImage.Part(title, 14f, t.text)), maxWidthDp = 280f)
+        WidgetTextImage.apply(
+            context, rv, R.id.who, R.id.who_img,
+            listOfNotNull(WidgetTextImage.Part(title, 14f, t.text), WidgetStack.dots(context, appWidgetId)?.let { WidgetTextImage.Part("  $it", 9f, t.sub) }),
+            maxWidthDp = 280f,
+        )
         rv.setOnClickPendingIntent(R.id.panel, openAppIntent(context))
 
         fun row(label: String, value: String, building: Int?, drawable: Int?): RemoteViews {

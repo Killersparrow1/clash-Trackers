@@ -242,6 +242,7 @@ class WidgetRenderer(private val context: Context) {
             listOfNotNull(
                 WidgetTextImage.Part(model.playerName, 17f, t.text),
                 model.townHall?.let { WidgetTextImage.Part(" TH$it", 12f, t.gold) },
+                WidgetStack.dots(context, appWidgetId)?.let { WidgetTextImage.Part("  $it", 9f, t.sub) },
             ),
             maxWidthDp = 190f,
         )
@@ -423,6 +424,17 @@ class WidgetRenderer(private val context: Context) {
         rv.setTextViewText(R.id.who, title(model, t))
         rv.setTextColor(R.id.who, t.text)
         stackTap(rv, appWidgetId)
+        WidgetStack.dots(context, appWidgetId)?.let { d ->
+            WidgetTextImage.apply(
+                context, rv, R.id.who, R.id.who_img,
+                listOfNotNull(
+                    WidgetTextImage.Part(model.playerName, 17f, t.text),
+                    model.townHall?.let { WidgetTextImage.Part(" TH$it", 12f, t.gold) },
+                    WidgetTextImage.Part("  $d", 9f, t.sub),
+                ),
+                maxWidthDp = 190f,
+            )
+        }
 
         if (!model.hasData) {
             rv.setViewVisibility(R.id.content, View.GONE)
