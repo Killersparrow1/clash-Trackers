@@ -17,6 +17,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Changed
 
+- **Widgets:** the Live seconds countdown now starts switched off (Settings, Personalization). The widgets show short times such as 1d 3h in your app font; switch it on for a ticking clock with seconds. Because the app only stores a setting that differs from its default, this also turns it off for anyone who had never changed it; switch it back on if you want the seconds.
 - **Road to max:** the item sheet shows a small picture for each level your copies are at, with ×N when several share it (up to 12 copies), instead of a line like "10 ×2, 9 ×1".
 - **Russian and Hindi:** the translations now cover the settings, widgets, Road to max, Bedtime level up, Clash tab, Online data, alerts and the other screens that were still in English. Hindi also shows the names of buildings, troops, spells, pets, equipment and helpers in Hindi.
 
