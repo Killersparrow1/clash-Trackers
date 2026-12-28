@@ -17,6 +17,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Changed
 
+- **Road to max:** the item sheet shows each copy as a small picture at its own level (up to 12 copies) instead of a line like "10 ×2, 9 ×1".
 - **Russian and Hindi:** the translations now cover the settings, widgets, Road to max, Bedtime level up, Clash tab, Online data, alerts and the other screens that were still in English. Hindi also shows the names of buildings, troops, spells, pets, equipment and helpers in Hindi.
 
 ## [4.5.0] - 2026-12-25

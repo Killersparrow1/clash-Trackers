@@ -398,8 +398,8 @@ private fun ItemGrid(items: List<RoadItem>, onItem: (RoadItem) -> Unit) {
 
 /** A maxed level: the flaming gold frame picture with the level in white, outlined, in the middle of its body. */
 @Composable
-private fun MaxedLevelBadge(text: String, modifier: Modifier = Modifier) {
-    Box(modifier.size(width = 21.dp, height = 29.dp)) {
+private fun MaxedLevelBadge(text: String, modifier: Modifier = Modifier, width: androidx.compose.ui.unit.Dp = 21.dp, height: androidx.compose.ui.unit.Dp = 29.dp, small: Boolean = false) {
+    Box(modifier.size(width = width, height = height)) {
         Image(
             painterResource(R.drawable.road_maxed_badge), contentDescription = null,
             modifier = Modifier.fillMaxSize(),
@@ -407,11 +407,11 @@ private fun MaxedLevelBadge(text: String, modifier: Modifier = Modifier) {
         )
         Text(
             text,
-            style = MaterialTheme.typography.labelMedium.copy(
+            style = (if (small) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium).copy(
                 color = androidx.compose.ui.graphics.Color.White,
                 shadow = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color(0xFF3A1A00), androidx.compose.ui.geometry.Offset(0f, 0f), 5f),
             ),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = if (small) 1.dp else 3.dp),
         )
     }
 }
@@ -498,8 +498,11 @@ internal fun compact(n: Long): String = when {
 }
 
 
+/** Up to this many copies are drawn as small pictures in the item sheet; more (walls, troops) stay a text line. */
+private const val MAX_COPY_TILES = 12
+
 /** What is left for one item: its picture, the level you have, the copies and the time and cost still to pay. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: String, builderBase: Boolean, onClose: () -> Unit) {
     val context = LocalContext.current
@@ -532,8 +535,42 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
                     )
                 }
             }
-            if (item.count > 1) {
-                // "Level 14 ×263": how many copies are at each level.
+            if (item.count in 2..MAX_COPY_TILES) {
+                // One small picture per copy at its own level, best first.
+                Text(stringResource(R.string.road_item_copies, "").trim(), style = MaterialTheme.typography.bodyMedium)
+                val tile = 46.dp
+                val tilePx = with(density) { tile.roundToPx() }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (level in item.levels.sortedDescending()) {
+                        val copyPicture = remember(item.id, level, tilePx) {
+                            WidgetIcons.get(context).bitmapForLevel(item.id, level.coerceAtLeast(1), tilePx)?.asImageBitmap()
+                        }
+                        val copyMaxed = level >= item.maxLevel
+                        val copyLocked = level == 0
+                        Box(
+                            Modifier.size(tile)
+                                .border(1.5.dp, if (copyMaxed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(10.dp)),
+                        ) {
+                            if (copyPicture != null) Image(
+                                copyPicture, contentDescription = null,
+                                modifier = Modifier.fillMaxSize().padding(3.dp),
+                                alpha = if (copyLocked) 0.7f else 1f,
+                                colorFilter = if (copyLocked) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null,
+                            )
+                            if (copyMaxed) MaxedLevelBadge(level.toString(), Modifier.align(Alignment.BottomStart).padding(2.dp), 15.dp, 21.dp, true)
+                            else Text(
+                                level.toString(), style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.align(Alignment.BottomStart).padding(2.dp)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(5.dp))
+                                    .padding(horizontal = 4.dp),
+                            )
+                        }
+                    }
+                }
+            } else if (item.count > 1) {
+                // Too many copies for pictures (walls, troops...): "Level 14 ×263", how many copies are at each level.
                 Text(
                     stringResource(R.string.road_item_copies, item.levels.groupingBy { it }.eachCount().toSortedMap(reverseOrder())
                         .entries.joinToString(", ") { "${it.key} ×${it.value}" }),
