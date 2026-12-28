@@ -137,10 +137,10 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 - A weekly GitHub Action regenerates the bundled files from ClashKing and opens a pull request only when something changed (see [Game data pipeline](#game-data-pipeline)).
 
 ### Widgets
-- **Three styles** per widget: **List** (a progress bar per timer), **Grid** (progress rings with the building icon) and **Minimal** (black, dot-matrix, one red accent).
+- **Three styles** per widget: **List** (a progress bar per timer), **Grid** (progress rings with the building icon) and **Nothing** (black, dot-matrix, one red accent).
 - **Five widgets**: **Timers** (the full list or grid), **Next up**, **Road to max**, **Clan war** and **League and war stars** (the last two need Online data). The picker shows a preview of each.
 - **Next up** shows the job that finishes first, with a live countdown and the time it ends, for one account or, with **Multi**, one row per registered account in a scrolling list, with a progress ring around the icon. Choose what it follows (builders, Laboratory, pets, Builder Base). Its width stops at about four columns.
-- **Five themes**: Material You, Classic, Dark, Material dark and Light, set as a default in Settings and overridable per widget (Minimal keeps its own look).
+- **Five themes**: Material You, Classic, Dark, Material dark and Light, set as a default in Settings and overridable per widget (Nothing keeps its own look).
 - Live per-second countdowns, scrolling at any size, goblin badges, helper assignment (Builder's Apprentice and Lab Assistant) with predicted finish times, and exact alarms for re-rendering at completion edges.
 - A picker asks which account each widget should show. The Grid style shows idle slots too, like the List.
 - **Stack accounts**: a switch in the setup of the Timers and Road to max widgets. The widget keeps its layout and shows one account at a time; tap the name at the top to switch to the next one. Small dots after the name show how many accounts there are and which one you are on.
