@@ -54,19 +54,19 @@ object WidgetStack {
 
     /**
      * Page dots for the header of a stacked widget, as coloured pieces of picture text: every account is a bullet, the one shown
-     * in [on] and the others in [off]. Above six accounts a count such as 2/7 instead. Empty when the widget is not stacked.
+     * in [on] and the others in [off]. Above four accounts a count such as 2/7 instead. Empty when the widget is not stacked.
      * (Bullets because every widget font has that one; a filled and an empty circle fall back to another font.)
      */
     fun dotsParts(c: Context, id: Int, on: Int, off: Int, sizeDp: Float): List<WidgetTextImage.Part> {
         val (slot, n) = position(c, id) ?: return emptyList()
-        if (n > 6) return listOf(WidgetTextImage.Part("${slot + 1}/$n", sizeDp * 0.8f, off))
+        if (n > 4) return listOf(WidgetTextImage.Part("${slot + 1}/$n", sizeDp * 0.8f, off))
         return (0 until n).map { WidgetTextImage.Part("\u2022", sizeDp, if (it == slot) on else off) }
     }
 
     /** The same for the single-colour dot-matrix look: the account shown is a capital O, the others bullets (for example `\u2022O\u2022`). */
     fun dotsText(c: Context, id: Int): String? {
         val (slot, n) = position(c, id) ?: return null
-        if (n > 6) return "${slot + 1}/$n"
+        if (n > 4) return "${slot + 1}/$n"
         return buildString { for (i in 0 until n) append(if (i == slot) 'O' else '\u2022') }
     }
 }
