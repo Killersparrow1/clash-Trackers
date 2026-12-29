@@ -159,8 +159,10 @@ object RoadWidgetUpdater {
         rv.setTextViewText(R.id.who, title)
         WidgetTextImage.apply(
             context, rv, R.id.who, R.id.who_img,
-            listOf(WidgetTextImage.Part(title, 14f, t.text)) + WidgetStack.dotsParts(context, appWidgetId, t.text, t.sub, 14f),
-            maxWidthDp = 280f,
+            listOf(WidgetTextImage.Part(title, 14f, t.text)),
+            // Stacked: a fixed 200 dp wide picture with the dots at its right edge, so they do not move with the title.
+            maxWidthDp = if (WidgetStack.dotsText(context, appWidgetId) != null) 200f else 280f,
+            endParts = WidgetStack.dotsParts(context, appWidgetId, t.text, t.sub, 14f),
         )
         rv.setOnClickPendingIntent(R.id.panel, openAppIntent(context))
 
@@ -222,7 +224,7 @@ object RoadWidgetUpdater {
         else listOfNotNull(name, ctx.getString(if (bb) R.string.road_title_bb else R.string.road_title, road.townHall)).joinToString(" · ")
         rv.setTextViewText(R.id.who, title)
         WidgetStack.bindHeader(context, rv, appWidgetId)
-        WidgetTextImage.applyDoto(context, rv, R.id.who, R.id.who_img, title + (WidgetStack.dotsText(context, appWidgetId)?.let { "  $it" } ?: ""), 12f, GREY, 280f)
+        WidgetTextImage.applyDoto(context, rv, R.id.who, R.id.who_img, title, 12f, GREY, if (WidgetStack.dotsText(context, appWidgetId) != null) 200f else 280f, endText = WidgetStack.dotsText(context, appWidgetId))
         if (road == null) {
             rv.setViewVisibility(R.id.body, View.GONE)
             rv.setViewVisibility(R.id.empty, View.VISIBLE)

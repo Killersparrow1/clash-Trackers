@@ -59,8 +59,8 @@ object WidgetStack {
      */
     fun dotsParts(c: Context, id: Int, on: Int, off: Int, sizeDp: Float): List<WidgetTextImage.Part> {
         val (slot, n) = position(c, id) ?: return emptyList()
-        if (n > 6) return listOf(WidgetTextImage.Part("  ${slot + 1}/$n", sizeDp * 0.8f, off))
-        return listOf(WidgetTextImage.Part("  ", sizeDp, off)) + (0 until n).map { WidgetTextImage.Part("\u2022", sizeDp, if (it == slot) on else off) }
+        if (n > 6) return listOf(WidgetTextImage.Part("${slot + 1}/$n", sizeDp * 0.8f, off))
+        return (0 until n).map { WidgetTextImage.Part("\u2022", sizeDp, if (it == slot) on else off) }
     }
 
     /** The same for the single-colour dot-matrix look: the account shown is a capital O, the others bullets (for example `\u2022O\u2022`). */

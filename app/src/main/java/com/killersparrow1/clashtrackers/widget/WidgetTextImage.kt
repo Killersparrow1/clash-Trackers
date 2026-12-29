@@ -38,7 +38,7 @@ object WidgetTextImage {
     /** Fills [imgId] with [parts] and hides [textId]; returns false (and shows the TextView) when the font is the system one. */
     fun apply(
         ctx: Context, rv: RemoteViews, textId: Int, imgId: Int, parts: List<Part>,
-        maxWidthDp: Float, shadow: Boolean = true,
+        maxWidthDp: Float, shadow: Boolean = true, endParts: List<Part> = emptyList(),
     ): Boolean {
         val font = AppFontStore.get(ctx)
         val tf = typeface(ctx, font)
@@ -50,14 +50,17 @@ object WidgetTextImage {
         }
         val scale = if (font == AppFont.SUPERCELL) AppFontStore.SUPERCELL_SCALE else 1f
         val pad = (2 * density)
-        var remaining = maxWidthDp * density - 2 * pad
-        val paints = parts.map { p ->
-            TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                typeface = tf; textSize = p.sizeDp * scale * density; color = p.color
-                // The dark shadow lifts light text off a dark panel; under dark text (light themes) it only smears the letters.
-                if (shadow && isLight(p.color)) setShadowLayer(1.6f * density, 0f, density, 0xF0000000.toInt())
-            }
+        fun paintFor(p: Part) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = tf; textSize = p.sizeDp * scale * density; color = p.color
+            // The dark shadow lifts light text off a dark panel; under dark text (light themes) it only smears the letters.
+            if (shadow && isLight(p.color)) setShadowLayer(1.6f * density, 0f, density, 0xF0000000.toInt())
         }
+        // [endParts] sit at the right edge of a picture that is always [maxWidthDp] wide, so they stay put whatever the length of the text.
+        val endPaints = endParts.map { paintFor(it) }
+        val endWidths = endParts.mapIndexed { i, p -> endPaints[i].measureText(p.text) }
+        val endWidth = endWidths.sum()
+        var remaining = maxWidthDp * density - 2 * pad - (if (endParts.isEmpty()) 0f else endWidth + 6 * density)
+        val paints = parts.map { paintFor(it) }
         val shown = ArrayList<CharSequence>()
         parts.forEachIndexed { i, p ->
             val t = TextUtils.ellipsize(p.text, paints[i], remaining.coerceAtLeast(0f), TextUtils.TruncateAt.END)
@@ -65,9 +68,9 @@ object WidgetTextImage {
             remaining -= paints[i].measureText(t, 0, t.length)
         }
         val widths = shown.mapIndexed { i, t -> paints[i].measureText(t, 0, t.length) }
-        val big = paints.maxByOrNull { it.textSize }!!
+        val big = (paints + endPaints).maxByOrNull { it.textSize }!!
         val fm = big.fontMetrics
-        val w = ceil(widths.sum() + 2 * pad).toInt().coerceAtLeast(1)
+        val w = (if (endParts.isEmpty()) ceil(widths.sum() + 2 * pad) else ceil(maxWidthDp * density)).toInt().coerceAtLeast(1)
         val h = ceil(fm.descent - fm.ascent + 2 * pad).toInt().coerceAtLeast(1)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -76,6 +79,11 @@ object WidgetTextImage {
         shown.forEachIndexed { i, t ->
             c.drawText(t, 0, t.length, x, baseline, paints[i])
             x += widths[i]
+        }
+        var ex = w - pad - endWidth
+        endParts.forEachIndexed { i, p ->
+            c.drawText(p.text, ex, baseline, endPaints[i])
+            ex += endWidths[i]
         }
         rv.setImageViewBitmap(imgId, bmp)
         rv.setViewVisibility(imgId, View.VISIBLE)
@@ -132,7 +140,7 @@ object WidgetTextImage {
      * The minimal style's dot-matrix text. Some launchers ignore the font set in a widget layout, so the text is drawn into
      * an image with Doto and shown instead of the TextView, like [apply] does for the other styles. No shadow, one run.
      */
-    fun applyDoto(ctx: Context, rv: RemoteViews, textId: Int, imgId: Int, text: String, sizeDp: Float, color: Int, maxWidthDp: Float): Boolean {
+    fun applyDoto(ctx: Context, rv: RemoteViews, textId: Int, imgId: Int, text: String, sizeDp: Float, color: Int, maxWidthDp: Float, endText: String? = null): Boolean {
         val tf = runCatching { ResourcesCompat.getFont(ctx, R.font.doto) }.getOrNull()
         if (tf == null || text.isEmpty()) {
             rv.setViewVisibility(imgId, View.GONE)
@@ -141,12 +149,18 @@ object WidgetTextImage {
         }
         val density = ctx.resources.displayMetrics.density
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf; textSize = sizeDp * density; this.color = color }
-        val shown = TextUtils.ellipsize(text, paint, (maxWidthDp * density).coerceAtLeast(1f), TextUtils.TruncateAt.END)
+        // [endText] sits at the right edge of a picture that is always [maxWidthDp] wide, so it stays put whatever the length of the text.
+        val endWidth = endText?.let { paint.measureText(it) } ?: 0f
+        val room = maxWidthDp * density - (if (endText == null) 0f else endWidth + 8 * density)
+        val shown = TextUtils.ellipsize(text, paint, room.coerceAtLeast(1f), TextUtils.TruncateAt.END)
         val fm = paint.fontMetrics
-        val w = ceil(paint.measureText(shown, 0, shown.length) + 2).toInt().coerceAtLeast(1)
+        val w = (if (endText == null) ceil(paint.measureText(shown, 0, shown.length) + 2) else ceil(maxWidthDp * density)).toInt().coerceAtLeast(1)
         val h = ceil(fm.descent - fm.ascent + 2).toInt().coerceAtLeast(1)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        Canvas(bmp).drawText(shown, 0, shown.length, 1f, 1f - fm.ascent, paint)
+        Canvas(bmp).apply {
+            drawText(shown, 0, shown.length, 1f, 1f - fm.ascent, paint)
+            if (endText != null) drawText(endText, w - 1f - endWidth, 1f - fm.ascent, paint)
+        }
         rv.setImageViewBitmap(imgId, bmp)
         rv.setViewVisibility(imgId, View.VISIBLE)
         rv.setViewVisibility(textId, View.GONE)
