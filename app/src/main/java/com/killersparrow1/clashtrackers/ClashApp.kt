@@ -31,6 +31,8 @@ class ClashApp : Application() {
         runCatching { if (!CrashReporter.isCrashProcess(this)) publishSyncShortcut() }
         runCatching { com.killersparrow1.clashtrackers.ui.ScrollBlurSetting.init(this) }
         runCatching { com.killersparrow1.clashtrackers.ui.GlassSetting.init(this) }
+        // The "app closed unexpectedly" notification was removed; drop its channel if an earlier build created it.
+        runCatching { getSystemService(android.app.NotificationManager::class.java)?.deleteNotificationChannel("diagnostics") }
         // A run that ended in a freeze or a kill leaves no crash screen: write Android's reason into the activity log on the next start.
         runCatching {
             if (!CrashReporter.isCrashProcess(this)) {
@@ -38,7 +40,6 @@ class ClashApp : Application() {
                     runCatching {
                         com.killersparrow1.clashtrackers.crash.ExitReasons.unlogged(this@ClashApp)?.let {
                             com.killersparrow1.clashtrackers.data.StateRepository(this@ClashApp).log("start", null, it.text)
-                            if (it.abnormal) com.killersparrow1.clashtrackers.crash.ShareReportPrompt.post(this@ClashApp)
                         }
                     }
                 }
