@@ -393,7 +393,13 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                         }
                         tag = repo.getWidgetAccount(appWidgetId) ?: repo.selectedAccountTag.first()
                     }
+                    var stackDefaulted by rememberSaveable { mutableStateOf(false) }
                     androidx.compose.runtime.LaunchedEffect(accounts) {
+                        // A new widget starts with stacking on when there is more than one account.
+                        if (chooseStack && !stackDefaulted && accounts.size > 1) {
+                            stackDefaulted = true
+                            if (!WidgetStack.hasChoice(this@RoadWidgetConfigActivity, appWidgetId)) stackSwitch = true
+                        }
                         if (chooseStackAccounts && accounts.isNotEmpty()) {
                             val every = accounts.map { it.tag }
                             stackOrder = stackOrder.filter { it in every } + every.filter { it !in stackOrder }

@@ -112,8 +112,14 @@ private fun WidgetConfigScreen(appWidgetId: Int, onSave: (String, String, String
         selectedStyle = repo.getWidgetStyle(appWidgetId)
         selectedTag = repo.getWidgetAccount(appWidgetId)
     }
+    var stackDefaulted by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(accounts) {
         if (selectedTag == null) selectedTag = accounts.firstOrNull()?.tag
+        // A new widget starts with stacking on when there is more than one account.
+        if (!stackDefaulted && accounts.size > 1) {
+            stackDefaulted = true
+            if (!WidgetStack.hasChoice(context, appWidgetId)) stack = true
+        }
     }
 
     val winterOn = remember { WinterVillageGate.active(context) }

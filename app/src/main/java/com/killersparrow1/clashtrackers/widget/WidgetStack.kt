@@ -16,6 +16,8 @@ object WidgetStack {
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences("widget_stack", Context.MODE_PRIVATE)
 
     fun enabled(c: Context, id: Int): Boolean = prefs(c).getBoolean("on_$id", false)
+    /** True once the widget's stack choice has been saved; before that (a new widget) the setup screen switches stacking on when there are several accounts. */
+    fun hasChoice(c: Context, id: Int): Boolean = prefs(c).contains("on_$id")
     fun setEnabled(c: Context, id: Int, on: Boolean) {
         prefs(c).edit().putBoolean("on_$id", on).apply()
     }
