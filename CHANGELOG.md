@@ -14,6 +14,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Fixed
 
+- **Road to max:** an item tile could keep showing the picture of an earlier level (for example Inferno Tower level 11 when you have level 12) after the right picture had been downloaded. The tiles and the item sheet now redraw when new pictures arrive.
 - **Widget:** a backup redraw is now always planned 15 minutes ahead, in case the exact one is missed and the countdowns would run past zero.
 
 ### Changed

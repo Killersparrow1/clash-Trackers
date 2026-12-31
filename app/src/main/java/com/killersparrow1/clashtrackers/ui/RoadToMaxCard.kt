@@ -351,7 +351,7 @@ private fun ItemGrid(items: List<RoadItem>, onItem: (RoadItem) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(gap),
     ) {
         for (item in sorted) {
-            val picture = remember(item.id, item.lowest, tile) {
+            val picture = remember(item.id, item.lowest, tile, MaxDataStore.version) {
                 WidgetIcons.get(context).bitmapForLevel(item.id, item.lowest.coerceAtLeast(1), with(density) { tile.roundToPx() })?.asImageBitmap()
             }
             // Not unlocked yet (no copy at level 1 or more): shown in black and white.
@@ -516,7 +516,7 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
         }
         t
     }
-    val picture = remember(item.id) {
+    val picture = remember(item.id, MaxDataStore.version) {
         WidgetIcons.get(context).bitmapForLevel(item.id, item.lowest.coerceAtLeast(1), with(density) { 72.dp.roundToPx() })?.asImageBitmap()
     }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -542,7 +542,7 @@ private fun ItemSheet(item: RoadItem, data: MaxData, townHall: Int, dayUnit: Str
                 val tilePx = with(density) { tile.roundToPx() }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((level, copies) in item.levels.groupingBy { it }.eachCount().toSortedMap(reverseOrder())) {
-                        val copyPicture = remember(item.id, level, tilePx) {
+                        val copyPicture = remember(item.id, level, tilePx, MaxDataStore.version) {
                             WidgetIcons.get(context).bitmapForLevel(item.id, level.coerceAtLeast(1), tilePx)?.asImageBitmap()
                         }
                         val copyMaxed = level >= item.maxLevel
