@@ -23,6 +23,7 @@ object AppRefresh {
         runCatching { ClashKingDatesStore.refresh(c) }
         if (OnlineData.on) {
             selectedTag?.let { runCatching { OnlineData.refreshPlayer(c, it, force = true) } }
+            selectedTag?.let { runCatching { OnlineData.refreshBattleLog(c, it, force = true) } }
             runCatching { OnlineData.refreshGoldPass(c, force = true) }
             runCatching { OnlineData.refreshWar(c) }
             runCatching { OnlineData.refreshClan(c, force = true) }

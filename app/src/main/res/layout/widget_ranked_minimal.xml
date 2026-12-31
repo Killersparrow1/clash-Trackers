@@ -5,10 +5,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/minimal_panel"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:padding="14dp">
 
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
 
     <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
@@ -38,4 +38,27 @@
 
     <ImageView android:id="@+id/th" android:layout_width="44dp" android:layout_height="44dp"
         android:layout_marginStart="8dp" android:contentDescription="@null" android:scaleType="fitCenter" android:visibility="gone" />
+</LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
+        <TextView android:id="@+id/counts" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#8A8A8A" android:textSize="11dp" />
+        <ImageView android:id="@+id/counts_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp">
+        <TextView android:id="@+id/lost" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:fontFamily="@font/doto" android:includeFontPadding="false" android:maxLines="1"
+            android:textColor="#8A8A8A" android:textSize="11dp" />
+        <ImageView android:id="@+id/lost_img" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="6dp" android:layout_weight="1">
+        <ListView android:id="@+id/log" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:divider="@null" android:dividerHeight="0dp" android:scrollbars="none" />
+        <TextView android:id="@+id/log_empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:fontFamily="@font/doto" android:gravity="center" android:textColor="#8A8A8A" android:textSize="11dp"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>

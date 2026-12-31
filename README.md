@@ -138,7 +138,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 
 ### Widgets
 - **Three styles** per widget: **List** (a progress bar per timer), **Grid** (progress rings with the building icon) and **Nothing** (black, dot-matrix, one red accent).
-- **Five widgets**: **Timers** (the full list or grid), **Next up**, **Road to max**, **Clan war** and **League and war stars** (the last two need Online data). The picker shows a preview of each.
+- **Five widgets**: **Timers** (the full list or grid), **Next up**, **Road to max**, **Clan war** and **League and war stars** with a scrolling battle log (the last two need Online data). The picker shows a preview of each.
 - **Next up** shows the job that finishes first, with a live countdown and the time it ends, for one account or, with **Multi**, one row per registered account in a scrolling list, with a progress ring around the icon. Choose what it follows (builders, Laboratory, pets, Builder Base). Its width stops at about four columns.
 - **Five themes**: Material You, Classic, Dark, Material dark and Light, set as a default in Settings and overridable per widget (Nothing keeps its own look).
 - Live per-second countdowns, scrolling at any size, goblin badges, helper assignment (Builder's Apprentice and Lab Assistant) with predicted finish times, and exact alarms for re-rendering at completion edges.

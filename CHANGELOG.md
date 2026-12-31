@@ -8,6 +8,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Added
 
+- **Widgets:** the League and war stars widget now also shows your recent battles from the game servers: how many attacks and defenses, how many defenses lost 1, 2 or 3 stars, and a scrolling list of every battle in the log with its stars and destruction. It is taller by default; both looks have it. Needs Online data. Trophy changes per battle and your leaderboard rank are not shown because the game servers do not give them.
 - **Widgets:** stacked widgets (Timers and Road to max) show small dots after the account name, one per account with the current one filled, so you can see that the name is tappable and which account you are on. With more than four accounts it shows a count such as 2/5. The Nothing look shows them as well, with a capital O for the current account and bullets for the others.
 - **Support:** a "Share report" shortcut on the app icon (long-press) builds the diagnostic report and opens the share sheet without loading the main screen.
 - **Support:** the diagnostic report shows when the launcher last loaded each widget list and, on Android 11 and newer, how the last runs of the app ended (for example not responding or killed for memory).

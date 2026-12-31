@@ -30,6 +30,9 @@ object OnlineData {
         private set
     var war by mutableStateOf<CurrentWarResponse?>(null)
         private set
+    /** The player's recent battles (newest first) for the trophies widget; empty when the servers had none or the call failed. */
+    var battleLog by mutableStateOf<List<BattleLogEntry>>(emptyList())
+        private set
     var goldPass by mutableStateOf<GoldPassResponse?>(null)
         private set
     var clan by mutableStateOf<ClanResponse?>(null)
@@ -83,6 +86,7 @@ object OnlineData {
         val sp = p(c)
         playerTag = sp.getString("player_tag", null)
         player = sp.getString("player", null)?.let { runCatching { json.decodeFromString<PlayerResponse>(it) }.getOrNull() }
+        battleLog = sp.getString("battle_log", null)?.let { runCatching { json.decodeFromString<List<BattleLogEntry>>(it) }.getOrNull() } ?: emptyList()
         war = sp.getString("war", null)?.let { runCatching { json.decodeFromString<CurrentWarResponse>(it) }.getOrNull() }
         clan = sp.getString("clan", null)?.let { runCatching { json.decodeFromString<ClanResponse>(it) }.getOrNull() }
         warLog = sp.getString("war_log", null)?.let { runCatching { json.decodeFromString<List<WarLogEntry>>(it) }.getOrNull() } ?: emptyList()
@@ -94,7 +98,7 @@ object OnlineData {
     /** Forgets everything saved (the key was removed or the features were switched off). */
     fun clear(c: Context) {
         p(c).edit().clear().apply()
-        player = null; war = null; goldPass = null; offline = false; playerTag = null
+        player = null; war = null; goldPass = null; offline = false; playerTag = null; battleLog = emptyList()
         clan = null; warLog = emptyList(); warLogPrivate = false; raid = null
     }
 
@@ -144,6 +148,18 @@ object OnlineData {
             }
             is CocClient.Result.Failed -> { offline = true; r }
         }
+    }
+
+    /** The battle log for [tag], asked for again after 10 minutes. A failure keeps the saved copy and is not shown as offline. */
+    suspend fun refreshBattleLog(c: Context, tag: String, force: Boolean = false) {
+        load(c)
+        if (!OnlineKeyStore.enabled(c)) return
+        val k = "battle_log_at_" + key(tag)
+        if (!force && p(c).getString("battle_log_tag", null) == key(tag) && !stale(c, k, 0, 10)) return
+        val r = CocClient.battleLog(c, tag) as? CocClient.Result.Ok ?: return
+        battleLog = r.value
+        p(c).edit().putString("battle_log", json.encodeToString(r.value)).putString("battle_log_tag", key(tag))
+            .putLong(k, System.currentTimeMillis()).apply()
     }
 
     suspend fun refreshGoldPass(c: Context, force: Boolean = false): CocClient.Result.Failed? {
@@ -246,6 +262,7 @@ class OnlineSyncWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val tag = com.killersparrow1.clashtrackers.data.StateRepository(c).selectedAccountTag.first()
         val failures = listOfNotNull(
             tag?.let { OnlineData.refreshPlayer(c, it) },
+            tag?.let { runCatching { OnlineData.refreshBattleLog(c, it) }; null },
             OnlineData.refreshGoldPass(c),
             OnlineData.refreshWar(c),
             OnlineData.refreshClan(c),

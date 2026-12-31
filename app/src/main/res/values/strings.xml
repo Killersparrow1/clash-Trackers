@@ -809,6 +809,9 @@
     <string name="ranked_widget_off">Turn on Online data in Settings</string>
     <string name="ranked_widget_sub">Best %1$s · War stars %2$s</string>
     <string name="ranked_widget_title">Ranked league</string>
+    <string name="ranked_log_counts">%1$d attacks · %2$d defenses</string>
+    <string name="ranked_log_lost">Defenses by stars lost  1: %1$d · 2: %2$d · 3: %3$d</string>
+    <string name="ranked_log_empty">No battles in the log yet</string>
     <string name="ranked_widget_sub_league">War stars %1$s · Donated %2$s</string>
     <string name="leader_section">Clan management</string>
     <string name="leader_mode">Leader mode</string>

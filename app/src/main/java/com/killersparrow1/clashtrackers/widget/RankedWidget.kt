@@ -54,7 +54,8 @@ object RankedWidgetUpdater {
             runCatching {
                 val model = WidgetUpdater.modelFor(app, id).first
                 val minimal = repo.getWidgetStyle(id) == StateRepository.WIDGET_STYLE_MINIMAL
-                manager.updateAppWidget(id, if (minimal) renderMinimal(app, player, leagueName, th) else render(app, renderer, id, model.widgetTheme, player, leagueName, badge, th))
+                manager.updateAppWidget(id, if (minimal) renderMinimal(app, id, player, leagueName, th) else render(app, renderer, id, model.widgetTheme, player, leagueName, badge, th))
+                manager.notifyAppWidgetViewDataChanged(id, R.id.log)
             }
         }
         return ids.size
@@ -86,11 +87,42 @@ object RankedWidgetUpdater {
         text(R.id.sub, R.id.sub_img, sub, 11f, t.sub)
         if (badge != null) { rv.setImageViewBitmap(R.id.badge, badge); rv.setViewVisibility(R.id.badge, View.VISIBLE) } else rv.setViewVisibility(R.id.badge, View.GONE)
         showTownHall(rv, th)
+        battleLog(context, ctx, rv, appWidgetId, false, t.sub, 12f)
         return rv
     }
 
+    /** The counts, the stars-lost line and the scrolling list of battles under the header. */
+    private fun battleLog(context: Context, ctx: Context, rv: RemoteViews, appWidgetId: Int, minimal: Boolean, color: Int, sp: Float) {
+        val log = OnlineData.battleLog
+        val sum = RankedLogService.summary(log)
+        fun line(textId: Int, imgId: Int, value: String) {
+            val v = if (minimal) value.uppercase() else value
+            rv.setTextViewText(textId, v)
+            if (minimal) WidgetTextImage.applyDoto(ctx, rv, textId, imgId, v, sp - 1f, color, 220f)
+            else WidgetTextImage.apply(context, rv, textId, imgId, listOf(WidgetTextImage.Part(v, sp, color)), maxWidthDp = 220f)
+        }
+        if (log.isEmpty()) {
+            line(R.id.counts, R.id.counts_img, "")
+            line(R.id.lost, R.id.lost_img, "")
+            rv.setViewVisibility(R.id.log, View.GONE)
+            rv.setViewVisibility(R.id.log_empty, View.VISIBLE)
+            rv.setTextViewText(R.id.log_empty, ctx.getString(R.string.ranked_log_empty).let { if (minimal) it.uppercase() else it })
+            return
+        }
+        line(R.id.counts, R.id.counts_img, ctx.getString(R.string.ranked_log_counts, sum.attacks, sum.defenses))
+        line(R.id.lost, R.id.lost_img, ctx.getString(R.string.ranked_log_lost, sum.lost1, sum.lost2, sum.lost3))
+        rv.setViewVisibility(R.id.log_empty, View.GONE)
+        rv.setViewVisibility(R.id.log, View.VISIBLE)
+        val intent = Intent(context, RankedLogService::class.java)
+            .putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            .putExtra(RankedLogService.EXTRA_MINIMAL, minimal)
+            .putExtra(RankedLogService.EXTRA_COLOR, color)
+        intent.data = android.net.Uri.parse(intent.toUri(Intent.URI_INTENT_SCHEME))
+        rv.setRemoteAdapter(R.id.log, intent)
+    }
+
     /** Minimal style: black, white and red dot-matrix type, no pictures. */
-    private fun renderMinimal(context: Context, player: com.killersparrow1.clashtrackers.online.PlayerResponse?, leagueName: String?, th: android.graphics.Bitmap?): RemoteViews {
+    private fun renderMinimal(context: Context, appWidgetId: Int, player: com.killersparrow1.clashtrackers.online.PlayerResponse?, leagueName: String?, th: android.graphics.Bitmap?): RemoteViews {
         val ctx = LanguageManager.wrap(context)
         val rv = RemoteViews(context.packageName, R.layout.widget_ranked_minimal)
         rv.setOnClickPendingIntent(R.id.panel, openApp(context))
@@ -104,6 +136,7 @@ object RankedWidgetUpdater {
         text(R.id.score, R.id.score_img, score, 34f, 0xFFFFFFFF.toInt())
         text(R.id.sub, R.id.sub_img, sub, 11f, 0xFFD71921.toInt())
         showTownHall(rv, th)
+        battleLog(context, ctx, rv, appWidgetId, true, 0xFF8A8A8A.toInt(), 12f)
         return rv
     }
 

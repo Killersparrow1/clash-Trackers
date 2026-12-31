@@ -222,3 +222,17 @@ data class RaidSeason(
 
 @Serializable
 data class RaidSeasonsResponse(val items: List<RaidSeason> = emptyList())
+
+/** One entry of the player's battle log. Every field is optional because the servers may leave some out. */
+@Serializable
+data class BattleLogEntry(
+    val battleType: String = "",
+    /** True when the player attacked, false when the player was attacked. */
+    val attack: Boolean = false,
+    val stars: Int = 0,
+    val destructionPercentage: Int = 0,
+    val opponentPlayerTag: String = "",
+)
+
+@Serializable
+data class BattleLogResponse(val items: List<BattleLogEntry> = emptyList())
