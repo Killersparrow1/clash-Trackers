@@ -15,6 +15,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Fixed
 
+- **Widget:** the League and war stars widget cut a long league name short (for example "Golem Leag...") even when there was room. The text now uses the width that is left and redraws when the widget is resized.
 - **Timers:** a new crafted defense in the downloaded game data now gets its real name (before, it showed as "Unknown (number)" even when its modules were known).
 - **Road to max:** Cannons and Archer Towers that were merged into a Ricochet Cannon, Multi-Archer Tower or Multi-Gear Tower no longer show as missing copies (level 0 with the level 1 picture).
 - **Road to max:** an item tile could keep showing the picture of an earlier level (for example Inferno Tower level 11 when you have level 12) after the right picture had been downloaded. The tiles and the item sheet now redraw when new pictures arrive.
