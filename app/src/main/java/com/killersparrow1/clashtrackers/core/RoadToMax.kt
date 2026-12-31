@@ -34,7 +34,8 @@ class MaxItem(
     val icon: String? = null,
 )
 
-class MaxData(val maxTownHall: Int, val items: Map<Int, MaxItem>) {
+/** [extraNames]: English names of things that are not items, such as the crafted defenses themselves (for newer game data). */
+class MaxData(val maxTownHall: Int, val items: Map<Int, MaxItem>, val extraNames: Map<Int, String> = emptyMap()) {
     companion object {
         val EMPTY = MaxData(0, emptyMap())
 
@@ -57,7 +58,12 @@ class MaxData(val maxTownHall: Int, val items: Map<Int, MaxItem>) {
                     o["i"]?.jsonPrimitive?.content,
                 )
             }
-            return MaxData(root["maxTh"]?.jsonPrimitive?.int ?: 0, items)
+            val extraNames = (root["dn"] as? JsonObject)?.entries?.mapNotNull { (k, v) ->
+                val id = k.toIntOrNull() ?: return@mapNotNull null
+                val n = (v as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return@mapNotNull null
+                id to n
+            }?.toMap().orEmpty()
+            return MaxData(root["maxTh"]?.jsonPrimitive?.int ?: 0, items, extraNames)
         }
     }
 }
