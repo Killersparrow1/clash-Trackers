@@ -236,7 +236,14 @@ object RoadToMaxCalc {
             if (maxLevel == 0) continue
             // Crafting Station modules only count once the Crafting Station is in the village.
             if (kind == 'b' && item.category == 'c' && !export.ownedLevels.containsKey(CRAFTING_STATION)) continue
-            val count = if (item.counts == null) 1 else item.counts.getOrElse(townHall) { item.counts.lastOrNull() ?: 0 }
+            // Merging consumes the originals: a Ricochet Cannon takes two Cannons, a Multi-Archer Tower two Archer Towers,
+            // and a Multi-Gear Tower one of each. Those no longer count as missing copies of the plain defence.
+            val merged = when (id) {
+                1000008 -> 2 * export.ownedLevels[1000085].orEmpty().size + export.ownedLevels[1000079].orEmpty().size
+                1000009 -> 2 * export.ownedLevels[1000084].orEmpty().size + export.ownedLevels[1000079].orEmpty().size
+                else -> 0
+            }
+            val count = ((if (item.counts == null) 1 else item.counts.getOrElse(townHall) { item.counts.lastOrNull() ?: 0 }) - merged).coerceAtLeast(0)
             if (count == 0) continue
             // The best copies first: if the export lists more than allowed, the extra low ones are ignored.
             // An upgrade in progress is not done yet: the copy keeps its current level and the whole next level stays to do.
