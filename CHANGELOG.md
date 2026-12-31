@@ -15,6 +15,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Fixed
 
+- **Pictures:** the new crafted defenses (Rocket Artillery, Mini-Minion Hive, Goblin Thrower) get their own picture, with the nearest lower level used when a level has none, until the asset site has them. Before, they showed the Crafting Station box.
 - **Widget:** the League and war stars widget cut a long league name short (for example "Golem Leag...") even when there was room. The text now uses the width that is left and redraws when the widget is resized.
 - **Timers:** a new crafted defense in the downloaded game data now gets its real name (before, it showed as "Unknown (number)" even when its modules were known).
 - **Road to max:** Cannons and Archer Towers that were merged into a Ricochet Cannon, Multi-Archer Tower or Multi-Gear Tower no longer show as missing copies (level 0 with the level 1 picture).

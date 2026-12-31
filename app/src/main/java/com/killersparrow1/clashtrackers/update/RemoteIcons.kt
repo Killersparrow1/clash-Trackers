@@ -39,6 +39,32 @@ object RemoteIcons {
     internal fun levelPath(path: String, level: Int): String? =
         LEVEL_PATH.matchEntire(path)?.let { "${it.groupValues[1]}level_$level.webp" }
 
+    /**
+     * Crafted defenses newer than the picture list: their art comes from the clash-of-clans-data package
+     * (`.../defenses/<slug>/normal/level-<n>.png`), only until the asset site has them. Found by the name the game data gives
+     * the id, or by [FALLBACK_BY_ID] for the ones known before the game data was updated.
+     */
+    private const val FALLBACK_HOST = "https://cdn.jsdelivr.net/npm/clash-of-clans-data/images/clan-capital/defenses/"
+    private val FALLBACK_SLUGS = setOf("rocket-artillery", "mini-minion-hive", "goblin-thrower")
+    private val FALLBACK_BY_ID = mapOf(103000015 to "mini-minion-hive")
+    private const val FALLBACK_TRIES = 6
+
+    internal fun fallbackSlug(id: Int): String? =
+        FALLBACK_BY_ID[id] ?: com.killersparrow1.clashtrackers.core.NameMap.extra[id]
+            ?.lowercase()?.replace(Regex("[^a-z0-9]+"), "-")?.trim('-')?.takeIf { it in FALLBACK_SLUGS }
+
+    private fun fetchFallback(app: Context, id: Int, slug: String, level: Int) {
+        val dir = File(app.filesDir, "remote_icons").also { it.mkdirs() }
+        // The asked level, else the next lower one that exists; the nearest lower file is what gets drawn.
+        for (l in level downTo maxOf(1, level - FALLBACK_TRIES + 1)) {
+            if (File(dir, "${id}_$l.png").exists()) break
+            val bytes = runCatching { download("$FALLBACK_HOST$slug/normal/level-$l.png", png = true) }.getOrNull() ?: continue
+            val tmp = File(dir, "${id}_$l.tmp")
+            tmp.writeBytes(bytes)
+            if (tmp.renameTo(File(dir, "${id}_$l.png"))) break
+        }
+    }
+
     private val tried = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
     private val levelGate = Semaphore(4)
@@ -57,13 +83,19 @@ object RemoteIcons {
         tried[key] = now
         val app = context.applicationContext
         scope.launch {
-            val path = paths(app)[id.toString()]?.let { levelPath(it, level) } ?: return@launch
-            if (!safePath(path)) return@launch
-            val bytes = levelGate.withPermit { runCatching { download(url(path)) }.getOrNull() } ?: return@launch
-            val dir = File(app.filesDir, "remote_icons").also { it.mkdirs() }
-            val tmp = File(dir, "$key.tmp")
-            tmp.writeBytes(bytes)
-            if (!tmp.renameTo(File(dir, "$key.webp"))) return@launch
+            val known = paths(app)[id.toString()]
+            if (known != null) {
+                val path = levelPath(known, level) ?: return@launch
+                if (!safePath(path)) return@launch
+                val bytes = levelGate.withPermit { runCatching { download(url(path)) }.getOrNull() } ?: return@launch
+                val dir = File(app.filesDir, "remote_icons").also { it.mkdirs() }
+                val tmp = File(dir, "$key.tmp")
+                tmp.writeBytes(bytes)
+                if (!tmp.renameTo(File(dir, "$key.webp"))) return@launch
+            } else {
+                val slug = fallbackSlug(id) ?: return@launch
+                levelGate.withPermit { fetchFallback(app, id, slug, level) }
+            }
             // Several arrive together: redraw once, shortly after the last one.
             redrawJob?.cancel()
             redrawJob = scope.launch {
@@ -158,17 +190,20 @@ object RemoteIcons {
     internal fun url(path: String): String =
         HOST + path.split('/').joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
 
-    private fun download(url: String): ByteArray? {
+    private fun download(url: String, png: Boolean = false): ByteArray? {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 10_000
         conn.readTimeout = 15_000
-        conn.instanceFollowRedirects = false
+        conn.instanceFollowRedirects = false  // the jsdelivr links used for the fallback answer directly
         try {
             if (conn.responseCode != 200) return null
             val bytes = conn.inputStream.use { it.readBytes() }
             // WebP files start with "RIFF....WEBP".
-            val ok = bytes.size in 12..MAX_BYTES &&
+            val ok = bytes.size in 12..MAX_BYTES && if (png) {
+                bytes[0] == 0x89.toByte() && String(bytes, 1, 3, Charsets.US_ASCII) == "PNG"
+            } else {
                 String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF" && String(bytes, 8, 4, Charsets.US_ASCII) == "WEBP"
+            }
             return bytes.takeIf { ok }
         } finally {
             conn.disconnect()
