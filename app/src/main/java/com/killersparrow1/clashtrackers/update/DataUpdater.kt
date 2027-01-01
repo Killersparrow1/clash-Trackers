@@ -23,6 +23,8 @@ import kotlinx.coroutines.withContext
 object DataUpdater {
     internal val SOURCES = listOf(
         "https://assets.clashk.ing/static_data.json",
+        // Our own copy of the files (ClashKing is shutting down in January 2027), then the original repository.
+        "https://raw.githubusercontent.com/Killersparrow1/ClashKingAssets/main/assets/static_data.json",
         "https://raw.githubusercontent.com/ClashKingInc/ClashKingAssets/main/assets/static_data.json",
     )
     private const val MAX_BYTES = 12 * 1024 * 1024

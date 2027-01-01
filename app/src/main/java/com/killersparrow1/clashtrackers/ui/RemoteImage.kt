@@ -27,20 +27,22 @@ internal object RemoteImage {
         val f = file(c, url)
         return withContext(Dispatchers.IO) {
             runCatching { if (f.exists()) BitmapFactory.decodeFile(f.path) else null }.getOrNull()
-                ?: runCatching {
-                    val u = URL(url)
-                    if (u.protocol != "https" || u.host !in HOSTS) return@runCatching null
-                    val conn = u.openConnection() as HttpURLConnection
-                    try {
-                        conn.connectTimeout = 10_000; conn.readTimeout = 15_000
-                        if (conn.responseCode != 200 || conn.contentLengthLong > MAX_BYTES) return@runCatching null
-                        val bytes = conn.inputStream.use { it.readBytes() }
-                        if (bytes.size > MAX_BYTES) return@runCatching null
-                        val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@runCatching null
-                        f.writeBytes(bytes)
-                        bmp
-                    } finally { conn.disconnect() }
-                }.getOrNull()
+                ?: com.killersparrow1.clashtrackers.update.AssetHosts.candidates(url).firstNotNullOfOrNull { candidate ->
+                    runCatching {
+                        val u = URL(candidate)
+                        if (u.protocol != "https" || (u.host !in HOSTS && !com.killersparrow1.clashtrackers.update.AssetHosts.isMirror(u))) return@runCatching null
+                        val conn = u.openConnection() as HttpURLConnection
+                        try {
+                            conn.connectTimeout = 10_000; conn.readTimeout = 15_000
+                            if (conn.responseCode != 200 || conn.contentLengthLong > MAX_BYTES) return@runCatching null
+                            val bytes = conn.inputStream.use { it.readBytes() }
+                            if (bytes.size > MAX_BYTES) return@runCatching null
+                            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@runCatching null
+                            f.writeBytes(bytes)
+                            bmp
+                        } finally { conn.disconnect() }
+                    }.getOrNull()
+                }
         }
     }
 }

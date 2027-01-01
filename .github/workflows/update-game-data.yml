@@ -1,6 +1,6 @@
 name: Update game data
 
-# Every Monday (or from the Actions tab): checks whether ClashKing's game data (ClashKingAssets) has changed compared with
+# Every Monday (or from the Actions tab): checks whether the game data in our ClashKingAssets fork has changed compared with
 # the files in app/src/main/assets (max_data.json, upgrade_times.json, names*.json, icon_paths.json). If the numbers changed, it opens a pull request to main with the new file.
 # Merge it and phones pick the data up by themselves. Nothing happens when nothing changed.
 # Scheduled runs only work once this file is on the default branch. If no pull request appears, turn on
@@ -28,7 +28,7 @@ jobs:
           set -e
           A=app/src/main/assets
           # Shallow clone: the picture paths are checked against the files that really exist there.
-          git clone -q --depth 1 https://github.com/ClashKingInc/ClashKingAssets.git /tmp/cka
+          git clone -q --depth 1 https://github.com/Killersparrow1/ClashKingAssets.git /tmp/cka
           cp /tmp/cka/assets/static_data.json /tmp/static_data.json
           cp $A/max_data.json /tmp/max_data_old.json
           # Each generator keeps the old entries for things ClashKing has no data for (it reads the file it writes).

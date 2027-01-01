@@ -87,7 +87,7 @@ object RemoteIcons {
             if (known != null) {
                 val path = levelPath(known, level) ?: return@launch
                 if (!safePath(path)) return@launch
-                val bytes = levelGate.withPermit { runCatching { download(url(path)) }.getOrNull() } ?: return@launch
+                val bytes = levelGate.withPermit { runCatching { downloadWithMirror(url(path)) }.getOrNull() } ?: return@launch
                 val dir = File(app.filesDir, "remote_icons").also { it.mkdirs() }
                 val tmp = File(dir, "$key.tmp")
                 tmp.writeBytes(bytes)
@@ -135,7 +135,7 @@ object RemoteIcons {
                 async {
                     gate.withPermit {
                         if (!safePath(path)) return@withPermit false
-                        val bytes = runCatching { download(url(path)) }.getOrNull() ?: return@withPermit false
+                        val bytes = runCatching { downloadWithMirror(url(path)) }.getOrNull() ?: return@withPermit false
                         val tmp = File(dir, "$name.tmp")
                         tmp.writeBytes(bytes)
                         tmp.renameTo(File(dir, "$name.webp"))
@@ -189,6 +189,10 @@ object RemoteIcons {
     /** The address of [path] on the asset site, each part encoded (an apostrophe becomes %27). */
     internal fun url(path: String): String =
         HOST + path.split('/').joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+
+    /** The asset site's file, or the same file from our fork when the site does not answer. */
+    private fun downloadWithMirror(url: String): ByteArray? =
+        AssetHosts.candidates(url).firstNotNullOfOrNull { runCatching { download(it) }.getOrNull() }
 
     private fun download(url: String, png: Boolean = false): ByteArray? {
         val conn = URL(url).openConnection() as HttpURLConnection

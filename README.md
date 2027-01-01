@@ -28,7 +28,7 @@
 
 </div>
 
-A modern Android app and widgets that track your Home Village and Builder Base upgrade timers, potions and game events in real time, and plan what to upgrade next. Game data, pictures and event dates come from [ClashKing](https://clashk.ing) and are cached on the phone, so the last good copy stays available offline.
+A modern Android app and widgets that track your Home Village and Builder Base upgrade timers, potions and game events in real time, and plan what to upgrade next. Game data, pictures and event dates come from [ClashKing](https://clashk.ing) and are cached on the phone, so the last good copy stays available offline. ClashKing announced it will shut down most of its services in January 2027, so the app also keeps a copy of those files in [its own fork](https://github.com/Killersparrow1/ClashKingAssets) and uses it when the original does not answer.
 
 > **Unofficial fan project.** Not affiliated with, endorsed, sponsored or approved by Supercell. See the [Disclaimer](#disclaimer).
 
