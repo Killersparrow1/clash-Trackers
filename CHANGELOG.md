@@ -26,7 +26,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ### Changed
 
-- **Game data and pictures:** ClashKing announced it will shut down most of its services in January 2027. The app now reads a copy of the same files from our own GitHub fork first and the ClashKing site second, for the game data, the item pictures and the league and capital pictures, so pictures we add to the fork are used. The weekly game-data check also reads the fork.
+- **Game data and pictures:** ClashKing announced it will shut down most of its services in January 2027. The app now reads a copy of the same files from our own GitHub repository (Clash-Trackers_assets) first and the ClashKing site second, for the game data, the item pictures and the league and capital pictures, so pictures we add there are used. The weekly game-data check also reads it.
 - **Widgets:** when you have more than one account, the Stack accounts switch is on by default for a new Timers or Road to max widget (you can still turn it off in the setup screen).
 - **Widgets:** the Minimal look is now called Nothing in the widget setup screens (the look itself is unchanged).
 - **Widgets:** the Grid look now draws names, levels and short times in your app font, like the List look (the live seconds clock still uses the device font). The widget setup screens no longer show the theme choices when the Minimal look is selected, since it does not use them.

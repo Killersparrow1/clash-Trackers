@@ -28,7 +28,7 @@ jobs:
           set -e
           A=app/src/main/assets
           # Shallow clone: the picture paths are checked against the files that really exist there.
-          git clone -q --depth 1 https://github.com/Killersparrow1/ClashKingAssets.git /tmp/cka
+          git clone -q --depth 1 https://github.com/Killersparrow1/Clash-Trackers_assets.git /tmp/cka
           cp /tmp/cka/assets/static_data.json /tmp/static_data.json
           cp $A/max_data.json /tmp/max_data_old.json
           # Each generator keeps the old entries for things ClashKing has no data for (it reads the file it writes).
