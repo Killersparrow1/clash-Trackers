@@ -1,6 +1,12 @@
 {
  "source": "ClashKingAssets static_data.json (English)",
  "names": {
+  "103000014": "Rocket Artillery",
+  "103000015": "Mini-Minion Hive",
+  "103000016": "Goblin Thrower",
+  "102000044": "Range",
+  "102000045": "Hitpoints",
+  "102000048": "Hitpoints",
   "1000000": "Army Camp",
   "1000001": "Town Hall",
   "1000002": "Elixir Collector",

@@ -46,7 +46,7 @@ object RemoteIcons {
      */
     private const val FALLBACK_HOST = "https://cdn.jsdelivr.net/npm/clash-of-clans-data/images/clan-capital/defenses/"
     private val FALLBACK_SLUGS = setOf("rocket-artillery", "mini-minion-hive", "goblin-thrower")
-    private val FALLBACK_BY_ID = mapOf(103000015 to "mini-minion-hive")
+    private val FALLBACK_BY_ID = mapOf(103000014 to "rocket-artillery", 103000015 to "mini-minion-hive", 103000016 to "goblin-thrower")
     private const val FALLBACK_TRIES = 6
 
     internal fun fallbackSlug(id: Int): String? =
