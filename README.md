@@ -414,6 +414,8 @@ Report the issue on [GitHub Issues](https://github.com/Killersparrow1/clash-Trac
 ## Credits
 
 - **[ClashKing](https://clashk.ing)**: game data, names, upgrade times and pictures from [ClashKingAssets](https://github.com/ClashKingInc/ClashKingAssets) (GPL-3.0, data only; no code copied; our copy of the files the app uses lives in [Clash-Trackers_assets](https://github.com/Killersparrow1/Clash-Trackers_assets)), and event dates from the [ClashKing API](https://api.clashk.ing/swagger/index.html). Thank you to the ClashKing team.
+- **[Supercell Fan Kit](https://fankit.supercell.com)**: the profile pictures (emotes) and some game pictures, used under Supercell's Fan Content Policy.
+- **[Clash of Clans Wiki (Fandom)](https://clashofclans.fandom.com)**: upgrade costs, times and levels of the newest crafted defenses, copied from the community wiki. Thank you to its editors.
 - **Design ideas**: Material 3 UI ideas from [Hy4ri/clash-timers](https://github.com/Hy4ri/clash-timers/tree/feat/material-app-ui).
 - **[RoyaleAPI](https://royaleapi.com)**: the [proxy](https://docs.royaleapi.com/proxy.html) that connects the app to the official Clash of Clans API. Thank you to the RoyaleAPI team.
 - **Built-in icons** (shown until the current pictures download) and the Study Soup and Clock Tower level images: [clash-of-clans-data](https://github.com/chiefpansancolt/clash-of-clans-data) by Christopher Pezza (MIT). This is the only thing still taken from that package.

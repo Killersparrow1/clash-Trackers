@@ -272,8 +272,13 @@ Thank you to the ClashKing team.
   https://api.clashk.ing/swagger/index.html
 
 SUPERCELL FAN KIT
-The profile pictures are emotes from the Supercell Fan Kit, used under the Fan Content Policy.
+The profile pictures (emotes) and some game pictures are from the Supercell Fan Kit, used under the Fan Content Policy.
   https://fankit.supercell.com
+
+CLASH OF CLANS WIKI (FANDOM)
+Upgrade costs, times and levels of the newest crafted defenses.
+Thank you to the wiki editors.
+  https://clashofclans.fandom.com
 
 ROYALEAPI PROXY
 Connects the app to the official Clash of Clans API.
