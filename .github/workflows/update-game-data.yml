@@ -1,6 +1,6 @@
 name: Update game data
 
-# Every Monday (or from the Actions tab): checks whether the game data in our ClashKingAssets fork has changed compared with
+# Every Monday (or from the Actions tab): checks whether the game data in our Clash-Trackers_assets repository has changed compared with
 # the files in app/src/main/assets (max_data.json, upgrade_times.json, names*.json, icon_paths.json). If the numbers changed, it opens a pull request to main with the new file.
 # Merge it and phones pick the data up by themselves. Nothing happens when nothing changed.
 # Scheduled runs only work once this file is on the default branch. If no pull request appears, turn on
@@ -23,7 +23,7 @@ jobs:
         with:
           ref: main
 
-      - name: Regenerate the game data files from ClashKing
+      - name: Regenerate the game data files from Clash-Trackers_assets
         run: |
           set -e
           A=app/src/main/assets
@@ -31,7 +31,7 @@ jobs:
           git clone -q --depth 1 https://github.com/Killersparrow1/Clash-Trackers_assets.git /tmp/cka
           cp /tmp/cka/assets/static_data.json /tmp/static_data.json
           cp $A/max_data.json /tmp/max_data_old.json
-          # Each generator keeps the old entries for things ClashKing has no data for (it reads the file it writes).
+          # Each generator keeps the old entries for things the source has no data for (it reads the file it writes).
           node tools/gen_max_data_ck.cjs /tmp/static_data.json $A/max_data.json
           node tools/gen_upgrade_times_ck.cjs /tmp/static_data.json $A/upgrade_times.json
           node tools/gen_names_ck.cjs /tmp/cka/assets x EN $A/names.json
@@ -61,5 +61,5 @@ jobs:
           if [ -z "$(gh pr list --head "$branch" --base main --state open --json number -q '.[0].number')" ]; then
             gh pr create --base main --head "$branch" \
               --title "Update game data (Town Hall $th)" \
-              --body "New game data from ClashKingAssets: costs and times, names (English and Russian), upgrade times and picture paths. Look at the diff first: numbers can change with balance updates. Merge to main and the app downloads the data and pictures by itself."
+              --body "New game data from the Clash-Trackers_assets repository: costs and times, names (English and Russian), upgrade times and picture paths. Look at the diff first: numbers can change with balance updates. Merge to main and the app downloads the data and pictures by itself."
           fi
