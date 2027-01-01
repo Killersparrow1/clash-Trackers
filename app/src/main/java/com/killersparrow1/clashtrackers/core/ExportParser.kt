@@ -36,9 +36,9 @@ object ExportParser {
         val helperOnFinished = mutableSetOf<JobCategory>()
 
         /** Adds a job if [obj] has a `timer`; a helper link on an item without one means the helper is idle. */
-        fun visit(obj: JsonObject, category: JobCategory, source: JobSource, parentId: Int? = null, typeId: Int? = null) {
+        fun visit(obj: JsonObject, category: JobCategory, source: JobSource, parentId: Int? = null, typeId: Int? = null, typeLevel: Int? = null) {
             val job = obj.toJob(category, source, parentId, typeId)
-            if (job != null) jobs += job
+            if (job != null) jobs += if (typeLevel != null) job.copy(typeLevel = typeLevel) else job
             else if (obj.flag("helper_recurrent")) helperOnFinished += category
         }
         fun visitAll(section: String, category: JobCategory, source: JobSource) =
@@ -50,8 +50,9 @@ object ExportParser {
             val parentId = b.int("data")
             for (type in b.array("types").objects()) {
                 val typeId = type.int("data")
+                val typeLevel = type.array("modules").objects().sumOf { it.int("lvl") ?: 1 } + 1
                 for (module in type.array("modules").objects()) {
-                    visit(module, JobCategory.BUILDER, JobSource.MODULE, parentId, typeId)
+                    visit(module, JobCategory.BUILDER, JobSource.MODULE, parentId, typeId, typeLevel)
                 }
             }
         }

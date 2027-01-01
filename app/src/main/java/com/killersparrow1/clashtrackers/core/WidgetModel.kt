@@ -254,7 +254,7 @@ object WidgetModelBuilder {
                 button = button,
                 goblin = job.isGoblin,
                 jobKey = job.key,
-                iconLevel = if (job.source == JobSource.MODULE) null else job.targetLevel,
+                iconLevel = if (job.source == JobSource.MODULE) job.typeLevel else job.targetLevel,
                 text = text,
             )
         }
