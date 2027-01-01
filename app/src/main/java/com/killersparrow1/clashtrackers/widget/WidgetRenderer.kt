@@ -218,7 +218,8 @@ class WidgetRenderer(private val context: Context) {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val smallSize = android.util.SizeF(250f, 130f)
-            val largeSize = android.util.SizeF(250f, 320f)
+            // The full layout (name, Sync label, footer) from 200 dp tall, the same limit the older Android versions use below.
+            val largeSize = android.util.SizeF(250f, 200f)
             val smallRv = renderSmall(model, liveCountdown, options, appWidgetId)
             val largeRv = renderLarge(model, liveCountdown, options, appWidgetId)
             return RemoteViews(mapOf(smallSize to smallRv, largeSize to largeRv))
