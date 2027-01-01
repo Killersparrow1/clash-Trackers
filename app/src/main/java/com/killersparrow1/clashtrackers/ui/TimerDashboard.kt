@@ -770,7 +770,7 @@ private fun TimerCard(timer: DashboardTimer, townHall: Int?, builderHall: Int? =
             )
             val context = LocalContext.current
             val iconPx = with(LocalDensity.current) { 48.dp.roundToPx() }
-            val icon = remember(row.iconIds, row.iconLevel, iconPx) {
+            val icon = remember(row.iconIds, row.iconLevel, iconPx, com.killersparrow1.clashtrackers.data.MaxDataStore.version) {
                 val icons = WidgetIcons.get(context)
                 row.iconIds.firstNotNullOfOrNull { icons.bitmapForLevel(it, row.iconLevel, iconPx) }?.asImageBitmap()
             }

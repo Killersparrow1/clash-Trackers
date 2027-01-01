@@ -406,7 +406,7 @@ private fun CalendarBar(bar: Bar, kind: Int, now: Long, dayUnit: String, left: D
     }
     val context = LocalContext.current
     val density = LocalDensity.current
-    val icon = remember(bar.iconIds, bar.iconLevel) {
+    val icon = remember(bar.iconIds, bar.iconLevel, com.killersparrow1.clashtrackers.data.MaxDataStore.version) {
         val icons = WidgetIcons.get(context)
         bar.iconIds.firstNotNullOfOrNull { icons.bitmapForLevel(it, bar.iconLevel, with(density) { 28.dp.roundToPx() }) }?.asImageBitmap()
     }
