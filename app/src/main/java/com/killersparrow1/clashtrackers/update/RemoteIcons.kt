@@ -57,7 +57,17 @@ object RemoteIcons {
         val dir = File(app.filesDir, "remote_icons").also { it.mkdirs() }
         // The asked level, else the next lower one that exists; the nearest lower file is what gets drawn.
         for (l in level downTo maxOf(1, level - FALLBACK_TRIES + 1)) {
-            if (File(dir, "${id}_$l.png").exists()) break
+            if (File(dir, "${id}_$l.png").exists() || File(dir, "${id}_$l.webp").exists()) break
+            // A picture put into our fork (assets/buildings/seasonal-defense/<name>/level_<n>.webp) wins over the package's.
+            val forkFile = File(dir, "${id}_$l.webp")
+            val forkBytes = listOf(slug.replace('-', '_'), slug).distinct().firstNotNullOfOrNull { folder ->
+                runCatching { download("${AssetHosts.MIRROR}buildings/seasonal-defense/$folder/level_$l.webp") }.getOrNull()
+            }
+            if (forkBytes != null) {
+                val tmp = File(dir, "${id}_$l.tmp")
+                tmp.writeBytes(forkBytes)
+                if (tmp.renameTo(forkFile)) break
+            }
             val bytes = runCatching { download("$FALLBACK_HOST$slug/normal/level-$l.png", png = true) }.getOrNull() ?: continue
             val tmp = File(dir, "${id}_$l.tmp")
             tmp.writeBytes(bytes)
@@ -84,15 +94,20 @@ object RemoteIcons {
         val app = context.applicationContext
         scope.launch {
             val known = paths(app)[id.toString()]
+            var saved = false
             if (known != null) {
-                val path = levelPath(known, level) ?: return@launch
-                if (!safePath(path)) return@launch
-                val bytes = levelGate.withPermit { runCatching { downloadWithMirror(url(path)) }.getOrNull() } ?: return@launch
-                val dir = File(app.filesDir, "remote_icons").also { it.mkdirs() }
-                val tmp = File(dir, "$key.tmp")
-                tmp.writeBytes(bytes)
-                if (!tmp.renameTo(File(dir, "$key.webp"))) return@launch
-            } else {
+                val path = levelPath(known, level)
+                if (path != null && safePath(path)) {
+                    val bytes = levelGate.withPermit { runCatching { downloadWithMirror(url(path)) }.getOrNull() }
+                    if (bytes != null) {
+                        val dir = File(app.filesDir, "remote_icons").also { it.mkdirs() }
+                        val tmp = File(dir, "$key.tmp")
+                        tmp.writeBytes(bytes)
+                        saved = tmp.renameTo(File(dir, "$key.webp"))
+                    }
+                }
+            }
+            if (!saved) {
                 val slug = fallbackSlug(id) ?: return@launch
                 levelGate.withPermit { fetchFallback(app, id, slug, level) }
             }
