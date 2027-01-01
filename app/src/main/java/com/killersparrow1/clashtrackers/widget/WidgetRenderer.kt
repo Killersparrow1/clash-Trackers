@@ -951,7 +951,14 @@ class WidgetIcons private constructor(private val context: Context) {
         cache.get(key)?.let { return it }
         val decoded = runCatching {
             if (file != null) context.assets.open("icons/$file").use { BitmapFactory.decodeStream(it) }
-            else java.io.File(remoteDir, remoteFile!!).inputStream().use { BitmapFactory.decodeStream(it) }
+            else java.io.File(remoteDir, remoteFile!!).let { f ->
+                // A picture we added ourselves can be very large (2048 px): decode it smaller, never below the size asked for.
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                f.inputStream().use { BitmapFactory.decodeStream(it, null, bounds) }
+                var sample = 1
+                while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= sizePx * 2) sample *= 2
+                f.inputStream().use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
+            }
         }.getOrNull()?.let { if (remoteFile != null) squared(it) else it } ?: return null
         val scaled = if (decoded.width == sizePx && decoded.height == sizePx) decoded else {
             val scale = sizePx.toFloat() / maxOf(decoded.width, decoded.height)
