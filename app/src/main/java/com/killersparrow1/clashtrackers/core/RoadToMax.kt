@@ -213,6 +213,7 @@ data class LevelShare(val have: Long = 0, val max: Long = 0) {
 
 object RoadToMaxCalc {
     private const val CRAFTING_STATION = 1000097
+    private const val CRAFTED_MODULES_PER_SEASON = 9
     /** The Workshop's machines: the laboratory item ids that are siege machines, not troops. */
     private val SIEGE_MACHINES = setOf(4000051, 4000052, 4000062, 4000075, 4000087, 4000091, 4000092, 4000135, 4000188)
     /** Null when the export has no Town Hall, no owned items, or the bundled data is empty. */
@@ -232,6 +233,8 @@ object RoadToMaxCalc {
         var troops = RoadTotals(); var spells = RoadTotals(); var siege = RoadTotals(); var equipment = RoadTotals()
         var lTroops = LevelShare(); var lSpells = LevelShare(); var lSiege = LevelShare(); var lEquip = LevelShare()
         var wLT = WorkShare(); var wTroops = WorkShare(); var wSpells = WorkShare(); var wSiege = WorkShare(); var wEquip = WorkShare()
+        // Crafted defenses are seasonal: each season's three defenses (nine modules, the highest ids) replace the previous ones.
+        val currentCrafted = data.items.filter { it.value.kind == 'b' && it.value.category == 'c' }.keys.sortedDescending().take(CRAFTED_MODULES_PER_SEASON).toSet()
         for ((id, item) in data.items) {
             if (item.kind !in (if (builderBase) "BSM" else "bhlpwe")) continue // Builder Base items (capital letters) only count in the Builder Base view
             // The Builder Base kinds behave like their home village twins from here on.
@@ -242,6 +245,7 @@ object RoadToMaxCalc {
             if (maxLevel == 0) continue
             // Crafting Station modules only count once the Crafting Station is in the village.
             if (kind == 'b' && item.category == 'c' && !export.ownedLevels.containsKey(CRAFTING_STATION)) continue
+            if (kind == 'b' && item.category == 'c' && id !in currentCrafted) continue // last season's defenses are gone from the game
             // Merging consumes the originals: a Ricochet Cannon takes two Cannons, a Multi-Archer Tower two Archer Towers,
             // and a Multi-Gear Tower one of each. Those no longer count as missing copies of the plain defence.
             val merged = when (id) {
