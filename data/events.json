@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Event schedule the app downloads. 'overrides' changes the usual times of the built-in events (ids: clan_games, raid_weekend, cwl_signup, cwl_wars, season_end, league_reset; keys: day 1-28, hour 0-23 UTC, lengthDays, weekday 1=Mon..7=Sun, anchor, periodDays). 'extra' adds one-off events shown until they end.",
+  "note": "Event list the app downloads. The app reads only 'overrides' and 'extra'. Everything whose name starts with an underscore is help for the person editing this file and is ignored by the app. To change a built-in event, copy its block from '_template_overrides' into 'overrides' (keep only the keys you want to change), and remove the underscore part. To add a one-off event, copy '_template_extra' into 'extra'. Times are UTC. A picture is a path in the Clash-Trackers_assets repository after 'assets/', ending in .webp.",
   "overrides": {},
   "extra": [
     {
@@ -45,5 +45,51 @@
       "end": "2027-01-26T08:00:00Z",
       "icon": "buildings/home-village/gold_mine/level_17.webp"
     }
-  ]
+  ],
+  "_template_overrides": {
+    "_how": "Copy one block (or several, separated by commas) into 'overrides'. Delete the keys you do not want to change. Every value shown is what the app uses today. 'icon' is optional and works for every event.",
+    "clan_games": {
+      "day": 22,
+      "hour": 8,
+      "lengthDays": 6,
+      "icon": "events/clan_games.webp"
+    },
+    "raid_weekend": {
+      "weekday": 5,
+      "hour": 7,
+      "lengthDays": 3,
+      "icon": "events/raid_weekend.webp"
+    },
+    "cwl_signup": {
+      "day": 1,
+      "hour": 8,
+      "lengthDays": 3,
+      "icon": "events/cwl_signup.webp"
+    },
+    "cwl_wars": {
+      "day": 4,
+      "hour": 8,
+      "lengthDays": 7,
+      "icon": "events/cwl_wars.webp"
+    },
+    "season_end": {
+      "day": 1,
+      "hour": 8,
+      "icon": "events/season_end.webp"
+    },
+    "league_reset": {
+      "anchor": "2025-11-03T05:00:00Z",
+      "periodDays": 28,
+      "icon": "events/league_reset.webp"
+    },
+    "_ranges": "day 1-28 (day of the month), hour 0-23, lengthDays 1-31, weekday 1=Monday to 7=Sunday, periodDays 1-365. Setting a schedule key for raid_weekend or season_end makes the app use your values instead of ClashKing's dates. An 'icon' alone changes nothing else."
+  },
+  "_template_extra": {
+    "_how": "Copy this block into 'extra' (after a comma) for a one-off event. 'id' must be unique (include the month), 'icon' is optional. Up to 20 events; finished events can be deleted.",
+    "id": "event_name_2702",
+    "name": "Event name shown in the app",
+    "start": "2027-02-01T08:00:00Z",
+    "end": "2027-02-08T08:00:00Z",
+    "icon": "troops/some_troop/icon.webp"
+  }
 }
