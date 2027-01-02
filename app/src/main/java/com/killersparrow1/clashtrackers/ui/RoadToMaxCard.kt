@@ -182,7 +182,7 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
         if (!bb && road.items.any { it.group == 'c' }) CategoryCard(
             title = stringResource(R.string.road_crafted), buildingId = 1000097,
             done = road.work.crafted.done,
-            seconds = road.crafted.seconds / n, remaining = road.crafted, dayUnit = dayUnit, items = items('c'), onItem = { selectedId = it.id },
+            seconds = maxOf(road.crafted.seconds / n, road.longestCraftedSeconds), remaining = road.crafted, dayUnit = dayUnit, items = items('c'), onItem = { selectedId = it.id },
         )
         if (road.items.any { it.group == 't' }) CategoryCard(
             title = stringResource(R.string.road_traps), buildingId = if (bb) 12000013 else 12000002,

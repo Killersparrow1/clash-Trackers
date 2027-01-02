@@ -203,6 +203,21 @@ class RoadToMaxTest {
         assertEquals(300L, with.builderWork.seconds)
     }
 
+    @Test fun craftedDefenseModulesOfOneDefenseUpgradeOneAfterAnother() {
+        // Defense X has two modules (picture x), defense Y one (picture y). With many builders the time is still X's 100 + 200.
+        val d = MaxData.fromJson(
+            """{"maxTh":3,"items":{
+              "1000097":{"k":"b","c":"d","n":null,"l":[[0,0,0,1]]},
+              "9":{"k":"b","c":"c","n":null,"l":[[0,0,0,1],[100,10,0,2]],"i":"x/level_1.webp"},
+              "10":{"k":"b","c":"c","n":null,"l":[[0,0,0,1],[200,10,0,2]],"i":"x/level_1.webp"},
+              "11":{"k":"b","c":"c","n":null,"l":[[0,0,0,1],[150,10,0,2]],"i":"y/level_1.webp"}
+            }}""",
+        )
+        val r = RoadToMaxCalc.compute(d, export(2, mapOf(1000097 to listOf(1), 9 to listOf(1), 10 to listOf(1), 11 to listOf(1))))!!
+        assertEquals(300L, r.longestCraftedSeconds)
+        assertEquals(300L, r.builderSeconds(20))
+    }
+
     // Builder Base troop that unlocks later: game levels 3 and 4 only, so two free steps come first (padding), then the step to level 4.
     private val bbData = MaxData.fromJson(
         """{"maxTh":10,"items":{

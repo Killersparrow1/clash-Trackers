@@ -127,13 +127,15 @@ data class RoadToMax(
     val spells: RoadTotals = RoadTotals(),
     val siege: RoadTotals = RoadTotals(),
     val equipment: RoadTotals = RoadTotals(),
+    /** Time the crafted defense with the most work left needs: its three modules upgrade one after another, so more builders cannot beat it. */
+    val longestCraftedSeconds: Long = 0,
 ) {
     /** Everything a builder does: buildings, defences and heroes. */
     val builderWork: RoadTotals get() = buildings + defences + crafted + traps + heroes
 
-    /** Builder time when the work is shared across [builders], but never less than the longest single hero. */
+    /** Builder time when the work is shared across [builders], but never less than the longest single hero or crafted defense. */
     fun builderSeconds(builders: Int): Long =
-        maxOf(builderWork.seconds / builders.coerceAtLeast(1), longestHeroSeconds)
+        maxOf(builderWork.seconds / builders.coerceAtLeast(1), longestHeroSeconds, longestCraftedSeconds)
 
     /** Heroes alone, with the same floor. */
     fun heroSeconds(builders: Int): Long =
@@ -228,6 +230,7 @@ object RoadToMaxCalc {
         var defences = RoadTotals(); var lDefences = LevelShare(); var crafted = RoadTotals(); var lCrafted = LevelShare(); val rows = mutableListOf<RoadItem>()
         var lBuildings = LevelShare(); var lHeroes = LevelShare(); var lLab = LevelShare(); var lPets = LevelShare(); var lWalls = LevelShare()
         var longestHero = 0L
+        val craftedChains = mutableMapOf<String, Long>() // seconds left per crafted defense (its modules share one picture folder)
         var wB = WorkShare(); var wH = WorkShare(); var wL = WorkShare(); var wP = WorkShare(); var wW = WorkShare(); var wD = WorkShare(); var wC = WorkShare(); var wT = WorkShare(); var wHT = WorkShare()
         var traps = RoadTotals(); var lTraps = LevelShare()
         var troops = RoadTotals(); var spells = RoadTotals(); var siege = RoadTotals(); var equipment = RoadTotals()
@@ -273,6 +276,7 @@ object RoadToMaxCalc {
                 var chain = 0L
                 for (i in level until maxLevel) { total = total.add(steps[i]); chain += steps[i].seconds }
                 if (kind == 'h') longestHero = maxOf(longestHero, chain)
+                if (kind == 'b' && item.category == 'c') craftedChains.merge(item.icon ?: id.toString(), chain, Long::plus)
             }
             val share = LevelShare(ownedSum, owned.size.toLong() * maxLevel)
             // Work for the time share: every step of every copy, and what is left of it. Walls have no timer, so they count resources.
@@ -309,6 +313,6 @@ object RoadToMaxCalc {
         }
         return RoadToMax(townHall, buildings, heroes, lab, pets, walls, RoadLevels(lBuildings, lHeroes, lLab, lPets, lWalls, lDefences, lCrafted, lTraps, lTroops, lSpells, lSiege, lEquip),
             longestHero, defences, crafted, traps, rows, RoadWork(wB, wH, wL, wP, wW, wD, wC, wT, wTroops, wSpells, wSiege, wEquip, wHT, wLT),
-            troops = troops, spells = spells, siege = siege, equipment = equipment)
+            troops = troops, spells = spells, siege = siege, equipment = equipment, longestCraftedSeconds = craftedChains.values.maxOrNull() ?: 0L)
     }
 }
