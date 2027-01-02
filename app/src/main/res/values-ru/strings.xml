@@ -311,7 +311,7 @@
     <string name="notif_action_open">Открыть игру</string>
     <string name="notif_action_open_app">Открыть приложение</string>
     <string name="clash_data_title">Данные игры</string>
-    <string name="clash_data_desc">Уровни, стоимость и время для «Пути к максимуму» и «Ночного улучшения» из данных игры ClashKing. Когда выходит новая Ратуша, приложение получает новые данные само, не дожидаясь обновления.</string>
+    <string name="clash_data_desc">Уровни, стоимость и время для «Пути к максимуму» и «Ночного улучшения» из собственных данных игры (на основе данных ClashKing). Когда выходит новая Ратуша, приложение получает новые данные само, не дожидаясь обновления.</string>
     <string name="clash_data_current_builtin">Используются: встроенные. Ратуша %1$d, предметов: %2$d.</string>
     <string name="clash_data_current_downloaded">Используются: загруженные. Ратуша %1$d, предметов: %2$d.</string>
     <string name="clash_data_newer">Доступны более новые данные: Ратуша %1$d, предметов: %2$d.</string>
@@ -321,7 +321,7 @@
     <string name="clash_data_auto">Обновлять данные игры само при открытии приложения</string>
     <string name="clash_data_check">Проверить новые данные</string>
     <string name="clash_data_use_builtin">Использовать встроенные данные</string>
-    <string name="clash_data_note">Данные берутся у ClashKing (assets.clashk.ing, резервная копия на GitHub). Перед использованием они преобразуются и проверяются на телефоне, а неудачное обновление никогда не меняет уже имеющиеся данные. Обновление приложения заменяет загруженные данные своими.</string>
+    <string name="clash_data_note">Данные берутся из собственного репозитория на GitHub, Clash-Trackers_assets (на основе данных игры ClashKing), а сайт ClashKing служит резервным источником. Перед использованием они преобразуются и проверяются на телефоне, а неудачное обновление никогда не меняет уже имеющиеся данные. Обновление приложения заменяет загруженные данные своими.</string>
     <string name="plan_tab_road">Путь к максимуму</string>
     <string name="plan_tab_bedtime">Ночное улучшение</string>
     <string name="plan_filter_defence">Защита</string>

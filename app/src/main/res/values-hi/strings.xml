@@ -303,7 +303,7 @@
     <string name="notif_action_open">गेम खोलें</string>
     <string name="notif_action_open_app">ऐप खोलें</string>
     <string name="clash_data_title">गेम डेटा</string>
-    <string name="clash_data_desc">मैक्स तक का सफ़र और सोने से पहले अपग्रेड के पीछे के लेवल, कीमतें और समय, ClashKing के गेम डेटा से। नया टाउन हॉल आने पर ऐप अपडेट का इंतज़ार किए बिना खुद नया डेटा ले लेता है।</string>
+    <string name="clash_data_desc">मैक्स तक का सफ़र और सोने से पहले अपग्रेड के पीछे के लेवल, कीमतें और समय, हमारे अपने गेम डेटा से (ClashKing के डेटा पर आधारित)। नया टाउन हॉल आने पर ऐप अपडेट का इंतज़ार किए बिना खुद नया डेटा ले लेता है।</string>
     <string name="clash_data_current_builtin">उपयोग में: ऐप में बिल्ट-इन। टाउन हॉल %1$d, %2$d आइटम।</string>
     <string name="clash_data_current_downloaded">उपयोग में: डाउनलोड किया हुआ। टाउन हॉल %1$d, %2$d आइटम।</string>
     <string name="clash_data_newer">नया डेटा उपलब्ध है: टाउन हॉल %1$d, %2$d आइटम।</string>
@@ -313,7 +313,7 @@
     <string name="clash_data_auto">ऐप खुलने पर गेम डेटा खुद अपडेट करें</string>
     <string name="clash_data_check">नया डेटा जाँचें</string>
     <string name="clash_data_use_builtin">बिल्ट-इन डेटा इस्तेमाल करें</string>
-    <string name="clash_data_note">डेटा ClashKing से आता है (assets.clashk.ing, बैकअप के रूप में GitHub कॉपी)। इस्तेमाल से पहले इसे आपके फ़ोन पर बदला और जाँचा जाता है, और विफल अपडेट आपके मौजूदा डेटा को कभी नहीं बदलता। ऐप अपडेट डाउनलोड किए डेटा की जगह अपना डेटा रख देता है।</string>
+    <string name="clash_data_note">डेटा हमारी अपनी GitHub रिपॉज़िटरी, Clash-Trackers_assets से आता है (ClashKing के गेम डेटा पर आधारित), और बैकअप के रूप में ClashKing की साइट है। इस्तेमाल से पहले इसे आपके फ़ोन पर बदला और जाँचा जाता है, और विफल अपडेट आपके मौजूदा डेटा को कभी नहीं बदलता। ऐप अपडेट डाउनलोड किए डेटा की जगह अपना डेटा रख देता है।</string>
     <string name="plan_tab_road">मैक्स तक का सफ़र</string>
     <string name="plan_tab_bedtime">सोने से पहले अपग्रेड</string>
     <string name="plan_filter_defence">डिफ़ेंस</string>
