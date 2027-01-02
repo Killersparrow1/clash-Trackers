@@ -120,7 +120,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 
 ### Clash tab
 - **Live event schedule** (each event has its own picture) with countdowns in your local time: raid weekend, season end, Clan Games, Clan War League signup and wars, league reset.
-- **Sources**: raid weekend and season end come from the [ClashKing API](https://api.clashk.ing/swagger/index.html). Everything else (ClashKing has no endpoint for it) is worked out from the game's usual UTC schedule, and `events.json` in this repository can override any event.
+- **Sources**: raid weekend and season end come from the [ClashKing API](https://api.clashk.ing/swagger/index.html). Everything else (ClashKing has no endpoint for it) is worked out from the game's usual UTC schedule, and `assets/events.json` in [Clash-Trackers_assets](https://github.com/Killersparrow1/Clash-Trackers_assets) can override any event, give it a picture, and add one-off events (with `data/events.json` in this repository as the backup). How to edit it is described in that repository's README, under "Events list".
 - **Always instant**: the last good schedule is stored on the phone and shown the moment the tab opens. It refreshes in the background about every 6 hours, or on demand with the refresh button, and shows when it last synced. A failed refresh never throws the cache away.
 
 ### Online data (optional)
