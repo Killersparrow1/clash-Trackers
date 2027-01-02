@@ -73,6 +73,16 @@ class GameEventsTest {
         assertEquals(1, list.count { it.name != null }) // the finished and the backwards ones are dropped
     }
 
+    @Test fun oneOffEventsKeepASafePictureAndDropAnUnsafeOne() {
+        val config = EventsConfig.parse(
+            """{"extra":[{"id":"a","name":"A","start":"2027-01-07T08:00:00Z","end":"2027-01-15T08:00:00Z","icon":"troops/super_dragon/icon.webp"},
+                         {"id":"b","name":"B","start":"2027-01-07T08:00:00Z","end":"2027-01-15T08:00:00Z","icon":"../secret.webp"},
+                         {"id":"c","name":"C","start":"2027-01-07T08:00:00Z","end":"2027-01-15T08:00:00Z"}]}""",
+        )!!
+        assertEquals(listOf("troops/super_dragon/icon.webp", null, null), config.extra.map { it.icon })
+        assertEquals("troops/super_dragon/icon.webp", GameEvents.upcoming(at("2027-01-08T00:00:00Z"), config).first { it.id == "a" }.icon)
+    }
+
     @Test fun invalidValuesAreIgnoredAndBadFilesRejected() {
         val config = EventsConfig.parse("""{"overrides":{"raid_weekend":{"weekday":9,"hour":99,"lengthDays":0}}}""")!!
         val raid = config.rule(GameEvents.RAID_WEEKEND, GameEvents.DEFAULTS.getValue(GameEvents.RAID_WEEKEND))

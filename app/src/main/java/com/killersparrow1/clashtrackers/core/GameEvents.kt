@@ -19,6 +19,8 @@ data class GameEvent(
     val name: String? = null,
     /** True when the time comes from ClashKing's API; false when it is worked out from the usual schedule. */
     val fromApi: Boolean = false,
+    /** Picture on the asset site for one-off events from the downloaded list; null uses the default event picture. */
+    val icon: String? = null,
 ) {
     /** The moment the countdown runs to: the end of an active window, otherwise the start (or the moment of a point event). */
     val target: Long get() = if (point || active) endsAt else startsAt
@@ -130,7 +132,7 @@ object GameEvents {
             ?.let { GameEvent(SEASON_END, point = true, active = false, startsAt = it, endsAt = it, fromApi = true) }
             ?: seasonEnd(now, rule(SEASON_END))
         val extras = config.extra.filter { it.end > now }.map {
-            GameEvent(it.id, point = false, active = now >= it.start, startsAt = it.start, endsAt = it.end, name = it.name)
+            GameEvent(it.id, point = false, active = now >= it.start, startsAt = it.start, endsAt = it.end, name = it.name, icon = it.icon)
         }
         return (
             listOf(
