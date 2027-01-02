@@ -83,6 +83,18 @@ class GameEventsTest {
         assertEquals("troops/super_dragon/icon.webp", GameEvents.upcoming(at("2027-01-08T00:00:00Z"), config).first { it.id == "a" }.icon)
     }
 
+    @Test fun builtInEventsCanGetAPictureWithoutChangingTheirSchedule() {
+        val config = EventsConfig.parse(
+            """{"overrides":{"clan_games":{"icon":"resources/clan_event_currency.webp"},"raid_weekend":{"icon":"../x.webp"}}}""",
+        )!!
+        assertEquals("resources/clan_event_currency.webp", config.icon(GameEvents.CLAN_GAMES))
+        assertEquals(null, config.icon(GameEvents.RAID_WEEKEND))
+        assertFalse(config.hasOverride(GameEvents.CLAN_GAMES)) // a picture alone does not replace ClashKing's dates or the usual times
+        val list = GameEvents.upcoming(at("2027-01-02T00:00:00Z"), config)
+        assertEquals("resources/clan_event_currency.webp", list.first { it.id == GameEvents.CLAN_GAMES }.icon)
+        assertEquals(null, list.first { it.id == GameEvents.CWL_SIGNUP }.icon)
+    }
+
     @Test fun invalidValuesAreIgnoredAndBadFilesRejected() {
         val config = EventsConfig.parse("""{"overrides":{"raid_weekend":{"weekday":9,"hour":99,"lengthDays":0}}}""")!!
         val raid = config.rule(GameEvents.RAID_WEEKEND, GameEvents.DEFAULTS.getValue(GameEvents.RAID_WEEKEND))

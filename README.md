@@ -210,7 +210,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 | Names (EN, RU) and upgrade times | Bundled, regenerated from ClashKing | App assets | n/a |
 | Pictures | `assets.clashk.ing` | `remote_icons/` in app storage | Built-in icons |
 | Raid weekend, season end | `api.clashk.ing/v2/dates` | `clashking_dates.json` | Built-in schedule |
-| Clan Games, CWL, league reset | Built-in schedule (UTC) | n/a | `events.json` overrides |
+| Clan Games, CWL, league reset | Built-in schedule (UTC) | n/a | `events.json` overrides (also a picture) |
 | Your village and timers | Clash of Clans export | App storage (DataStore) | n/a |
 
 Raid weekend and season end use the API only while the cached answer is fresh (under 14 days old) and sane; otherwise the built-in schedule takes over.

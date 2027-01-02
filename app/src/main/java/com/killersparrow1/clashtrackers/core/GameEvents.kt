@@ -143,6 +143,7 @@ object GameEvents {
                 season,
                 leagueReset(now, rule(LEAGUE_RESET)),
             ) + extras
-            ).sortedWith(compareByDescending<GameEvent> { it.active }.thenBy { it.target })
+            ).map { e -> if (e.icon == null) config.icon(e.id)?.let { e.copy(icon = it) } ?: e else e }
+            .sortedWith(compareByDescending<GameEvent> { it.active }.thenBy { it.target })
     }
 }
