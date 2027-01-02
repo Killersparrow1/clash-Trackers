@@ -12,6 +12,7 @@ All notable changes to this project are listed here. The format is based on [Kee
 - **Widgets:** stacked widgets (Timers and Road to max) show small dots after the account name, one per account with the current one filled, so you can see that the name is tappable and which account you are on. With more than four accounts it shows a count such as 2/5. The Nothing look shows them as well, with a capital O for the current account and bullets for the others.
 - **Support:** a "Share report" shortcut on the app icon (long-press) builds the diagnostic report and opens the share sheet without loading the main screen.
 - **Support:** the diagnostic report shows when the launcher last loaded each widget list and, on Android 11 and newer, how the last runs of the app ended (for example not responding or killed for memory).
+- **Clash tab:** January 2027 events from Supercell's calendar: Clash of Cards Season II, the Super Dragon Mini-Medal Event, the two Resource Collector Boosts (4x), Clan Rush and the Giant Giant and Super Valkyrie mass troop event. They come with the downloaded event list, so they show without an update once it is published. Event cards can now have their own picture. Supercell gives dates only, so the times (08:00 UTC, the usual daily change) are an assumption.
 
 ### Fixed
 

@@ -120,10 +120,15 @@ internal fun EventsPage(now: Long) {
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                androidx.compose.foundation.Image(
-                    androidx.compose.ui.res.painterResource(eventIcon(e.id)), contentDescription = null,
-                    modifier = Modifier.size(56.dp),
-                )
+                val remote = rememberRemoteImage(e.icon?.let { com.killersparrow1.clashtrackers.update.RemoteIcons.url(it) })
+                if (remote != null) {
+                    androidx.compose.foundation.Image(remote, contentDescription = null, modifier = Modifier.size(56.dp))
+                } else {
+                    androidx.compose.foundation.Image(
+                        androidx.compose.ui.res.painterResource(eventIcon(e.id)), contentDescription = null,
+                        modifier = Modifier.size(56.dp),
+                    )
+                }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(name, style = MaterialTheme.typography.titleMedium)
                     Text(

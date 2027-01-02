@@ -10,7 +10,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /** A one-off event from the downloaded list (a special event, a sale), shown until it ends. Times are epoch seconds. */
-data class ExtraEvent(val id: String, val name: String, val start: Long, val end: Long)
+data class ExtraEvent(val id: String, val name: String, val start: Long, val end: Long, val icon: String? = null)
 
 /**
  * The downloadable event schedule: changes to the usual times plus one-off events. The file lives in the project's
@@ -51,7 +51,9 @@ class EventsConfig(private val overrides: Map<String, JsonObject>, val extra: Li
                     val start = Instant.parse(o["start"]!!.jsonPrimitive.content).epochSecond
                     val end = Instant.parse(o["end"]!!.jsonPrimitive.content).epochSecond
                     val id = (o["id"]?.jsonPrimitive?.contentOrNull ?: name).take(40)
-                    if (name.isEmpty() || end <= start || id in KNOWN) null else ExtraEvent(id, name, start, end)
+                    // An optional picture on the asset site, for example troops/super_dragon/icon.webp; anything else is ignored.
+                    val icon = o["icon"]?.jsonPrimitive?.contentOrNull?.takeIf { com.killersparrow1.clashtrackers.update.RemoteIcons.safePath(it) }
+                    if (name.isEmpty() || end <= start || id in KNOWN) null else ExtraEvent(id, name, start, end, icon)
                 }.getOrNull()
             }.take(20)
             EventsConfig(overrides, extra)

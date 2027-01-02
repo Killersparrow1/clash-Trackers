@@ -2,5 +2,46 @@
   "version": 1,
   "note": "Event schedule the app downloads. 'overrides' changes the usual times of the built-in events (ids: clan_games, raid_weekend, cwl_signup, cwl_wars, season_end, league_reset; keys: day 1-28, hour 0-23 UTC, lengthDays, weekday 1=Mon..7=Sun, anchor, periodDays). 'extra' adds one-off events shown until they end.",
   "overrides": {},
-  "extra": []
+  "extra": [
+    {
+      "id": "clash_of_cards_s2",
+      "name": "Clash of Cards Season II",
+      "start": "2027-01-01T08:00:00Z",
+      "end": "2027-02-01T08:00:00Z"
+    },
+    {
+      "id": "super_dragon_medals_2701",
+      "name": "Super Dragon Mini-Medal Event",
+      "start": "2027-01-07T08:00:00Z",
+      "end": "2027-01-15T08:00:00Z",
+      "icon": "troops/super_dragon/icon.webp"
+    },
+    {
+      "id": "collector_boost_2701a",
+      "name": "Resource Collector Boost (4x)",
+      "start": "2027-01-09T08:00:00Z",
+      "end": "2027-01-12T08:00:00Z",
+      "icon": "buildings/home-village/gold_mine/level_17.webp"
+    },
+    {
+      "id": "clan_rush_2701",
+      "name": "Clan Rush",
+      "start": "2027-01-14T08:00:00Z",
+      "end": "2027-01-20T08:00:00Z"
+    },
+    {
+      "id": "mass_troops_2701",
+      "name": "Giant Giant and Super Valkyrie Mass Troop Event",
+      "start": "2027-01-18T08:00:00Z",
+      "end": "2027-01-19T08:00:00Z",
+      "icon": "troops/giant_giant/icon.webp"
+    },
+    {
+      "id": "collector_boost_2701b",
+      "name": "Resource Collector Boost (4x)",
+      "start": "2027-01-23T08:00:00Z",
+      "end": "2027-01-26T08:00:00Z",
+      "icon": "buildings/home-village/gold_mine/level_17.webp"
+    }
+  ]
 }
