@@ -28,7 +28,8 @@
       "id": "clan_rush_2701",
       "name": "Clan Rush",
       "start": "2027-01-14T08:00:00Z",
-      "end": "2027-01-20T08:00:00Z"
+      "end": "2027-01-20T08:00:00Z",
+      "icon": "events/clan_rush.webp"
     },
     {
       "id": "mass_troops_2701",
