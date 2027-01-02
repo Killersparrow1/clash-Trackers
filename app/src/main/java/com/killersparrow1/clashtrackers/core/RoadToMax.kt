@@ -219,12 +219,15 @@ object RoadToMaxCalc {
     /** The Workshop's machines: the laboratory item ids that are siege machines, not troops. */
     private val SIEGE_MACHINES = setOf(4000051, 4000052, 4000062, 4000075, 4000087, 4000091, 4000092, 4000135, 4000188)
     /** Null when the export has no Town Hall, no owned items, or the bundled data is empty. */
-    fun compute(data: MaxData, export: VillageExport, builderBase: Boolean = false): RoadToMax? {
+    fun compute(data: MaxData, export: VillageExport, builderBase: Boolean = false, targetTownHall: Int? = null): RoadToMax? {
         // The Builder Base is measured against the Builder Hall: its items use capital kinds (B building/defence/trap, S troop, M hero),
         // the "Town Hall" in their steps is the Builder Hall level, and costs are Builder Base gold (resource 4) and elixir (5).
         val maxBuilderHall = data.items.values.filter { it.kind in "BSM" }.maxOfOrNull { st -> st.steps.maxOfOrNull { it.townHall } ?: 0 } ?: 0
         val townHall = if (builderBase) Bedtime.builderHall(export)?.coerceIn(1, maxBuilderHall.coerceAtLeast(1)) ?: return null
-            else export.townHallLevel?.coerceIn(1, data.maxTownHall.coerceAtLeast(1)) ?: return null
+            else (export.townHallLevel?.coerceIn(1, data.maxTownHall.coerceAtLeast(1)) ?: return null).let { own ->
+                // A later Town Hall can be the target (what is left to reach it); never an earlier one than the village has.
+                (targetTownHall ?: own).coerceIn(own, data.maxTownHall.coerceAtLeast(own))
+            }
         if (data.items.isEmpty() || export.ownedLevels.isEmpty()) return null
         var buildings = RoadTotals(); var heroes = RoadTotals(); var lab = RoadTotals(); var pets = RoadTotals(); var walls = RoadTotals()
         var defences = RoadTotals(); var lDefences = LevelShare(); var crafted = RoadTotals(); var lCrafted = LevelShare(); val rows = mutableListOf<RoadItem>()

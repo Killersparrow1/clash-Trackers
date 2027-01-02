@@ -86,8 +86,10 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
     // A village with a Builder Hall can switch between its two villages; the Builder Base is measured against the Builder Hall.
     val hasBb = remember(export) { export?.let { com.killersparrow1.clashtrackers.core.Bedtime.builderHall(it) } != null }
     val bb = RoadVillage.builderBase && hasBb
-    val roadState by produceState<RoadToMax?>(null, export, data, bb) {
-        value = export?.let { e -> withContext(Dispatchers.Default) { RoadToMaxCalc.compute(data, e, bb) } }
+    val ownTownHall = export?.townHallLevel
+    val target = if (bb || ownTownHall == null) null else RoadVillage.targetTownHall(context).takeIf { it > ownTownHall }
+    val roadState by produceState<RoadToMax?>(null, export, data, bb, target) {
+        value = export?.let { e -> withContext(Dispatchers.Default) { RoadToMaxCalc.compute(data, e, bb, target) } }
     }
     val road = roadState ?: return
     val dayUnit = stringResource(R.string.time_day_short)
@@ -108,6 +110,8 @@ internal fun RoadToMaxCard(export: VillageExport?, builders: Int, modifier: Modi
         ) {
             ProgressLine(road.overallDone, large = true)
         }
+
+        if (!bb && ownTownHall != null) TargetTownHallRow(ownTownHall, data.maxTownHall)
 
         OutlinedTextField(
             value = query, onValueChange = { query = it },
@@ -610,6 +614,43 @@ private fun oreText(t: RoadTotals): String {
 /** Which village Road to max shows; set by the switch in the app header and read by the page. */
 object RoadVillage {
     var builderBase by androidx.compose.runtime.mutableStateOf(false)
+
+    private var target by androidx.compose.runtime.mutableIntStateOf(-1) // -1: not read from the phone yet
+
+    /** The Town Hall the Road to max is measured against, 0 for the village's own; kept on the phone. */
+    fun targetTownHall(c: android.content.Context): Int {
+        val now = target
+        if (now >= 0) return now
+        return c.applicationContext.getSharedPreferences("road_prefs", android.content.Context.MODE_PRIVATE).getInt("target_th", 0)
+    }
+
+    fun setTargetTownHall(c: android.content.Context, value: Int) {
+        target = value
+        c.applicationContext.getSharedPreferences("road_prefs", android.content.Context.MODE_PRIVATE).edit().putInt("target_th", value).apply()
+    }
+}
+
+/** A row of chips to measure the road against a later Town Hall: the village's own (now) up to the highest one in the game data. */
+@Composable
+private fun TargetTownHallRow(own: Int, max: Int) {
+    val context = LocalContext.current
+    val saved = RoadVillage.targetTownHall(context)
+    val chosen = if (saved > own) saved.coerceAtMost(max) else own
+    val levels = (own..max.coerceAtLeast(own)).toList()
+    if (levels.size < 2) return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.road_target_label), style = MaterialTheme.typography.labelLarge)
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(levels.size) { i ->
+                val level = levels[i]
+                androidx.compose.material3.FilterChip(
+                    selected = level == chosen,
+                    onClick = { RoadVillage.setTargetTownHall(context, if (level == own) 0 else level) },
+                    label = { Text(if (level == own) stringResource(R.string.road_target_now, level) else level.toString()) },
+                )
+            }
+        }
+    }
 }
 
 /**

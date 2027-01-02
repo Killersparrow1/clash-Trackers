@@ -203,6 +203,18 @@ class RoadToMaxTest {
         assertEquals(300L, with.builderWork.seconds)
     }
 
+    @Test fun aLaterTargetTownHallAddsTheStepsUpToIt() {
+        // Cannon steps to level 1/2/3 need Town Hall 1/2/3 (max level 2 at Town Hall 2, 3 at Town Hall 3).
+        val own = RoadToMaxCalc.compute(data, export(2, mapOf(1 to listOf(2, 2))))!!
+        assertEquals(0L, own.buildings.seconds)
+        val later = RoadToMaxCalc.compute(data, export(2, mapOf(1 to listOf(2, 2))), false, 3)!!
+        assertEquals(3, later.townHall)
+        assertEquals(2 * 400L, later.buildings.seconds) // two copies, each one step to level 3
+        // Never earlier than the village's own Town Hall, never later than the highest in the data.
+        assertEquals(2, RoadToMaxCalc.compute(data, export(2, mapOf(1 to listOf(2, 2))), false, 1)!!.townHall)
+        assertEquals(3, RoadToMaxCalc.compute(data, export(2, mapOf(1 to listOf(2, 2))), false, 9)!!.townHall)
+    }
+
     @Test fun craftedDefenseModulesOfOneDefenseUpgradeOneAfterAnother() {
         // Defense X has two modules (picture x), defense Y one (picture y). With many builders the time is still X's 100 + 200.
         val d = MaxData.fromJson(
