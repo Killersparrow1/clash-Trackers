@@ -42,6 +42,18 @@ object CocClient {
         }
     }
 
+    /** The player's recent battles, newest first. */
+    suspend fun battleLog(c: Context, tag: String): Result<List<BattleLogEntry>> {
+        val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
+        val clean = CocApi.normaliseTag(tag) ?: return Result.Failed(null, "That does not look like a player tag")
+        return when (val r = get(key, "/players/${CocApi.pathTag(clean)}/battlelog")) {
+            is Result.Failed -> r
+            is Result.Ok -> decode<BattleLogResponse>(r.value)?.let { Result.Ok(it.items) }
+                ?: decode<List<BattleLogEntry>>(r.value)?.let { Result.Ok(it) }
+                ?: Result.Failed(null, "The answer was not a battle log")
+        }
+    }
+
     suspend fun clan(c: Context, clanTag: String): Result<ClanResponse> {
         val key = OnlineKeyStore.key(c) ?: return Result.Failed(null, "No key saved")
         val clean = CocApi.normaliseTag(clanTag) ?: return Result.Failed(null, "That does not look like a clan tag")

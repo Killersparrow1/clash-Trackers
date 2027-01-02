@@ -6,6 +6,35 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+### Added
+
+- **Widgets:** the League and war stars widget now also shows your recent battles from the game servers: how many attacks and defenses, how many defenses lost 1, 2 or 3 stars, and a scrolling list of every battle in the log with its stars and destruction. It is taller by default; both looks have it. Needs Online data. Trophy changes per battle and your leaderboard rank are not shown because the game servers do not give them.
+- **Widgets:** stacked widgets (Timers and Road to max) show small dots after the account name, one per account with the current one filled, so you can see that the name is tappable and which account you are on. With more than four accounts it shows a count such as 2/5. The Nothing look shows them as well, with a capital O for the current account and bullets for the others.
+- **Support:** a "Share report" shortcut on the app icon (long-press) builds the diagnostic report and opens the share sheet without loading the main screen.
+- **Support:** the diagnostic report shows when the launcher last loaded each widget list and, on Android 11 and newer, how the last runs of the app ended (for example not responding or killed for memory).
+
+### Fixed
+
+- **Widget:** the Timers list widget showed its compact layout (no footer, plain device font, blank Sync circle) until it was 320 dp tall on Android 12 and newer. The full layout now starts at 200 dp tall, and the compact Sync button shows its refresh arrow.
+- **Pictures:** the new crafted defenses (Rocket Artillery, Mini-Minion Hive, Goblin Thrower) get their own picture, with the nearest lower level used when a level has none, until the asset site has them. Before, they showed the Crafting Station box. The Timers list and calendar also redraw a picture that arrives after the screen was drawn (before, it appeared only after leaving and reopening the screen).
+- **Widget:** the League and war stars widget cut a long league name short (for example "Golem Leag...") even when there was room. The text now uses the width that is left and redraws when the widget is resized.
+- **Timers:** a new crafted defense in the downloaded game data now gets its real name (before, it showed as "Unknown (number)" even when its modules were known).
+- **Road to max:** the three new crafted defenses (Rocket Artillery, Mini-Minion Hive, Goblin Thrower) are now counted, with the cost, time and Town Hall of every module level. Before, only the previous season's defenses were listed. The previous season's crafted defenses no longer show in Road to max.
+- **Road to max:** the Crafted Defenses time is no longer shorter than the slowest single defense needs. A defense upgrades one module at a time, so extra builders cannot speed it up (before, the card divided all the module time across your builders).
+- **Road to max:** Cannons and Archer Towers that were merged into a Ricochet Cannon, Multi-Archer Tower or Multi-Gear Tower no longer show as missing copies (level 0 with the level 1 picture).
+- **Road to max:** an item tile could keep showing the picture of an earlier level (for example Inferno Tower level 11 when you have level 12) after the right picture had been downloaded. The tiles and the item sheet now redraw when new pictures arrive.
+- **Widget:** a backup redraw is now always planned 15 minutes ahead, in case the exact one is missed and the countdowns would run past zero.
+
+### Changed
+
+- **Game data and pictures:** ClashKing announced it will shut down most of its services in January 2027. The app now reads a copy of the same files from our own GitHub repository (Clash-Trackers_assets) first and the ClashKing site second, for the game data, the item pictures and the league and capital pictures, so pictures we add there are used. The weekly game-data check also reads it.
+- **Widgets:** when you have more than one account, the Stack accounts switch is on by default for a new Timers or Road to max widget (you can still turn it off in the setup screen).
+- **Widgets:** the Minimal look is now called Nothing in the widget setup screens (the look itself is unchanged).
+- **Widgets:** the Grid look now draws names, levels and short times in your app font, like the List look (the live seconds clock still uses the device font). The widget setup screens no longer show the theme choices when the Minimal look is selected, since it does not use them.
+- **Widgets:** the Live seconds countdown now starts switched off (Settings, Personalization). The widgets show short times such as 1d 3h in your app font; switch it on for a ticking clock with seconds. Because the app only stores a setting that differs from its default, this also turns it off for anyone who had never changed it; switch it back on if you want the seconds.
+- **Road to max:** the item sheet shows a small picture for each level your copies are at, with ×N when several share it (up to 12 copies), instead of a line like "10 ×2, 9 ×1".
+- **Russian and Hindi:** the translations now cover the settings, widgets, Road to max, Bedtime level up, Clash tab, Online data, alerts and the other screens that were still in English. Hindi also shows the names of buildings, troops, spells, pets, equipment and helpers in Hindi.
+
 ## [4.5.0] - 2026-12-25
 
 ### Added

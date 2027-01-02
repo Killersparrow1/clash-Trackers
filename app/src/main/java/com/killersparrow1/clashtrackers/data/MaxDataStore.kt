@@ -47,7 +47,7 @@ object MaxDataStore {
             fromDownload = useDownload
             (if (useDownload) extra!! else own).also {
                 cached = it
-                NameMap.extra = it.items.mapNotNull { (id, item) -> item.name?.let { n -> id to n } }.toMap()
+                NameMap.extra = it.extraNames + it.items.mapNotNull { (id, item) -> item.name?.let { n -> id to n } }.toMap()
             }
         }
     }

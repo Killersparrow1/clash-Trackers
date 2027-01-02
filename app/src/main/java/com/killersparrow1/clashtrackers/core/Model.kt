@@ -42,6 +42,8 @@ data class Job(
     val occurrence: Int = 0,
     val isGoblin: Boolean = false,
     val helperTimer: Long = 0,
+    /** For crafted-defense modules: the level the whole defense reaches when this module finishes (the modules' levels added up, plus one). Picks the defense's picture. */
+    val typeLevel: Int? = null,
 ) {
     val targetLevel: Int get() = currentLevel + 1
     val isNewBuilding: Boolean get() = currentLevel == 0

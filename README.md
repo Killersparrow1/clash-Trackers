@@ -28,7 +28,7 @@
 
 </div>
 
-A modern Android app and widgets that track your Home Village and Builder Base upgrade timers, potions and game events in real time, and plan what to upgrade next. Game data, pictures and event dates come from [ClashKing](https://clashk.ing) and are cached on the phone, so the last good copy stays available offline.
+A modern Android app and widgets that track your Home Village and Builder Base upgrade timers, potions and game events in real time, and plan what to upgrade next. Game data, pictures and event dates come from [ClashKing](https://clashk.ing) and are cached on the phone, so the last good copy stays available offline. ClashKing announced it will shut down most of its services in January 2027, so the app also keeps a copy of those files in [its own repository](https://github.com/Killersparrow1/Clash-Trackers_assets) and reads it first, with the original as the second source.
 
 > **Unofficial fan project.** Not affiliated with, endorsed, sponsored or approved by Supercell. See the [Disclaimer](#disclaimer).
 
@@ -131,19 +131,19 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 - If the servers cannot be reached (or the game is in maintenance) the app shows the last saved data and says so. Nothing here changes how timers are calculated; village data still comes from the export.
 
 ### Game data (Settings)
-- Costs, times, levels, names (English and Russian) and per-Town-Hall counts come from ClashKing's [ClashKingAssets](https://github.com/ClashKingInc/ClashKingAssets) (`static_data.json`), so new Town Halls and items arrive without an app update.
+- Costs, times, levels, names (English and Russian) and per-Town-Hall counts come from ClashKing's [ClashKingAssets](https://github.com/ClashKingInc/ClashKingAssets) (`static_data.json`), so new Town Halls and items arrive without an app update. The project keeps its own copy of the files the app uses (pictures and `static_data.json`) in [Clash-Trackers_assets](https://github.com/Killersparrow1/Clash-Trackers_assets), so the app keeps working if ClashKing goes away.
 - **Check for new data** (or the automatic option) downloads from `assets.clashk.ing`, with the GitHub copy as a backup, converts the file on the phone, validates it and only then swaps it in atomically. A failed or invalid update leaves the data in use untouched. **Use the built-in data** goes back to what shipped with the app.
 - Pictures are downloaded from `assets.clashk.ing` into the phone's storage and used in place of the built-in ones; the weekly refresh picks up new items.
 - A weekly GitHub Action regenerates the bundled files from ClashKing and opens a pull request only when something changed (see [Game data pipeline](#game-data-pipeline)).
 
 ### Widgets
-- **Three styles** per widget: **List** (a progress bar per timer), **Grid** (progress rings with the building icon) and **Minimal** (black, dot-matrix, one red accent).
-- **Five widgets**: **Timers** (the full list or grid), **Next up**, **Road to max**, **Clan war** and **League and war stars** (the last two need Online data). The picker shows a preview of each.
+- **Three styles** per widget: **List** (a progress bar per timer), **Grid** (progress rings with the building icon) and **Nothing** (black, dot-matrix, one red accent).
+- **Five widgets**: **Timers** (the full list or grid), **Next up**, **Road to max**, **Clan war** and **League and war stars** with a scrolling battle log (the last two need Online data). The picker shows a preview of each.
 - **Next up** shows the job that finishes first, with a live countdown and the time it ends, for one account or, with **Multi**, one row per registered account in a scrolling list, with a progress ring around the icon. Choose what it follows (builders, Laboratory, pets, Builder Base). Its width stops at about four columns.
-- **Five themes**: Material You, Classic, Dark, Material dark and Light, set as a default in Settings and overridable per widget (Minimal keeps its own look).
+- **Five themes**: Material You, Classic, Dark, Material dark and Light, set as a default in Settings and overridable per widget (Nothing keeps its own look).
 - Live per-second countdowns, scrolling at any size, goblin badges, helper assignment (Builder's Apprentice and Lab Assistant) with predicted finish times, and exact alarms for re-rendering at completion edges.
 - A picker asks which account each widget should show. The Grid style shows idle slots too, like the List.
-- **Stack accounts**: a switch in the setup of the Timers and Road to max widgets. The widget keeps its layout and shows one account at a time; tap the name at the top to switch to the next one.
+- **Stack accounts**: a switch in the setup of the Timers and Road to max widgets. The widget keeps its layout and shows one account at a time; tap the name at the top to switch to the next one. Small dots after the name show how many accounts there are and which one you are on.
 - The footer shows each helper's availability, or **Auto recurring** while it is on a job with the game's auto recurrence turned on. The event Goblin Builder's job shows his picture in the round slot at the end of the row.
 
 ### Interface
@@ -185,7 +185,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 
 ### Privacy
 - No account, no ads, no tracking. Your village data stays on the phone.
-- The internet is used for: the update check and APK download from GitHub, game data and pictures from `assets.clashk.ing` (and its GitHub copy), and event dates from `api.clashk.ing`. None of these requests carry your village, player tag or name.
+- The internet is used for: the update check and APK download from GitHub, game data and pictures from `assets.clashk.ing` (and the GitHub copy in Clash-Trackers_assets), and event dates from `api.clashk.ing`. None of these requests carry your village, player tag or name.
 - **Only if you turn on Online data:** requests to the official Clash of Clans API through the [RoyaleAPI proxy](https://docs.royaleapi.com/proxy.html) (`cocproxy.royaleapi.dev`) carry your own key and the player or clan tag being looked up. Nothing is sent until a key is saved.
 - The clipboard is read when you tap **Sync** or open the app, and only a Clash of Clans village export is used.
 
@@ -413,7 +413,9 @@ Report the issue on [GitHub Issues](https://github.com/Killersparrow1/clash-Trac
 
 ## Credits
 
-- **[ClashKing](https://clashk.ing)**: game data, names, upgrade times and pictures from [ClashKingAssets](https://github.com/ClashKingInc/ClashKingAssets) (GPL-3.0, data only; no code copied), and event dates from the [ClashKing API](https://api.clashk.ing/swagger/index.html). Thank you to the ClashKing team.
+- **[ClashKing](https://clashk.ing)**: game data, names, upgrade times and pictures from [ClashKingAssets](https://github.com/ClashKingInc/ClashKingAssets) (GPL-3.0, data only; no code copied; our copy of the files the app uses lives in [Clash-Trackers_assets](https://github.com/Killersparrow1/Clash-Trackers_assets)), and event dates from the [ClashKing API](https://api.clashk.ing/swagger/index.html). Thank you to the ClashKing team.
+- **[Supercell Fan Kit](https://fankit.supercell.com)**: the profile pictures (emotes) and some game pictures, used under Supercell's Fan Content Policy.
+- **[Clash of Clans Wiki (Fandom)](https://clashofclans.fandom.com)**: upgrade costs, times and levels of the newest crafted defenses, copied from the community wiki. Thank you to its editors.
 - **Design ideas**: Material 3 UI ideas from [Hy4ri/clash-timers](https://github.com/Hy4ri/clash-timers/tree/feat/material-app-ui).
 - **[RoyaleAPI](https://royaleapi.com)**: the [proxy](https://docs.royaleapi.com/proxy.html) that connects the app to the official Clash of Clans API. Thank you to the RoyaleAPI team.
 - **Built-in icons** (shown until the current pictures download) and the Study Soup and Clock Tower level images: [clash-of-clans-data](https://github.com/chiefpansancolt/clash-of-clans-data) by Christopher Pezza (MIT). This is the only thing still taken from that package.

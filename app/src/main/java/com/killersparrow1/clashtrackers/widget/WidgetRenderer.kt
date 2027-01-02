@@ -218,7 +218,8 @@ class WidgetRenderer(private val context: Context) {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val smallSize = android.util.SizeF(250f, 130f)
-            val largeSize = android.util.SizeF(250f, 320f)
+            // The full layout (name, Sync label, footer) from 200 dp tall, the same limit the older Android versions use below.
+            val largeSize = android.util.SizeF(250f, 200f)
             val smallRv = renderSmall(model, liveCountdown, options, appWidgetId)
             val largeRv = renderLarge(model, liveCountdown, options, appWidgetId)
             return RemoteViews(mapOf(smallSize to smallRv, largeSize to largeRv))
@@ -244,6 +245,7 @@ class WidgetRenderer(private val context: Context) {
                 model.townHall?.let { WidgetTextImage.Part(" TH$it", 12f, t.gold) },
             ),
             maxWidthDp = 190f,
+            endParts = WidgetStack.dotsParts(context, appWidgetId, t.text, t.sub, 17f),
         )
         rv.setTextViewText(R.id.lbl_sync, lctx.getString(R.string.widget_sync))
         rv.setTextColor(R.id.lbl_sync, t.syncText)
@@ -312,7 +314,10 @@ class WidgetRenderer(private val context: Context) {
         rv.setOnClickPendingIntent(R.id.sync_button, sync)
         rv.setTextViewText(R.id.who, title(model, palette(model.widgetTheme)).toString().uppercase())
         stackTap(rv, appWidgetId)
-        WidgetTextImage.applyDoto(lctx, rv, R.id.who, R.id.who_img, title(model, palette(model.widgetTheme)).toString().uppercase(), 18f, 0xFFFFFFFF.toInt(), 220f)
+        WidgetTextImage.applyDoto(
+            lctx, rv, R.id.who, R.id.who_img, title(model, palette(model.widgetTheme)).toString().uppercase(), 18f, 0xFFFFFFFF.toInt(), 220f,
+            endText = WidgetStack.dotsText(context, appWidgetId),
+        )
         rv.setTextViewText(R.id.lbl_sync, lctx.getString(R.string.widget_sync).uppercase())
         if (!model.hasData) {
             rv.setViewVisibility(R.id.content, View.GONE)
@@ -423,6 +428,17 @@ class WidgetRenderer(private val context: Context) {
         rv.setTextViewText(R.id.who, title(model, t))
         rv.setTextColor(R.id.who, t.text)
         stackTap(rv, appWidgetId)
+        if (WidgetStack.dotsParts(context, appWidgetId, 0, 0, 1f).isNotEmpty()) {
+            WidgetTextImage.apply(
+                context, rv, R.id.who, R.id.who_img,
+                listOfNotNull(
+                    WidgetTextImage.Part(model.playerName, 17f, t.text),
+                    model.townHall?.let { WidgetTextImage.Part(" TH$it", 12f, t.gold) },
+                ),
+                maxWidthDp = 190f,
+                endParts = WidgetStack.dotsParts(context, appWidgetId, t.text, t.sub, 17f),
+            )
+        }
 
         if (!model.hasData) {
             rv.setViewVisibility(R.id.content, View.GONE)
@@ -484,12 +500,17 @@ class WidgetRenderer(private val context: Context) {
         }
         v.setTextViewText(R.id.tile_name, row.name)
         v.setTextColor(R.id.tile_name, t.text)
+        // Names, levels and the short time are drawn in the app font like the List rows (the live clock stays the device font).
+        WidgetTextImage.apply(context, v, R.id.tile_name, R.id.tile_name_img, listOf(WidgetTextImage.Part(row.name, 11f, t.text)), maxWidthDp = 76f)
         val level = row.levelText?.takeIf { row.kind == RowKind.RUNNING }
         if (level != null) {
-            v.setTextViewText(R.id.tile_level, (if (row.showArrow) "\u2192 " else "") + level)
+            val levelText = (if (row.showArrow) "\u2192 " else "") + level
+            v.setTextViewText(R.id.tile_level, levelText)
             v.setTextColor(R.id.tile_level, t.sub)
+            WidgetTextImage.apply(context, v, R.id.tile_level, R.id.tile_level_img, listOf(WidgetTextImage.Part(levelText, 10f, t.sub)), maxWidthDp = 76f)
         } else {
             v.setViewVisibility(R.id.tile_level, View.GONE)
+            v.setViewVisibility(R.id.tile_level_img, View.GONE)
         }
         v.setTextColor(R.id.tile_chrono, t.gold)
         v.setTextColor(R.id.tile_text, t.gold)
@@ -507,6 +528,7 @@ class WidgetRenderer(private val context: Context) {
             v.setViewVisibility(R.id.tile_chrono, View.GONE)
             v.setViewVisibility(R.id.tile_text, View.VISIBLE)
             v.setTextViewText(R.id.tile_text, row.staticStatus)
+            WidgetTextImage.apply(context, v, R.id.tile_text, R.id.tile_text_img, listOf(WidgetTextImage.Part(row.staticStatus.toString(), 12f, t.gold)), maxWidthDp = 76f, shadow = false)
         }
         return v
     }
@@ -929,7 +951,14 @@ class WidgetIcons private constructor(private val context: Context) {
         cache.get(key)?.let { return it }
         val decoded = runCatching {
             if (file != null) context.assets.open("icons/$file").use { BitmapFactory.decodeStream(it) }
-            else java.io.File(remoteDir, remoteFile!!).inputStream().use { BitmapFactory.decodeStream(it) }
+            else java.io.File(remoteDir, remoteFile!!).let { f ->
+                // A picture we added ourselves can be very large (2048 px): decode it smaller, never below the size asked for.
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                f.inputStream().use { BitmapFactory.decodeStream(it, null, bounds) }
+                var sample = 1
+                while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= sizePx * 2) sample *= 2
+                f.inputStream().use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
+            }
         }.getOrNull()?.let { if (remoteFile != null) squared(it) else it } ?: return null
         val scaled = if (decoded.width == sizePx && decoded.height == sizePx) decoded else {
             val scale = sizePx.toFloat() / maxOf(decoded.width, decoded.height)

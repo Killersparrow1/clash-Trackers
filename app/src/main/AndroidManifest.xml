@@ -121,6 +121,14 @@
             android:taskAffinity=""
             android:theme="@style/Theme.ClashTimer.Invisible" />
 
+        <!-- "Share report" icon shortcut and the notification after a bad exit: builds the report and opens the share sheet without the main screen. -->
+        <activity
+            android:name=".crash.ShareReportActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.ClashTimer.Invisible" />
+
         <!-- Clash Companion (companion/CompanionService.kt): window-change events only, switched on by the user in Accessibility settings. -->
         <service
             android:name=".companion.CompanionService"
@@ -301,6 +309,11 @@
 
         <service
             android:name=".widget.WarListService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <service
+            android:name=".widget.RankedLogService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 

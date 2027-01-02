@@ -72,7 +72,7 @@ data class AccountsIndex(
 @Serializable
 data class GlobalSettings(
     val notificationsEnabled: Boolean = true,
-    val liveCountdown: Boolean = true,
+    val liveCountdown: Boolean = false,
     val widgetTheme: String = "material_you",
     /** The bottom tabs float as a pill that hides on scroll; off = the usual docked bar that always stays. */
     val floatingTabBar: Boolean = true,
@@ -113,7 +113,7 @@ data class AppSettings(
      * Per-second countdowns drawn by a RemoteViews Chronometer. Off = the static `1d 20h` text,
      * a fallback in case a launcher (HiOS) doesn't render chronometers; toggled on the launcher screen.
      */
-    val liveCountdown: Boolean = true,
+    val liveCountdown: Boolean = false,
     /**
      * Name on the widget header. The export has no player name, so the app asks on first launch.
      * null = never asked (the prompt shows); blank = asked and left empty ([DEFAULT_PLAYER_NAME]).

@@ -101,6 +101,9 @@
         android:gravity="center"
         android:textSize="11dp" />
 
+    <!-- The same text drawn as a picture in the chosen app font (see WidgetTextImage). -->
+    <ImageView android:id="@+id/tile_name_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="4dp" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
+
     <TextView
         android:id="@+id/tile_level"
         style="@style/WidgetText.Level"
@@ -110,6 +113,9 @@
         android:ellipsize="end"
         android:gravity="center"
         android:textSize="10dp" />
+
+    <!-- The same text drawn as a picture in the chosen app font (see WidgetTextImage). -->
+    <ImageView android:id="@+id/tile_level_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="0dp" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
 
     <Chronometer
         android:id="@+id/tile_chrono"
@@ -130,4 +136,7 @@
         android:textColor="@color/w_gold"
         android:textSize="12dp"
         android:visibility="gone" />
+
+    <!-- The same text drawn as a picture in the chosen app font (see WidgetTextImage). -->
+    <ImageView android:id="@+id/tile_text_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="0dp" android:contentDescription="@null" android:scaleType="matrix" android:visibility="gone" />
 </LinearLayout>

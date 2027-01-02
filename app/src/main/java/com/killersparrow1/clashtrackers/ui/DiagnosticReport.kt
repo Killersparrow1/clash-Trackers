@@ -171,7 +171,8 @@ object DiagnosticReport {
             WidgetUpdater.widgetIds(context).forEach { id ->
                 val drawn = com.killersparrow1.clashtrackers.widget.WidgetRenderer.lastDrawn[id]?.let { fmt.format(java.util.Date(it)) } ?: "not since the app started"
                 val path = com.killersparrow1.clashtrackers.widget.WidgetRenderer.listPaths[id] ?: "unknown"
-                appendLine("  Widget #$id: last drawn $drawn · $path")
+                val loaded = com.killersparrow1.clashtrackers.widget.WidgetListService.lastLoads[id]?.let { fmt.format(java.util.Date(it)) } ?: "not since the app started"
+                appendLine("  Widget #$id: last drawn $drawn · $path · list last loaded by the launcher $loaded")
             }
         }
         appendLine()
@@ -232,6 +233,9 @@ object DiagnosticReport {
         appendLine("Recent activity (newest first)")
         if (log.entries.isEmpty()) appendLine("  none")
         log.entries.take(LOG_LINES).forEach { appendLine("  ${it.line()}") }
+        appendLine()
+        appendLine("How the last runs ended (Android's own record)")
+        runCatching { com.killersparrow1.clashtrackers.crash.ExitReasons.lines(context) }.getOrDefault(listOf("unreadable")).forEach { appendLine("  $it") }
         appendLine()
         appendLine("Last crash")
         val crash = CrashReporter.lastReport(context)

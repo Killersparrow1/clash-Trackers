@@ -112,8 +112,14 @@ private fun WidgetConfigScreen(appWidgetId: Int, onSave: (String, String, String
         selectedStyle = repo.getWidgetStyle(appWidgetId)
         selectedTag = repo.getWidgetAccount(appWidgetId)
     }
+    var stackDefaulted by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(accounts) {
         if (selectedTag == null) selectedTag = accounts.firstOrNull()?.tag
+        // A new widget starts with stacking on when there is more than one account.
+        if (!stackDefaulted && accounts.size > 1) {
+            stackDefaulted = true
+            if (!WidgetStack.hasChoice(context, appWidgetId)) stack = true
+        }
     }
 
     val winterOn = remember { WinterVillageGate.active(context) }
@@ -179,18 +185,21 @@ private fun WidgetConfigScreen(appWidgetId: Int, onSave: (String, String, String
                                 androidx.compose.material3.Switch(checked = stack, onCheckedChange = { stack = it })
                             }
                         }
-                        Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleMedium)
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            themes.forEach { (key, label) ->
-                                FilterChip(
-                                    selected = selectedTheme == key,
-                                    onClick = { selectedTheme = key },
-                                    label = { Text(label) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
+                        // The Minimal look has no panel or colours of its own to change, so the themes only show for the other looks.
+                        if (selectedStyle != StateRepository.WIDGET_STYLE_MINIMAL) {
+                            Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleMedium)
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                themes.forEach { (key, label) ->
+                                    FilterChip(
+                                        selected = selectedTheme == key,
+                                        onClick = { selectedTheme = key },
+                                        label = { Text(label) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
                             }
+                            GlassSetup(appWidgetId, selectedTheme)
                         }
-                        GlassSetup(appWidgetId, selectedTheme)
                     }
                 }
             }

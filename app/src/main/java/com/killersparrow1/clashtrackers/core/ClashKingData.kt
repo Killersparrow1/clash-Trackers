@@ -161,8 +161,12 @@ object ClashKingData {
 
         // Crafted Defenses: the Crafting Station's seasonal defenses have upgradable modules. Each module is an item of its
         // own (kind b, category c) in the building step format; the picture is its defense's. Keep in step with gen_max_data_ck.cjs.
+        val defenseNames = LinkedHashMap<Int, String>()
         root.objects("buildings").firstOrNull { it.long("_id") == 1000097L }?.let { station ->
             for (defense in station.objects("seasonal_defenses")) {
+                val defenseId = defense.long("_id").toInt()
+                val defenseName = defense.text("name")
+                if (defenseId > 0 && defenseName != null) defenseNames[defenseId] = defenseName
                 for (m in defense.objects("modules")) {
                     val levels = m.objects("levels")
                     val name = m.text("name") ?: continue
@@ -250,6 +254,7 @@ object ClashKingData {
         val out = buildJsonObject {
             put("source", "ClashKingAssets static_data.json")
             put("maxTh", maxTh)
+            if (defenseNames.isNotEmpty()) put("dn", buildJsonObject { for ((id, n) in defenseNames) put(id.toString(), n) })
             put("items", buildJsonObject {
                 for ((id, it) in items) put(id.toString(), buildJsonObject {
                     put("k", it.kind)

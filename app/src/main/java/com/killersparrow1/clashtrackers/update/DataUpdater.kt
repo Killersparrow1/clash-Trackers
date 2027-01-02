@@ -22,6 +22,8 @@ import kotlinx.coroutines.withContext
  */
 object DataUpdater {
     internal val SOURCES = listOf(
+        // Our own copy of the files first (ClashKing is shutting down in January 2027), then ClashKing and its repository.
+        "https://raw.githubusercontent.com/Killersparrow1/Clash-Trackers_assets/main/assets/static_data.json",
         "https://assets.clashk.ing/static_data.json",
         "https://raw.githubusercontent.com/ClashKingInc/ClashKingAssets/main/assets/static_data.json",
     )

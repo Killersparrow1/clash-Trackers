@@ -25,7 +25,13 @@ class WidgetListService : RemoteViewsService() {
         /** Intent extra: how many tiles fit side by side at the widget's current width. */
         const val EXTRA_COLS = "cols"
 
+        /** Intent extra: when the widget was drawn. Only makes the address differ, so the launcher reloads the list. */
+        const val EXTRA_STAMP = "stamp"
+
         private const val SLOW_LOAD_MS = 400L
+
+        /** Widget id -> epoch ms the launcher last had the list loaded (for the diagnostic report). */
+        val lastLoads = java.util.concurrent.ConcurrentHashMap<Int, Long>()
     }
 
     /** What the renderer already knows, so embedding the items in the widget never re-reads storage. */
@@ -52,6 +58,7 @@ class WidgetListService : RemoteViewsService() {
         override fun onDataSetChanged() {
             val startedAt = android.os.SystemClock.elapsedRealtime()
             load()
+            if (preset == null) lastLoads[widgetId] = System.currentTimeMillis()
             // While the launcher waits for this call the widget cannot update. Slow loads are written to
             // Support → Recent activity (with the app process's age, to tell cold starts apart) so a
             // freeze can be matched to them.

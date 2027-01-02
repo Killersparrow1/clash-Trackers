@@ -163,6 +163,8 @@ object WidgetUpdater {
             val names = Names.get(app)
             val widgetText = WidgetTexts.get(app)
             val nowMs = System.currentTimeMillis()
+            // Safety net: if this redraw dies before the exact alarm is set below, the widget still redraws within 15 minutes.
+            if (widgetIds(app).isNotEmpty()) WidgetAlarm.scheduleRedraw(app, nowMs + 15 * 60_000L)
             val now = nowMs / 1000
 
             val accounts = repo.accounts.first()

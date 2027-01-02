@@ -31,6 +31,20 @@ class ClashApp : Application() {
         runCatching { if (!CrashReporter.isCrashProcess(this)) publishSyncShortcut() }
         runCatching { com.killersparrow1.clashtrackers.ui.ScrollBlurSetting.init(this) }
         runCatching { com.killersparrow1.clashtrackers.ui.GlassSetting.init(this) }
+        // The "app closed unexpectedly" notification was removed; drop its channel if an earlier build created it.
+        runCatching { getSystemService(android.app.NotificationManager::class.java)?.deleteNotificationChannel("diagnostics") }
+        // A run that ended in a freeze or a kill leaves no crash screen: write Android's reason into the activity log on the next start.
+        runCatching {
+            if (!CrashReporter.isCrashProcess(this)) {
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+                    runCatching {
+                        com.killersparrow1.clashtrackers.crash.ExitReasons.unlogged(this@ClashApp)?.let {
+                            com.killersparrow1.clashtrackers.data.StateRepository(this@ClashApp).log("start", null, it.text)
+                        }
+                    }
+                }
+            }
+        }
         watchWallpaper()
         // Optional Shizuku auto-import: reconnects whenever Shizuku (re)starts. A no-op when the user never turned it on.
         runCatching { if (!CrashReporter.isCrashProcess(this)) com.killersparrow1.clashtrackers.shizuku.ShizukuManager.init(this) }
@@ -93,7 +107,13 @@ class ClashApp : Application() {
             .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_shortcut_sync))
             .setIntent(intent)
             .build()
-        manager.dynamicShortcuts = listOf(shortcut)
+        val share = android.content.pm.ShortcutInfo.Builder(this, "share_report")
+            .setShortLabel(getString(R.string.shortcut_report_short))
+            .setLongLabel(getString(R.string.shortcut_report_long))
+            .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_shortcut_sync))
+            .setIntent(android.content.Intent(this, com.killersparrow1.clashtrackers.crash.ShareReportActivity::class.java).setAction(android.content.Intent.ACTION_MAIN))
+            .build()
+        manager.dynamicShortcuts = listOf(shortcut, share)
     }
 
     override fun attachBaseContext(base: Context) {

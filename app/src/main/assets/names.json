@@ -1,6 +1,18 @@
 {
  "source": "ClashKingAssets static_data.json (English)",
  "names": {
+  "103000014": "Rocket Artillery",
+  "103000015": "Mini-Minion Hive",
+  "103000016": "Goblin Thrower",
+  "102000044": "Range",
+  "102000045": "Hitpoints",
+  "102000048": "Hitpoints",
+  "102000042": "Hitpoints",
+  "102000043": "Damage per second",
+  "102000046": "Damage per hit",
+  "102000047": "Attack cooldown",
+  "102000049": "Spear Goblin Level",
+  "102000050": "Ability level",
   "1000000": "Army Camp",
   "1000001": "Town Hall",
   "1000002": "Elixir Collector",

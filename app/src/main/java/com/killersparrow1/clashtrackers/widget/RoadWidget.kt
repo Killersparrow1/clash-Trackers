@@ -157,7 +157,13 @@ object RoadWidgetUpdater {
         rv.setViewVisibility(R.id.body, View.VISIBLE)
         val title = listOfNotNull(name, ctx.getString(if (bb) R.string.road_title_bb else R.string.road_title, road.townHall)).joinToString(" · ")
         rv.setTextViewText(R.id.who, title)
-        WidgetTextImage.apply(context, rv, R.id.who, R.id.who_img, listOf(WidgetTextImage.Part(title, 14f, t.text)), maxWidthDp = 280f)
+        WidgetTextImage.apply(
+            context, rv, R.id.who, R.id.who_img,
+            listOf(WidgetTextImage.Part(title, 14f, t.text)),
+            // Stacked: a fixed 200 dp wide picture with the dots at its right edge, so they do not move with the title.
+            maxWidthDp = if (WidgetStack.dotsText(context, appWidgetId) != null) 200f else 280f,
+            endParts = WidgetStack.dotsParts(context, appWidgetId, t.text, t.sub, 14f),
+        )
         rv.setOnClickPendingIntent(R.id.panel, openAppIntent(context))
 
         fun row(label: String, value: String, building: Int?, drawable: Int?): RemoteViews {
@@ -218,7 +224,7 @@ object RoadWidgetUpdater {
         else listOfNotNull(name, ctx.getString(if (bb) R.string.road_title_bb else R.string.road_title, road.townHall)).joinToString(" · ")
         rv.setTextViewText(R.id.who, title)
         WidgetStack.bindHeader(context, rv, appWidgetId)
-        WidgetTextImage.applyDoto(context, rv, R.id.who, R.id.who_img, title, 12f, GREY, 280f)
+        WidgetTextImage.applyDoto(context, rv, R.id.who, R.id.who_img, title, 12f, GREY, if (WidgetStack.dotsText(context, appWidgetId) != null) 200f else 280f, endText = WidgetStack.dotsText(context, appWidgetId))
         if (road == null) {
             rv.setViewVisibility(R.id.body, View.GONE)
             rv.setViewVisibility(R.id.empty, View.VISIBLE)
@@ -387,7 +393,13 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                         }
                         tag = repo.getWidgetAccount(appWidgetId) ?: repo.selectedAccountTag.first()
                     }
+                    var stackDefaulted by rememberSaveable { mutableStateOf(false) }
                     androidx.compose.runtime.LaunchedEffect(accounts) {
+                        // A new widget starts with stacking on when there is more than one account.
+                        if (chooseStack && !stackDefaulted && accounts.size > 1) {
+                            stackDefaulted = true
+                            if (!WidgetStack.hasChoice(this@RoadWidgetConfigActivity, appWidgetId)) stackSwitch = true
+                        }
                         if (chooseStackAccounts && accounts.isNotEmpty()) {
                             val every = accounts.map { it.tag }
                             stackOrder = stackOrder.filter { it in every } + every.filter { it !in stackOrder }
@@ -561,11 +573,14 @@ open class RoadWidgetConfigActivity : ComponentActivity() {
                                     FilterChip(selected = minimal, onClick = { minimal = true }, label = { Text(stringResource(R.string.widget_style_minimal)) })
                                 }
                             }
-                            Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleMedium)
-                            themes.forEach { (key, label) ->
-                                FilterChip(selected = theme == key, onClick = { theme = key }, label = { Text(label) }, modifier = Modifier.fillMaxWidth())
+                            // The Minimal look has no panel or colours of its own to change, so the themes only show for the other looks.
+                            if (!(chooseStyle && minimal)) {
+                                Text(stringResource(R.string.widget_theme), style = MaterialTheme.typography.titleMedium)
+                                themes.forEach { (key, label) ->
+                                    FilterChip(selected = theme == key, onClick = { theme = key }, label = { Text(label) }, modifier = Modifier.fillMaxWidth())
+                                }
+                                GlassSetup(appWidgetId, theme)
                             }
-                            GlassSetup(appWidgetId, theme)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Button(onClick = { finish() }) { Text(stringResource(R.string.action_cancel)) }

@@ -310,7 +310,7 @@
     <string name="settings_follow_dnd">Follow Do Not Disturb</string>
     <string name="settings_follow_dnd_desc">On: alerts stay silent during Do Not Disturb and use the notification volume. Off: alerts sound like an alarm, even during Do Not Disturb.</string>
     <string name="settings_tap_game">Tapping an alert opens the game</string>
-    <string name="widget_style_minimal">Minimal</string>
+    <string name="widget_style_minimal">Nothing</string>
     <string name="about_version">Clash Trackers %1$s</string>
     <string name="about_check_updates">Check for updates</string>
     <string name="notif_channel_update">App updates</string>
@@ -393,6 +393,8 @@
     <string name="settings_idle_alert">Remind me when a builder or the lab is still free</string>
     <string name="settings_idle_alert_desc">Sends a reminder when a builder or the lab has been free for %1$d h since the last sync. Starting an upgrade and syncing clears it. Requires finish alerts.</string>
     <string name="total_lab_time">Lab: %1$s left</string>
+    <string name="shortcut_report_short">Share report</string>
+    <string name="shortcut_report_long">Share the diagnostic report</string>
     <string name="shortcut_sync_short">Sync</string>
     <string name="shortcut_sync_long">Import village from clipboard</string>
     <string name="shortcut_game_short">Open game</string>
@@ -807,6 +809,9 @@
     <string name="ranked_widget_off">Turn on Online data in Settings</string>
     <string name="ranked_widget_sub">Best %1$s · War stars %2$s</string>
     <string name="ranked_widget_title">Ranked league</string>
+    <string name="ranked_log_counts">%1$d attacks · %2$d defenses</string>
+    <string name="ranked_log_lost">Defenses by stars lost  1: %1$d · 2: %2$d · 3: %3$d</string>
+    <string name="ranked_log_empty">No battles in the log yet</string>
     <string name="ranked_widget_sub_league">War stars %1$s · Donated %2$s</string>
     <string name="leader_section">Clan management</string>
     <string name="leader_mode">Leader mode</string>
