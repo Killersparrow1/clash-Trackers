@@ -7,7 +7,8 @@
       "id": "clash_of_cards_s2",
       "name": "Clash of Cards Season II",
       "start": "2027-01-01T08:00:00Z",
-      "end": "2027-02-01T08:00:00Z"
+      "end": "2027-02-01T08:00:00Z",
+      "icon": "decorations/home-village/card_collector.webp"
     },
     {
       "id": "super_dragon_medals_2701",
