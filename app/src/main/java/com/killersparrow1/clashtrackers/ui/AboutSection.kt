@@ -265,11 +265,10 @@ By Killersparrow1. MIT License (original source code only).
 $FAN_CONTENT_DISCLAIMER
 
 CLASHKING
-Game data, names, upgrade times, pictures and event dates.
+Game data, names, upgrade times and pictures.
 Thank you to the ClashKing team.
   https://clashk.ing
   https://github.com/ClashKingInc/ClashKingAssets
-  https://api.clashk.ing/swagger/index.html
 
 SUPERCELL FAN KIT
 The profile pictures (emotes) and some game pictures are from the Supercell Fan Kit, used under the Fan Content Policy.

@@ -89,7 +89,6 @@ class GameEventsTest {
         )!!
         assertEquals("resources/clan_event_currency.webp", config.icon(GameEvents.CLAN_GAMES))
         assertEquals(null, config.icon(GameEvents.RAID_WEEKEND))
-        assertFalse(config.hasOverride(GameEvents.CLAN_GAMES)) // a picture alone does not replace ClashKing's dates or the usual times
         val list = GameEvents.upcoming(at("2027-01-02T00:00:00Z"), config)
         assertEquals("resources/clan_event_currency.webp", list.first { it.id == GameEvents.CLAN_GAMES }.icon)
         assertEquals(null, list.first { it.id == GameEvents.CWL_SIGNUP }.icon)

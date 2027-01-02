@@ -19,9 +19,6 @@ data class ExtraEvent(val id: String, val name: String, val start: Long, val end
  */
 class EventsConfig(private val overrides: Map<String, JsonObject>, val extra: List<ExtraEvent>) {
 
-    /** True when the downloaded schedule file sets the times of [id] itself; that then wins over any other source. */
-    fun hasOverride(id: String): Boolean = overrides[id]?.keys?.any { it != "icon" } == true
-
     /** A picture path on the asset site that the file sets for the built-in event [id], or null. */
     fun icon(id: String): String? =
         overrides[id]?.get("icon")?.jsonPrimitive?.contentOrNull?.takeIf { com.killersparrow1.clashtrackers.update.RemoteIcons.safePath(it) }

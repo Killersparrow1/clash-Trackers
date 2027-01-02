@@ -71,7 +71,7 @@ Example: Clan Games start on the 20th at 09:00 UTC, last 5 days, with a new pict
 
 Good to know:
 
-- Normally the app takes the Raid Weekend and the season end from the ClashKing dates service, and uses the usual schedule when that is not available. As soon as you set a schedule key (anything except `icon`) for `raid_weekend` or `season_end`, **your values win** over ClashKing. An `icon` on its own changes nothing else.
+- The Raid Weekend and the season end use the app's usual schedule (the app no longer asks ClashKing for dates). If Supercell changes them, set the schedule keys for `raid_weekend` or `season_end` in `overrides`. An `icon` on its own changes nothing else.
 - These settings apply to every month. If only one month is different, add that month as a one-off event in `extra`, or change it and change it back afterwards.
 - Phones show a one-off event in the same list, sorted by how soon it starts or ends. Event alerts (if switched on in the app) also cover one-off events.
 

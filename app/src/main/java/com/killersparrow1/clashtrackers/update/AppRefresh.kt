@@ -20,7 +20,6 @@ object AppRefresh {
         runCatching { SeasonConfigUpdater.refreshIfDue(c) }
         runCatching { FestivalCatalogUpdater.refresh(c) }
         runCatching { EventsStore.refresh(c) }
-        runCatching { ClashKingDatesStore.refresh(c) }
         if (OnlineData.on) {
             selectedTag?.let { runCatching { OnlineData.refreshPlayer(c, it, force = true) } }
             selectedTag?.let { runCatching { OnlineData.refreshBattleLog(c, it, force = true) } }

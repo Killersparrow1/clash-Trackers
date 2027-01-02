@@ -32,7 +32,6 @@ import com.killersparrow1.clashtrackers.core.GameEvent
 import com.killersparrow1.clashtrackers.core.GameEvents
 import com.killersparrow1.clashtrackers.data.MaxDataStore
 import com.killersparrow1.clashtrackers.update.DataUpdater
-import com.killersparrow1.clashtrackers.update.ClashKingDatesStore
 import com.killersparrow1.clashtrackers.update.EventsStore
 import java.time.Instant
 import java.time.ZoneId
@@ -46,10 +45,8 @@ internal fun EventsPage(now: Long) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     EventsStore.load(context)
-    ClashKingDatesStore.load(context)
     val config = EventsStore.config
-    val dates = ClashKingDatesStore.dates
-    val allEvents = remember(now / 30, config, dates) { GameEvents.upcoming(now, config, dates) }
+    val allEvents = remember(now / 30, config) { GameEvents.upcoming(now, config) }
     val onlineContext = LocalContext.current
     androidx.compose.runtime.LaunchedEffect(Unit) {
         com.killersparrow1.clashtrackers.online.OnlineData.load(onlineContext)
@@ -67,8 +64,7 @@ internal fun EventsPage(now: Long) {
     // stays as the fallback whenever the servers have not answered).
     val officialPass = online.goldPass?.takeIf { online.on && it.endTime != null }
     val events = allEvents.filter { (liveWar == null || it.id != GameEvents.CWL_WARS) && (officialPass == null || it.id != GameEvents.SEASON_END) }
-    // The latest successful sync of either source (the schedule file or ClashKing's dates).
-    val syncedAt = maxOf(EventsStore.updatedAt, ClashKingDatesStore.updatedAt)
+    val syncedAt = EventsStore.updatedAt
     var refreshing by remember { mutableStateOf(false) }
     var refreshError by remember { mutableStateOf<String?>(null) }
     val zone = remember { ZoneId.systemDefault() }
@@ -173,7 +169,6 @@ internal fun EventsAutoRefresh() {
     val context = LocalContext.current
     androidx.compose.runtime.LaunchedEffect(Unit) {
         EventsStore.refreshIfDue(context)
-        ClashKingDatesStore.refreshIfDue(context)
         com.killersparrow1.clashtrackers.notify.EventAlerts.schedule(context) // new dates can move an alert
     }
 }

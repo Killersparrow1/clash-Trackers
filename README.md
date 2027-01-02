@@ -28,7 +28,7 @@
 
 </div>
 
-A modern Android app and widgets that track your Home Village and Builder Base upgrade timers, potions and game events in real time, and plan what to upgrade next. Game data, pictures and event dates come from [ClashKing](https://clashk.ing) and are cached on the phone, so the last good copy stays available offline. ClashKing announced it will shut down most of its services in January 2027, so the app also keeps a copy of those files in [its own repository](https://github.com/Killersparrow1/Clash-Trackers_assets) and reads it first, with the original as the second source.
+A modern Android app and widgets that track your Home Village and Builder Base upgrade timers, potions and game events in real time, and plan what to upgrade next. Game data and pictures come from [ClashKing](https://clashk.ing) and are cached on the phone, so the last good copy stays available offline. ClashKing announced it will shut down most of its services in January 2027, so the app also keeps a copy of those files in [its own repository](https://github.com/Killersparrow1/Clash-Trackers_assets) and reads it first, with the original as the second source.
 
 > **Unofficial fan project.** Not affiliated with, endorsed, sponsored or approved by Supercell. See the [Disclaimer](#disclaimer).
 
@@ -120,7 +120,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 
 ### Clash tab
 - **Live event schedule** (each event has its own picture) with countdowns in your local time: raid weekend, season end, Clan Games, Clan War League signup and wars, league reset.
-- **Sources**: raid weekend and season end come from the [ClashKing API](https://api.clashk.ing/swagger/index.html). Everything else (ClashKing has no endpoint for it) is worked out from the game's usual UTC schedule, and `assets/events.json` in [Clash-Trackers_assets](https://github.com/Killersparrow1/Clash-Trackers_assets) can override any event, give it a picture, and add one-off events (with `data/events.json` in this repository as the backup). How to edit it is described in that repository's README, under "Events list".
+- **Sources**: every event is worked out from the game's usual UTC schedule, and `assets/events.json` in [Clash-Trackers_assets](https://github.com/Killersparrow1/Clash-Trackers_assets) can override any event, give it a picture, and add one-off events (with `data/events.json` in this repository as the backup). How to edit it is described in that repository's README, under "Events list".
 - **Always instant**: the last good schedule is stored on the phone and shown the moment the tab opens. It refreshes in the background about every 6 hours, or on demand with the refresh button, and shows when it last synced. A failed refresh never throws the cache away.
 
 ### Online data (optional)
@@ -185,7 +185,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 
 ### Privacy
 - No account, no ads, no tracking. Your village data stays on the phone.
-- The internet is used for: the update check and APK download from GitHub, game data and pictures from `assets.clashk.ing` (and the GitHub copy in Clash-Trackers_assets), and event dates from `api.clashk.ing`. None of these requests carry your village, player tag or name.
+- The internet is used for: the update check and APK download from GitHub, game data and pictures from `assets.clashk.ing` (and the GitHub copy in Clash-Trackers_assets). None of these requests carry your village, player tag or name.
 - **Only if you turn on Online data:** requests to the official Clash of Clans API through the [RoyaleAPI proxy](https://docs.royaleapi.com/proxy.html) (`cocproxy.royaleapi.dev`) carry your own key and the player or clan tag being looked up. Nothing is sent until a key is saved.
 - The clipboard is read when you tap **Sync** or open the app, and only a Clash of Clans village export is used.
 
@@ -209,7 +209,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 | Costs, times, levels, counts | ClashKing `static_data.json` | `max_data_downloaded.json` (replaced only after validation) | Data bundled in the app |
 | Names (EN, RU) and upgrade times | Bundled, regenerated from ClashKing | App assets | n/a |
 | Pictures | `assets.clashk.ing` | `remote_icons/` in app storage | Built-in icons |
-| Raid weekend, season end | `api.clashk.ing/v2/dates` | `clashking_dates.json` | Built-in schedule |
+| Events (one-off events, schedule changes, pictures) | `events.json` in Clash-Trackers_assets | `events_remote.json` | Built-in schedule |
 | Clan Games, CWL, league reset | Built-in schedule (UTC) | n/a | `events.json` overrides (also a picture) |
 | Your village and timers | Clash of Clans export | App storage (DataStore) | n/a |
 
@@ -413,7 +413,7 @@ Report the issue on [GitHub Issues](https://github.com/Killersparrow1/clash-Trac
 
 ## Credits
 
-- **[ClashKing](https://clashk.ing)**: game data, names, upgrade times and pictures from [ClashKingAssets](https://github.com/ClashKingInc/ClashKingAssets) (GPL-3.0, data only; no code copied; our copy of the files the app uses lives in [Clash-Trackers_assets](https://github.com/Killersparrow1/Clash-Trackers_assets)), and event dates from the [ClashKing API](https://api.clashk.ing/swagger/index.html). Thank you to the ClashKing team.
+- **[ClashKing](https://clashk.ing)**: game data, names, upgrade times and pictures from [ClashKingAssets](https://github.com/ClashKingInc/ClashKingAssets) (GPL-3.0, data only; no code copied; our copy of the files the app uses lives in [Clash-Trackers_assets](https://github.com/Killersparrow1/Clash-Trackers_assets)). Thank you to the ClashKing team.
 - **[Supercell Fan Kit](https://fankit.supercell.com)**: the profile pictures (emotes) and some game pictures, used under Supercell's Fan Content Policy.
 - **[Clash of Clans Wiki (Fandom)](https://clashofclans.fandom.com)**: upgrade costs, times and levels of the newest crafted defenses, copied from the community wiki. Thank you to its editors.
 - **Design ideas**: Material 3 UI ideas from [Hy4ri/clash-timers](https://github.com/Hy4ri/clash-timers/tree/feat/material-app-ui).

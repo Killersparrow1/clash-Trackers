@@ -14,7 +14,6 @@ import com.killersparrow1.clashtrackers.MainActivity
 import com.killersparrow1.clashtrackers.R
 import com.killersparrow1.clashtrackers.core.EventAlertPlanner
 import com.killersparrow1.clashtrackers.core.GameEvents
-import com.killersparrow1.clashtrackers.update.ClashKingDatesStore
 import com.killersparrow1.clashtrackers.update.EventsStore
 import com.killersparrow1.clashtrackers.widget.WidgetAlarm
 
@@ -56,8 +55,7 @@ object EventAlerts {
 
     private fun currentEvents(c: Context, now: Long): List<com.killersparrow1.clashtrackers.core.GameEvent> {
         EventsStore.load(c)
-        ClashKingDatesStore.load(c)
-        return GameEvents.upcoming(now, EventsStore.config, ClashKingDatesStore.dates)
+        return GameEvents.upcoming(now, EventsStore.config)
     }
 
     private fun pending(c: Context): PendingIntent = PendingIntent.getBroadcast(
