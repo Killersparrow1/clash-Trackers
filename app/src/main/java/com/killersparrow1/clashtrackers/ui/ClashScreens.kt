@@ -163,7 +163,7 @@ internal fun EventsPage(now: Long) {
     }
 }
 
-/** Keeps the event schedule fresh: refreshes when the app opens (at most every 12 hours, if switched on in Clash > Events). */
+/** Keeps the event schedule fresh: refreshes each time the app opens (not more than once a minute). */
 @Composable
 internal fun EventsAutoRefresh() {
     val context = LocalContext.current

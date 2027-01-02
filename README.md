@@ -121,7 +121,7 @@ A modern Android app and widgets that track your Home Village and Builder Base u
 ### Clash tab
 - **Live event schedule** (each event has its own picture) with countdowns in your local time: raid weekend, season end, Clan Games, Clan War League signup and wars, league reset.
 - **Sources**: every event is worked out from the game's usual UTC schedule, and `assets/events.json` in [Clash-Trackers_assets](https://github.com/Killersparrow1/Clash-Trackers_assets) can override any event, give it a picture, and add one-off events (with `data/events.json` in this repository as the backup). How to edit it is described in that repository's README, under "Events list".
-- **Always instant**: the last good schedule is stored on the phone and shown the moment the tab opens. It refreshes in the background about every 6 hours, or on demand with the refresh button, and shows when it last synced. A failed refresh never throws the cache away.
+- **Always instant**: the last good schedule is stored on the phone and shown the moment the tab opens. It refreshes each time the app opens (not more than once a minute), or on demand with the refresh button, and shows when it last synced. A failed refresh never throws the cache away.
 
 ### Online data (optional)
 - Off until you save your own key from the [Clash of Clans developer site](https://developer.clashofclans.com) in **Settings > Online data** (the screen lists the address to allow for the key). The key stays on the phone, is excluded from backups and is never logged.
@@ -224,12 +224,11 @@ clash-trackers/
 ├── app/src/main/java/com/killersparrow1/clashtrackers/
 │   ├── core/      # Pure Kotlin: parser, boost and timer engines, plan logic, events
 │   │   ├── ClashKingData.kt    # ClashKing static_data.json -> the app's game data format
-│   │   ├── ClashKingDates.kt   # /v2/dates parsing and the cached dates model
-│   │   ├── GameEvents.kt       # Event schedule (API dates first, algorithm as fallback)
+│   │   ├── GameEvents.kt       # Event schedule (the usual UTC schedule, changed by events.json)
 │   │   ├── RoadToMax.kt, Bedtime.kt, TimerEngine.kt, BoostEngine.kt, ExportParser.kt ...
 │   ├── data/      # DataStore state, game data store (validated, atomic install)
 │   ├── online/    # Optional official API client (key store, models, profile, clan, war, raid)
-│   ├── update/    # DataUpdater, ClashKingDatesStore, RemoteIcons, EventsStore, AppUpdater, Connectivity
+│   ├── update/    # DataUpdater, RemoteIcons, EventsStore, AppUpdater, Connectivity
 │   ├── ui/        # Compose Material 3 Expressive screens (Timers, Plan, Clash, Settings, About)
 │   ├── widget/    # RemoteViews widgets, renderers, account picker
 │   ├── notify/ sync/ locale/ crash/
