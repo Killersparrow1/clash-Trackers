@@ -96,6 +96,10 @@ Good to know:
 5. Commit to `main`. Wait about 5 minutes, restart the app, open the Clash tab.
 6. Delete events that have ended now and then. The app hides them anyway.
 
+### Automatic check
+
+The workflow `.github/workflows/validate.yml` checks `assets/events.json` and `assets/static_data.json` every time you commit them. Open the **Actions** tab (or look for the red cross next to the commit) and read the messages: it points at the exact problem (invalid JSON, an unknown event id, a value out of range, an `end` before `start`, a picture that does not exist). A green tick means the app will read the file as you meant it.
+
 ### If an event does not show
 
 - Has 5 minutes passed and has the app been fully closed and opened again?
